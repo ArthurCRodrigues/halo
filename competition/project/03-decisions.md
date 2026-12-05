@@ -55,21 +55,20 @@ quotations are from its pages on post-training and its Discord FAQ.
 | May the evaluation use its own environment? | Yes, within limits. It "can serve from an upstream vLLM image pinned by digest". The guide adds: "A pinned pip install at the start of the command counts as a patched image." |
 | How long may the evaluation take? | "2 hours (on vLLM) for one run of your eval on your model with one seed, grading included." The organizers run it on the base model and ours with 3 seeds. |
 | May a larger Gemma label our data? | Yes. Other models are allowed in the pipeline "as long as the model you train is the one for your track". |
-| May we change Halo for audio? | Yes. Changes are allowed "within reason: custom RL methods, audio support, architecture changes". |
+| May we change Halo for audio? | Yes. Changes are allowed "within reason: custom RL methods, audio support, architecture changes". An organizer confirmed it to the team lead on Discord on 5 December and asked for a "good balance of lines of code/perf". |
 | Does Gemma 4 E2B count for the Gemma track? | "Any Gemma 4 variant" counts for `ft-gemma`. |
 | How is a post-training entry scored? | Result on our evaluation and on fresh items 35 points, usefulness 20, data and evaluations 20, writeup 25. |
 | What else do the organizers run? | Fresh items "from your eval's generator if it has one", a contamination check against our training data, a fixed set of text tasks on the base model and ours, and a retrain of the top 5 from our recipe and seed. |
 
-Two consequences follow. Our development-set generator becomes part of the official evaluation, so its tools
+Three consequences follow. Our development-set generator becomes part of the official evaluation, so its tools
 and names must be kept apart from the training data's. The trained model must not get worse on text tasks,
-which is one more reason to try training the audio side alone.
+which is one more reason to try training the audio side alone. Every change to Halo's own code has to earn its
+lines, so we add to Halo only what a run cannot do without.
 
 ## Open questions
 
 | Question | Who or what answers it | When |
 |---|---|---|
-| How will fresh items be made for a third-party benchmark with synthesized speech, and should we supply a generator for it? | The organizers, by Discord or email | 6 December |
-| Is merging another participant's public pull request acceptable when it is named in `builds_on`? | The organizers, in the same message | 6 December |
 | Is a 12B or 31B Gemma, reading, clearly better than E2B reading? | One reading run per candidate on the development set, scored with the free checks | 6 December |
 | Does a larger teacher ask unneeded questions the way reading E2B does? | The same runs | 6 December |
 | Which speech synthesizer: open licence, many voices, digits read clearly? | A bake-off on 50 requests | 6 December |

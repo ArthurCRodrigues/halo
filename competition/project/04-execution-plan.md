@@ -121,7 +121,7 @@ them.
 
 ## The first 24 hours
 
-1. Message the organizers with the two questions on [Decisions](03-decisions.md).
+1. Pool the team's Modal credits into one workspace, as the organizers' guide allows.
 2. Add the teammates as collaborators on the private fork, and log this machine in to Hugging Face.
 3. Write 50 requests by hand from 10 invented tools, to agree on what a good example looks like.
 4. Run the synthesizer bake-off on those 50.
