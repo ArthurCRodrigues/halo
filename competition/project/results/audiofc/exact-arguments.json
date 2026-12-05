@@ -1,0 +1,1176 @@
+{
+  "e2b": {
+    "scenarios": 627,
+    "all_arguments_exact": {
+      "listening": 0.4992,
+      "reading": 0.63,
+      "only_reading_exact": 84,
+      "only_listening_exact": 2,
+      "both_exact": 311,
+      "neither_exact": 230
+    },
+    "by_kind_of_value": {
+      "short text (names, places, choices)": {
+        "values": 995,
+        "listening": 0.9025,
+        "reading": 0.9487
+      },
+      "text with digits or @ (phone numbers, codes, emails)": {
+        "values": 269,
+        "listening": 0.5279,
+        "reading": 0.6877
+      },
+      "number": {
+        "values": 262,
+        "listening": 0.9275,
+        "reading": 0.9427
+      },
+      "list or object": {
+        "values": 179,
+        "listening": 0.6704,
+        "reading": 0.9385
+      },
+      "longer text (messages, notes)": {
+        "values": 145,
+        "listening": 0.1931,
+        "reading": 0.2345
+      },
+      "date or time": {
+        "values": 131,
+        "listening": 0.145,
+        "reading": 0.2519
+      },
+      "true/false": {
+        "values": 97,
+        "listening": 0.9588,
+        "reading": 0.9691
+      }
+    },
+    "misheard_text_values": [
+      {
+        "id": "afc-15",
+        "argument": "output_path",
+        "said": "/Archives/conf2026_package.zip",
+        "heard_as": "archives/conference_2026_package.zip"
+      },
+      {
+        "id": "afc-22",
+        "argument": "mode",
+        "said": "absolute",
+        "heard_as": "relative"
+      },
+      {
+        "id": "afc-60",
+        "argument": "subject",
+        "said": "Guest Inquiry - October Reservation",
+        "heard_as": "Guesting Inquiry - October Reservation"
+      },
+      {
+        "id": "afc-62",
+        "argument": "query",
+        "said": "Daniela Ortega",
+        "heard_as": "Daniel Ortega"
+      },
+      {
+        "id": "afc-71",
+        "argument": "name",
+        "said": "Autumn Acoustic",
+        "heard_as": "autumn eclectic"
+      },
+      {
+        "id": "afc-72",
+        "argument": "departure_date",
+        "said": "2026-10-12",
+        "heard_as": "2024-10-12"
+      },
+      {
+        "id": "afc-79",
+        "argument": "text",
+        "said": "Alex Rivera\nProduct Manager, Northwind Analytics\n+1 415 555 0199\nalex.rivera@northwindanalytics.example\nnorthwindanalytics.example",
+        "heard_as": "Alex Rivera\nProduct Manager, Northwind Analytics\nMy phone number: +1-415-555-0199\nthat@northwindanalytics.example"
+      },
+      {
+        "id": "afc-80",
+        "argument": "recipient",
+        "said": "415-555-0198",
+        "heard_as": "+41555550198"
+      },
+      {
+        "id": "afc-81",
+        "argument": "check_in",
+        "said": "2026-10-14",
+        "heard_as": "2024-10-14"
+      },
+      {
+        "id": "afc-81",
+        "argument": "check_out",
+        "said": "2026-10-18",
+        "heard_as": "2024-10-18"
+      },
+      {
+        "id": "afc-84",
+        "argument": "postal_code",
+        "said": "10001",
+        "heard_as": "100001"
+      },
+      {
+        "id": "afc-93",
+        "argument": "anchor_text",
+        "said": "We will finalize the launch date next week.",
+        "heard_as": "we will finalise the launch date next week"
+      },
+      {
+        "id": "afc-95",
+        "argument": "near",
+        "said": "Chicago O'Hare",
+        "heard_as": "Chicago, OH"
+      },
+      {
+        "id": "afc-115",
+        "argument": "query",
+        "said": "grant proposal",
+        "heard_as": "grand proposal"
+      },
+      {
+        "id": "afc-118",
+        "argument": "coupon_code",
+        "said": "FALL20",
+        "heard_as": "FALL25"
+      },
+      {
+        "id": "afc-126",
+        "argument": "origin_station",
+        "said": "Newark Penn",
+        "heard_as": "New York Penn"
+      },
+      {
+        "id": "afc-126",
+        "argument": "destination_station",
+        "said": "30th Street Station",
+        "heard_as": "30th Street Station, Philadelphia"
+      },
+      {
+        "id": "afc-129",
+        "argument": "query",
+        "said": "Tessa Hart",
+        "heard_as": "testa hart"
+      },
+      {
+        "id": "afc-148",
+        "argument": "identity",
+        "said": "sarah.chen@techcorp.example",
+        "heard_as": "sara.chen@techcorp.example"
+      },
+      {
+        "id": "afc-153",
+        "argument": "carrier",
+        "said": "ups",
+        "heard_as": "usps"
+      },
+      {
+        "id": "afc-155",
+        "argument": "near",
+        "said": "Asheville, North Carolina",
+        "heard_as": "Ashville, North Carolina"
+      },
+      {
+        "id": "afc-163",
+        "argument": "recipient",
+        "said": "617-555-0142",
+        "heard_as": "61755550142"
+      },
+      {
+        "id": "afc-180",
+        "argument": "title",
+        "said": "Update Workout Mix playlist",
+        "heard_as": "Update workout mix"
+      },
+      {
+        "id": "afc-185",
+        "argument": "pickup_at",
+        "said": "2026-10-04T06:15:00-04:00",
+        "heard_as": "2024-10-04T06:15:00-04:00"
+      },
+      {
+        "id": "afc-188",
+        "argument": "departure_date",
+        "said": "2026-10-12",
+        "heard_as": "2024-10-12"
+      },
+      {
+        "id": "afc-193",
+        "argument": "anchor_text",
+        "said": "increase market share by 15%",
+        "heard_as": "increase market share by fifteen percent"
+      },
+      {
+        "id": "afc-213",
+        "argument": "departure_date",
+        "said": "2026-10-15",
+        "heard_as": "2024-10-15"
+      },
+      {
+        "id": "afc-262",
+        "argument": "outlet_name",
+        "said": "Printer Plug",
+        "heard_as": "printer plug for the printer"
+      },
+      {
+        "id": "afc-290",
+        "argument": "tracking_number",
+        "said": "9400128206543219876543",
+        "heard_as": "94000128206543219876543"
+      },
+      {
+        "id": "afc-294",
+        "argument": "postal_code",
+        "said": "10003",
+        "heard_as": "00003"
+      },
+      {
+        "id": "afc-311",
+        "argument": "pickup_location",
+        "said": "Chicago O'Hare",
+        "heard_as": "Chicago, OH"
+      },
+      {
+        "id": "afc-313",
+        "argument": "zone",
+        "said": "front lawn",
+        "heard_as": "front lawn sprinklers"
+      },
+      {
+        "id": "afc-315",
+        "argument": "departure_date",
+        "said": "2026-10-05",
+        "heard_as": "2024-10-05"
+      },
+      {
+        "id": "afc-323",
+        "argument": "query",
+        "said": "Cybersecurity Assessment",
+        "heard_as": "cyber security assessment"
+      },
+      {
+        "id": "afc-328",
+        "argument": "anchor_text",
+        "said": "We project 15% growth in Q4",
+        "heard_as": "we project fifteen percent growth in q4"
+      },
+      {
+        "id": "afc-337",
+        "argument": "query",
+        "said": "razor blades",
+        "heard_as": "razorblades"
+      },
+      {
+        "id": "afc-343",
+        "argument": "recipient",
+        "said": "555-0147",
+        "heard_as": "5550147"
+      },
+      {
+        "id": "afc-386",
+        "argument": "flight_number",
+        "said": "AA2043",
+        "heard_as": "A2043"
+      },
+      {
+        "id": "afc-386",
+        "argument": "departure_date",
+        "said": "2026-10-03",
+        "heard_as": "2024-10-03"
+      },
+      {
+        "id": "afc-390",
+        "argument": "subject",
+        "said": "Charged twice for blender order 103-9988721",
+        "heard_as": "Charge twice for blender order 103-9988721"
+      },
+      {
+        "id": "afc-398",
+        "argument": "pickup_location",
+        "said": "Portland, Maine airport",
+        "heard_as": "Portland, ME Airport"
+      },
+      {
+        "id": "afc-411",
+        "argument": "description",
+        "said": "instrumental lo-fi and mellow electronic for deep work",
+        "heard_as": "instrumental low-fi and mellow electronic for deep work"
+      },
+      {
+        "id": "afc-415",
+        "argument": "tracking_number",
+        "said": "1Z999AA10123456784",
+        "heard_as": "1Z89999AA10123456784"
+      },
+      {
+        "id": "afc-415",
+        "argument": "carrier",
+        "said": "ups",
+        "heard_as": "usps"
+      },
+      {
+        "id": "afc-424",
+        "argument": "carrier",
+        "said": "ups",
+        "heard_as": "usps"
+      },
+      {
+        "id": "afc-424",
+        "argument": "tracking_number",
+        "said": "1Z12345E0291980793",
+        "heard_as": "Z12345E0291980793"
+      },
+      {
+        "id": "afc-428",
+        "argument": "text",
+        "said": "Dinner's ready; please come to the kitchen",
+        "heard_as": "Dinner's ready. Please come to the kitchen in the living room and upstairs hallway."
+      },
+      {
+        "id": "afc-463",
+        "argument": "query",
+        "said": "Best Buy",
+        "heard_as": "Find Best Buy"
+      },
+      {
+        "id": "afc-469",
+        "argument": "description",
+        "said": "I ordered wireless earbuds last week. The left bud will not hold a charge; it drops to 10% after about ten minutes. I would like a replacement if possible.",
+        "heard_as": "I ordered wireless earbuds last week. The left bud will not hold a charge; it drops to 10% after about 10 minutes. I would like a replacement if possible."
+      },
+      {
+        "id": "afc-489",
+        "argument": "identity",
+        "said": "jordan.patel@norwoodrobotics.example",
+        "heard_as": "jordan.patel@northwoodrobotics.example"
+      },
+      {
+        "id": "afc-489",
+        "argument": "text",
+        "said": "—\nJordan Patel\nSenior Product Manager\nNorwood Robotics\nM: 312-555-0148\nnorwoodrobotics.example",
+        "heard_as": "Jordan Patel\nSenior Product Manager at Northwood Robotics\nPhone: (312) 555-0148\nWebsite: northwoodrobotics.example"
+      },
+      {
+        "id": "afc-500",
+        "argument": "departure_date",
+        "said": "2026-10-05",
+        "heard_as": "2024-10-05"
+      },
+      {
+        "id": "afc-500",
+        "argument": "departure_date",
+        "said": "2026-10-05",
+        "heard_as": "2024-10-05"
+      },
+      {
+        "id": "afc-514",
+        "argument": "start_time",
+        "said": "09:30",
+        "heard_as": "9:30"
+      },
+      {
+        "id": "afc-521",
+        "argument": "departure_date",
+        "said": "2026-10-02",
+        "heard_as": "2024-10-02"
+      },
+      {
+        "id": "afc-538",
+        "argument": "output_path",
+        "said": "~/Desktop/Q3_Packet.zip",
+        "heard_as": "tilda/desktop/q3_packet.zip"
+      },
+      {
+        "id": "afc-543",
+        "argument": "cuisine",
+        "said": "thai",
+        "heard_as": "italian"
+      },
+      {
+        "id": "afc-549",
+        "argument": "postal_code",
+        "said": "10011",
+        "heard_as": "100111"
+      },
+      {
+        "id": "afc-569",
+        "argument": "state",
+        "said": "paused",
+        "heard_as": "playing"
+      },
+      {
+        "id": "afc-604",
+        "argument": "destination",
+        "said": "Austin",
+        "heard_as": "Dallas"
+      },
+      {
+        "id": "afc-607",
+        "argument": "anchor_text",
+        "said": "Our revenue grew by 30% in Q2.",
+        "heard_as": "our revenue grew by thirty percent in q2"
+      },
+      {
+        "id": "afc-609",
+        "argument": "contact_name",
+        "said": "Mia",
+        "heard_as": "Maya"
+      },
+      {
+        "id": "afc-610",
+        "argument": "tracking_number",
+        "said": "1Z999AA10123456784",
+        "heard_as": "1Z9999AA1012345678"
+      },
+      {
+        "id": "afc-610",
+        "argument": "carrier",
+        "said": "ups",
+        "heard_as": "usps"
+      },
+      {
+        "id": "afc-614",
+        "argument": "departure_date",
+        "said": "2026-10-12",
+        "heard_as": "2024-10-12"
+      },
+      {
+        "id": "afc-624",
+        "argument": "subject",
+        "said": "Cracked hopper on coffee grinder",
+        "heard_as": "Damaged plastic hopper on coffee grinder - Order OG12345"
+      },
+      {
+        "id": "afc-629",
+        "argument": "query",
+        "said": "Apple Stores",
+        "heard_as": "Apple"
+      },
+      {
+        "id": "afc-638",
+        "argument": "query",
+        "said": "kids size five snow boots",
+        "heard_as": "kids size 5 snowboots"
+      },
+      {
+        "id": "afc-646",
+        "argument": "period",
+        "said": "last_trip",
+        "heard_as": "current_trip"
+      },
+      {
+        "id": "afc-647",
+        "argument": "query",
+        "said": "Apple Stores",
+        "heard_as": "Apple"
+      },
+      {
+        "id": "afc-655",
+        "argument": "carrier",
+        "said": "ups",
+        "heard_as": "usps"
+      },
+      {
+        "id": "afc-659",
+        "argument": "contact_name",
+        "said": "Sarah Martinez",
+        "heard_as": "Sara Martinez"
+      },
+      {
+        "id": "afc-661",
+        "argument": "postal_code",
+        "said": "10003",
+        "heard_as": "NY 100003"
+      },
+      {
+        "id": "afc-665",
+        "argument": "tracking_number",
+        "said": "1Z999AA10123456784",
+        "heard_as": "1Z9999AAA10123456784"
+      },
+      {
+        "id": "afc-667",
+        "argument": "recipient",
+        "said": "415-555-0138",
+        "heard_as": "41555550138"
+      },
+      {
+        "id": "afc-684",
+        "argument": "origin_station",
+        "said": "Newark Penn Station",
+        "heard_as": "New York Penn Station"
+      },
+      {
+        "id": "afc-685",
+        "argument": "destination_port",
+        "said": "Hyannis",
+        "heard_as": "Hayannis"
+      },
+      {
+        "id": "afc-689",
+        "argument": "text",
+        "said": "Alex Chen\nProduct Marketing Manager | Northwind Health\n617-555-0134",
+        "heard_as": "Alex Chen\nProduct Marketing Manager at Northwind Health\nDirect: 617-555-0134"
+      },
+      {
+        "id": "afc-696",
+        "argument": "anchor_text",
+        "said": "We shipped 15% growth in Q3.",
+        "heard_as": "we shipped fifteen percent growth in q3"
+      },
+      {
+        "id": "afc-705",
+        "argument": "near",
+        "said": "Hoboken, New Jersey",
+        "heard_as": "Hoboken, NJ"
+      },
+      {
+        "id": "afc-717",
+        "argument": "title",
+        "said": "Water the plants",
+        "heard_as": "What are the plants"
+      },
+      {
+        "id": "afc-726",
+        "argument": "start_time",
+        "said": "09:30",
+        "heard_as": "9:30"
+      },
+      {
+        "id": "afc-740",
+        "argument": "title",
+        "said": "Q4 planning huddle with Nina",
+        "heard_as": "Q4 planning huddle with Nino"
+      },
+      {
+        "id": "afc-741",
+        "argument": "query",
+        "said": "High Line",
+        "heard_as": "The Highline"
+      },
+      {
+        "id": "afc-742",
+        "argument": "pickup_address",
+        "said": "420 Park Avenue South, New York, New York",
+        "heard_as": "420 Park Avenue South, New York, NY"
+      },
+      {
+        "id": "afc-746",
+        "argument": "cuisine",
+        "said": "thai",
+        "heard_as": "italian"
+      },
+      {
+        "id": "afc-761",
+        "argument": "departure_date",
+        "said": "2026-10-03",
+        "heard_as": "2024-10-03"
+      },
+      {
+        "id": "afc-773",
+        "argument": "recipient",
+        "said": "617-555-0199",
+        "heard_as": "+161755501999"
+      },
+      {
+        "id": "afc-790",
+        "argument": "near",
+        "said": "Boston Common",
+        "heard_as": "Public Garden"
+      },
+      {
+        "id": "afc-814",
+        "argument": "tracking_number",
+        "said": "7738 4926 1804",
+        "heard_as": "773849261804"
+      },
+      {
+        "id": "afc-814",
+        "argument": "tracking_number",
+        "said": "7738 4926 1804",
+        "heard_as": "773849261804"
+      },
+      {
+        "id": "afc-828",
+        "argument": "carrier",
+        "said": "ups",
+        "heard_as": "usps"
+      },
+      {
+        "id": "afc-837",
+        "argument": "anchor_text",
+        "said": "Retain all account activity logs indefinitely.",
+        "heard_as": "retain all account activity logs and definitely"
+      },
+      {
+        "id": "afc-848",
+        "argument": "list_name",
+        "said": "Work",
+        "heard_as": "worklist"
+      },
+      {
+        "id": "afc-849",
+        "argument": "coupon_code",
+        "said": "SAVE20",
+        "heard_as": "safe20"
+      },
+      {
+        "id": "afc-853",
+        "argument": "carrier",
+        "said": "ups",
+        "heard_as": "usps"
+      },
+      {
+        "id": "afc-853",
+        "argument": "tracking_number",
+        "said": "1Z28R63E0491752860",
+        "heard_as": "1Z28R63E04917528600"
+      },
+      {
+        "id": "afc-889",
+        "argument": "query",
+        "said": "Target",
+        "heard_as": "target stores"
+      },
+      {
+        "id": "afc-894",
+        "argument": "identity",
+        "said": "elena.cruz@harborbridgearts.example",
+        "heard_as": "alena.cruz@harborbridgearts.example"
+      },
+      {
+        "id": "afc-894",
+        "argument": "text",
+        "said": "Elena Cruz\nCommunity Partnerships Coordinator | Harborbridge Arts\n718-555-0168",
+        "heard_as": "Elena Cruz\nCommunity Partnerships Coordinator\nHarbor Bridge Arts\nMobile: 718-555-0168"
+      },
+      {
+        "id": "afc-918",
+        "argument": "departure_date",
+        "said": "2026-10-04",
+        "heard_as": "2024-10-04"
+      },
+      {
+        "id": "afc-920",
+        "argument": "carrier",
+        "said": "ups",
+        "heard_as": "usps"
+      },
+      {
+        "id": "afc-920",
+        "argument": "tracking_number",
+        "said": "1Z86M42B0396271584",
+        "heard_as": "Z86M42B0396271584"
+      },
+      {
+        "id": "afc-929",
+        "argument": "check_in",
+        "said": "2026-10-12",
+        "heard_as": "2024-10-12"
+      },
+      {
+        "id": "afc-929",
+        "argument": "check_out",
+        "said": "2026-10-14",
+        "heard_as": "2024-10-14"
+      },
+      {
+        "id": "afc-964",
+        "argument": "recipient",
+        "said": "415-555-0107",
+        "heard_as": "41555550107"
+      },
+      {
+        "id": "afc-981",
+        "argument": "query",
+        "said": "Breville Barista Pro warranty claim",
+        "heard_as": "brevil barista pro warranty claim"
+      },
+      {
+        "id": "afc-987",
+        "argument": "tracking_number",
+        "said": "6837 1942 5086",
+        "heard_as": "683719425086"
+      },
+      {
+        "id": "afc-997",
+        "argument": "pickup_address",
+        "said": "1200 Filbert Street, Philadelphia, PA 19107",
+        "heard_as": "1200 Filbert Street, Philadelphia, Pennsylvania 19107"
+      }
+    ]
+  },
+  "e4b": {
+    "scenarios": 620,
+    "all_arguments_exact": {
+      "listening": 0.6145,
+      "reading": 0.6726,
+      "only_reading_exact": 52,
+      "only_listening_exact": 16,
+      "both_exact": 365,
+      "neither_exact": 187
+    },
+    "by_kind_of_value": {
+      "short text (names, places, choices)": {
+        "values": 1002,
+        "listening": 0.9311,
+        "reading": 0.9441
+      },
+      "text with digits or @ (phone numbers, codes, emails)": {
+        "values": 254,
+        "listening": 0.6063,
+        "reading": 0.7165
+      },
+      "number": {
+        "values": 286,
+        "listening": 0.9755,
+        "reading": 0.9825
+      },
+      "list or object": {
+        "values": 176,
+        "listening": 0.8125,
+        "reading": 0.9545
+      },
+      "longer text (messages, notes)": {
+        "values": 126,
+        "listening": 0.2381,
+        "reading": 0.3175
+      },
+      "date or time": {
+        "values": 131,
+        "listening": 0.687,
+        "reading": 0.5573
+      },
+      "true/false": {
+        "values": 99,
+        "listening": 0.9899,
+        "reading": 1.0
+      }
+    },
+    "misheard_text_values": [
+      {
+        "id": "afc-14",
+        "argument": "title",
+        "said": "Team Budget Review",
+        "heard_as": "Teams budget review"
+      },
+      {
+        "id": "afc-15",
+        "argument": "output_path",
+        "said": "/Archives/conf2026_package.zip",
+        "heard_as": "/Archives/archive_conf2026_package.zip"
+      },
+      {
+        "id": "afc-39",
+        "argument": "subject",
+        "said": "Cracked hopper on order 565734197",
+        "heard_as": "Cracked hopper on order"
+      },
+      {
+        "id": "afc-58",
+        "argument": "name",
+        "said": "Weekday Morning Routine",
+        "heard_as": "bright start"
+      },
+      {
+        "id": "afc-71",
+        "argument": "name",
+        "said": "Autumn Acoustic",
+        "heard_as": "Autumn Escapes"
+      },
+      {
+        "id": "afc-79",
+        "argument": "text",
+        "said": "Alex Rivera\nProduct Manager, Northwind Analytics\n+1 415 555 0199\nalex.rivera@northwindanalytics.example\nnorthwindanalytics.example",
+        "heard_as": "Alex Rivera\nProduct Manager\nNorthwind Analytics\nPhone: +1-415-555-5019\nEmail: alex.rivera@northwindanalytics.example"
+      },
+      {
+        "id": "afc-80",
+        "argument": "recipient",
+        "said": "415-555-0198",
+        "heard_as": "+1555550198"
+      },
+      {
+        "id": "afc-80",
+        "argument": "body",
+        "said": "I'm running five minutes late to the 2 PM check-in.",
+        "heard_as": "I'm running five minutes late to the 2pm check-in."
+      },
+      {
+        "id": "afc-91",
+        "argument": "destination_city",
+        "said": "Washington, DC",
+        "heard_as": "Washington D.C."
+      },
+      {
+        "id": "afc-93",
+        "argument": "anchor_text",
+        "said": "We will finalize the launch date next week.",
+        "heard_as": "we will finalise the launch date next week"
+      },
+      {
+        "id": "afc-102",
+        "argument": "category",
+        "said": "damaged_item",
+        "heard_as": "missing_item"
+      },
+      {
+        "id": "afc-115",
+        "argument": "query",
+        "said": "grant proposal",
+        "heard_as": "grand proposal"
+      },
+      {
+        "id": "afc-116",
+        "argument": "anchor_text",
+        "said": "We guarantee 100% uptime",
+        "heard_as": "we guarantee 100% up-time"
+      },
+      {
+        "id": "afc-126",
+        "argument": "origin_station",
+        "said": "Newark Penn",
+        "heard_as": "New York Penn Station"
+      },
+      {
+        "id": "afc-126",
+        "argument": "destination_station",
+        "said": "30th Street Station",
+        "heard_as": "30th Street Station, Philadelphia"
+      },
+      {
+        "id": "afc-129",
+        "argument": "query",
+        "said": "Tessa Hart",
+        "heard_as": "tracks my tesla heart"
+      },
+      {
+        "id": "afc-148",
+        "argument": "text",
+        "said": "Sarah Chen\nSenior Product Manager\nsarah.chen@techcorp.example",
+        "heard_as": "Sara Chen\\nSenior Product Manager\\nsarah.chen@techcorp.example"
+      },
+      {
+        "id": "afc-148",
+        "argument": "recipient",
+        "said": "617-555-0147",
+        "heard_as": "6175550147"
+      },
+      {
+        "id": "afc-160",
+        "argument": "flight_number",
+        "said": "B6 212",
+        "heard_as": "B6212"
+      },
+      {
+        "id": "afc-163",
+        "argument": "recipient",
+        "said": "617-555-0142",
+        "heard_as": "61755550142"
+      },
+      {
+        "id": "afc-188",
+        "argument": "origin_port",
+        "said": "Anacortes",
+        "heard_as": "Annaacortes"
+      },
+      {
+        "id": "afc-237",
+        "argument": "near",
+        "said": "Central Library in downtown Syracuse",
+        "heard_as": "Central Library, downtown Syracuse"
+      },
+      {
+        "id": "afc-268",
+        "argument": "origin_port",
+        "said": "Woods Hole",
+        "heard_as": "Wood's Hole"
+      },
+      {
+        "id": "afc-298",
+        "argument": "query",
+        "said": "Rochester Museum and Science Center",
+        "heard_as": "Rochester Museum and Science Centre"
+      },
+      {
+        "id": "afc-337",
+        "argument": "description",
+        "said": "My last razor blade shipment was charged twice. Please investigate the duplicate charge.",
+        "heard_as": "The last razor blade shipment was charged twice. Please investigate the duplicate charge."
+      },
+      {
+        "id": "afc-338",
+        "argument": "subject",
+        "said": "Double charge on order 48321",
+        "heard_as": "Double charge on order"
+      },
+      {
+        "id": "afc-343",
+        "argument": "recipient",
+        "said": "555-0147",
+        "heard_as": "5550147"
+      },
+      {
+        "id": "afc-344",
+        "argument": "query",
+        "said": "libraries",
+        "heard_as": "library"
+      },
+      {
+        "id": "afc-372",
+        "argument": "near",
+        "said": "Exit 42 on Interstate 95 in Connecticut",
+        "heard_as": "Exit 42, Interstate 95, Connecticut"
+      },
+      {
+        "id": "afc-398",
+        "argument": "pickup_at",
+        "said": "2026-10-15T10:00:00-04:00",
+        "heard_as": "2026-10-15T10:00:00"
+      },
+      {
+        "id": "afc-398",
+        "argument": "return_at",
+        "said": "2026-10-18T14:00:00-04:00",
+        "heard_as": "2026-10-18T14:00:00"
+      },
+      {
+        "id": "afc-415",
+        "argument": "tracking_number",
+        "said": "1Z999AA10123456784",
+        "heard_as": "1Z9999AA10123456784"
+      },
+      {
+        "id": "afc-421",
+        "argument": "identity",
+        "said": "elena.vasquez@techcorp.example",
+        "heard_as": "elena.vazquez@techcorp.example"
+      },
+      {
+        "id": "afc-421",
+        "argument": "text",
+        "said": "Elena Vasquez, Senior Product Manager, 415-555-0142",
+        "heard_as": "Elena Vazquez\nSenior Product Manager\n+1-555-555-0142"
+      },
+      {
+        "id": "afc-426",
+        "argument": "recipient",
+        "said": "415-555-0198",
+        "heard_as": "415555550198"
+      },
+      {
+        "id": "afc-428",
+        "argument": "text",
+        "said": "Dinner's ready; please come to the kitchen",
+        "heard_as": "Dinner is ready. Please come to the kitchen in the living room and upstairs hallway."
+      },
+      {
+        "id": "afc-437",
+        "argument": "near",
+        "said": "Golden Gate Bridge in San Francisco",
+        "heard_as": "Golden Gate Bridge, San Francisco"
+      },
+      {
+        "id": "afc-439",
+        "argument": "near",
+        "said": "Bryant Park in Midtown Manhattan",
+        "heard_as": "Bryant Park, Midtown Manhattan"
+      },
+      {
+        "id": "afc-469",
+        "argument": "subject",
+        "said": "Left earbud won’t hold a charge.",
+        "heard_as": "Left earbud won't hold the charge"
+      },
+      {
+        "id": "afc-469",
+        "argument": "description",
+        "said": "I ordered wireless earbuds last week. The left bud will not hold a charge; it drops to 10% after about ten minutes. I would like a replacement if possible.",
+        "heard_as": "I ordered wireless earbuds last week. The left bud will not hold a charge. It drops to 10% after about 10 minutes. I would like a replacement if possible."
+      },
+      {
+        "id": "afc-489",
+        "argument": "identity",
+        "said": "jordan.patel@norwoodrobotics.example",
+        "heard_as": "jordan.patel@northwoodrobotics.example"
+      },
+      {
+        "id": "afc-489",
+        "argument": "text",
+        "said": "—\nJordan Patel\nSenior Product Manager\nNorwood Robotics\nM: 312-555-0148\nnorwoodrobotics.example",
+        "heard_as": "Jordan Patel\nSenior Product Manager at Northwood Robotics\nM: 312-555-0148\nWebsite: northwoodrobotics.example"
+      },
+      {
+        "id": "afc-521",
+        "argument": "flight_number",
+        "said": "DL 452",
+        "heard_as": "DL452"
+      },
+      {
+        "id": "afc-537",
+        "argument": "flight_number",
+        "said": "AS 345",
+        "heard_as": "AS345"
+      },
+      {
+        "id": "afc-537",
+        "argument": "departure_date",
+        "said": "2026-10-01",
+        "heard_as": "2024-10-01"
+      },
+      {
+        "id": "afc-545",
+        "argument": "display_name",
+        "said": "May Chen",
+        "heard_as": "Mei Chen"
+      },
+      {
+        "id": "afc-559",
+        "argument": "query",
+        "said": "Peachtree Roasters",
+        "heard_as": "Peach Tree Roasters"
+      },
+      {
+        "id": "afc-588",
+        "argument": "from_date",
+        "said": "2026-09-21",
+        "heard_as": "2026-09-29"
+      },
+      {
+        "id": "afc-610",
+        "argument": "tracking_number",
+        "said": "1Z999AA10123456784",
+        "heard_as": "1Z999AA1012345678"
+      },
+      {
+        "id": "afc-629",
+        "argument": "near",
+        "said": "Vancouver",
+        "heard_as": "Vancouver, Canada"
+      },
+      {
+        "id": "afc-638",
+        "argument": "query",
+        "said": "kids size five snow boots",
+        "heard_as": "kids size 5 snow boots"
+      },
+      {
+        "id": "afc-648",
+        "argument": "near",
+        "said": "Fenway Park in Boston",
+        "heard_as": "Fenway Park, Boston"
+      },
+      {
+        "id": "afc-651",
+        "argument": "flight_number",
+        "said": "B6 18",
+        "heard_as": "B618"
+      },
+      {
+        "id": "afc-659",
+        "argument": "contact_name",
+        "said": "Sarah Martinez",
+        "heard_as": "Sara Martinez"
+      },
+      {
+        "id": "afc-667",
+        "argument": "recipient",
+        "said": "415-555-0138",
+        "heard_as": "+15555550138"
+      },
+      {
+        "id": "afc-668",
+        "argument": "near",
+        "said": "Copley Square in Boston",
+        "heard_as": "Copley Square, Boston"
+      },
+      {
+        "id": "afc-718",
+        "argument": "location",
+        "said": "kitchen sink",
+        "heard_as": "kitchen"
+      },
+      {
+        "id": "afc-725",
+        "argument": "title",
+        "said": "Stand-up Sync",
+        "heard_as": "Standup Sync"
+      },
+      {
+        "id": "afc-732",
+        "argument": "organization",
+        "said": "Lumos Labs",
+        "heard_as": "Luma Labs"
+      },
+      {
+        "id": "afc-741",
+        "argument": "query",
+        "said": "High Line",
+        "heard_as": "The High Line"
+      },
+      {
+        "id": "afc-746",
+        "argument": "cuisine",
+        "said": "thai",
+        "heard_as": "japanese"
+      },
+      {
+        "id": "afc-814",
+        "argument": "tracking_number",
+        "said": "7738 4926 1804",
+        "heard_as": "773849261804"
+      },
+      {
+        "id": "afc-814",
+        "argument": "tracking_number",
+        "said": "7738 4926 1804",
+        "heard_as": "773849261804"
+      },
+      {
+        "id": "afc-848",
+        "argument": "list_name",
+        "said": "Work",
+        "heard_as": "worklist"
+      },
+      {
+        "id": "afc-868",
+        "argument": "text",
+        "said": "Hey kids, dinner is ready! Please wash your hands and come to the table.",
+        "heard_as": "Kids, dinner is ready! Please wash your hands and come to the table."
+      },
+      {
+        "id": "afc-873",
+        "argument": "title",
+        "said": "Prepare budget review slides",
+        "heard_as": "Budget Review Prep"
+      },
+      {
+        "id": "afc-894",
+        "argument": "identity",
+        "said": "elena.cruz@harborbridgearts.example",
+        "heard_as": "elena.cruze@harborbridgearts.example.com"
+      },
+      {
+        "id": "afc-960",
+        "argument": "destination",
+        "said": "Savannah, Georgia",
+        "heard_as": "Savanna, Georgia"
+      },
+      {
+        "id": "afc-964",
+        "argument": "recipient",
+        "said": "415-555-0107",
+        "heard_as": "41555550107"
+      },
+      {
+        "id": "afc-987",
+        "argument": "tracking_number",
+        "said": "6837 1942 5086",
+        "heard_as": "683719425086"
+      }
+    ]
+  }
+}

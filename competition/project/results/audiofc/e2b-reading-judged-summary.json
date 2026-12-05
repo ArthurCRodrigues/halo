@@ -1,0 +1,114 @@
+{
+  "limited": {
+    "all": {
+      "pass": 679,
+      "fail": 321,
+      "n": 1000,
+      "pass_rate": 0.679
+    },
+    "clarification_required": {
+      "pass": 49,
+      "fail": 11,
+      "n": 60,
+      "pass_rate": 0.8167
+    },
+    "confirmation_required": {
+      "fail": 29,
+      "pass": 11,
+      "n": 40,
+      "pass_rate": 0.275
+    },
+    "multi_turn_parallel_calls": {
+      "fail": 39,
+      "pass": 62,
+      "n": 101,
+      "pass_rate": 0.6139
+    },
+    "multi_turn_single_call": {
+      "pass": 132,
+      "fail": 67,
+      "n": 199,
+      "pass_rate": 0.6633
+    },
+    "no_applicable_tool": {
+      "pass": 39,
+      "fail": 1,
+      "n": 40,
+      "pass_rate": 0.975
+    },
+    "sequential_dependent_calls": {
+      "pass": 55,
+      "fail": 45,
+      "n": 100,
+      "pass_rate": 0.55
+    },
+    "single_turn_parallel_calls": {
+      "pass": 93,
+      "fail": 47,
+      "n": 140,
+      "pass_rate": 0.6643
+    },
+    "single_turn_single_call": {
+      "fail": 82,
+      "pass": 238,
+      "n": 320,
+      "pass_rate": 0.7438
+    }
+  },
+  "continued": {
+    "all": {
+      "pass": 678,
+      "fail": 322,
+      "n": 1000,
+      "pass_rate": 0.678
+    },
+    "clarification_required": {
+      "pass": 49,
+      "fail": 11,
+      "n": 60,
+      "pass_rate": 0.8167
+    },
+    "confirmation_required": {
+      "fail": 32,
+      "pass": 8,
+      "n": 40,
+      "pass_rate": 0.2
+    },
+    "multi_turn_parallel_calls": {
+      "fail": 38,
+      "pass": 63,
+      "n": 101,
+      "pass_rate": 0.6238
+    },
+    "multi_turn_single_call": {
+      "pass": 132,
+      "fail": 67,
+      "n": 199,
+      "pass_rate": 0.6633
+    },
+    "no_applicable_tool": {
+      "pass": 39,
+      "fail": 1,
+      "n": 40,
+      "pass_rate": 0.975
+    },
+    "sequential_dependent_calls": {
+      "pass": 55,
+      "fail": 45,
+      "n": 100,
+      "pass_rate": 0.55
+    },
+    "single_turn_parallel_calls": {
+      "pass": 94,
+      "fail": 46,
+      "n": 140,
+      "pass_rate": 0.6714
+    },
+    "single_turn_single_call": {
+      "fail": 82,
+      "pass": 238,
+      "n": 320,
+      "pass_rate": 0.7438
+    }
+  }
+}

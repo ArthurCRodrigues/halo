@@ -1,0 +1,366 @@
+{
+  "clips_checked": 45,
+  "whisper_heard_the_reference_value": 34,
+  "cases": [
+    {
+      "id": "afc-115",
+      "argument": "query",
+      "said": "grant proposal",
+      "heard_as": "grand proposal",
+      "whisper_transcript": "find files matching grant proposal five results please and create an empty review copies folder  inside slash documents don't move the files yet",
+      "whisper_heard_the_reference_value": true
+    },
+    {
+      "id": "afc-126",
+      "argument": "origin_station",
+      "said": "Newark Penn",
+      "heard_as": "New York Penn",
+      "whisper_transcript": "We're going to 30th Street Station in Philadelphia on October 12th.  My aunt uses a wheelchair and wants Italian for dinner.  I was considering a train from New York Penn. | Yes, two passengers, actually use Newark pen rather than Newark pen, show up to 10 restaurants near the station that meet my aunt's needs too.",
+      "whisper_heard_the_reference_value": false
+    },
+    {
+      "id": "afc-489",
+      "argument": "identity",
+      "said": "jordan.patel@norwoodrobotics.example",
+      "heard_as": "jordan.patel@northwoodrobotics.example",
+      "whisper_transcript": "For my work email signature here are my details. Jordan Patel Senior Product Manager at Norwood Robotics  Phone 3125550148 Website Norwood Robotics.example  I prefer a compact professional signature without quotes or pronouns. | Please set it for jordan.petel at norwoodrobotics.example and apply it to both new messages and replies. Include my name, title, company, phone and website on separate lines. Add a simple divider and make the phone label M.",
+      "whisper_heard_the_reference_value": false
+    },
+    {
+      "id": "afc-95",
+      "argument": "near",
+      "said": "Chicago O'Hare",
+      "heard_as": "Chicago, OH",
+      "whisper_transcript": "Find luggage storage near Chicago O'Hare for October 12th for two large bags for at most $30.",
+      "whisper_heard_the_reference_value": true
+    },
+    {
+      "id": "afc-148",
+      "argument": "identity",
+      "said": "sarah.chen@techcorp.example",
+      "heard_as": "sara.chen@techcorp.example",
+      "whisper_transcript": "I need a new work signature, and I'd like to text Jordan at 617-55-50147 about our planning meeting. | My email is sarah.chen at techcorp.example, and my new title is Senior Product Manager.  Apply it to both new messages and replies. | I'm Sarah Chen. Use my name, my new title, and that email in a clean three-line signature.  Tell Jordan the Q4 planning meeting is confirmed for Thursday at 2pm.",
+      "whisper_heard_the_reference_value": false
+    },
+    {
+      "id": "afc-290",
+      "argument": "tracking_number",
+      "said": "9400128206543219876543",
+      "heard_as": "94000128206543219876543",
+      "whisper_transcript": "Find wireless earbuds priced at most $250 and track my USPS package 9400128206543219876543",
+      "whisper_heard_the_reference_value": true
+    },
+    {
+      "id": "afc-311",
+      "argument": "pickup_location",
+      "said": "Chicago O'Hare",
+      "heard_as": "Chicago, OH",
+      "whisper_transcript": "I'm 29 and need an automatic SUV at Chicago O'Hare, pick it up October 15th at 10 AM and return it October 18th at 2 PM.",
+      "whisper_heard_the_reference_value": true
+    },
+    {
+      "id": "afc-853",
+      "argument": "carrier",
+      "said": "ups",
+      "heard_as": "usps",
+      "whisper_transcript": "I've got a UPS tracking number 1Z28R63E0491752860  My shipping address is in Boston, MA02118, USA | Check the status of that UPS package and estimate my cart total to that address with express shipping.",
+      "whisper_heard_the_reference_value": true
+    },
+    {
+      "id": "afc-386",
+      "argument": "flight_number",
+      "said": "AA2043",
+      "heard_as": "A2043",
+      "whisper_transcript": "I'm taking flight AA2043 on October 2nd. | Actually, the departure is October 3rd.  Check the status for that flight on the corrected date.",
+      "whisper_heard_the_reference_value": true
+    },
+    {
+      "id": "afc-849",
+      "argument": "coupon_code",
+      "said": "SAVE20",
+      "heard_as": "safe20",
+      "whisper_transcript": "Apply the coupon SAVE20 to my cart and find Apple retail stores near Union Square in San Francisco that support pickup.  Show me up to 10.",
+      "whisper_heard_the_reference_value": true
+    },
+    {
+      "id": "afc-463",
+      "argument": "query",
+      "said": "Best Buy",
+      "heard_as": "Find Best Buy",
+      "whisper_transcript": "I'm looking for stores that have pickup available. | Find Best Buy stores near Portland, Oregon, actually near downtown Seattle instead.",
+      "whisper_heard_the_reference_value": true
+    },
+    {
+      "id": "afc-313",
+      "argument": "zone",
+      "said": "front lawn",
+      "heard_as": "front lawn sprinklers",
+      "whisper_transcript": "Turn on the front lawn sprinklers for 15 minutes.",
+      "whisper_heard_the_reference_value": true
+    },
+    {
+      "id": "afc-424",
+      "argument": "carrier",
+      "said": "ups",
+      "heard_as": "usps",
+      "whisper_transcript": "Could you do two things for me?  First, find men's medium running gloves from Trailflex that are at most $30 and show me 15 options.  Second, check UPS tracking number 1 Z12345 E0291980793.",
+      "whisper_heard_the_reference_value": true
+    },
+    {
+      "id": "afc-790",
+      "argument": "near",
+      "said": "Boston Common",
+      "heard_as": "Public Garden",
+      "whisper_transcript": "I'm heading to Boston Common this afternoon.  Last time I just found a spot on the street near the public garden. | Actually, find covered parking in a garage there instead.",
+      "whisper_heard_the_reference_value": true
+    },
+    {
+      "id": "afc-665",
+      "argument": "tracking_number",
+      "said": "1Z999AA10123456784",
+      "heard_as": "1Z9999AAA10123456784",
+      "whisper_transcript": "I have a parcel with tracking number 1Z999AA10123456784.  I thought it was FedEx, but I'm not sure about the carrier. | It's UPS, not FedEx. Please track it now.",
+      "whisper_heard_the_reference_value": true
+    },
+    {
+      "id": "afc-667",
+      "argument": "recipient",
+      "said": "415-555-0138",
+      "heard_as": "41555550138",
+      "whisper_transcript": "Text 4155550138 and let them know I'm stuck in traffic on I-90 and should get there around  615. Keep it polite and concise.",
+      "whisper_heard_the_reference_value": true
+    },
+    {
+      "id": "afc-726",
+      "argument": "start_time",
+      "said": "09:30",
+      "heard_as": "9:30",
+      "whisper_transcript": "My workday is 9.30 a.m. to 5.30 p.m., Monday to Friday.  I'm also trying to keep calls, SMS, and chat quiet overnight from 9 p.m. until 7 a.m.,  but 617-555-0199 needs to get through. | Yes, every day. Turn those on and put the work hours I mentioned in my calendar too.",
+      "whisper_heard_the_reference_value": false
+    },
+    {
+      "id": "afc-659",
+      "argument": "contact_name",
+      "said": "Sarah Martinez",
+      "heard_as": "Sara Martinez",
+      "whisper_transcript": "My colleague Sarah Martinez, Sarah with an H, uses her mobile number. | Call her now and turn off the steering wheel heater.",
+      "whisper_heard_the_reference_value": true
+    },
+    {
+      "id": "afc-84",
+      "argument": "postal_code",
+      "said": "10001",
+      "heard_as": "100001",
+      "whisper_transcript": "Could you estimate the total cost for my shopping cart if I ship it to 10001 in the US?",
+      "whisper_heard_the_reference_value": true
+    },
+    {
+      "id": "afc-610",
+      "argument": "tracking_number",
+      "said": "1Z999AA10123456784",
+      "heard_as": "1Z9999AA1012345678",
+      "whisper_transcript": "hey could you track this ups package for me the tracking number is one z nine nine nine a a  one zero one two three four five six seven eight four",
+      "whisper_heard_the_reference_value": true
+    },
+    {
+      "id": "afc-415",
+      "argument": "tracking_number",
+      "said": "1Z999AA10123456784",
+      "heard_as": "1Z89999AA10123456784",
+      "whisper_transcript": "Hey could you track my UPS package 1Z999AA10123456784 and let me know the latest update.",
+      "whisper_heard_the_reference_value": true
+    },
+    {
+      "id": "afc-538",
+      "argument": "output_path",
+      "said": "~/Desktop/Q3_Packet.zip",
+      "heard_as": "tilda/desktop/q3_packet.zip",
+      "whisper_transcript": "Skip ahead 90 seconds relative to this podcast's current position, and at the same time, make a zip archive from tilde slash documents slash Q3, draft dot docx and tilde slash documents slash slides, saved as tilde slash desktop slash Q3 underscore packet dot zip, capitalize packet and use an underscore after Q3.",
+      "whisper_heard_the_reference_value": false
+    },
+    {
+      "id": "afc-337",
+      "argument": "query",
+      "said": "razor blades",
+      "heard_as": "razorblades",
+      "whisper_transcript": "My last razor blade shipment was charged twice.  Could you open a ticket asking them to investigate the duplicate charge and email me?  Also show me my active subscriptions for razor blades.",
+      "whisper_heard_the_reference_value": true
+    },
+    {
+      "id": "afc-118",
+      "argument": "coupon_code",
+      "said": "FALL20",
+      "heard_as": "FALL25",
+      "whisper_transcript": "Quick heads up, when I ask to see my orders, just cap it at 20.  I think my fall promo code is FALL25 and I may need help with a support ticket later. | Please apply FALL20 to my cart and show me my recent orders overall.",
+      "whisper_heard_the_reference_value": true
+    },
+    {
+      "id": "afc-629",
+      "argument": "query",
+      "said": "Apple Stores",
+      "heard_as": "Apple",
+      "whisper_transcript": "My cousin's graduation gift is going to Vancouver, Canada, postal code V6B1A1. | Please show me express shipping options for that address and also find Apple stores there with pickup available, limit results to 10.",
+      "whisper_heard_the_reference_value": true
+    },
+    {
+      "id": "afc-610",
+      "argument": "carrier",
+      "said": "ups",
+      "heard_as": "usps",
+      "whisper_transcript": "hey could you track this ups package for me the tracking number is one z nine nine nine a a  one zero one two three four five six seven eight four",
+      "whisper_heard_the_reference_value": true
+    },
+    {
+      "id": "afc-964",
+      "argument": "recipient",
+      "said": "415-555-0107",
+      "heard_as": "41555550107",
+      "whisper_transcript": "When I'm on the road, if I need to contact my carpool buddy, please text them at 4155550107 via SMS. | Okay, send them a short text letting them know traffic is heavy and I'll be about 10 minutes late.  And also, what's my trip summary for today in miles?",
+      "whisper_heard_the_reference_value": true
+    },
+    {
+      "id": "afc-894",
+      "argument": "identity",
+      "said": "elena.cruz@harborbridgearts.example",
+      "heard_as": "alena.cruz@harborbridgearts.example",
+      "whisper_transcript": "I'm Elena Cruz, Community Partnerships Coordinator at Harbourbridge Arts. My work account is elena.cruz at harborbridge.example and my mobile is 7185550168. Make a brief professional signature with those details for both new messages and replies.",
+      "whisper_heard_the_reference_value": false
+    },
+    {
+      "id": "afc-569",
+      "argument": "state",
+      "said": "paused",
+      "heard_as": "playing",
+      "whisper_transcript": "Pause the music and set the volume to 25% please.",
+      "whisper_heard_the_reference_value": false
+    },
+    {
+      "id": "afc-689",
+      "argument": "text",
+      "said": "Alex Chen\nProduct Marketing Manager | Northwind Health\n617-555-0134",
+      "heard_as": "Alex Chen\nProduct Marketing Manager at Northwind Health\nDirect: 617-555-0134",
+      "whisper_transcript": "Give my work email, alex.chen at northwindhealth.example, a simple professional signature for both new messages and replies.  I'm Alex Chen, Product Marketing Manager at Northwind Health, and my direct number is 6175-550134.  Also find a 30-minute opening tomorrow between 2 p.m. and 4 p.m. on my calendar and team calendar.  Show up to 10.",
+      "whisper_heard_the_reference_value": false
+    },
+    {
+      "id": "afc-549",
+      "argument": "postal_code",
+      "said": "10011",
+      "heard_as": "100111",
+      "whisper_transcript": "The retailer on my shopping list is Hardware Barn, and I'm staying near downtown Brooklyn today. | Estimate my cart total shipping to 1-0-0-1-1 in the U.S. with standard shipping and find  that retailers stores in my neighborhood with pickup available.",
+      "whisper_heard_the_reference_value": true
+    },
+    {
+      "id": "afc-604",
+      "argument": "destination",
+      "said": "Austin",
+      "heard_as": "Dallas",
+      "whisper_transcript": "I almost booked a flight to Dallas, but that was a mistake. Austin is actually where I need to fly. It'll be just me traveling. | Could you look up flights from JFK to there for October 14th?",
+      "whisper_heard_the_reference_value": true
+    },
+    {
+      "id": "afc-609",
+      "argument": "contact_name",
+      "said": "Mia",
+      "heard_as": "Maya",
+      "whisper_transcript": "When we're on the road, I usually call my sister Maya, and in my car I prefer the ambient lights blue in the rear. | Actually, please call my sister Mia now. I said Maya earlier by mistake and set the ambient lights like that at 30%.",
+      "whisper_heard_the_reference_value": true
+    },
+    {
+      "id": "afc-746",
+      "argument": "cuisine",
+      "said": "thai",
+      "heard_as": "italian",
+      "whisper_transcript": "We're celebrating near Quincy Market in Boston. Find seven upscale Thai restaurants with vegan options.",
+      "whisper_heard_the_reference_value": true
+    },
+    {
+      "id": "afc-163",
+      "argument": "recipient",
+      "said": "617-555-0142",
+      "heard_as": "61755550142",
+      "whisper_transcript": "Text Jennifer at 617-555-0142 to remind her about our costume fitting on October 7th at 2 p.m. in the theater's wardrobe room.",
+      "whisper_heard_the_reference_value": true
+    },
+    {
+      "id": "afc-607",
+      "argument": "anchor_text",
+      "said": "Our revenue grew by 30% in Q2.",
+      "heard_as": "our revenue grew by thirty percent in q2",
+      "whisper_transcript": "In drafts-slash-proposal.md, there's a sentence.  Our revenue grew by 30% in Q2.  That's wrong. It should say 13%.  Also, for music, I usually use shuffle on with repeat one. | Yes, add a correction comment on that sentence, explaining the right figure and suggesting the fix also apply my usual shuffle setting, but repeat the whole playlist.",
+      "whisper_heard_the_reference_value": true
+    },
+    {
+      "id": "afc-469",
+      "argument": "description",
+      "said": "I ordered wireless earbuds last week. The left bud will not hold a charge; it drops to 10% after about ten minutes. I would like a replacement if possible.",
+      "heard_as": "I ordered wireless earbuds last week. The left bud will not hold a charge; it drops to 10% after about 10 minutes. I would like a replacement if possible.",
+      "whisper_transcript": "Here is the exact message I want customer service to read.  I ordered wireless earbuds last week. The left bud will not hold a charge.  It drops to 10% after about 10 minutes. I would like a replacement if possible.  I prefer to be contacted by email. | Open a support ticket about those earbuds as a damaged item.  Using that exact message and my contact preference, make the subject  left earbud won't hold a charge.",
+      "whisper_heard_the_reference_value": false
+    },
+    {
+      "id": "afc-343",
+      "argument": "recipient",
+      "said": "555-0147",
+      "heard_as": "5550147",
+      "whisper_transcript": "Could you send an SMS to 5550147?  I need to let them know I'll be arriving at Boston Logan Airport on October 5th at 3.30pm and asking if they can pick me up.",
+      "whisper_heard_the_reference_value": true
+    },
+    {
+      "id": "afc-193",
+      "argument": "anchor_text",
+      "said": "increase market share by 15%",
+      "heard_as": "increase market share by fifteen percent",
+      "whisper_transcript": "In documents slash Q3 strategy draft dot doc X, the phrase increase market share by 15% sounds too definite for the data we have.  Add a suggestion that we use a 10 to 15% range unless we get stronger evidence.",
+      "whisper_heard_the_reference_value": true
+    },
+    {
+      "id": "afc-655",
+      "argument": "carrier",
+      "said": "ups",
+      "heard_as": "usps",
+      "whisper_transcript": "Apply coupon save 18 to my active cart and check my UPS shipment with tracking number 004581902736.",
+      "whisper_heard_the_reference_value": true
+    },
+    {
+      "id": "afc-773",
+      "argument": "recipient",
+      "said": "617-555-0199",
+      "heard_as": "+161755501999",
+      "whisper_transcript": "Hey, I'm stuck in traffic on I-95 and it looks like I'll be about 20 minutes late for my 3 p.m. appointment for the brake inspection.  Could you text the service advisor a quick heads up, keep it courteous but concise? | Yes, send an SMS now to 6175550199.",
+      "whisper_heard_the_reference_value": true
+    },
+    {
+      "id": "afc-15",
+      "argument": "output_path",
+      "said": "/Archives/conf2026_package.zip",
+      "heard_as": "archives/conference_2026_package.zip",
+      "whisper_transcript": "The conference assets and slides are in slash projects slash cont2026 slash assets and slash projects slash cont2026 slash decks.  Call the archive cont2026 underscore package, all lowercase, with an underscore before package. | Make a zip of those two folders in slash archives using that name with a .zip extension.  Also find up to 15 files matching speaker release form.",
+      "whisper_heard_the_reference_value": false
+    },
+    {
+      "id": "afc-415",
+      "argument": "carrier",
+      "said": "ups",
+      "heard_as": "usps",
+      "whisper_transcript": "Hey could you track my UPS package 1Z999AA10123456784 and let me know the latest update.",
+      "whisper_heard_the_reference_value": true
+    },
+    {
+      "id": "afc-814",
+      "argument": "tracking_number",
+      "said": "7738 4926 1804",
+      "heard_as": "773849261804",
+      "whisper_transcript": "I'm sending a package to my mom. The tracking number is 773849261804. | I'm not sure, please check FedEx and USPS.",
+      "whisper_heard_the_reference_value": true
+    },
+    {
+      "id": "afc-543",
+      "argument": "cuisine",
+      "said": "thai",
+      "heard_as": "italian",
+      "whisper_transcript": "I'll be in Soho in Manhattan later today.  Vegan-friendly food is a must for me, and I'm on a budget. | find tie places there that suit that, and show me 10 options.",
+      "whisper_heard_the_reference_value": false
+    }
+  ]
+}

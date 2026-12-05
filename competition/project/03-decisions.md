@@ -1,0 +1,58 @@
+# Decisions
+
+These are the choices made on 5 December 2026, each with its reason. The numbers behind them are on
+[How we got here](02-how-we-got-here.md). Change a decision by changing this page in the same commit as the work
+that depends on it.
+
+## What we are building
+
+| Decision | Reason |
+|---|---|
+| The task is calling tools from spoken requests, entered in the `ft-gemma` track. | A public benchmark scores it, and Gemma 4's audio was never evaluated on it by its authors. |
+| The model is Gemma 4 E2B at revision `3e22461f`, the one AudioFC pins. | It has the largest gap between reading and listening, the lowest start and a rival of its own size at 58.1%. The pinned revision keeps before and after comparable. |
+| The method is to train E2B listening on answers written by a model that reads. | Reading E2B passes 67.9% where listening E2B passes 54.2%, so the knowledge exists and only has to move. |
+| English only. A second language is added only if time remains. | AudioFC is English, and a second language would need its own test set. |
+
+## How the data is built
+
+| Decision | Reason |
+|---|---|
+| Every training example is built backwards from a tool call chosen first. | The correct answer is then known by construction, so every label can be checked by a program. |
+| A teacher reads each request and its answer is kept when it matches the known call. The unmatched answers are stored too. | The student still learns from a reader's answers, which is the claim, and the wrong third of them is filtered out. The stored remainder lets us train once without the filter and report what the filter was worth. |
+| The data shares nothing with AudioFC: our own tool names and schemas, names, values and voices, with a near-duplicate check against AudioFC's transcripts. | The judges check for overlap, and a result on data shaped like the exam would not mean much. |
+| The requests lean on what E2B loses by ear: digit strings, codes, emails, spelled names, lists, corrections and distractors. | Those are the values with the widest gap, 52.8% against 68.8% for phone numbers, codes and emails. |
+| Every scenario states the current date, and some requests give a date without its year. | Listening E2B wrote the wrong year for 49 of 131 date values. |
+| About 15% of examples have a text reply as the right answer: a missing detail, a needed confirmation, or no fitting tool. | AudioFC has 140 such scenarios. A model trained only on calls would learn to always call. |
+
+## How we train and compare
+
+| Decision | Reason |
+|---|---|
+| Three runs on identical recordings, in the order A, C, B. | A takes its answers from E2B reading, C from the known calls, B from a larger Gemma reading. A is the main claim, C bounds what the data can teach, B is the stretch and the first to drop. |
+| LoRA on the language model with the audio projector trainable comes first. Training the audio side alone is the follow-up. | The first is the route most likely to work. The second would show that only the hearing changed, and it has never run in Halo. |
+| Day-to-day work is scored on a development set we build, with the exact-argument check and AudioFC's automatic checks. | Both are free and give the same answer every time. The competition rules also disqualify an evaluation tuned on its own test items. |
+| AudioFC is run only at milestones, and the judge only on those runs. | Each full grading costs about $11, and every look at the exam weakens it as evidence. |
+| A small set of requests recorded by the team is part of the final evaluation. | Every other recording in the project is synthesized. |
+
+## How we work
+
+| Decision | Reason |
+|---|---|
+| All code, configs and these pages live in the private fork and are pushed often. | The competition's app records each pushed commit, and that record shows who had a method first. |
+| Datasets and checkpoints go to private Hugging Face repositories and become public at submission. | The fork has a 10 MB limit per file. |
+| The audio support from [whitecircle/halo#345](https://github.com/whitecircle/halo/pull/345) is credited in the manifest's `builds_on`. | The rules require naming reused work, and we get credit only for what we add. |
+| The judge budget is $54: one mid-project grading, two final ones and a reserve, after the two already spent. | A grading costs about $0.014 per distinct judge question. |
+| We describe the method as label-free, off-policy distillation. | The teacher answers a fixed set of requests in advance. It is neither on-policy training nor self-improvement in a loop. |
+
+## Open questions
+
+| Question | Who or what answers it | When |
+|---|---|---|
+| May the official evaluation use a paid judge, and is AudioFC acceptable as the headline metric? | The organizers, by Discord or email | 6 December |
+| Where is the line for tailoring to a benchmark? | The organizers, in the same message | 6 December |
+| Is a 12B or 31B Gemma, reading, clearly better than E2B reading? | One reading run per candidate on the development set, scored with the free checks | 6 December |
+| Does a larger teacher ask unneeded questions the way reading E2B does? | The same runs | 6 December |
+| Which speech synthesizer: open licence, many voices, digits read clearly? | A bake-off on 50 requests | 6 December |
+| Does training on synthesized speech carry over to AudioFC's voices? | The first run A | 7 December |
+| Can Halo train only the audio side of E2B? | A short test after run A | 7 or 8 December |
+| Who records the real-speech test set, and how many clips? | The team | 6 December |

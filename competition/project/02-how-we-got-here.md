@@ -1,0 +1,265 @@
+# How we got here
+
+We reached the project's direction by asking six questions in order and answering each with a test on Gemma 4.
+This page gives each question, the test, the numbers and what the test does not show. All runs are from
+5 December 2026.
+
+## The path in one picture
+
+```mermaid
+flowchart TD
+    Q1["1. Can Halo train Gemma 4 on audio?"]
+    Q2["2. Is small Gemma weak at spoken tool calling?"]
+    Q3["3. Does it read better than it listens?"]
+    Q4["4. Where exactly does listening lose?"]
+    Q5["5. Is the audio at fault?"]
+    Q6["6. Which model should lead?"]
+    D["Direction: train E2B listening<br/>on answers from a model that reads"]
+    Q1 -- "Yes, for 12B, E4B and E2B" --> Q2
+    Q2 -- "E2B passes 54.2%, E4B 72.4%" --> Q3
+    Q3 -- "Judge: 54.2% listening, 67.9% reading" --> Q4
+    Q4 -- "On exact values: digits, codes, emails, lists" --> Q5
+    Q5 -- "No: the clips are clear" --> Q6
+    Q6 -- "E2B: larger gap, lower start" --> D
+```
+
+## Can Halo train Gemma 4 on audio
+
+Yes. All three Gemma 4 models that take audio lowered their loss on held-out real speech.
+
+Halo 1.3.0 refused audio in training data when the competition started. Two changes made it possible. Another
+participant's pull request, [whitecircle/halo#345](https://github.com/whitecircle/halo/pull/345), adds audio rows
+for Gemma 4 12B, and we merged it into this branch and credit it in the manifest. Halo's maintainers fixed the
+loading of E2B and E4B on the `competition` branch on 5 December.
+
+The test used 393 English clips of the FLEURS validation set. Each clip is paired with its transcript wrapped in
+a fixed JSON shape, so the model has to learn a new output format from speech. The 149 distinct sentences were
+split so that no sentence in the 54 held-out clips is heard in the 339 training clips. Each model ran 80 LoRA
+steps on the attention projections, batch size 4, learning rate 1e-4, on one H100.
+
+![Held-out loss of the three training tests](figures/training-tests.svg)
+
+| Model | Trainable weights | Held-out loss at step 20 | At step 80 | Training time |
+|---|---|---|---|---|
+| Gemma 4 12B | 21.3M of 12.0B | 0.236 | 0.198 | 55 s |
+| Gemma 4 E4B | 9.1M of 8.0B | 0.337 | 0.252 | 61 s |
+| Gemma 4 E2B | 5.4M of 5.1B | 0.531 | 0.278 | 51 s |
+
+E4B and E2B trained with no code change beyond the merge. The pull request was written and tested for the 12B
+only.
+
+This test shows that the pipeline works from a recording to a weight update. It does not show an improvement on
+any task we care about, because the output format is easy and each model ran once. The loss tables are in
+`competition/project/results/training-tests/`, and the launcher is `competition/tools/modal_audio_smoke.py`.
+
+## Is small Gemma weak at spoken tool calling
+
+E2B is. It passes 54.2% of AudioFC, and the larger E4B is published at 72.4%.
+
+[AudioFC v1.0](https://huggingface.co/datasets/LiquidAI/audio-fc) is Liquid AI's benchmark for calling tools from
+speech, released on 2 December 2026. It has 1,000 English scenarios over eight task types, with 181 functions
+and synthesized speech. A scenario passes only if every expected call and reply is correct. Code checks the tool
+names, schemas, identifiers and numbers, and a GPT-5.4 judge decides the rest.
+
+We ran the benchmark's own code without changing its prompts, sampling settings or scorer.
+
+| Setting | Value |
+|---|---|
+| Benchmark code | `Liquid4All/audio-fc` at commit `14871d4`, dataset revision `960a918` |
+| Models | `google/gemma-4-E2B-it` at `3e22461f`, `google/gemma-4-E4B-it` at `ee0ef602`, the revisions the benchmark pins |
+| Serving | vLLM 0.27.1 with transformers 5.14.1 on one L40S, one request at a time |
+| Sampling | Temperature 1.0, top-p 0.95, top-k 64, thinking off, as the benchmark sets them |
+| Tools on offer | 20 per scenario |
+| Judge | GPT-5.4 through OpenRouter, scorer version `semantic_v32` |
+
+Our E2B result matches the published one in every task type, which tells us the setup is sound.
+
+| Task type | Scenarios | E2B, our run | E2B, [Liquid's table](https://www.liquid.ai/blog/audio-fc-v1.0) | E4B, Liquid's table |
+|---|---|---|---|---|
+| All | 1,000 | 54.2% | 55.2% | 72.4% |
+| One call, single turn | 320 | 64.4% | 65.0% | 77.8% |
+| One call, with history | 199 | 58.3% | 57.8% | 78.9% |
+| Several calls, single turn | 140 | 51.4% | 55.7% | 68.6% |
+| Several calls, with history | 101 | 44.5% | 44.5% | 71.3% |
+| Calls that depend on earlier results | 100 | 43.0% | 46.0% | 56.0% |
+| Should ask for missing information | 60 | 30.0% | 28.3% | 65.0% |
+| Should ask for confirmation first | 40 | 20.0% | 22.5% | 45.0% |
+| Should say no tool applies | 40 | 85.0% | 85.0% | 92.5% |
+
+Liquid's post gives the scores per task type. The totals of 55.2% and 72.4% are those scores weighted by the
+number of scenarios, and they equal the totals posted on the two Hugging Face model pages. One run of 1,000
+scenarios moves by about 1.6 points from sampling alone.
+
+## Does it read better than it listens
+
+Yes, by 13.7 points for E2B, and in every task type.
+
+AudioFC ships a written transcript for every recording. We ran each model a second time with one change: every
+spoken turn was replaced by its transcript. The prompts, tools, sampling and scoring stayed the same. We call the
+two runs **listening** and **reading**.
+
+![Share of scenarios passed when listening and when reading, by task type](figures/listening-vs-reading-by-task.svg)
+
+| Task type | Scenarios | Listening | Reading | Gap |
+|---|---|---|---|---|
+| All | 1,000 | 54.2% | 67.9% | +13.7 |
+| One call, single turn | 320 | 64.4% | 74.4% | +10.0 |
+| One call, with history | 199 | 58.3% | 66.3% | +8.0 |
+| Several calls, single turn | 140 | 51.4% | 66.4% | +15.0 |
+| Several calls, with history | 101 | 44.5% | 61.4% | +16.8 |
+| Calls that depend on earlier results | 100 | 43.0% | 55.0% | +12.0 |
+| Should ask for missing information | 60 | 30.0% | 81.7% | +51.7 |
+| Should ask for confirmation first | 40 | 20.0% | 27.5% | +7.5 |
+| Should say no tool applies | 40 | 85.0% | 97.5% | +12.5 |
+
+Scenario by scenario, 480 pass in both modes, 199 pass only when reading, 62 pass only when listening and 259
+fail in both. A split of 199 to 62 is far outside what sampling produces.
+
+The table uses the benchmark's "limited" scoring, which grades the first response. Its "continued" scoring grades
+the whole interaction and gives 53.8% listening and 67.8% reading.
+
+Only the two E2B runs were sent to the judge. Each full grading costs about $11, and E4B's published score
+already serves as the reference.
+
+## Where exactly listening loses
+
+On exact values. The model picks the right tools by ear and then writes the details wrong.
+
+The answer took two attempts, and the first one pointed the wrong way.
+
+### First attempt, the benchmark's automatic checks
+
+AudioFC's scorer rejects some answers by code before it asks the judge, for example a call to a tool that was not
+expected. Counting only those rejections costs nothing and gives an upper bound on the score.
+
+| Passes the automatic checks | E2B listening | E2B reading | E4B listening | E4B reading |
+|---|---|---|---|---|
+| All 1,000 scenarios | 79.6% | 78.5% | 86.4% | 78.3% |
+| One call, single turn | 92.2% | 83.4% | 91.9% | 80.6% |
+| Should ask for missing information | 40.0% | 96.7% | 73.3% | 100.0% |
+
+By this measure listening and reading look equal, and listening even leads on ordinary calls. The reason is a
+second difference between the modes: both models act more when they listen and ask more when they read.
+
+| Replies with text and no tool call | Listening | Reading |
+|---|---|---|
+| E2B | 10.9% of scenarios | 26.0% |
+| E4B | 15.2% | 28.3% |
+
+E2B called a tool when listening and asked or declined when reading in 156 scenarios, against 5 the other way.
+Reading E2B asks questions it did not need to ask, which the automatic checks count as failures on ordinary
+requests. That hid the listening model's real weakness until the arguments were compared.
+
+### Second attempt, the arguments against the reference
+
+The benchmark stores the correct call for each scenario. Our **exact-argument check** compares a predicted call
+with it value by value and ignores only capitalization and punctuation. It is stricter than the judge, which
+accepts "Hoboken, NJ" for "Hoboken, New Jersey". To keep the act-or-ask difference out, we counted only the
+scenarios where the model called every expected tool in both modes.
+
+![Share of reference values reproduced exactly, by kind of value](figures/details-by-kind-of-value.svg)
+
+| Every argument exact | Scenarios | Listening | Reading | Only reading right | Only listening right |
+|---|---|---|---|---|---|
+| E2B | 627 | 49.9% | 63.0% | 84 | 2 |
+| E4B | 620 | 61.5% | 67.3% | 52 | 16 |
+
+For E2B the loss is concentrated in three kinds of value: phone numbers, codes and emails (52.8% against 68.8%),
+lists (67.0% against 93.8%) and dates (14.5% against 25.2%). Plain numbers and short names are nearly level.
+
+These are values that reading E2B wrote correctly and listening E2B did not:
+
+| Scenario | Argument | Said | E2B wrote after listening |
+|---|---|---|---|
+| `afc-549` | `postal_code` | 10011 | 100111 |
+| `afc-655` | `carrier` | ups | usps |
+| `afc-849` | `coupon_code` | SAVE20 | safe20 |
+| `afc-129` | `query` | Tessa Hart | testa hart |
+| `afc-311` | `pickup_location` | Chicago O'Hare | Chicago, OH |
+| `afc-118` | `coupon_code` | FALL20 | FALL25 |
+
+The last row is a different failure. The speaker mentioned FALL25 in an earlier turn and then asked to apply
+FALL20. E2B heard both and chose the wrong one, so some of the loss is in handling corrections and distractors by
+ear.
+
+Dates are poor for E2B in both modes, and the largest single cause is the year. The speaker says "October 12th",
+the scenario states the current date, and the model has to supply the year. Of 131 date values, listening E2B
+wrote the right day with the wrong year 49 times, and reading E2B 27 times. E4B did so 2 and 11 times. The
+exact-argument check also fails a date whose time or offset is written differently, which the judge may accept,
+so the date row overstates the loss. On E4B dates are better by ear (68.7%) than on paper (55.7%), and we have
+not looked into why.
+
+## Is the audio at fault
+
+No. An independent speech recognizer wrote the correct value for 34 of the 45 clips we checked, and for 5 more it
+heard the value and wrote it in another form.
+
+AudioFC's speech is synthesized, so a wrong digit could be the synthesizer's mistake. To check, we transcribed
+clips with Whisper large-v3-turbo on a CPU. The clips were a random sample of the scenarios where E2B reading
+wrote the reference value and E2B listening did not. Dates were left out, because the speaker never says the
+year, and so were long texts.
+
+Whisper wrote "1-0-0-1-1" for the clip where E2B wrote 100111, "UPS" where E2B wrote usps and "Chicago O'Hare"
+where E2B wrote Chicago, OH.
+
+We read the 11 transcripts that the automatic match rejected:
+
+| What the transcript shows | Clips |
+|---|---|
+| Whisper heard the value and wrote it in another form, such as "9.30 a.m." for 09:30 or an email address with "at" | 5 |
+| The value should not have been in the sample: one the speaker never says aloud, and two long texts | 3 |
+| Whisper's own transcript differs from the reference, such as "tie" for Thai | 3 |
+
+So the audio carried the value in at least 39 of the 42 clips where the question applies.
+
+This is a sample checked by a second model, with no human listening. The script is
+`competition/tools/analysis/audio_clarity_check.py`, and its output with every transcript is
+`competition/project/results/audiofc/audio-clarity-check.json`.
+
+## Which model should lead
+
+E2B. It has the larger gap, the lower starting point and a rival of its own size to pass.
+
+| | E2B | E4B |
+|---|---|---|
+| AudioFC, listening | 54.2% (our run) | 72.4% (published) |
+| Every argument exact, listening against reading | 49.9% against 63.0% | 61.5% against 67.3% |
+| Nearest reference to beat | LFM3-Audio-2B at 58.1% | None above it under 11B parameters |
+| Parameters, effective and total | 2.3B and 5.1B | 4.5B and 8.0B |
+
+The parameter counts are from the [model card](https://huggingface.co/google/gemma-4-E2B-it) and the LFM3 score
+from [its card](https://huggingface.co/LiquidAI/LFM3-Audio-2B). E4B stays available as a second model if time
+allows, since the same code trains both.
+
+## What the measurements cost
+
+| Item | Cost |
+|---|---|
+| Judge, E2B listening | $10.69 for 798 distinct questions |
+| Judge, E2B reading | $10.50 for 789 distinct questions |
+| Judge, trials | about $0.55 |
+| GPU, four benchmark runs | E2B about 0.7 s per scenario, E4B about 1.2 s, plus about 5 minutes to start each server |
+
+The judge is asked each distinct question once. The two scoring modes often send the identical question, and the
+answers are stored beside each run, so grading a run again costs nothing. We did not meter the GPU spend in
+dollars.
+
+Three things cost time and will cost you time if you rebuild the benchmark image:
+
+- vLLM compiles a sampling kernel when it first starts, so the image needs the CUDA 13.0 development base and
+  the server's `ninja` on its `PATH`.
+- Modal's image builder points package installs at its own mirror, which the benchmark's lock files reject.
+  The image clears those settings for the two locked installs.
+- A dataset that is read only in part can keep the Python process alive after the work is done. The runner
+  ends with a hard exit.
+
+## What is not proven yet
+
+- That training closes any of the gap. No tool-calling training run exists yet.
+- That the reading score of 67.9% is a ceiling the student can reach. It is the most that E2B's own answers can
+  teach.
+- That a larger Gemma is a better teacher. No 12B or 31B model has been run on these scenarios.
+- That any of this holds for human voices. AudioFC is synthesized speech, and so is the training-test data.
+- That the results hold across runs. Each number above is one run at the benchmark's random sampling.
+- That the merged audio code passes Halo's wider CPU test suite. The 124 tests of the audio and dispatch paths
+  pass. A wider sweep stalled on a multi-process test and was not completed.
