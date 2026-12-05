@@ -34,9 +34,10 @@ gantt
     AudioFC with the judge, final scores     :d3, 2026-12-09, 1d
     section Submission
     Writeup, model and dataset pages         :e1, 2026-12-09, 1d
-    Complete submission in the public fork   :e2, 2026-12-10, 1d
+    Complete submission, still private       :e2, 2026-12-10, 1d
     section Reserve
-    Second round, text checks, final writeup :f1, 2026-12-11, 3d
+    Second round, text checks, final writeup :f1, 2026-12-11, 2d
+    Make everything public                   :f2, 2026-12-13, 1d
 ```
 
 | Day | Must be true by the end of the day | If it is not |
@@ -45,8 +46,8 @@ gantt
 | 7 December | Runs A and C on 5,000 examples are scored on the development set. | With a gain under 4 points on the exact-argument check, change the data before scaling it. |
 | 8 December | The full set is synthesized. One full run is scored. The real-speech clips are recorded. | Train on what exists. Drop run B first. |
 | 9 December | Final runs are done with three seeds each on the free checks. AudioFC is judged. The writeup is drafted. | Submit the best finished run. |
-| 10 December | Model, datasets and writeup are public, and a complete submission is in the public fork. | The reserve days absorb the slip. |
-| 11 to 13 December | The reserve is spent in this order: a second round on improved data, the check on text tasks, more seeds, E4B as a second model, the writeup. | Nothing pushed after 13 December, 11:59 PM Pacific time, counts. |
+| 10 December | A complete submission exists, still private: final code and manifest in the private fork, model and datasets on Hugging Face, writeup drafted. | The reserve days absorb the slip. |
+| 11 to 13 December | The reserve is spent in this order: a second round on improved data, the check on text tasks, more seeds, E4B as a second model, the writeup. Everything becomes public on the 13th: the public fork, the model, the datasets and the writeup. | Nothing pushed after 13 December, 11:59 PM Pacific time, counts. |
 
 ## Workstreams
 
