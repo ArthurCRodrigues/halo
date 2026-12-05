@@ -34,6 +34,8 @@ count, model, sequence length, batch size, seed, repeats. Then one line per meas
 
 <!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
 
+- [whitecircle/halo#345](https://github.com/whitecircle/halo/pull/345) by @isHeSatoshi: audio rows on the raw VLM path for Gemma 4 12B, merged into this branch.
+
 ## Limits
 
 <!-- Where it does not help, what it costs, what you did not test. -->
