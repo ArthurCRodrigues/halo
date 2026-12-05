@@ -1,8 +1,14 @@
 # Execution plan
 
-This is the first plan, written on 5 December 2026 with five days left. The cutoff is 10 December at 11:59 PM
-CET, and we aim to push the final code by 6 PM that day. Every figure marked as an estimate is a guess from the
-runs on [How we got here](02-how-we-got-here.md) and gets replaced by a measurement in the first two days.
+This is the first plan, written on 5 December 2026. The cutoff is 13 December at 11:59 PM Pacific time, which is
+14 December at 8:59 AM CET. The plan was laid out when the cutoff was 10 December, and it still aims at a complete
+submission by the evening of the 10th. The three days after that are a reserve. Every figure marked as an
+estimate is a guess from the runs on [How we got here](02-how-we-got-here.md) and gets replaced by a measurement
+in the first two days.
+
+The competition branch's `README.md` and `AGENTS.md` still give 10 December. The
+[competition page](https://whitecircle.com/halo/competition) and the organizers' participant guide give
+13 December, and the Terms say the competition page decides.
 
 ## The five days
 
@@ -28,7 +34,9 @@ gantt
     AudioFC with the judge, final scores     :d3, 2026-12-09, 1d
     section Submission
     Writeup, model and dataset pages         :e1, 2026-12-09, 1d
-    Final push and checks                    :e2, 2026-12-10, 1d
+    Complete submission in the public fork   :e2, 2026-12-10, 1d
+    section Reserve
+    Second round, text checks, final writeup :f1, 2026-12-11, 3d
 ```
 
 | Day | Must be true by the end of the day | If it is not |
@@ -37,7 +45,8 @@ gantt
 | 7 December | Runs A and C on 5,000 examples are scored on the development set. | With a gain under 4 points on the exact-argument check, change the data before scaling it. |
 | 8 December | The full set is synthesized. One full run is scored. The real-speech clips are recorded. | Train on what exists. Drop run B first. |
 | 9 December | Final runs are done with three seeds each on the free checks. AudioFC is judged. The writeup is drafted. | Submit the best finished run. |
-| 10 December | Model, datasets and writeup are public, and the final code is in the public fork by 6 PM CET. | Nothing pushed after 11:59 PM CET counts. |
+| 10 December | Model, datasets and writeup are public, and a complete submission is in the public fork. | The reserve days absorb the slip. |
+| 11 to 13 December | The reserve is spent in this order: a second round on improved data, the check on text tasks, more seeds, E4B as a second model, the writeup. | Nothing pushed after 13 December, 11:59 PM Pacific time, counts. |
 
 ## Workstreams
 
@@ -92,7 +101,7 @@ them.
 
 | Resource | Available | Planned use |
 |---|---|---|
-| Modal | $200 in each of three workspaces | One kind of job per workspace: data and speech, training, evaluation. Do not move a job between workspaces mid-run, because each has its own storage and its own copy of the 45 GB Halo image. |
+| Modal | $200 per person, three people | The organizers' guide says Modal credits can be pooled into one workspace. Pooling avoids three copies of the storage and of the 45 GB Halo image. Without pooling, keep one kind of job per workspace. |
 | OpenRouter, for the judge | $28 left on the team lead's key, $15 on each of two other accounts | $11 for a mid-project grading, $22 for two final gradings, $10 in reserve |
 | Mistral and other partner credits | Not counted | Writing request text, if the generator needs a larger model |
 
@@ -107,6 +116,8 @@ them.
 | A gain is too small to tell from sampling | One AudioFC run moves by about 1.6 points | Three seeds on the free checks, and no claim under 4 to 5 points |
 | Halo's audio path breaks on real tool-calling rows | Only an 80-step test has run | The trial run on 6 December. The fallback is plain supervised training, which the test already exercised. |
 | Time | One full loop of data, training and scoring takes most of a day | Scale the data only after the 5,000-example runs show a gain |
+| The trained model gets worse on text tasks | The organizers run a fixed set on instruction following, general knowledge, math and tool use, and a large drop disqualifies | Score the base and the trained model on text tasks before submitting. Training the audio side alone leaves text behaviour untouched. |
+| Our evaluation cannot be rerun | One run with one seed has 2 hours, grading included, and the organizers build fresh items from our generator | Keep the scoring command to one line with documented arguments, and make the development-set generator part of the evaluation |
 
 ## The first 24 hours
 
