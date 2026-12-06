@@ -20,7 +20,7 @@ the teacher.
 | [How we got here](02-how-we-got-here.md) | Which questions we asked, which tests answered them, with the numbers | 12 minutes |
 | [Decisions](03-decisions.md) | What is settled, why, and what is still open | 5 minutes |
 | [Execution plan](04-execution-plan.md) | Who builds what, in which order, at what cost, and what would stop us | 8 minutes |
-| [Training config explained](05-training-config-explained.md) | What the E2B audio pilot config does and what its data must contain | 5 minutes |
+| [Training config explained](05-training-config-explained.md) | What the E2B audio pilot config does and how to check it on CPU | 9 minutes |
 | [References](references.md) | Papers, documentation and posts the motivation rests on | Lookup |
 
 Start with the first page. Read the second one before you question a decision, because the answer is probably a
