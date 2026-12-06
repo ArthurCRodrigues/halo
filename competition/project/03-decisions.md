@@ -42,7 +42,9 @@ that depends on it.
 | Decision | Reason |
 |---|---|
 | All code, configs and these pages live in the private fork and are pushed often. | The competition's app records each pushed commit, and that record shows who had a method first. |
-| Datasets and checkpoints go to private Hugging Face repositories and become public at submission. | The fork has a 10 MB limit per file. |
+| Datasets and checkpoints go to private Hugging Face repositories on the team lead's account and become public at submission. | The fork has a 10 MB limit per file. The account was already logged in and tested, so nothing new had to be set up. |
+| The team's Modal credits are pooled into one workspace. | The model weights, the compiled serving kernel and the secrets exist once, and there is one balance to watch. |
+| There is no daily meeting for now. | Progress and blockers are written on each task as it moves, where all three read them. |
 | The audio support from [whitecircle/halo#345](https://github.com/whitecircle/halo/pull/345) is credited in the manifest's `builds_on`. | The rules require naming reused work, and we get credit only for what we add. |
 | The judge budget is $54: one mid-project grading, two final ones and a reserve, after the two already spent. | A grading costs about $0.014 per distinct judge question. |
 | We describe the method as label-free, off-policy distillation. | The teacher answers a fixed set of requests in advance. It is neither on-policy training nor self-improvement in a loop. |
