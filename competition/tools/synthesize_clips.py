@@ -22,6 +22,7 @@ that stops can be started again: clips already listed in ``clips.jsonl`` are kep
 import argparse
 import hashlib
 import json
+import re
 import time
 from fractions import Fraction
 from pathlib import Path
@@ -38,6 +39,20 @@ KOKORO_VOICES = (
     "am_adam am_echo am_eric am_fenrir am_liam am_michael am_onyx am_puck am_santa "
     "bf_alice bf_emma bf_isabella bf_lily bm_daniel bm_fable bm_george bm_lewis"
 ).split()
+
+# Two things a synthesizer reads unlike a person, found in the voice bake-off. The letter A at the start of a
+# spelled code comes out as the article, and an invented mail domain written as one word, such as larkmail,
+# loses its second half and is heard as "larkmill".
+DIGIT_WORDS = "zero|oh|one|two|three|four|five|six|seven|eight|nine|double|triple"
+SPELLED_A = re.compile(rf"(?<![A-Z] )\bA(?= (?:[A-Z]\b|as in\b|dot\b|(?:{DIGIT_WORDS})\b))")
+MAIL_WORDS = "inbox|mail|post|box|quill|letter|plane|room"
+MAIL_DOMAIN = re.compile(rf"(?<=\bat )(?:([a-z]+?)({MAIL_WORDS})|(mail|post)([a-z]+))(?= dot\b)")
+
+
+def read_aloud(text):
+    """A spoken turn with a comma after a spelled A and a space inside a mail domain: the same words, said clearly."""
+    text = SPELLED_A.sub("A,", text)
+    return MAIL_DOMAIN.sub(lambda m: " ".join(part for part in m.groups() if part), text)
 
 
 class Kokoro:
@@ -159,7 +174,7 @@ def main():
                     continue
                 seed = number_from("clip", args.seed, path) % 2**31
                 for attempt in range(3):
-                    wave = to_clip(*synthesizer.say(turn["spoken"], voice, seed, attempt))
+                    wave = to_clip(*synthesizer.say(read_aloud(turn["spoken"]), voice, seed, attempt))
                     seconds = round(len(wave) / CLIP_RATE, 2)
                     if seconds <= MAX_SECONDS:
                         break

@@ -274,6 +274,25 @@ A request row holds no audio. Each spoken user turn becomes one clip named `<id>
 the user turns of the row from 1. `h019` has two user turns, so its clips are `h019-u1.wav` and `h019-u2.wav`.
 Assistant, tool and system turns are not counted, so adding one leaves every clip name as it was.
 
+`competition/tools/synthesize_clips.py` makes the clips and writes `clips.jsonl` beside them, one line per
+clip: `id`, `turn`, `path`, `voice`, `seconds` and `synthesizer`. Every clip is mono 16-bit PCM at 16 kHz and
+30 seconds at most, the one form Halo accepts.
+
+- One request keeps one voice for all its turns. The voice is fixed by the request's id and `--seed`.
+- Voices are divided among train, dev and fresh by a hash of the voice's name, as names are. A dev or fresh
+  request is spoken by a voice that no training request has.
+- A clip that comes out over 30 seconds is made again, up to twice. Its line then carries `attempt`.
+- The synthesizer is given the spoken turn with two reading aids, which change no word. The letter A at the
+  start of a spelled code gets a comma, because a synthesizer says "A L nine two" with the article "a". An
+  invented mail domain written as one word is read as two, "lark mail" for `larkmail`, because the one-word
+  form was heard as "larkmill".
+
+`competition/tools/check_clips.py` then opens every file and has a speech recognizer, Whisper large-v3-turbo,
+listen to each clip. It writes `check.json`: files Halo would refuse, clips that are missing, and every code,
+digit string, phone number, email and spelled name that the recognizer did not write down. A value in that
+list is the synthesizer's mistake or the recognizer's, and a person listens to tell.
+`competition/tools/modal_synthesize.py` runs both tools on a Modal GPU.
+
 ## The development set
 
 `e001.jsonl` holds the 500 requests we tune on. It was generated once, on 6 December 2026, with
