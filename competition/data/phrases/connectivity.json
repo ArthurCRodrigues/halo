@@ -7,10 +7,11 @@
         "Connect me to a Wi-Fi network", "I want to join a wireless network", "Get me onto a Wi-Fi network",
         "Hook my phone up to the Wi-Fi called {network_name}", "Could you connect me to {network_name}?",
         "Get this phone on the wireless network {network_name}", "I need to get online, join a Wi-Fi network",
-        "Please connect to a wireless network for me", "Put me on the {network_name} Wi-Fi",
+        "Please connect to a wireless network for me", "Put me on the Wi-Fi network named {network_name}",
         "Can you join a Wi-Fi network for me?", "Log my phone into the network {network_name}",
         "Connect my phone to the wireless here"
       ],
+      "once": true,
       "params": {
         "network_name": {
           "value": {"type": "pool", "pool": "wifi_names"},
@@ -55,8 +56,8 @@
       ],
       "params": {
         "guest_name": {
-          "value": {"type": "pool", "pool": "first_names"},
-          "state": ["My friend {v} is visiting.", "I have a guest called {v} staying with me."],
+          "value": {"type": "pool", "pool": "first_names", "spelled": 0.4},
+          "state": ["My friend {v} is visiting.", "I have a guest staying with me called {v}."],
           "say": [
             "for {v}", ", the guest is {v}", "It's for {v}.", ", it's for my friend {v}", ", the visitor is {v}",
             "The pass is for {v}.", "The person visiting is {v}."
@@ -155,12 +156,13 @@
         "Can you cap my phone's data use?", "Set the monthly data limit on my phone",
         "Stop my phone using more than {limit_gb} gigabytes a month"
       ],
+      "once": true,
       "params": {
         "limit_gb": {
           "value": {"type": "int", "choices": [2, 5, 10, 15, 20, 30, 50, 100]},
-          "state": ["My plan only includes {v} gigabytes a month."],
+          "state": ["I want my mobile data capped at {v} gigabytes."],
           "say": [
-            "of {v} gigabytes", ", {v} gigabytes", "The limit should be {v} gigabytes.",
+            ", at {v} gigabytes", ", {v} gigabytes", "The limit should be {v} gigabytes.",
             ", capped at {v} gigabytes", ", no more than {v} gigabytes", "Set it at {v} gigabytes.",
             "I want the cap at {v} gigabytes."
           ],

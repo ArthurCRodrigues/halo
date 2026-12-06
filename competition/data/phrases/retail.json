@@ -61,7 +61,9 @@
             ", send it to {v}", ", their email is {v}", "The email address is {v}.", ", and email it to {v}",
             ", the address is {v}", "It should go to {v}.", "The gift should land at {v}."
           ],
-          "ask": ["What email address should it go to?", "Where should I email it?", "Which email address is theirs?"],
+          "ask": [
+            "What email address should it go to?", "Where should I email it?", "Which email address is theirs?"
+          ],
           "decoy": ["Not {w}, that's their work address."]
         },
         "amount": {
@@ -118,9 +120,8 @@
           "value": {"type": "digits", "length": [9, 12]},
           "state": ["My loyalty member number is {v}."],
           "say": [
-            ", member number {v}", ", the number is {v}", "The member number is {v}.",
-            ", my loyalty number is {v}", ", it's member {v}", "The number printed on it is {v}.",
-            "My rewards number is {v}."
+            ", member number {v}", ", the number is {v}", "The member number is {v}.", ", my loyalty number is {v}",
+            ", it's member {v}", "The number printed on it is {v}.", "My rewards number is {v}."
           ],
           "ask": [
             "What's the member number?", "What number is on the loyalty card?", "Can you read me the member number?"
@@ -170,10 +171,10 @@
     "book_collection_slot": {
       "openers": [
         "Book a collection slot for order {order_code}", "I want to pick up order {order_code}, book a slot",
-        "Book a pickup slot for my order", "Reserve a collection slot",
+        "Book a pickup slot for my order", "Reserve a slot to collect my order in store",
         "I need to collect an order from the store, book a slot", "Reserve a pickup time for order {order_code}",
         "Could you book a slot to collect my order?", "Set up a collection time for order {order_code}",
-        "I'd like to collect my online order, book a slot", "Please book me a collection window",
+        "I'd like to collect my online order, book a slot", "Please book me a window to collect my order",
         "My order {order_code} is waiting at the store, book a pickup slot",
         "Can you reserve a time to pick up an order?", "Book a time at the counter for order {order_code}",
         "Arrange a collection slot for my order"
@@ -186,7 +187,9 @@
             ", order code {v}", ", the order code is {v}", "The order code is {v}.", ", it's order {v}",
             ", the code on the email is {v}", "My order code is {v}.", "The collection code is {v}."
           ],
-          "ask": ["What's the order code?", "Which order is it? Read me its code.", "Can you read me the order code?"],
+          "ask": [
+            "What's the order code?", "Which order is it? Read me its code.", "Can you read me the order code?"
+          ],
           "decoy": ["Not {w}, I collected that one already."]
         },
         "date": {

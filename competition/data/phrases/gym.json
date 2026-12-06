@@ -86,8 +86,8 @@
         "from_date": {
           "value": {"type": "date", "days": [1, 30]},
           "say": [
-            "starting {v}", ", from {v}", "The freeze should start {on_v}.", ", beginning {v}", ", to begin {on_v}",
-            "Pause it from {v}.", "I'd like it frozen from {v}."
+            "starting {v}", ", from {v}", "The freeze should start {on_v}.", ", beginning {v}",
+            ", and begin it {on_v}", "Pause it from {v}.", "I'd like it frozen from {v}."
           ],
           "ask": [
             "When should the freeze start?", "From what date should it be paused?",
@@ -98,8 +98,8 @@
         "months": {
           "value": {"type": "int", "choices": [2, 3]},
           "say": [
-            ", {v} months in all", ", for {v} months", "Keep it frozen for {v} months.", ", a {v} month break",
-            "I need {v} months off.", "The pause should last {v} months."
+            ", a pause of {v} months", ", lasting {v} months", "Keep it frozen for {v} months.",
+            ", a {v} month break", "I need {v} months off.", "The pause should last {v} months."
           ],
           "ask": ["For how many months?", "How long should it stay frozen?", "Two months or three?"]
         }
@@ -118,8 +118,8 @@
       ],
       "params": {
         "guest_name": {
-          "value": {"type": "pool", "pool": "first_names"},
-          "state": ["My friend {v} wants to come to the gym with me."],
+          "value": {"type": "pool", "pool": "first_names", "spelled": 0.4},
+          "state": ["The friend I'm bringing to the gym is {v}."],
           "say": [
             ", my guest is {v}", ", the guest's name is {v}", "The guest's name is {v}.", ", I'm bringing {v}",
             ", the friend is {v}", "The person coming with me is {v}.", "I'm bringing along {v}."
@@ -154,11 +154,11 @@
     "find_class_booking": {
       "openers": [
         "Find my {class_name} booking", "Look up my booking for the {class_name} class",
-        "Find one of my class bookings", "Which booking do I have {on_date}", "Look up a gym class I booked",
+        "Find one of my class bookings", "Find my class booking {on_date}", "Look up a gym class I booked",
         "Search my gym bookings for the {class_name} class", "Could you find a class booking of mine?",
         "What's the booking code for my {class_name} class?", "I need the code of a class I booked",
         "Pull up my {class_name} booking {on_date}", "Get me the booking code for {class_name} {on_date}",
-        "Check which class I have booked {on_date}", "Can you look up one of my gym bookings?",
+        "Look up the class I'm booked into {on_date}", "Can you look up one of my gym bookings?",
         "Look through my bookings for the {class_name} class"
       ],
       "returns": {
@@ -171,15 +171,21 @@
             "for {v}", ", the {v} class", "It's the {v} class.", ", my {v} one", "The class I booked is {v}.",
             "I mean my {v} booking."
           ],
-          "state": ["I booked the {v} class.", "I have the {v} class booked."]
+          "state": ["I booked the {v} class.", "I have the {v} class booked."],
+          "ask": [
+            "Which class is the booking for?", "What class did you book?",
+            "Is it yoga, spin, pilates, boxing or swimming?"
+          ],
+          "decoy": ["Not my {w} booking, that one's fine."]
         },
         "date": {
           "like": "book_gym_class.date",
           "say": [
-            "{on_v}", ", the one {on_v}", "It's {on_v}.", ", booked for {v}", "The class is {on_v}.",
-            "It's the booking {on_v}."
+            ", for the class {on_v}", ", the one {on_v}", "It's {on_v}.", ", booked for {v}",
+            "The class is {on_v}.", "It's the booking {on_v}."
           ],
-          "ask": ["Which day is the class?", "What day did you book it for?", "On which date is the booking?"]
+          "ask": ["Which day is the class?", "What day did you book it for?", "On which date is the booking?"],
+          "decoy": ["Not the one {on_w}, that's a different booking."]
         }
       },
       "asides": ["I lost the confirmation email.", "I book so many I lose track.", "The app won't show it to me."]
@@ -191,7 +197,8 @@
         "Change booking {booking_code} so I'm in the session at {new_time}",
         "Could you move one of my class bookings?", "Switch booking {booking_code} over to a different time",
         "I'd like a different session for a class I booked", "Please move booking {booking_code}",
-        "My class booking needs moving to another time", "Shift booking {booking_code} into the session at {new_time}",
+        "My class booking needs moving to another time",
+        "Shift booking {booking_code} so it lands in the session at {new_time}",
         "Can you change the time of a class I booked?", "Put booking {booking_code} in the session at {new_time}"
       ],
       "params": {
@@ -203,7 +210,8 @@
             ", the code I was sent is {v}", "My booking code is {v}.", "The code on the confirmation is {v}."
           ],
           "ask": [
-            "What's the booking code?", "Can you read me the booking code?", "Which booking is it? Tell me the code on it."
+            "What's the booking code?", "Can you read me the booking code?",
+            "Which booking is it? Tell me the code on it."
           ],
           "decoy": ["Not {w}, that booking stays where it is."]
         },
@@ -211,7 +219,7 @@
           "value": {"type": "time", "hours": [6, 20]},
           "say": [
             ", the new time being {v}", ", the class should now be at {v}", "Move it to {v}.",
-            ", to the session at {v}", "I'd like the session at {v} now.", "The time I can do is {v}."
+            ", the session at {v} instead", "I'd like the session at {v} now.", "The time I can do is {v}."
           ],
           "ask": [
             "What time do you want to move it to?", "Which session would you like?",
@@ -226,7 +234,7 @@
     }
   },
   "chains": [
-    {"first": "find_class_booking", "then": "move_class_booking", "pass": {"booking_code": "booking_code"}, "link": ["and shift it to {new_time}", ", then swap it to {new_time}", "and switch it to the {new_time} session", ", then put it in the session at {new_time}", "and change it to the session at {new_time}", ", and then move me into the one at {new_time}"]}
+    {"first": "find_class_booking", "then": "move_class_booking", "pass": {"booking_code": "booking_code"}, "link": ["and shift it to {new_time}", ", then swap it to {new_time}", "and switch me over to {new_time}", ", then put it in the session at {new_time}", "and change it to the session at {new_time}", ", and then move me into the one at {new_time}"]}
   ],
   "absent": [
     {"openers": ["How busy is the gym right now", "Is the gym crowded at the moment", "How many people are in the gym now"]},

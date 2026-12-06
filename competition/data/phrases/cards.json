@@ -6,7 +6,7 @@
         "Freeze my card ending in {card_last_four}", "Block the card ending in {card_last_four}",
         "I need to freeze a card", "Freeze one of my cards", "Put a block on my card",
         "Put a freeze on the card ending in {card_last_four}", "Could you freeze one of my cards?",
-        "Lock my card ending in {card_last_four} for now", "I'd like a card blocked temporarily",
+        "Lock my card ending in {card_last_four}", "I'd like a card blocked temporarily",
         "Please freeze the card ending in {card_last_four}", "Stop my card from being used",
         "My card needs freezing, do it", "Can you put a temporary block on a card?",
         "Block one of my cards for the time being"
@@ -20,8 +20,9 @@
           "value": {"type": "digits", "length": 4},
           "state": ["One of my cards ends in {v}.", "The card I mean ends in {v}."],
           "say": [
-            ", that's the card ending in {v}", ", the one ending in {v}", "It ends in {v}.", ", the card that ends in {v}",
-            ", last four digits {v}", "The last four digits are {v}.", "It's the card ending {v}."
+            ", that's the card ending in {v}", ", the one ending in {v}", "It ends in {v}.",
+            ", the card that ends in {v}", ", last four digits {v}", "The last four digits are {v}.",
+            "It's the card ending {v}."
           ],
           "ask": [
             "What are the last four digits of the card?", "Which card is it? I need the last four digits.",
@@ -49,7 +50,7 @@
             "Why do you want to freeze it?", "What's the reason for freezing it?",
             "Was it lost or stolen, or have you seen suspicious activity?"
           ],
-          "decoy": ["I don't mean that {w}."],
+          "decoy": ["It isn't true that {w}."],
           "own_answers": true
         }
       },
@@ -77,8 +78,9 @@
           "value": {"type": "amount", "min": 50, "max": 2000, "whole": 1.0},
           "state": ["I don't want to spend more than {v} a day."],
           "say": [
-            "at {v} a day", ", {v} per day", "The limit should be {v} a day.", ", no more than {v} a day",
-            ", capped at {v} daily", "Make the daily cap {v}.", "It shouldn't spend over {v} in a day."
+            "at {v} a day", ", limited to {v} per day", "The limit should be {v} a day.",
+            ", no more than {v} a day", ", capped at {v} daily", "Make the daily cap {v}.",
+            "It shouldn't spend over {v} in a day."
           ],
           "ask": [
             "What should the daily limit be?", "How much may it spend per day?", "What daily amount do you want?"
@@ -136,7 +138,7 @@
             "What happened to the old card?", "Why do you need a new one?",
             "Is the old card damaged, lost or stolen?"
           ],
-          "decoy": ["I don't mean that {w}."],
+          "decoy": ["It isn't true that {w}."],
           "own_answers": true
         },
         "delivery": {
@@ -144,7 +146,7 @@
             "type": "enum",
             "forms": {
               "standard": ["by standard delivery", "with normal delivery"],
-              "express": ["by express delivery", "as fast as possible"]
+              "express": ["by express delivery", "by the fastest delivery"]
             }
           },
           "say": [
@@ -157,7 +159,7 @@
           ]
         }
       },
-      "asides": ["I use it every day.", "I can't manage long without it.", "It's my only card."]
+      "asides": ["I use it every day.", "I've had that one for years.", "It's my only card."]
     },
     "add_travel_notice": {
       "openers": [
@@ -175,7 +177,7 @@
           "value": {"type": "pool", "pool": "countries"},
           "state": ["I'm flying to {v}."],
           "say": [
-            "for {v}", ", I'm heading to {v}", "I'll be staying in {v}.", ", my destination is {v}",
+            ", travelling to {v}", ", I'm heading to {v}", "I'll be staying in {v}.", ", my destination is {v}",
             ", it's a trip to {v}", "The country is {v}.", "I'm going to be in {v}."
           ],
           "ask": [
@@ -195,11 +197,11 @@
         "days": {
           "value": {"type": "int", "choices": [3, 5, 7, 10, 14, 21]},
           "say": [
-            "for {v} days", ", {v} days altogether", "I'll be away {v} days.", ", a {v} day stay",
+            ", a trip of {v} days", ", away {v} days altogether", "I'll be away {v} days.", ", a {v} day stay",
             ", gone for {v} days", "The trip is {v} days long.", "Cover {v} days."
           ],
-          "ask": ["How many days will you be away?", "How long will you be abroad?", "For what number of days?"],
-          "decoy": ["Not {w} days as I first said."]
+          "ask": ["How many days will you be away?", "How many days will you be abroad?", "For what number of days?"],
+          "decoy": ["Not {w} days, that was the old plan."]
         }
       },
       "asides": [
@@ -214,7 +216,7 @@
         "Could you find one of my cards?", "What are the last four digits of my {nickname} card?",
         "I need the last four digits of a card", "Pull up my {nickname} card",
         "Get me the last four digits of my {nickname} card", "Check which card I named {nickname}",
-        "Can you look up a card by its nickname?", "Look through my cards for {nickname}"
+        "Can you look up a card by its nickname?", "Look through my cards for the one named {nickname}"
       ],
       "returns": {
         "card_last_four": {"type": "digits", "length": 4}

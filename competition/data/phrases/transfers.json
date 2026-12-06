@@ -65,7 +65,7 @@
           "value": {"type": "choice", "of": [{"type": "email"}, {"type": "phone"}]},
           "state": ["The person who owes me money can be reached at {v}."],
           "say": [
-            ", from {v}", ", it should go to {v}", "Send the request to {v}.", ", the person is {v}",
+            ", from {v}", ", the request should go to {v}", "Send the request to {v}.", ", the person is {v}",
             ", they're at {v}", "The request is for {v}.", "They can be reached at {v}."
           ],
           "ask": [
@@ -88,8 +88,8 @@
         "due_by": {
           "value": {"type": "date", "days": [1, 30]},
           "say": [
-            "by {v}", ", due {on_v}", "They should pay by {v}.", ", to be paid by {v}", ", with a deadline of {v}",
-            "I need it by {v}.", "The deadline is {v}."
+            ", payable by {v}", ", due {on_v}", "They should pay by {v}.", ", and they should pay by {v}",
+            ", with a deadline of {v}", "I need it by {v}.", "The deadline is {v}."
           ]
         }
       },
@@ -98,7 +98,7 @@
     "set_up_standing_order": {
       "openers": [
         "Set up a standing order", "I want a recurring transfer of {amount}",
-        "Create a standing order for {amount} {frequency}", "Can you set up a regular payment",
+        "Create a standing order for {amount} {frequency}", "Can you set up a regular bank transfer?",
         "Create a standing order", "Could you set up a standing order to account {to_account}?",
         "I'd like a regular transfer from my checking account", "Send {amount} {frequency} to account {to_account}",
         "Please set up a repeating transfer", "Start a standing order of {amount}",
@@ -108,7 +108,7 @@
       ],
       "confirm_ask": [
         "Should I create that standing order?", "Do you want me to set up the standing order?",
-        "It will keep paying until you cancel it. Shall I create it?", "Is that right? I'll set it up when you say."
+        "It will keep paying until you cancel it. Shall I create it?", "Shall I go ahead and set it up?"
       ],
       "params": {
         "to_account": {
@@ -237,9 +237,9 @@
     {"openers": ["Raise my daily transfer limit to {amount}", "Increase my transfer limit to {amount} a day", "Lift my transfer limit to {amount} per day"], "params": {"amount": {"value": {"type": "amount", "min": 500, "max": 5000, "whole": 1.0}}}},
     {"openers": ["What's the exchange rate for {country} right now", "How much is my money worth in {country}", "Tell me today's exchange rate for {country}"], "params": {"country": {"value": {"type": "pool", "pool": "countries"}}}},
     {"openers": ["Cancel my standing order to account {to_account}", "Stop the regular transfer going to account {to_account}", "End the standing order that pays account {to_account}"], "params": {"to_account": {"like": "set_up_standing_order.to_account"}}},
-    {"openers": ["Cancel the payment I just sent", "Recall the transfer I made by mistake", "Get back the money I sent to the wrong person"]},
+    {"openers": ["Cancel the payment I just sent", "Recall the transfer I made by mistake", "Reverse the transfer that went to the wrong account"]},
     {"openers": ["Save a new payee called {nickname}", "Add {nickname} to my saved payees", "Create a payee and name it {nickname}"], "params": {"nickname": {"like": "find_saved_payee.nickname"}}},
-    {"openers": ["Split a restaurant bill four ways", "Work out who owes what for the holiday", "Divide the cost of the gift between five people"]},
+    {"openers": ["Work out a fair split of the restaurant bill", "Work out who owes what for the holiday", "Divide the cost of the gift between five people"]},
     {"openers": ["Show me every transfer I made last month", "List the payments I sent this week", "How much have I sent to other people this year"]}
   ]
 }

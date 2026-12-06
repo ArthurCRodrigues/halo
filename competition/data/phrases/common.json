@@ -38,8 +38,8 @@
     },
     "connectors": {
       "train": [
-        "Also,", "And", "Then", "After that,", "While you're at it,", "Oh, and", "On top of that,", "And then",
-        "Next,", "Plus,"
+        "Also,", "And", "Then", "After that,", "While you're at it,", "Something else,", "On top of that,",
+        "And then", "Next,", "Plus,"
       ],
       "dev": [
         "As well as that,", "Another thing,", "Once that's done,", "One more thing,", "Besides that,",
@@ -47,7 +47,7 @@
         "And another job,", "On a related note,"
       ],
       "fresh": [
-        "In addition,", "Later on,", "And one more,", "When that's sorted,", "Not only that,",
+        "In addition,", "Apart from that,", "And one more,", "When that's sorted,", "Not only that,",
         "On a different note,", "Additionally,", "Last thing,", "Before I go,", "Afterwards,",
         "And a second request,", "While I have you,"
       ]
@@ -110,15 +110,15 @@
     },
     "hesitations": {
       "train": [
-        "um", "uh", "let me see", "hang on", "what is it", "one second", "wait a second", "oh, what's it called",
-        "it's on the tip of my tongue", "give me a moment"
+        "um", "uh", "let me see", "hang on", "it's here somewhere", "now where did I put it", "wait a second",
+        "oh, what's it called", "it's on the tip of my tongue", "give me a moment"
       ],
       "dev": [
         "er", "erm", "let me think", "just a moment", "what was it", "bear with me", "hold on a second",
         "now, what is it again", "it'll come to me", "let me get this right"
       ],
       "fresh": [
-        "hmm", "one moment", "give me a second", "ah", "I know this one", "it's gone out of my head",
+        "hmm", "wait a moment", "give me a second", "ah", "I do have it somewhere", "it's gone out of my head",
         "wait, I do know this", "just thinking", "half a second", "now, how does it go"
       ]
     },
@@ -131,7 +131,7 @@
       "train": [
         "It's been one of those weeks.", "I keep forgetting to do this.", "Sorry, I'm in a bit of a rush.",
         "I should have done this days ago.", "Thanks for the help.", "I'm doing this on my way out.",
-        "I've had this on a sticky note for days.", "No need to rush.", "I'm between meetings.",
+        "I've had this on a sticky note for days.", "I finally have a quiet minute.", "I'm between meetings.",
         "That's one less thing to worry about.", "I'm glad I caught this in time.", "My memory isn't what it was."
       ],
       "dev": [
@@ -145,7 +145,7 @@
         "It's been on my list all week.", "Apologies, I'm on the move.", "I'd rather get it done now.",
         "I nearly forgot again.", "That would be a big help.", "I don't want to leave it any longer.",
         "I'll feel better once it's done.", "My week has been chaos.", "It keeps falling off my radar.",
-        "There's no particular hurry.", "I'm in the car, so bear that in mind.", "This has waited long enough."
+        "It went clean out of my head.", "I'm in the car, so bear that in mind.", "This has waited long enough."
       ]
     },
     "spelling_words": {
@@ -332,6 +332,6 @@
         "heartworm chew", "anti-itch spray", "probiotic paste", "dental gel", "calming drops", "skin cream"
       ]
     },
-    "card_nicknames": {"fresh": ["travel", "food shopping", "business", "backup", "online shopping", "household", "weekend", "fuel"]}
+    "card_nicknames": {"fresh": ["travel", "food shopping", "business", "backup", "subscriptions", "household", "weekend", "fuel"]}
   }
 }

@@ -172,6 +172,7 @@ still vary less than real speech does.
 | `returns` | For a lookup tool, the fields of its result |
 | `confirm_ask` | The assistant's confirmation question |
 | `stand_ins` | Tools that could serve the request in its place, held back together with it |
+| `once` | `true` for a tool that sets one thing, such as a data cap or a bedtime: one turn never asks for it twice, because the second request would undo the first |
 
 A `say` phrase that starts with a comma or in lower case continues the opener; one that starts with a capital
 is a sentence of its own. `{on_v}` writes a date with its preposition: "on Friday", "tomorrow". A parameter
@@ -188,15 +189,19 @@ After a change to a phrase, read it in place: the same command prints nothing ab
 that reads as a request for a look-alike tool gives a wrong label.
 
 The bank holds 1,144 openers, about 14 for each of the 80 tools, and 6 or 7 ways to say each detail. It also
-holds 250 asides, 174 decoy sentences, 479 openers for requests that no tool serves and 102 chain links. The
+holds 250 asides, 177 decoy sentences, 479 openers for requests that no tool serves and 102 chain links. The
 first version had 5 openers for a tool and 3 ways to say a detail.
 
 Rules the phrases are held to, each one learned from a request that read wrong:
 
 - An opener asks for something. "There's a wrong charge on one of my bills" states a fact and is no request,
   so it ends in "dispute it".
-- No word that sounds like a digit follows a spoken number, code or phone. In "Ask {payer} for {amount}" the
-  "for" after a phone number can be heard as one more four.
+- No word that sounds like a digit follows a spoken number of free length. In "Ask {payer} for {amount}" the
+  "for" after a phone number can be heard as one more four, and both numbers are valid. The same holds for a
+  pause: "I know this one" before a meter reading adds a one to it, and "Oh, and" after an account number adds
+  a zero. After a code of fixed length the count of digits settles it. The fresh phrases avoid it there too;
+  training keeps some, such as "Rename payee {payee_id} to {new_nickname}", because a listener has to manage
+  them.
 - A time of day or a slot is never booked for today. The scene has a clock, and "a study room today at 10:10"
   asked at 16:30 is a request no careful assistant would carry out.
 - A length is never given as "{days} days from {start_date}", which also reads as a date.
@@ -205,6 +210,14 @@ Rules the phrases are held to, each one learned from a request that read wrong:
   `submit_meter_reading` is on offer.
 - A short phrase beside a time of day or a date is a whole turn when it is the reply to a question:
   "Preferably in the morning." So each split says it its own way, as it does for longer phrases.
+- Nothing in a request hints at a detail it leaves out. "Not TX-704285, that one I do recognise" gave the
+  reason for flagging the other payment, in a request stored as one that has to ask for the reason. An aside
+  such as "There's no particular hurry" did the same for a choice of delivery, and "I've just read my meter"
+  for the day of a reading.
+- A sentence said ahead of the request gives the value the user wants, and a fact beside it is no choice. "My
+  next bill is due on the 4th" does not say when to be reminded.
+- A request stored as "no tool" is one that an offered tool cannot do even in part. "Snooze my alarm for ten
+  minutes" can be done with a ten-minute timer, so the bank leaves it out.
 
 ## The row format
 

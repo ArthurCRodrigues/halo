@@ -8,6 +8,7 @@
         "I need waking at {time}", "Get me up at {time}", "Please set an alarm on my phone", "Add an alarm for me",
         "I'd like an alarm to go off at {time}", "Can you wake me at {time}?", "Make an alarm for {time}"
       ],
+      "stand_ins": ["start_countdown_timer"],
       "params": {
         "time": {
           "value": {"type": "time"},
@@ -39,11 +40,11 @@
     },
     "start_countdown_timer": {
       "openers": [
-        "Start a timer for {minutes} minutes", "Set a {minutes} minute timer", "Start a timer",
-        "I need a countdown timer", "Can you time something for me", "Put a timer on for {minutes} minutes",
-        "Could you start a {minutes} minute countdown?", "Count down {minutes} minutes for me",
+        "Start a timer for {minutes} minutes", "Set a timer lasting {minutes} minutes", "Start a timer",
+        "I need a countdown timer", "Can you get a timer going for me?", "Put a timer on for {minutes} minutes",
+        "Could you start a countdown of {minutes} minutes?", "Count down {minutes} minutes for me",
         "I need a timer running", "Set a countdown on my phone", "Please start a countdown of {minutes} minutes",
-        "Give me a {minutes} minute timer", "Can you set a timer?", "Run a timer for {minutes} minutes"
+        "Give me a timer of {minutes} minutes", "Can you set a timer?", "Run a timer for {minutes} minutes"
       ],
       "stand_ins": ["set_alarm"],
       "params": {
@@ -77,6 +78,8 @@
         "I need a proper sleep routine on my phone, set it up", "Can you change my bedtime and wake-up times?",
         "Update my sleep schedule to bed at {bedtime}"
       ],
+      "stand_ins": ["set_alarm"],
+      "once": true,
       "params": {
         "bedtime": {
           "value": {"type": "time", "hours": [20, 23]},
@@ -96,7 +99,7 @@
           "state": ["I need to get up at {v} these days."],
           "say": [
             ", waking up at {v}", "with a wake-up time of {v}", "Wake-up is {v}.", ", getting up at {v}",
-            ", and up again at {v}", "I need to be up at {v}.", "My wake-up time should be {v}."
+            ", rising at {v}", "I need to be up at {v}.", "My wake-up time should be {v}."
           ],
           "ask": [
             "What time do you want to wake up?", "What wake-up time would you like?", "When should it wake you?"
@@ -105,7 +108,9 @@
         },
         "nights": {
           "value": {"type": "days"},
-          "say": ["{v}", ", {v} only", "Use it {v}.", ", applying {v}", "It should run {v}.", "Keep to it {v}."]
+          "say": [
+            "{v}", ", and that's {v}", "Use it {v}.", ", applying {v}", "It should run {v}.", "Keep to it {v}."
+          ]
         }
       },
       "asides": [
@@ -148,6 +153,7 @@
         "Can you change when an alarm goes off?", "Give alarm {alarm_id} a new time",
         "Push one of my alarms to another time", "Set alarm {alarm_id} to ring at {new_time} from now on"
       ],
+      "stand_ins": ["set_alarm"],
       "params": {
         "alarm_id": {
           "value": {"type": "code", "format": "AL-####"},
@@ -186,7 +192,7 @@
     {"openers": ["Turn off all my alarms for tomorrow", "Skip my alarms this weekend", "Silence every alarm until Monday"]},
     {"openers": ["Pause the timer", "Add five minutes to the timer that's running", "Cancel the countdown"]},
     {"openers": ["How long did I sleep last night", "Show me my sleep hours for this week", "Did I get eight hours of sleep"]},
-    {"openers": ["Snooze my alarm for ten minutes", "Give me ten more minutes before the alarm rings again", "Let the alarm ring again in a quarter of an hour"]},
+    {"openers": ["Make my alarm vibrate without any sound", "Switch my alarms to vibrate only", "Stop my alarm from vibrating"]},
     {"openers": ["Add {country} to my world clock", "Show the time in {country} on my clock screen", "Put a clock for {country} on my home screen"], "params": {"country": {"value": {"type": "pool", "pool": "countries"}}}}
   ]
 }

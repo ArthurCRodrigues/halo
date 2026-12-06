@@ -528,7 +528,9 @@ def decoy(call, mention, rng, bank, scene):
     for _ in range(20):
         wrong = sample_value(detail["value"], rng, scene)
         # A value that brings its spelling is the one the user wants heard right, so the unwanted one is said plain.
-        if wrong.arg != wanted.arg and wrong.written != wanted.written and not spelled_after(wrong):
+        # "Not the 8th" beside a wanted 8th of another month would refuse the day the user asked for.
+        same_day = wanted.kind == "date" and wrong.arg[8:] == wanted.arg[8:]
+        if wrong.arg != wanted.arg and wrong.written != wanted.written and not spelled_after(wrong) and not same_day:
             break
     else:
         return None
@@ -647,7 +649,7 @@ def pick_tools(bank, split, count, rng):
         siblings = [t for t in free if t.domain == chosen[0].domain and t not in chosen]
         if roll < 0.5 and siblings:
             chosen.append(rng.choice(siblings))
-        elif roll < 0.65:
+        elif roll < 0.65 and not chosen[0].phrases.get("once"):
             chosen.append(chosen[0])
         else:
             chosen.append(rng.choice([t for t in free if t not in chosen]))

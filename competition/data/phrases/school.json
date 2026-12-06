@@ -27,8 +27,8 @@
         "date": {
           "value": {"type": "date", "days": [0, 5]},
           "say": [
-            "{on_v}", ", {on_v}", "The absence is for {v}.", ", they'll be off {on_v}", "They won't be in {on_v}.",
-            "The day in question is {v}."
+            ", and it's for {v}", ", the day being {v}", "The absence is for {v}.", ", they'll be off {on_v}",
+            "They won't be in {on_v}.", "The day in question is {v}."
           ],
           "ask": ["Which day will they be absent?", "What day are they off?", "On which date?"],
           "decoy": ["Not {on_w}, that day is fine."]
@@ -75,8 +75,8 @@
         "amount": {
           "value": {"type": "amount", "min": 5, "max": 60, "whole": 0.8},
           "say": [
-            ", {v}", ", the top-up is {v}", "Add {v}.", ", {v} this time", ", make it {v} of lunch money",
-            "Load the account with {v}.", "The amount to add is {v}."
+            ", adding {v}", ", the top-up is {v}", "Add {v}.", ", with {v} this time",
+            ", make it {v} of lunch money", "Load the account with {v}.", "The amount to add is {v}."
           ],
           "ask": ["How much should I add?", "What amount should go on the account?", "How much lunch money?"],
           "decoy": ["Not {w} like last term."]
@@ -98,10 +98,10 @@
       ],
       "params": {
         "teacher_name": {
-          "value": {"type": "pool", "pool": "surnames", "spelled": 0.6},
+          "value": {"type": "pool", "pool": "surnames", "spelled": 0.8},
           "state": ["My child's teacher is called {v}."],
           "say": [
-            "with the teacher named {v}", ", the teacher's surname is {v}", "The teacher's surname is {v}.",
+            ", that's the teacher named {v}", ", the teacher's surname is {v}", "The teacher's surname is {v}.",
             ", it's the teacher called {v}", ", I'd like to see the teacher named {v}",
             "The teacher I need to see is called {v}.", "The meeting is with a teacher named {v}."
           ],
@@ -125,7 +125,7 @@
             "Put it in for {v}."
           ],
           "ask": ["What time?", "At what hour?", "What time can you get to the school?"],
-          "decoy": ["Not {w}, I can't leave work by then."],
+          "decoy": ["Not {w}, that hour is no good for me."],
           "with": "date"
         }
       },
@@ -141,7 +141,7 @@
         "Give my permission on slip {slip_code}", "Sign the slip with code {slip_code}",
         "Could you sign a permission slip for my child?", "Give consent on permission slip {slip_code}",
         "I'd like to approve a permission slip from the school", "Please sign a school permission slip for me",
-        "There's a permission slip waiting, sign it", "Approve slip {slip_code} for my child",
+        "There's a permission slip waiting, sign it", "Approve my child's slip {slip_code}",
         "Can you give my consent on a permission slip?", "Sign off a permission slip from the school"
       ],
       "params": {
@@ -177,7 +177,7 @@
       },
       "params": {
         "child_name": {
-          "value": {"type": "pool", "pool": "first_names"},
+          "value": {"type": "pool", "pool": "first_names", "spelled": 0.4},
           "state": ["My child's first name is {v}.", "One of my children is called {v}."],
           "say": [
             "for {v}", ", the child's name is {v}", "My child's name is {v}.", ", it's for my child {v}",

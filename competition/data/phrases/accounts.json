@@ -13,6 +13,7 @@
         "I keep running my account down, set a low balance alert", "Can you alert me when my balance gets low?",
         "Put a low balance warning on one of my accounts"
       ],
+      "once": true,
       "params": {
         "account": {
           "value": {
@@ -53,7 +54,7 @@
         "Have my {month} statement sent {delivery}"
       ],
       "params": {
-        "account": {"like": "set_low_balance_alert.account"},
+        "account": {"like": "set_low_balance_alert.account", "decoy": ["Not my {w} account, I have that statement already."]},
         "month": {
           "value": {
             "type": "enum",
@@ -106,7 +107,7 @@
       ],
       "confirm_ask": [
         "Should I open that pot?", "Do you want me to open the pot?", "Shall I create that savings pot now?",
-        "Is that right? I'll open it when you say."
+        "Shall I go ahead and open it?"
       ],
       "params": {
         "pot_name": {
@@ -130,8 +131,9 @@
         "target_date": {
           "value": {"type": "date", "days": [30, 300]},
           "say": [
-            "by {v}", ", to reach it by {v}", "I want to get there by {v}.", ", with a deadline of {v}",
-            ", hitting it by {v}", "The date I'm aiming for is {v}.", "I need it saved by {v}."
+            ", to be reached by {v}", ", to reach it by {v}", "I want to get there by {v}.",
+            ", with a deadline of {v}", ", hitting it by {v}", "The date I'm aiming for is {v}.",
+            "I need it saved by {v}."
           ]
         }
       },
@@ -200,7 +202,7 @@
             "What's the transaction ID?", "Which transaction is it? Tell me its ID.",
             "Can you read me the transaction ID?"
           ],
-          "decoy": ["Not {w}, that one I do recognise."]
+          "decoy": ["Not {w}, leave that one alone."]
         },
         "reason": {
           "value": {

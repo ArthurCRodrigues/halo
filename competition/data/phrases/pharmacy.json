@@ -205,7 +205,7 @@
     {"openers": ["Is it safe to take my {medication} with alcohol", "What are the side effects of my {medication}", "Can I take my {medication} on an empty stomach"], "params": {"medication": {"like": "find_prescription.medication"}}},
     {"openers": ["Book a doctor's appointment {on_date}", "Get me in to see my doctor {on_date}", "I need to see my doctor {on_date}, book it"], "params": {"date": {"like": "book_vaccination.date"}}},
     {"openers": ["Cancel my vaccination appointment", "I can't make my vaccine appointment, cancel it", "Call off the vaccination I booked"]},
-    {"openers": ["How much does my {medication} cost without insurance", "What's the price of my {medication}", "Is there a cheaper version of my {medication}"], "params": {"medication": {"like": "find_prescription.medication"}}},
+    {"openers": ["What do I pay for my {medication} without insurance", "What's the price of my {medication}", "Is there a cheaper version of my {medication}"], "params": {"medication": {"like": "find_prescription.medication"}}},
     {"openers": ["Cancel my refill for prescription {prescription_number}", "Stop the refill I ordered for {prescription_number}", "I don't need the refill on {prescription_number} any more"], "params": {"prescription_number": {"like": "refill_prescription.prescription_number"}}},
     {"openers": ["What time does {to_pharmacy} close", "Is {to_pharmacy} open on Sundays", "Give me the phone number for {to_pharmacy}"], "params": {"to_pharmacy": {"like": "transfer_prescription.to_pharmacy"}}},
     {"openers": ["Have my prescription delivered to my house", "Can the pharmacy post my medication to me", "Arrange home delivery for my medicine"]},

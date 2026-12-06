@@ -6,7 +6,7 @@
         "Submit a meter reading", "Send in my {utility} meter reading", "I have a meter reading to submit",
         "Submit a reading for my {utility} meter, {reading}", "Report my {utility} meter reading",
         "Give the supplier my {utility} meter reading", "Could you send in a meter reading for me?",
-        "Log a reading for my {utility} meter", "I've just read my meter, submit the reading",
+        "Log a reading for my {utility} meter", "I have my meter reading here, submit it",
         "Please submit my {utility} meter reading", "Pass my meter reading on to the supplier",
         "I'd like to report the number on my {utility} meter", "Can you submit a meter reading?",
         "Send the supplier a reading from my {utility} meter"
@@ -19,7 +19,7 @@
           },
           "say": [
             ", on the {v} meter", ", it's the {v} meter", "It's the {v} meter.", ", that's the {v} one",
-            ", for my {v} supply", "I mean the {v} meter.", "The meter is the {v} one."
+            ", on my {v} supply", "I mean the {v} meter.", "The meter is the {v} one."
           ],
           "ask": [
             "Which utility is the reading for?", "Is it for electricity, gas or water?", "Which meter did you read?"
@@ -45,11 +45,11 @@
           "value": {"type": "digits", "length": [4, 6], "as": "integer"},
           "state": ["My meter display says {v}."],
           "say": [
-            "of {v}", ", the reading is {v}", "The display says {v}.", ", the dial reads {v}",
+            ", it shows {v}", ", the reading is {v}", "The display says {v}.", ", the dial reads {v}",
             ", the number on it is {v}", "The figure on it is {v}.", "The reading I took is {v}."
           ],
           "ask": ["What number is on the display?", "What does the meter read?", "What's the reading?"],
-          "decoy": ["Last time it was {w}, so don't mix them up."]
+          "decoy": ["The other meter says {w}, so don't mix them up."]
         },
         "read_on": {
           "value": {"type": "date", "days": [-3, 0]},
@@ -60,18 +60,17 @@
         }
       },
       "asides": [
-        "The supplier keeps estimating it.", "I'm standing right next to the meter.",
-        "I don't want another guessed bill."
+        "The supplier keeps estimating it.", "The meter is under the stairs.", "I don't want another guessed bill."
       ]
     },
     "report_power_outage": {
       "openers": [
         "Report a power outage", "The power is out, report it", "I need to report a power cut",
         "Tell the supplier our electricity is off", "Report that the power has gone out",
-        "Report a power cut at my house", "Could you report that our electricity has gone off?",
+        "Report a power cut to the supplier", "Could you report that our electricity has gone off?",
         "We've lost power, tell the network operator", "I'd like to report an outage",
         "Please report a loss of power", "The lights have gone out, report the outage",
-        "There's no electricity at home, report it", "Can you report a power cut for me?",
+        "The electricity has gone, report it", "Can you report a power cut for me?",
         "Let the network operator know the power is down"
       ],
       "params": {
@@ -101,7 +100,7 @@
             ", the power went at {v}", "It went out at {v}.", "We lost it at {v}."
           ],
           "ask": ["What time did it start?", "When did the power go off?", "Since what time has it been out?"],
-          "decoy": ["Not {w}, that was the flicker earlier."]
+          "decoy": ["Not {w}, I had the time wrong."]
         },
         "contact_phone": {
           "value": {"type": "phone"},
@@ -150,11 +149,11 @@
         "start_date": {
           "value": {"type": "date", "days": [7, 45]},
           "say": [
-            "starting {v}", ", from {v}", "It should begin {on_v}.", ", to take effect {on_v}",
+            "starting {v}", ", from {v}", "It should begin {on_v}.", ", taking effect {on_v}",
             ", kicking in {on_v}", "The switch should happen {on_v}.", "I'd like it to apply from {v}."
           ],
           "ask": ["When should the new tariff start?", "From what date?", "When do you want to switch?"],
-          "decoy": ["Not {w}, I got the date wrong before."]
+          "decoy": ["Not {w}, that date no longer suits."]
         }
       },
       "asides": ["My fixed deal is ending.", "The comparison site says it's cheaper.", "Prices keep going up."]
@@ -172,7 +171,7 @@
       "params": {
         "date": {
           "value": {"type": "date", "days": [3, 40]},
-          "state": ["I'm working from home {on_v}."],
+          "state": ["I need the boiler service to happen {on_v}."],
           "say": [
             "{on_v}", ", {on_v}", "I'm at home {on_v}.", ", {on_v} would be best", "The engineer can come {on_v}.",
             "The day I'd like is {v}."
@@ -204,17 +203,15 @@
           ]
         }
       },
-      "asides": [
-        "It's been a year since the last one.", "The landlord insists on it.", "I'd like it done before winter."
-      ]
+      "asides": ["It's been a year since the last one.", "The landlord insists on it.", "The warranty depends on it."]
     },
     "find_meter": {
       "openers": [
         "Find the serial number of my {utility} meter", "Look up my {utility} meter",
-        "Which meter do I have for {utility}", "Find one of my meters", "Look up a meter on my account",
+        "Which {utility} meter do I have", "Find one of my meters", "Look up a meter on my account",
         "Search my account for my {utility} meter", "Could you look up one of my meters?",
         "What's the serial number of my {utility} meter?", "I need the serial of a meter",
-        "Pull up the meter I have for {utility}", "Get me the serial number on my {utility} meter",
+        "Pull up the {utility} meter I have", "Get me the serial number on my {utility} meter",
         "Check which meter is on my account", "Can you find a meter for me?",
         "Look for my {utility} meter on the account"
       ],
@@ -225,8 +222,8 @@
         "utility": {
           "like": "submit_meter_reading.utility",
           "say": [
-            "for {v}", ", the {v} one", "It's the {v} meter.", ", it's my {v} meter I mean", ", the meter for {v}",
-            "The {v} meter is the one I want.", "I'm asking about the {v} meter."
+            ", for the {v} supply", ", the {v} one", "It's the {v} meter.", ", it's my {v} meter I mean",
+            ", that'd be the {v} meter", "The {v} meter is the one I want.", "I'm asking about the {v} meter."
           ],
           "ask": ["Which utility is the meter for?", "Which of your meters?", "Electricity, gas or water?"]
         }
@@ -235,7 +232,7 @@
     }
   },
   "chains": [
-    {"first": "find_meter", "then": "submit_meter_reading", "pass": {"meter_serial": "meter_serial"}, "keep": {"utility": "utility"}, "link": ["and submit a reading of {reading}", ", then send in a reading of {reading}", "and report that it reads {reading}", ", then pass on a reading of {reading}", "and log a reading of {reading} for it", ", and then submit the reading {reading}"]}
+    {"first": "find_meter", "then": "submit_meter_reading", "pass": {"meter_serial": "meter_serial"}, "keep": {"utility": "utility"}, "link": ["and submit a reading of {reading}", ", then send in a reading of {reading}", "and report that it reads {reading}", ", then pass on a reading of {reading}", "and log {reading} as its reading", ", and then submit the reading {reading}"]}
   ],
   "absent": [
     {"openers": ["Why is my {utility} bill so high this month", "Explain why my {utility} bill went up", "What's pushing my {utility} bill up"], "params": {"utility": {"like": "submit_meter_reading.utility"}}},
