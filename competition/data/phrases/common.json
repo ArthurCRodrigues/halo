@@ -1,5 +1,5 @@
 {
-  "about": "Wording every domain shares. `pools` holds names: a pool written as a list is divided among train, dev and fresh by a hash of each entry, and a pool written per split belongs to that split alone. `wording` holds the stock phrases of speech, each written per split. No entry of any pool is in two splits. `spoken_words` gives the said form of a word that a synthesizer would otherwise spell out.",
+  "about": "Wording every domain shares. `pools` holds names: a pool written as a list is divided among train, dev and fresh by a hash of each entry, and a pool written per split belongs to that split alone. `wording` holds the stock phrases of speech, each written per split: `hesitations` fit before any value, `lookups` only before a value the user reads or remembers (a code, a number, a phone number, an email), `decoy_frames` name a value the user does not want, `refer_backs` point back to a detail given in an earlier turn, and `refusals` are the assistant's reply when no offered tool can serve a request. No entry of any pool is in two splits. `spoken_words` gives the said form of a word that a synthesizer would otherwise spell out.",
   "spoken_words": {"PIN": "pin", "SIM": "sim"},
   "wording": {
     "fillers": {
@@ -109,17 +109,37 @@
       "fresh": ["no, that's not right,", "let me say that again,", "correction,", "make that", "oops, no,"]
     },
     "hesitations": {
+      "train": ["um", "uh", "let me see", "hang on", "wait a second", "give me a moment"],
+      "dev": ["er", "erm", "let me think", "just a moment", "bear with me", "hold on a second", "let me get this right"],
+      "fresh": ["hmm", "wait a moment", "give me a second", "ah", "just thinking", "half a second"]
+    },
+    "lookups": {
+      "train": ["it's here somewhere", "now where did I put it", "let me just look"],
+      "dev": ["what was it", "now, what is it again", "it'll come to me"],
+      "fresh": ["I do have it somewhere", "it's gone out of my head", "wait, I do know this", "now, how does it go"]
+    },
+    "decoy_frames": {
+      "train": ["Don't use {w}.", "Ignore {w}, that's out of date.", "I nearly said {w}, but that's wrong."],
+      "dev": ["Leave out {w}.", "Forget {w}, that one's old.", "Earlier I'd have said {w}, but no."],
+      "fresh": ["Skip {w} altogether.", "Disregard {w}, it's wrong.", "Don't go with {w}."]
+    },
+    "refer_backs": {
+      "train": ["Use what I just told you.", "Go by what I said a moment ago.", "That's what I mentioned before."],
+      "dev": ["Take it from what I said earlier.", "It's what I told you just now.", "Same as I said before."],
+      "fresh": ["Use the detail I gave you.", "Go with what I mentioned.", "Base it on what I just said."]
+    },
+    "refusals": {
       "train": [
-        "um", "uh", "let me see", "hang on", "it's here somewhere", "now where did I put it", "wait a second",
-        "oh, what's it called", "it's on the tip of my tongue", "give me a moment"
+        "Sorry, I can't do that with the tools I have.", "I'm not able to help with that one.",
+        "That's not something I can do here, I'm afraid.", "None of my tools can handle that, sorry."
       ],
       "dev": [
-        "er", "erm", "let me think", "just a moment", "what was it", "bear with me", "hold on a second",
-        "now, what is it again", "it'll come to me", "let me get this right"
+        "Unfortunately that's beyond what I can do right now.", "I don't have a way to do that for you.",
+        "That isn't one of the things I can help with.", "I'm sorry, there's no option for that here."
       ],
       "fresh": [
-        "hmm", "wait a moment", "give me a second", "ah", "I do have it somewhere", "it's gone out of my head",
-        "wait, I do know this", "just thinking", "half a second", "now, how does it go"
+        "I can't take care of that, sorry.", "That falls outside what I'm set up to do.",
+        "There's nothing here that lets me do that.", "Sorry, I have no tool for that request."
       ]
     },
     "restarts": {

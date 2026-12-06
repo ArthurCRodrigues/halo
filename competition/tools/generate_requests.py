@@ -25,7 +25,7 @@ import sys
 
 from request_values import Scene, pool_names, sample_slip, sample_value, split_of
 
-GENERATOR_VERSION = 2
+GENERATOR_VERSION = 3
 SPLITS = ("train", "dev", "fresh")
 # AudioFC's shares of its eight task types.
 CATEGORY_MIX = {
@@ -53,10 +53,21 @@ HESITATION_RATE = 0.15
 RESTART_RATE = 0.07
 ASIDE_RATE = 0.2
 DECOY_RATE = 0.2
+# How often a decoy uses a stock frame of the split instead of its detail's own sentence, and how often a sentence
+# follows a decoy that would otherwise end the turn. Without them the unwanted value was the last sentence of its
+# turn 508 times in 510, opening with "Not" 434 times: a model could learn to drop the last sentence without listening.
+DECOY_FRAME_RATE = 0.35
+CLOSER_RATE = 0.5
+# How often a request after a detail given in an earlier turn points back to it, so that it cannot read as a request
+# that leaves the detail out.
+REFER_BACK_RATE = 0.75
+# A pause that searches for a value ("now where did I put it") fits only a value one reads or remembers.
+LOOKUP_KINDS = {"code", "digits", "phone", "email"}
+LOOKUP_RATE = 0.4
 # Wording every domain shares, written once per split so that no piece of it is in two splits.
 WORDING_POOLS = (
     "fillers", "lead_ins", "connectors", "answers", "acks", "confirm_asks", "yes", "corrections", "hesitations",
-    "restarts", "asides", "spelling_words",
+    "lookups", "restarts", "asides", "spelling_words", "decoy_frames", "refer_backs", "refusals",
 )  # fmt: skip
 PLACES = [
     ("America/New_York", "en-US", "USD"),
@@ -113,6 +124,8 @@ class Tool:
     confirm_first: bool
     required: tuple
     phrases: dict
+    order: tuple
+    """The schema's parameters in its own order, which a call's arguments follow."""
 
     @property
     def params(self):
@@ -129,7 +142,8 @@ class Call:
     values: dict
 
     def as_json(self):
-        return {"name": self.tool.name, "arguments": {name: value.arg for name, value in self.values.items()}}
+        arguments = {name: self.values[name].arg for name in self.tool.order if name in self.values}
+        return {"name": self.tool.name, "arguments": arguments}
 
 
 @dataclasses.dataclass(frozen=True)
@@ -223,7 +237,7 @@ def load_bank(data_dir):
             problems.append(f"{name}: phrased details {sorted(phrases['params'])} differ from the schema's")
         tools[name] = Tool(
             name, entry["split"], entry["domain"], entry["confirm_first"], tuple(fn["parameters"].get("required", [])),
-            phrases,
+            phrases, tuple(fn["parameters"]["properties"]),
         )  # fmt: skip
     problems += [f"{name}: phrased but not in tools.json" for name in phrased if name not in tools]
     pools = {
@@ -310,11 +324,17 @@ def check_pools(bank, problems):
             problems += [
                 f"wording {pool}: {item!r} must hold {{v}}" for item in items if "v" not in placeholders(item)
             ]
-    for pool in ("lead_ins", "asides", "acks", "confirm_asks", "yes"):
+    for pool in ("lead_ins", "asides", "acks", "confirm_asks", "yes", "refer_backs", "refusals"):
         for items in bank.pools.get(pool, {}).values():
             problems += [
                 f"wording {pool}: {item!r} must be a full sentence" for item in items if not is_sentence(item)
             ]
+    for items in bank.pools.get("decoy_frames", {}).values():
+        problems += [
+            f"wording decoy_frames: {item!r} must be a full sentence that holds the wrong value {{w}}"
+            for item in items
+            if placeholders(item) != {"w"} or not is_sentence(item) or item.startswith("{")
+        ]
 
 
 def check_split_wording(bank, problems):
@@ -446,13 +466,23 @@ def restarted(opener, rng, scene):
     return f"{begun}, {scene.pick('restarts', rng)} {again}"
 
 
+def pause_before(value, rng, scene):
+    """A hesitation to say before the value; one that searches for it only before a value one reads or remembers.
+
+    "The account is, now where did I put it, 1034" is said; "ring at, now where did I put it, 2:13" is not.
+    """
+    if value.kind in LOOKUP_KINDS and rng.random() < LOOKUP_RATE:
+        return scene.pick("lookups", rng)
+    return scene.pick("hesitations", rng)
+
+
 def hesitant(templates, values, rng, scene):
     """The sentences with a pause such as ", um," set before a value one has to recall, at the hesitation rate.
 
     A number, a code, a date or a name is recalled; "dog" or "in the morning" is not.
     """
     spots = [
-        (i, m.start())
+        (i, m.start(), m.group(2))
         for i, template in enumerate(templates)
         for m in PLACEHOLDER.finditer(template)
         if values[m.group(2)].kind or values[m.group(2)].exact_case
@@ -460,9 +490,9 @@ def hesitant(templates, values, rng, scene):
     if not spots or rng.random() >= HESITATION_RATE:
         return templates
     scene.wording.append("hesitation")
-    i, at = rng.choice(spots)
+    i, at, name = rng.choice(spots)
     before = templates[i][:at].rstrip().rstrip(",")
-    paused = f"{before}, {scene.pick('hesitations', rng)}, {templates[i][at:]}"
+    paused = f"{before}, {pause_before(values[name], rng, scene)}, {templates[i][at:]}"
     return [paused if j == i else template for j, template in enumerate(templates)]
 
 
@@ -536,8 +566,22 @@ def decoy(call, mention, rng, bank, scene):
         return None
     scene.wording.append("decoy")
     scene.decoys.append({"tool": call.tool.name, "arg": name, "said": wrong.said or wrong.written, "value": wrong.arg})
-    template = named(rng.choice(detail["decoy"]), name)
+    if rng.random() < DECOY_FRAME_RATE:
+        template = scene.pick("decoy_frames", rng)
+    else:
+        template = named(rng.choice(detail["decoy"]), name)
     return fill(template, {**call.values, "w": wrong}, bank.common["spoken_words"])
+
+
+def closer(rng, bank, scene):
+    """A sentence of the split's asides, said after everything asked; None if the request said them all."""
+    unsaid = [text for text in scene.pools["asides"][scene.split] if text not in scene.asides]
+    if not unsaid:
+        return None
+    text = rng.choice(unsaid)
+    scene.asides.add(text)
+    scene.wording.append("aside")
+    return fill(text, {}, bank.common["spoken_words"])
 
 
 def request(call, mention, rng, bank, scene, alone=False):
@@ -554,8 +598,15 @@ def request(call, mention, rng, bank, scene, alone=False):
     if extra:
         sentences.insert(rng.randint(0, len(sentences)), extra)
     wrong = decoy(call, mention, rng, bank, scene) if alone else None
+    if wrong:
+        # The unwanted value goes anywhere after the request, and often something follows it.
+        at = rng.randint(0, len(sentences))
+        sentences.insert(at, wrong)
+        last = closer(rng, bank, scene) if at == len(sentences) - 1 and rng.random() < CLOSER_RATE else None
+        if last:
+            sentences.append(last)
     text = first.ended("?" if question else ".")
-    for sentence in [*sentences, *([wrong] if wrong else [])]:
+    for sentence in sentences:
         text = text + " " + sentence
     return text
 
@@ -598,7 +649,7 @@ def answer(call, name, rng, bank, scene):
     keeps_case = text.written.startswith(value.written) and (value.exact_case or bool(value.kind))
     if rng.random() < HESITATION_RATE:
         scene.wording.append("hesitation")
-        pause = as_text(scene.pick("hesitations", rng)).upper_first()
+        pause = as_text(pause_before(value, rng, scene)).upper_first()
         return (pause + ", " + (text if keeps_case else text.lower_first())).ended(".")
     return (text if keeps_case else text.upper_first()).ended(".")
 
@@ -712,6 +763,9 @@ def stated_then_requested(call, others, rng, bank, scene):
         return None
     name = rng.choice(alone)
     texts = [request(call, [n for n in mention if n != name], rng, bank, scene, alone=not others)]
+    if rng.random() < REFER_BACK_RATE:
+        scene.wording.append("refer_back")
+        texts[0] = texts[0] + " " + fill(scene.pick("refer_backs", rng), {}, bank.common["spoken_words"])
     texts += [request(c, said_details(c.tool.params, c.values), rng, bank, scene) for c in others]
     return [
         user(stated(call, name, rng, bank)),
@@ -791,7 +845,9 @@ def build_clarify(bank, split, rng, scene, picker):
     call = sample_call(tool, rng, scene, skip=missing)
     mention = said_details(tool.params, call.values)
     turns = [user(opened(request(call, mention, rng, bank, scene, alone=True), rng, scene))]
-    known = {"decision": "clarify", "tool": tool.name, "missing": [p for p in tool.required if p in missing]}
+    asked = [p for p in tool.required if p in missing]
+    reply = " ".join(rng.choice(tool.params[p]["ask"]) for p in asked)
+    known = {"decision": "clarify", "tool": tool.name, "missing": asked, "reply": reply}
     return [tool], turns, known, []
 
 
@@ -800,7 +856,8 @@ def build_confirm(bank, split, rng, scene, picker):
     mention = said_details(call.tool.params, call.values)
     call = with_slip(call, rng, scene, mention)
     turns = [user(opened(request(call, mention, rng, bank, scene, alone=True), rng, scene))]
-    known = {"decision": "confirm", "pending_calls": [call.as_json()]}
+    asks = call.tool.phrases.get("confirm_ask", []) + scene.pools["confirm_asks"][split]
+    known = {"decision": "confirm", "pending_calls": [call.as_json()], "reply": rng.choice(asks)}
     return [call.tool], turns, known, hard_values([call], all_said([call]))
 
 
@@ -812,7 +869,8 @@ def build_no_tool(bank, split, rng, scene, picker):
         call = sample_call(tool, rng, scene)
         text = request(call, said_details(tool.params, call.values), rng, bank, scene)
         gone = [tool, *(bank.tools[name] for name in tool.phrases.get("stand_ins", []))]
-        return [], [user(opened(text, rng, scene))], {"decision": "no_tool"}, [], gone
+        known = {"decision": "no_tool", "reply": scene.pick("refusals", rng)}
+        return [], [user(opened(text, rng, scene))], known, [], gone
     domain = picker.choice(
         sorted(d["domain"] for d in bank.domains.values() if bank.tools[next(iter(d["tools"]))].split == split)
     )
@@ -825,7 +883,8 @@ def build_no_tool(bank, split, rng, scene, picker):
     for sentence in [*sentences, *([extra] if extra else [])]:
         text = text + " " + sentence
     near = [t for t in bank.of_split(split) if t.domain == domain]
-    return near[:1], [user(opened(text, rng, scene))], {"decision": "no_tool"}, [], []
+    known = {"decision": "no_tool", "reply": scene.pick("refusals", rng)}
+    return near[:1], [user(opened(text, rng, scene))], known, [], []
 
 
 BUILDERS = {

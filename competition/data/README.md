@@ -137,6 +137,7 @@ The generator adds what people do when they speak. Each row lists what it got in
 | `filler` | Starts with a word | "Well, renew a loan for me" | 20% of first turns |
 | `lead_in` | Starts with a sentence | "Got a minute? Renew a loan for me." | 8% of first turns |
 | `hesitation` | Pauses before a number, a code, a date or a name | "my card number is, er, 8398734339" | 15% of requests and of replies that hold one |
+| `refer_back` | After giving a detail in an earlier turn, points back to it | "Find one of my prescriptions. Use what I just told you." | 75% of requests that follow such a turn |
 | `restart` | Begins the request twice | "Place a, hold on, place a hold on" | 7% of requests |
 | `aside` | Adds a sentence that carries no detail | "I'm only halfway through it." | 20% of requests that ask for one call |
 | `decoy` | Names a value they do not want | "Not 1662007972, that's my daughter's card." | 20% of requests that ask for one call |
@@ -146,6 +147,26 @@ The generator adds what people do when they speak. Each row lists what it got in
 A decoy is a second value of the same kind, drawn the same way, so the request holds two card numbers or two
 dates and only one is wanted. The row keeps each one in `decoys`, so a wrong answer that took the decoy can
 be told from one that misheard.
+
+Generator version 3, of 6 December 2026, changed four things after a review of 5,000 training requests found
+that a model could learn them without listening:
+
+- A decoy goes anywhere after the request, and half the decoys that would end the turn are followed by an
+  aside. 35% use a stock sentence of the split, such as "Ignore {w}, that's out of date." In version 2 the
+  unwanted value was the last sentence of its turn 508 times in 510, and that sentence opened with "Not" 434
+  times. In version 3 it is last 34% of the time, and opens with "Not" 57% of the time.
+- A pause that searches for a value, such as "now where did I put it", comes only before a value one reads or
+  remembers: a code, a number, a phone number or an email. The stock `lookups` hold these pauses; the
+  `hesitations` fit before anything. Before, about 170 of 438 such pauses came before a time, a date or an
+  amount the user was choosing.
+- A request that follows a detail given in an earlier turn points back to it, 75% of the time. Without it,
+  "Find one of my prescriptions" read as a request that leaves the detail out, which is the wording of a
+  `clarification_required` row.
+- An email that is spelled out spells every name it holds, 40% of the time. Before, only the surname was
+  spelled, 25% of the time, so "sofia" or "sophia" could not be known even then.
+
+A call's arguments follow the order of the tool's schema, where a chained call used to put the passed value
+last. An answer that is not a call carries the assistant's `reply`.
 
 No user turn is longer than 60 spoken words. A clip may last 30 seconds, and a slow voice says
 about two words a second. A row whose turn comes out longer is worded again with the same tools, 25 times
@@ -234,7 +255,7 @@ One JSON line per request:
 | `context` | `datetime`, `timezone`, `locale` and `currency`. `datetime` is the user's local time in `timezone`, so "tomorrow" in a request counts from it. |
 | `tools` | Names of the tools on offer, from `tools.json` |
 | `turns` | User turns carry `written` and `spoken`. Assistant turns carry `text` or `tool_calls`; a `tool` turn carries a result. |
-| `known_answer` | `decision` is `tool_call` with `tool_calls`, `confirm` with `pending_calls`, `clarify` with the `missing` parameters, or `no_tool` |
+| `known_answer` | `decision` is `tool_call` with `tool_calls`, `confirm` with `pending_calls`, `clarify` with the `missing` parameters, or `no_tool`. From generator version 3 an answer that is not a call also holds `reply`, the assistant's words: the tool's question for each missing detail, a confirmation question, or a refusal from the split's `refusals`. |
 | `wording` | Optional, in rows from generator version 2 on. The spoken habits the row holds, from the table in [The generator](#the-generator). |
 | `decoys` | Optional, as above. Each value the user named and did not want: its `tool`, its `arg`, how it was `said` and the argument `value` it would have given. |
 | `hard_values` | Arguments that are hard to hear: `arg` of call `call`, as `said` in the written turns, and its `kind`: `amount`, `code`, `date`, `digits`, `email`, `phone`, `spelled_name` or `time`. `corrected: true` marks a value the user first said wrong and then fixed. |
@@ -302,7 +323,9 @@ list is the synthesizer's mistake or the recognizer's, and a person listens to t
 `--batch e001 --seed 20261206 --dev 500`, and it does not change. The same command at the commit that added
 the file writes the same bytes. A change to a dev phrase or to the dev wording would make it write other rows,
 which is why the file is kept. A change to the train or fresh phrases leaves it as it is: the command still
-wrote the same bytes after all 60 of those tools got their larger bank. AudioFC stays the exam for milestones.
+wrote the same bytes after all 60 of those tools got their larger bank. Generator version 3 changed how every
+split is worded, so from its commit on the command writes other rows; the file is what counts, and it has no
+`reply` in its answers. AudioFC stays the exam for milestones.
 
 | What it holds | Count |
 |---|---|

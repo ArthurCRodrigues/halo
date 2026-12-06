@@ -44,7 +44,8 @@ GENERATED_ID = re.compile(r"^[a-z]\d{3}-\d{6}$")
 SPOKEN_FORBIDDEN = re.compile(r"[0-9@+$€£#%&/=_]")
 # The spoken habits a generated row can list in its optional `wording` field.
 WORDING = {
-    "aside", "correction", "decoy", "doubled_digits", "filler", "hesitation", "lead_in", "restart", "spelled_out",
+    "aside", "correction", "decoy", "doubled_digits", "filler", "hesitation", "lead_in", "refer_back", "restart",
+    "spelled_out",
 }  # fmt: skip
 
 
@@ -184,6 +185,8 @@ def check_request(r, tools, problems):
         check_call(rid, call, offered, tools, problems)
     check_category(r, calls, problems)
     decision = known["decision"]
+    if "reply" in known and (decision == "tool_call" or not isinstance(known["reply"], str) or not known["reply"]):
+        problems.append(f"{rid}: a reply belongs only to an answer that is not a call, and it must be text")
     asked_before = any(t["role"] == "assistant" and "text" in t for t in turns[:-1])
     for call in calls:
         needs_confirm = tools.get(call["name"], {}).get("confirm_first", False)

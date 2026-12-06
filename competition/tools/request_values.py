@@ -59,6 +59,7 @@ SOUND_ALIKE = {
 # How often a speaker says "double three" for 33, by whether the locale is British, and spells a code's letters out.
 DOUBLES_RATE = {False: 0.1, True: 0.3}
 SPELL_OUT_RATE = 0.2
+EMAIL_SPELLED_RATE = 0.4
 
 
 @dataclasses.dataclass(frozen=True)
@@ -387,8 +388,11 @@ def sample_email(spec, rng, scene, near=None):
     # "uk" is said letter by letter; a synthesizer reading "dot uk" may say it as one word.
     said_domain = " dot ".join("U K" if part == "uk" else part for part in domain.split("."))
     written, spoken = email, f"{said_local} at {said_domain}"
-    if rng.random() < 0.25:
-        written, spoken = f"{written}, {'-'.join(last.upper())}", f"{spoken}, {' '.join(last.upper())}"
+    if rng.random() < EMAIL_SPELLED_RATE:
+        # Every name the address holds is spelled, or the address still cannot be known: Sofia or Sophia.
+        names = [last] if local.startswith(f"{first[0]}.") else [first, last]
+        written += "".join(f", {'-'.join(name.upper())}" for name in names)
+        spoken += "".join(f", {' '.join(name.upper())}" for name in names)
     return Value(email, written, spoken, "email", said=email, exact_case=True)
 
 
