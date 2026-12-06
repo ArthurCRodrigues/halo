@@ -22,7 +22,18 @@ import pyarrow.parquet as pq
 from jsonschema import Draft202012Validator
 
 SPLITS = {"train", "dev", "fresh"}
-CATEGORIES = {"single_call", "parallel_calls", "multi_turn", "sequential_calls", "clarify", "confirm", "no_tool"}
+# AudioFC's eight task names, so a score by category lines up with the benchmark's.
+CATEGORY_DECISION = {
+    "single_turn_single_call": "tool_call",
+    "single_turn_parallel_calls": "tool_call",
+    "multi_turn_single_call": "tool_call",
+    "multi_turn_parallel_calls": "tool_call",
+    "sequential_dependent_calls": "tool_call",
+    "clarification_required": "clarify",
+    "confirmation_required": "confirm",
+    "no_applicable_tool": "no_tool",
+}
+HARD_VALUE_KINDS = {"amount", "code", "date", "digits", "email", "phone", "spelled_name", "time"}
 NEAR_COPY_RATIO = 0.8
 SPOKEN_FORBIDDEN = re.compile(r"[0-9@+$€£#%&/=_]")
 
@@ -73,11 +84,31 @@ def check_call(rid, call, offered, tools, problems):
         problems.append(f"{rid}: {name} arguments do not fit the schema: {error.message}")
 
 
+def check_category(r, calls, problems):
+    rid, category, turns = r["id"], r["category"], r["turns"]
+    if category not in CATEGORY_DECISION:
+        problems.append(f"{rid}: unknown category {category!r}")
+        return
+    decision = r["known_answer"]["decision"]
+    if decision != CATEGORY_DECISION[category]:
+        problems.append(f"{rid}: category {category} expects decision {CATEGORY_DECISION[category]}, found {decision}")
+    if decision != "tool_call":
+        return
+    after_result = turns[-1]["role"] == "tool"
+    if after_result != (category == "sequential_dependent_calls"):
+        problems.append(f"{rid}: only a sequential_dependent_calls request ends on a tool result")
+    if category == "sequential_dependent_calls":
+        return
+    users = sum(t["role"] == "user" for t in turns)
+    if (users > 1) != category.startswith("multi_turn"):
+        problems.append(f"{rid}: category {category} does not fit {users} user turns")
+    if (len(calls) > 1) != category.endswith("parallel_calls"):
+        problems.append(f"{rid}: category {category} does not fit {len(calls)} known calls")
+
+
 def check_request(r, tools, problems):
     rid = r["id"]
     offered = r["tools"]
-    if r["category"] not in CATEGORIES:
-        problems.append(f"{rid}: unknown category {r['category']!r}")
     for name in offered:
         if name not in tools:
             problems.append(f"{rid}: offers unknown tool {name}")
@@ -99,6 +130,7 @@ def check_request(r, tools, problems):
     calls = known.get("tool_calls") or known.get("pending_calls") or []
     for call in calls:
         check_call(rid, call, offered, tools, problems)
+    check_category(r, calls, problems)
     decision = known["decision"]
     asked_before = any(t["role"] == "assistant" and "text" in t for t in turns[:-1])
     for call in calls:
@@ -114,6 +146,10 @@ def check_request(r, tools, problems):
                 problems.append(f"{rid}: missing detail {missing} is not a parameter of {known['tool']}")
 
     for h in r["hard_values"]:
+        if h["kind"] not in HARD_VALUE_KINDS:
+            problems.append(f"{rid}: hard value kind {h['kind']!r} is not one of {sorted(HARD_VALUE_KINDS)}")
+        if not isinstance(h.get("corrected", False), bool):
+            problems.append(f"{rid}: hard value field corrected must be true or false")
         if h["said"] not in user_written:
             problems.append(f"{rid}: hard value {h['said']!r} does not appear in the written user turns")
         if h["call"] >= len(calls) or h["arg"] not in calls[h["call"]]["arguments"]:
@@ -150,7 +186,7 @@ def main():
             counts[(r["split"], r["category"])] = counts.get((r["split"], r["category"]), 0) + 1
         report.append(f"requests: {len(rows)}, hard values: {sum(len(r['hard_values']) for r in rows)}")
         for (split, category), n in sorted(counts.items()):
-            report.append(f"  {split:5} {category:16} {n}")
+            report.append(f"  {split:5} {category:26} {n}")
 
     report += [f"PROBLEM {p}" for p in problems]
     report.append(f"{len(problems)} problems" if problems else "all checks passed")
