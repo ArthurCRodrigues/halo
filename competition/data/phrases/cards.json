@@ -18,7 +18,7 @@
       "params": {
         "card_last_four": {
           "value": {"type": "digits", "length": 4},
-          "state": ["One of my cards ends in {v}.", "The card I mean ends in {v}."],
+          "state": ["One of my cards ends in {v}.", "The card in question ends in {v}."],
           "say": [
             ", that's the card ending in {v}", ", the one ending in {v}", "It ends in {v}.",
             ", the card that ends in {v}", ", last four digits {v}", "The last four digits are {v}.",

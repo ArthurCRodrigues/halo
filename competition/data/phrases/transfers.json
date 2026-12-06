@@ -219,7 +219,7 @@
         "new_nickname": {
           "value": {"type": "pool", "pool": "payee_nicknames"},
           "say": [
-            ", renamed to {v}", ", call it {v}", "The new nickname is {v}.", ", the new name is {v}",
+            ", to be called {v}", ", call it {v}", "The new nickname is {v}.", ", the new name is {v}",
             ", make it {v}", "Change it to {v}.", "From now on it's {v}."
           ],
           "ask": ["What should the new nickname be?", "What would you like to call it?", "What's the new name?"]

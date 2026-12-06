@@ -146,6 +146,7 @@
       "asides": ["I won't be home to sign for it.", "The porch isn't safe.", "The last one was left out in the rain."]
     },
     "hold_mail_delivery": {
+      "once": true,
       "openers": [
         "Hold my mail", "Put my mail on hold starting {start_date}", "I need my mail held while I'm away",
         "Stop my mail delivery for a while", "Pause my post", "Put a hold on my mail",

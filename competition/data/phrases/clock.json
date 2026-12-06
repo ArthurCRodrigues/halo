@@ -12,7 +12,7 @@
       "params": {
         "time": {
           "value": {"type": "time"},
-          "state": ["I need to be woken at {v}.", "I have to be up at {v}."],
+          "state": ["I usually wake up at {v}.", "I have to be up at {v}."],
           "say": [
             "for {v}", "at {v}", ", make it {v}", "Set it for {v}.", ", ringing at {v}", ", to go off at {v}",
             "It should ring at {v}.", "The time I want is {v}."
@@ -50,7 +50,7 @@
       "params": {
         "minutes": {
           "value": {"type": "int", "min": 2, "max": 120},
-          "state": ["The recipe says it needs {v} minutes.", "I need to wait {v} minutes."],
+          "state": ["The recipe says it needs {v} minutes.", "This needs {v} minutes."],
           "say": [
             "for {v} minutes", ", {v} minutes", "Make it {v} minutes.", ", {v} minutes on the clock",
             ", counting down from {v} minutes", "It needs {v} minutes.", "Give it {v} minutes."
@@ -83,7 +83,7 @@
       "params": {
         "bedtime": {
           "value": {"type": "time", "hours": [20, 23]},
-          "state": ["I'd like to be in bed by {v} from now on."],
+          "state": ["These days I'm in bed by {v}."],
           "say": [
             ", bedtime at {v}", "with lights out at {v}", "Bedtime is {v}.", ", going to bed at {v}",
             ", winding down at {v}", "My bedtime should be {v}.", "Lights out is at {v}."
@@ -96,7 +96,7 @@
         },
         "wake_time": {
           "value": {"type": "time", "hours": [5, 9]},
-          "state": ["I need to get up at {v} these days."],
+          "state": ["These days I get up at {v}."],
           "say": [
             ", waking up at {v}", "with a wake-up time of {v}", "Wake-up is {v}.", ", getting up at {v}",
             ", rising at {v}", "I need to be up at {v}.", "My wake-up time should be {v}."
@@ -157,7 +157,7 @@
       "params": {
         "alarm_id": {
           "value": {"type": "code", "format": "AL-####"},
-          "state": ["The alarm I mean has the ID {v}."],
+          "state": ["My alarm has the ID {v}."],
           "say": [
             ", alarm ID {v}", ", the one with the ID {v}", "The alarm ID is {v}.", ", that's alarm {v}",
             ", I mean alarm {v}", "It's alarm {v}.", "The ID it has is {v}."

@@ -23,7 +23,7 @@
               "swimming": ["swimming"]
             }
           },
-          "state": ["I want to try {v} at the gym."],
+          "state": ["A friend told me about {v} at the gym."],
           "say": [
             ", the {v} one", ", it's {v}", "It's the {v} class.", ", I'm after {v}", ", {v} this time",
             "The class I want is {v}.", "Put me in {v}."

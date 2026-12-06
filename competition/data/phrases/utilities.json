@@ -171,7 +171,7 @@
       "params": {
         "date": {
           "value": {"type": "date", "days": [3, 40]},
-          "state": ["I need the boiler service to happen {on_v}."],
+          "state": ["I'm home all day {on_v}."],
           "say": [
             "{on_v}", ", {on_v}", "I'm at home {on_v}.", ", {on_v} would be best", "The engineer can come {on_v}.",
             "The day I'd like is {v}."

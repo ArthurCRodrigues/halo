@@ -25,7 +25,7 @@ import sys
 
 from request_values import Scene, pool_names, sample_slip, sample_value, split_of
 
-GENERATOR_VERSION = 3
+GENERATOR_VERSION = 4
 SPLITS = ("train", "dev", "fresh")
 # AudioFC's shares of its eight task types.
 CATEGORY_MIX = {
@@ -67,7 +67,7 @@ LOOKUP_RATE = 0.4
 # Wording every domain shares, written once per split so that no piece of it is in two splits.
 WORDING_POOLS = (
     "fillers", "lead_ins", "connectors", "answers", "acks", "confirm_asks", "yes", "corrections", "hesitations",
-    "lookups", "restarts", "asides", "spelling_words", "decoy_frames", "refer_backs", "refusals",
+    "lookups", "restarts", "asides", "spelling_words", "decoy_frames", "refer_backs", "refusals", "joined_names",
 )  # fmt: skip
 PLACES = [
     ("America/New_York", "en-US", "USD"),

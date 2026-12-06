@@ -381,6 +381,7 @@ def sample_email(spec, rng, scene, near=None):
             (f"{first}{last}", f"{first} {last}"),
         ]
     )
+    joined = local == f"{first}{last}"
     if rng.random() < 0.2:
         digits = "".join(rng.choice("0123456789") for _ in range(2))
         local, said_local = local + digits, f"{said_local} {say_characters(digits, sample_diction(rng, scene))}"
@@ -388,6 +389,10 @@ def sample_email(spec, rng, scene, near=None):
     # "uk" is said letter by letter; a synthesizer reading "dot uk" may say it as one word.
     said_domain = " dot ".join("U K" if part == "uk" else part for part in domain.split("."))
     written, spoken = email, f"{said_local} at {said_domain}"
+    if joined:
+        # Said aloud, "lena okafor" could be lena.okafor as well, so the speaker says how it is written.
+        how = scene.pick("joined_names", rng)
+        written, spoken = f"{written}, {how}", f"{spoken}, {how}"
     if rng.random() < EMAIL_SPELLED_RATE:
         # Every name the address holds is spelled, or the address still cannot be known: Sofia or Sophia.
         names = [last] if local.startswith(f"{first[0]}.") else [first, last]

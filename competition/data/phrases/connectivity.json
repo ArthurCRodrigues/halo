@@ -126,7 +126,7 @@
       "params": {
         "device_id": {
           "value": {"type": "code", "format": "DV-@@##"},
-          "state": ["The device I mean has the ID {v}."],
+          "state": ["My device has the ID {v}."],
           "say": [
             ", device ID {v}", ", the one with the ID {v}", "The device ID is {v}.", ", that's device {v}",
             ", I mean device {v}", "It's device {v}.", "The ID shown for it is {v}."
@@ -160,7 +160,7 @@
       "params": {
         "limit_gb": {
           "value": {"type": "int", "choices": [2, 5, 10, 15, 20, 30, 50, 100]},
-          "state": ["I want my mobile data capped at {v} gigabytes."],
+          "state": ["My data plan only needs {v} gigabytes."],
           "say": [
             ", at {v} gigabytes", ", {v} gigabytes", "The limit should be {v} gigabytes.",
             ", capped at {v} gigabytes", ", no more than {v} gigabytes", "Set it at {v} gigabytes.",

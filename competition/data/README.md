@@ -168,6 +168,14 @@ that a model could learn them without listening:
 A call's arguments follow the order of the tool's schema, where a chained call used to put the passed value
 last. An answer that is not a call carries the assistant's `reply`.
 
+Version 4, the same day, fixed what two readers of 146 requests of version 3 found; neither found a wrong
+answer. An email whose names are joined with nothing is now said with a phrase that says so ("the first part
+is all one word"), since "lena okafor" could be `lena.okafor` as well. Seven statements of a fact given in an
+earlier turn were requests in disguise, such as "I want my mobile data capped at 15 gigabytes", which the
+assistant then only acknowledged; they now state a fact. One statement pointed back to nothing ("The alarm I
+mean has the ID"), a decoy sentence read unnaturally ("I nearly said"), a rename read "renamed to", one turn
+asked to hold the mail twice for overlapping days, and "Georgia" could be the country or the US state.
+
 No user turn is longer than 60 spoken words. A clip may last 30 seconds, and a slow voice says
 about two words a second. A row whose turn comes out longer is worded again with the same tools, 25 times
 before its tools are drawn again. Drawing new tools at once would have left the tools with long details out of

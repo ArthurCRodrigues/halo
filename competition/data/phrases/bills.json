@@ -157,7 +157,7 @@
         "biller": {"like": "pay_bill.biller"},
         "remind_on": {
           "value": {"type": "date", "days": [1, 30]},
-          "state": ["I want a bill reminder {on_v}."],
+          "state": ["I'll have time to deal with bills {on_v}."],
           "say": [
             "{on_v}", ", remind me {on_v}", "Make it for {v}.", ", {on_v} if I can",
             ", the reminder should be {on_v}", "Remind me {on_v}.", "Set it for {v}."
