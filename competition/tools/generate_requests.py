@@ -25,7 +25,7 @@ import sys
 
 from request_values import Scene, pool_names, sample_slip, sample_value, split_of
 
-GENERATOR_VERSION = 5
+GENERATOR_VERSION = 6
 SPLITS = ("train", "dev", "fresh")
 # AudioFC's shares of its eight task types.
 CATEGORY_MIX = {
@@ -569,7 +569,8 @@ def decoy(call, mention, rng, bank, scene):
         return None
     scene.wording.append("decoy")
     scene.decoys.append({"tool": call.tool.name, "arg": name, "said": wrong.said or wrong.written, "value": wrong.arg})
-    if rng.random() < DECOY_FRAME_RATE:
+    # A stock frame suits a number, a code, a date or a name; "Don't use electricity" does not suit a kind of bill.
+    if (wrong.kind or wrong.exact_case) and rng.random() < DECOY_FRAME_RATE:
         template = scene.pick("decoy_frames", rng)
     else:
         template = named(rng.choice(detail["decoy"]), name)
@@ -794,22 +795,38 @@ def asked_then_answered(call, rng, bank, scene, rounds, alone):
 
 
 def unrelated_fact(calls, bank, rng, scene):
-    """A detail of a tool from a domain none of the calls belongs to, said as a fact; None if there is none."""
+    """A detail the request after it does not use, said as a fact; None if there is none.
+
+    Half come from the domain of the request, so that a fact cannot be told unrelated by its subject alone. None
+    fills a detail a requested tool has and the request leaves empty, which a careful listener would fill with it.
+    """
     domains = {c.tool.domain for c in calls}
-    tools = [
-        t for t in bank.of_split(calls[0].tool.split) if t.domain not in domains and any(d.get("state") for d in t.params.values())
-    ]  # fmt: skip
-    if not tools:
+    empty = {name for c in calls for name in c.tool.params if name not in c.values}
+    near = rng.random() < 0.5
+    options = [
+        (tool, name)
+        for tool in bank.of_split(calls[0].tool.split)
+        if (tool.domain in domains) == near
+        for name, detail in tool.params.items()
+        if detail.get("state") and name not in empty
+    ]
+    if not options:
         return None
-    fact = sample_call(rng.choice(tools), rng, scene)
-    names = [n for n in said_details(fact.tool.params, fact.values) if fact.tool.params[n].get("state")]
-    return stated(fact, rng.choice(names), rng, bank) if names else None
+    tool, name = rng.choice(options)
+    fact = sample_call(tool, rng, scene)
+    if name not in fact.values:
+        fact = Call(tool, {**fact.values, name: sample_value(tool.params[name]["value"], rng, scene)})
+    if any(name in c.values and c.values[name].arg == fact.values[name].arg for c in calls):
+        return None
+    return stated(fact, name, rng, bank)
 
 
-def stated_then_requested(call, others, rng, bank, scene):
+def stated_then_requested(call, others, rng, bank, scene, stated_last=False):
     """Turns in which the user gives one detail first and asks afterwards; None if no detail can stand alone.
 
     At the unrelated-fact rate the first turn is about something else, and the request gives all its details.
+    With `stated_last` the request that uses the detail comes after the others, without a pointer, which would
+    then point at the wrong request.
     """
     mention = said_details(call.tool.params, call.values)
     alone = [n for n in mention if call.tool.params[n].get("state")]
@@ -822,11 +839,12 @@ def stated_then_requested(call, others, rng, bank, scene):
         name = rng.choice(alone)
         fact = stated(call, name, rng, bank)
         texts = [request(call, [n for n in mention if n != name], rng, bank, scene, alone=not others)]
-        if rng.random() < REFER_BACK_RATE:
+        if not stated_last and rng.random() < REFER_BACK_RATE:
             scene.wording.append("refer_back")
             # The pointer opens the turn: put after the request, "that" would point at its last value.
             texts[0] = fill(scene.pick("refer_backs", rng), {}, bank.common["spoken_words"]) + " " + texts[0]
-    texts += [request(c, said_details(c.tool.params, c.values), rng, bank, scene) for c in others]
+    rest = [request(c, said_details(c.tool.params, c.values), rng, bank, scene) for c in others]
+    texts = [*rest, *texts] if stated_last else [*texts, *rest]
     return [user(fact), assistant(scene.pick("acks", rng)), user(joined(texts, rng, scene))]
 
 
@@ -853,7 +871,13 @@ def build_multi_single(bank, split, rng, scene, picker):
 def build_multi_parallel(bank, split, rng, scene, picker):
     calls = as_one_user(distinct_calls(pick_tools(bank, split, 2, picker), rng, scene))
     first, second = calls
-    turns = stated_then_requested(first, [second], rng, bank, scene) if rng.random() < 0.5 else None
+    turns = None
+    if rng.random() < 0.5:
+        # The request that uses the detail given first is not always the first one asked.
+        last = rng.random() < 0.5
+        turns = stated_then_requested(first, [second], rng, bank, scene, stated_last=last)
+        if turns and last:
+            calls = [second, first]
     if turns is None:
         turns = asked_then_answered(first, rng, bank, scene, 1, alone=False)
         more = request(second, said_details(second.tool.params, second.values), rng, bank, scene)

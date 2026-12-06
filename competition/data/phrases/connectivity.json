@@ -96,7 +96,7 @@
       "params": {
         "device_name": {
           "value": {"type": "pool", "pool": "device_names"},
-          "state": ["There's a device on my network called {v}.", "One of the devices on my network is {v}."],
+          "state": ["There's a device on my network called {v}.", "One of the devices on my network is called {v}."],
           "say": [
             ", called {v}", ", it's named {v}", "The device is named {v}.", ", it shows as {v}",
             ", the name on it is {v}", "It's listed as {v}.", "On the network it's {v}."

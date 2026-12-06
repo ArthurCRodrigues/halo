@@ -41,7 +41,7 @@
         },
         "account_number": {
           "value": {"type": "digits", "length": [8, 12]},
-          "state": ["The account number on my bill is {v}.", "My account with the supplier is {v}."],
+          "state": ["The account number on my bill is {v}.", "I have the account number here, it's {v}."],
           "say": [
             ", account number {v}", ", the account number is {v}", "The account number is {v}.",
             ", it's account {v}", ", the account is {v}", "The account it's under is {v}.",

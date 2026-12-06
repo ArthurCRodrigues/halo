@@ -184,6 +184,12 @@ at its end it read as pointing at the last value said. Two calls of one turn no 
 the same tool, a required value. An amount with cents always names its unit, since "nineteen ninety-four"
 could be 1994. Four phrases were reworded.
 
+Version 6 answers a fourth reader of 70 requests, who again found no wrong value and two remaining cues. An
+unrelated fact came only from another domain, so it could be told apart by its subject; half now come from the
+request's own domain, never filling a detail the request leaves empty. In a turn asking for two things, the
+request that used the fact always came first; it now comes second half the time, without a pointer. A stock
+decoy frame such as "Don't use {w}." is kept for numbers, codes, dates and names, where it reads naturally.
+
 No user turn is longer than 60 spoken words. A clip may last 30 seconds, and a slow voice says
 about two words a second. A row whose turn comes out longer is worded again with the same tools, 25 times
 before its tools are drawn again. Drawing new tools at once would have left the tools with long details out of
