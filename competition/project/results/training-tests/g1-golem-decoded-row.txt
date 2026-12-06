@@ -1,0 +1,27 @@
+g1-golem smoke evidence
+run_id: 20261206T203225Z-55c55213
+dataset: /mnt/halo/tool-calling/splits
+train_row_index: 0
+tool_names: save_spoken_note
+run_log: /mnt/halo/checkpoints/g1-golem-20261206T203225Z-55c55213/log/run.log
+
+Checks:
+- PASS: Gemma tool-call syntax in rendered row
+- PASS: tool call is in the loss-bearing target
+- PASS: loss is confined to the assistant tool-call span
+- PASS: Gemma tool-call syntax in decoded log sample
+
+Decoded row from log/train_sample.txt:
+<bos><|turn>system
+<|tool>declaration:save_spoken_note{description:<|"|>Save the speaker's words as a note.<|"|>,parameters:{properties:{text:{description:<|"|>Exact spoken words.<|"|>,type:<|"|>STRING<|"|>}},required:[<|"|>text<|"|>],type:<|"|>OBJECT<|"|>}}<tool|><turn|>
+<|turn>user
+Save exactly what the speaker says as a note.<|audio><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><|audio|><audio|><turn|>
+<|turn>model
+<|tool_call>call:save_spoken_note{text:<|"|>when you call someone who is thousands of miles away you are using a satellite<|"|>}<tool_call|><|tool_response>
+
+Loss-bearing tokens from the actual VLMDataCollator batch:
+<|turn>model
+<|tool_call>call:save_spoken_note{text:<|"|>when you call someone who is thousands of miles away you are using a satellite<|"|>}<tool_call|><|tool_response>
+
+active_label_tokens: 34
+assistant_span_token_range: 245..278
