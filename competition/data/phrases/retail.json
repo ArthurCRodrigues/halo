@@ -2,108 +2,233 @@
   "domain": "retail",
   "tools": {
     "check_gift_card_balance": {
-      "openers": ["Check the balance on gift card {card_number}", "What's left on my gift card", "Check my gift card balance", "How much is on gift card {card_number}", "I want to check a gift card"],
+      "openers": [
+        "Check the balance on gift card {card_number}", "What's left on my gift card", "Check my gift card balance",
+        "How much is on gift card {card_number}", "I want to check a gift card",
+        "Look up the balance of gift card {card_number}", "Could you check how much is left on a gift card?",
+        "Tell me what's on gift card {card_number}", "I'd like to know the balance of a gift card",
+        "Find out how much my gift card is worth now", "Please check gift card {card_number} for me",
+        "How much money is left on a gift card of mine", "Can you look up a gift card balance?",
+        "See what's remaining on gift card {card_number}"
+      ],
       "params": {
         "card_number": {
           "value": {"type": "digits", "length": 16, "group": 4},
-          "state": ["I have a gift card with the number {v}."],
-          "say": [", card number {v}", ", the number is {v}", "The card number is {v}."],
-          "ask": ["What's the card number?"]
+          "state": ["I have a gift card with the number {v}.", "The gift card in my hand has the number {v}."],
+          "say": [
+            ", card number {v}", ", the number is {v}", "The card number is {v}.", ", the gift card number is {v}",
+            ", it's card {v}", "The number on the card is {v}.", "The long number reads {v}."
+          ],
+          "ask": [
+            "What's the card number?", "Can you read me the number on the card?",
+            "Which gift card is it? I need the number."
+          ],
+          "decoy": ["Not {w}, that card is empty."]
         },
         "pin": {
           "value": {"type": "digits", "length": 4},
           "state": ["The PIN on my gift card is {v}."],
-          "say": [", PIN {v}", ", the PIN is {v}", "The PIN is {v}."],
-          "ask": ["What's the PIN under the scratch strip?"]
+          "say": [
+            ", PIN {v}", ", the PIN is {v}", "The PIN is {v}.", ", and the PIN is {v}", ", with PIN {v}",
+            "The PIN under the strip is {v}.", "Its PIN is {v}."
+          ],
+          "ask": ["What's the PIN under the scratch strip?", "And the PIN?", "What PIN is on the card?"],
+          "decoy": ["Not {w}, that's my bank PIN."]
         }
-      }
+      },
+      "asides": ["I found it in a drawer.", "I can't remember if I've used it.", "It was a birthday present."]
     },
     "send_digital_gift_card": {
-      "openers": ["Send a {amount} gift card for {store} to {recipient_email}", "Send a digital gift card", "I want to send someone a gift card", "Buy a {store} gift card for a friend", "Can you email a gift card for me"],
-      "confirm_ask": ["Should I buy and send that gift card?"],
+      "openers": [
+        "Send a {amount} gift card for {store} to {recipient_email}", "Send a digital gift card",
+        "I want to send someone a gift card", "Buy a {store} gift card for a friend",
+        "Can you email a gift card for me", "Email a {store} gift card to {recipient_email}",
+        "Could you send a gift card worth {amount}?", "Buy a digital gift card and email it for me",
+        "I'd like to give someone a {store} gift card",
+        "Please send a gift card worth {amount} to {recipient_email}",
+        "Get a gift card for {store} and send it by email", "I need a present, send a digital gift card",
+        "Can you buy a gift card worth {amount} for a friend?", "Order a {store} gift card to be emailed"
+      ],
+      "confirm_ask": [
+        "Should I buy and send that gift card?", "Do you want me to buy the gift card?",
+        "This will charge your card. Shall I send it?", "Is it okay to order that gift card now?"
+      ],
       "params": {
         "recipient_email": {
           "value": {"type": "email"},
           "state": ["My friend's email address is {v}."],
-          "say": [", send it to {v}", ", their email is {v}", "The email address is {v}."],
-          "ask": ["What email address should it go to?"]
+          "say": [
+            ", send it to {v}", ", their email is {v}", "The email address is {v}.", ", and email it to {v}",
+            ", the address is {v}", "It should go to {v}.", "The gift should land at {v}."
+          ],
+          "ask": ["What email address should it go to?", "Where should I email it?", "Which email address is theirs?"],
+          "decoy": ["Not {w}, that's their work address."]
         },
         "amount": {
           "value": {"type": "amount", "choices": [10, 15, 20, 25, 30, 40, 50, 75, 100]},
-          "say": ["for {v}", ", worth {v}", "Make it {v}."],
-          "ask": ["How much should the card be worth?"]
+          "say": [
+            "for {v}", ", worth {v}", "Make it {v}.", ", to the value of {v}", ", with {v} on it",
+            "It should be worth {v}.", "Load it with {v}."
+          ],
+          "ask": [
+            "How much should the card be worth?", "What value should it have?", "How much do you want to put on it?"
+          ]
         },
         "store": {
           "value": {"type": "pool", "pool": "stores"},
           "state": ["My friend loves shopping at {v}."],
-          "say": ["from {v}", ", it's for {v}", "It's for {v}."],
-          "ask": ["Which store is the card for?"]
+          "say": [
+            "from {v}", ", it's for {v}", "It's for {v}.", ", to spend at {v}", ", a {v} one", "The store is {v}.",
+            "It should be a {v} card."
+          ],
+          "ask": ["Which store is the card for?", "Which shop should the card be from?", "Which store's gift card?"],
+          "decoy": ["Not {w}, they never go there."]
         },
         "deliver_on": {
           "value": {"type": "date", "days": [0, 30]},
-          "say": ["to arrive {on_v}", ", delivered {on_v}", "Deliver it {on_v}."]
+          "say": [
+            "to arrive {on_v}", ", delivered {on_v}", "Deliver it {on_v}.", ", to be sent {on_v}",
+            ", arriving {on_v}", "It should reach them {on_v}.", "Send it {on_v}."
+          ]
         }
-      }
+      },
+      "asides": ["It's a last-minute present.", "I never know what to buy them.", "They're impossible to shop for."]
     },
     "register_loyalty_card": {
-      "openers": ["Add my {store} loyalty card", "Register a loyalty card for {store}", "Add a loyalty card", "I want to save a store loyalty card", "Save my rewards card"],
+      "openers": [
+        "Add my {store} loyalty card", "Register a loyalty card for {store}", "Add a loyalty card",
+        "I want to save a store loyalty card", "Save my rewards card", "Save my {store} loyalty card in my wallet",
+        "Could you add a loyalty card to my wallet?", "Put my {store} rewards card on my phone",
+        "I've joined a store's loyalty scheme, save the card", "Please register my loyalty card for {store}",
+        "Store a rewards card for me", "Can you keep my {store} loyalty card in the wallet?",
+        "Add the {store} card to my wallet", "I want my loyalty card saved on my phone"
+      ],
       "params": {
         "store": {
           "value": {"type": "pool", "pool": "stores"},
           "state": ["I just joined the rewards program at {v}."],
-          "say": ["for {v}", ", the store is {v}", "It's from {v}."],
-          "ask": ["Which store is it for?"]
+          "say": [
+            "for {v}", ", the store is {v}", "It's from {v}.", ", it's a {v} card", ", from {v}",
+            "The card is from {v}.", "It belongs to {v}."
+          ],
+          "ask": ["Which store is it for?", "Which shop's card is it?", "What store issued the card?"],
+          "decoy": ["Not {w}, I added that one already."]
         },
         "member_number": {
           "value": {"type": "digits", "length": [9, 12]},
           "state": ["My loyalty member number is {v}."],
-          "say": [", member number {v}", ", the number is {v}", "The member number is {v}."],
-          "ask": ["What's the member number?"]
+          "say": [
+            ", member number {v}", ", the number is {v}", "The member number is {v}.",
+            ", my loyalty number is {v}", ", it's member {v}", "The number printed on it is {v}.",
+            "My rewards number is {v}."
+          ],
+          "ask": [
+            "What's the member number?", "What number is on the loyalty card?", "Can you read me the member number?"
+          ],
+          "decoy": ["Not {w}, that's my partner's number."]
         }
-      }
+      },
+      "asides": [
+        "I always forget the plastic one at home.", "My wallet is too full already.",
+        "The cashier keeps asking for it."
+      ]
     },
     "redeem_voucher_code": {
-      "openers": ["Redeem voucher {voucher_code}", "Use the voucher code {voucher_code}", "I have a voucher to redeem", "Redeem a voucher for me", "Use a voucher code"],
+      "openers": [
+        "Redeem voucher {voucher_code}", "Use the voucher code {voucher_code}", "I have a voucher to redeem",
+        "Redeem a voucher for me", "Use a voucher code", "Turn voucher {voucher_code} into store credit",
+        "Could you redeem a voucher for me?", "Cash in the voucher code {voucher_code}",
+        "I'd like to redeem a printed voucher", "Please apply voucher {voucher_code} at {store}",
+        "Put a voucher toward my {store} credit", "I've got a voucher for {store}, redeem it",
+        "Can you use a voucher code for me?", "Redeem the code {voucher_code} for credit"
+      ],
       "params": {
         "voucher_code": {
           "value": {"type": "code", "format": "@@@@####"},
           "state": ["I got a voucher with the code {v}."],
-          "say": [", the code is {v}", "with the code {v}", "The code is {v}."],
-          "ask": ["What's the voucher code?"]
+          "say": [
+            ", the code is {v}", "with the code {v}", "The code is {v}.", ", code {v}", ", the voucher code is {v}",
+            "The code printed on it is {v}.", "It reads {v}."
+          ],
+          "ask": [
+            "What's the voucher code?", "Can you read me the code on the voucher?",
+            "Which voucher is it? I need the code."
+          ],
+          "decoy": ["Not {w}, I've used that one."]
         },
         "store": {
           "value": {"type": "pool", "pool": "stores"},
-          "say": ["at {v}", ", it's for {v}", "It's a {v} voucher."],
-          "ask": ["Which store issued it?"]
+          "say": [
+            "at {v}", ", it's for {v}", "It's a {v} voucher.", ", issued by {v}", ", to use at {v}",
+            "The voucher is from {v}.", "It's good at {v}."
+          ],
+          "ask": ["Which store issued it?", "Which shop is the voucher for?", "Where is it valid?"]
         }
-      }
+      },
+      "asides": ["It came through the letterbox.", "I nearly threw it out.", "It was stuck to the receipt."]
     },
     "book_collection_slot": {
-      "openers": ["Book a collection slot for order {order_code}", "I want to pick up order {order_code}", "Book a pickup slot for my order", "Reserve a collection slot", "I need to collect an order from the store"],
+      "openers": [
+        "Book a collection slot for order {order_code}", "I want to pick up order {order_code}, book a slot",
+        "Book a pickup slot for my order", "Reserve a collection slot",
+        "I need to collect an order from the store, book a slot", "Reserve a pickup time for order {order_code}",
+        "Could you book a slot to collect my order?", "Set up a collection time for order {order_code}",
+        "I'd like to collect my online order, book a slot", "Please book me a collection window",
+        "My order {order_code} is waiting at the store, book a pickup slot",
+        "Can you reserve a time to pick up an order?", "Book a time at the counter for order {order_code}",
+        "Arrange a collection slot for my order"
+      ],
       "params": {
         "order_code": {
           "value": {"type": "code", "format": "CC-######"},
           "state": ["My order is ready, the code is {v}."],
-          "say": [", order code {v}", ", the order code is {v}", "The order code is {v}."],
-          "ask": ["What's the order code?"]
+          "say": [
+            ", order code {v}", ", the order code is {v}", "The order code is {v}.", ", it's order {v}",
+            ", the code on the email is {v}", "My order code is {v}.", "The collection code is {v}."
+          ],
+          "ask": ["What's the order code?", "Which order is it? I need the code.", "Can you read me the order code?"],
+          "decoy": ["Not {w}, I collected that one already."]
         },
         "date": {
-          "value": {"type": "date", "days": [0, 10]},
-          "say": ["{on_v}", ", {on_v}", "I'll come {on_v}."],
-          "ask": ["Which day do you want to collect it?"]
+          "value": {"type": "date", "days": [1, 10]},
+          "say": [
+            "{on_v}", ", {on_v}", "I'll come {on_v}.", ", ideally {on_v}", "I'd like to collect it {on_v}.",
+            "The day I can come is {v}."
+          ],
+          "ask": [
+            "Which day do you want to collect it?", "What day will you come?", "When would you like to pick it up?"
+          ],
+          "decoy": ["Not {on_w}, I can't get there."]
         },
         "window": {
-          "value": {"type": "enum", "forms": {"morning": ["in the morning"], "afternoon": ["in the afternoon"], "evening": ["in the evening"]}},
-          "say": ["{v}", ", sometime {v}", "I can come {v}."],
-          "ask": ["Morning, afternoon or evening?"]
+          "value": {
+            "type": "enum",
+            "forms": {"morning": ["in the morning"], "afternoon": ["in the afternoon"], "evening": ["in the evening"]}
+          },
+          "say": [
+            "{v}", ", sometime {v}", "I can come {v}.", ", preferably {v}", "It would have to be {v}.",
+            "Put me down for a slot {v}."
+          ],
+          "ask": [
+            "Morning, afternoon or evening?", "Which part of the day suits you?",
+            "Do you want a morning, afternoon or evening slot?"
+          ],
+          "decoy": ["Not {w}, the shop is too busy then."],
+          "with": "date"
         }
-      }
+      },
+      "asides": ["The confirmation said it's ready.", "I don't want it sent back.", "It's been there a few days."]
     }
   },
   "absent": [
-    {"openers": ["What are the opening hours of {store}", "When does {store} close today"], "params": {"store": {"like": "register_loyalty_card.store"}}},
-    {"openers": ["How many points do I have at {store}", "Check my rewards points for {store}"], "params": {"store": {"like": "register_loyalty_card.store"}}},
-    {"openers": ["Turn the rest of my gift card into cash", "Convert my gift card balance to cash"]},
-    {"openers": ["Cancel my {store} loyalty membership", "Close my rewards account at {store}"], "params": {"store": {"like": "register_loyalty_card.store"}}}
+    {"openers": ["What are the opening hours of {store}", "When does {store} close today", "Is {store} open on Sunday"], "params": {"store": {"like": "register_loyalty_card.store"}}},
+    {"openers": ["How many points do I have at {store}", "Check my rewards points for {store}", "What's my points balance at {store}"], "params": {"store": {"like": "register_loyalty_card.store"}}},
+    {"openers": ["Turn the rest of my gift card into cash", "Convert my gift card balance to cash", "Pay the gift card balance out to my bank account"]},
+    {"openers": ["Cancel my {store} loyalty membership", "Close my rewards account at {store}", "Take me off the loyalty scheme at {store}"], "params": {"store": {"like": "register_loyalty_card.store"}}},
+    {"openers": ["Track my order {order_code}", "Where is order {order_code} now", "Has order {order_code} left the warehouse"], "params": {"order_code": {"like": "book_collection_slot.order_code"}}},
+    {"openers": ["Return the shoes I bought last week", "Start a refund for my last purchase", "I want my money back for an online order"]},
+    {"openers": ["Top up gift card {card_number} with more money", "Add money to gift card {card_number}", "Put extra credit on gift card {card_number}"], "params": {"card_number": {"like": "check_gift_card_balance.card_number"}}},
+    {"openers": ["Cancel the gift card I sent this morning", "Resend the gift card email", "Change the email address on the gift card I sent"]},
+    {"openers": ["Find me a discount code for {store}", "Are there any offers at {store} this week", "Does {store} have a sale on"], "params": {"store": {"like": "register_loyalty_card.store"}}}
   ]
 }

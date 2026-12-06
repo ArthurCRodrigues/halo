@@ -2,101 +2,221 @@
   "domain": "parcels",
   "tools": {
     "schedule_parcel_pickup": {
-      "openers": ["Schedule a parcel pickup", "Book a courier to collect a parcel {on_date}", "I need a courier to pick up a package", "Have a courier collect my parcels", "Arrange a parcel collection from my house"],
+      "openers": [
+        "Schedule a parcel pickup", "Book a courier to collect a parcel {on_date}",
+        "I need a courier to pick up a package", "Have a courier collect my parcels",
+        "Arrange a parcel collection from my house", "Book a parcel pickup from my home",
+        "Could you arrange for a courier to collect my parcels?",
+        "Get a courier to come for {parcel_count} parcels", "I'd like some parcels collected from my house",
+        "Please schedule a courier collection", "Send a courier round for my parcels {on_date}",
+        "I've got parcels to send, book a pickup", "Can you book a courier to come to my house?",
+        "Set up a parcel collection {on_date}"
+      ],
       "params": {
         "date": {
-          "value": {"type": "date", "days": [0, 10]},
-          "say": ["{on_v}", ", {on_v}", "The pickup should be {on_v}."],
-          "ask": ["Which day should the courier come?"]
+          "value": {"type": "date", "days": [1, 10]},
+          "say": [
+            "{on_v}", ", {on_v}", "The pickup should be {on_v}.", ", ideally {on_v}", "The courier should call {on_v}.",
+            "The day that works is {v}."
+          ],
+          "ask": [
+            "Which day should the courier come?", "What day suits you for the pickup?", "When should they collect?"
+          ],
+          "decoy": ["Not {on_w}, nobody's in."]
         },
         "window": {
-          "value": {"type": "enum", "forms": {"morning": ["in the morning"], "midday": ["around midday", "in the middle of the day"], "afternoon": ["in the afternoon"]}},
-          "say": ["{v}", ", {v}", "Have them come {v}."],
-          "ask": ["Morning, midday or afternoon?"]
+          "value": {
+            "type": "enum",
+            "forms": {
+              "morning": ["in the morning"],
+              "midday": ["around midday", "in the middle of the day"],
+              "afternoon": ["in the afternoon"]
+            }
+          },
+          "say": [
+            "{v}", ", {v}", "Have them come {v}.", ", preferably {v}", "Someone will be here {v}.", "The best time is {v}."
+          ],
+          "ask": [
+            "Morning, midday or afternoon?", "Which part of the day should they come?",
+            "When in the day works best?"
+          ],
+          "decoy": ["Not {w}, I'm out then."],
+          "with": "date"
         },
         "parcel_count": {
           "value": {"type": "int", "choices": [2, 3, 4, 5, 6]},
           "state": ["I have {v} parcels ready to send."],
-          "say": [", {v} parcels", ", {v} parcels in all", "There are {v} parcels."]
+          "say": [
+            ", {v} parcels", ", {v} parcels in all", "There are {v} parcels.", ", {v} parcels to go",
+            ", that's {v} parcels", "I've got {v} parcels.", "They'll be picking up {v} parcels."
+          ]
         }
-      }
+      },
+      "asides": [
+        "I can't carry them to the post office.", "They're boxed and ready by the door.", "My car is in the garage."
+      ]
     },
     "buy_postage_label": {
-      "openers": ["Buy a postage label", "I need a postage label for a parcel to {destination_country}", "Buy postage for a package", "Get me a shipping label to {destination_country}", "I want to buy a label for a parcel"],
-      "confirm_ask": ["Should I buy that label?"],
+      "openers": [
+        "Buy a postage label", "I need a postage label for a parcel to {destination_country}",
+        "Buy postage for a package", "Get me a shipping label to {destination_country}",
+        "I want to buy a label for a parcel", "Get me a postage label for a parcel",
+        "Could you buy a label to send a parcel to {destination_country}?",
+        "Pay for postage on a parcel going to {destination_country}", "I'd like to buy a shipping label",
+        "Please buy a label for the {service} service", "Purchase postage for one parcel",
+        "I'm posting a parcel to {destination_country}, buy the label", "Can you get me a postage label?",
+        "Sort out a label for a {weight_grams} gram parcel"
+      ],
+      "confirm_ask": [
+        "Should I buy that label?", "Do you want me to buy the label?",
+        "This will be charged to your card. Shall I buy it?", "Is it okay to pay for that label?"
+      ],
       "params": {
         "weight_grams": {
           "value": {"type": "int", "choices": [100, 250, 500, 750, 1000, 1500, 2000]},
           "state": ["My parcel weighs {v} grams."],
-          "say": [", it weighs {v} grams", ", {v} grams", "The parcel weighs {v} grams."],
-          "ask": ["How much does it weigh in grams?"]
+          "say": [
+            ", it weighs {v} grams", ", {v} grams", "The parcel weighs {v} grams.", ", weighing {v} grams",
+            ", it's {v} grams", "It comes to {v} grams on the scale.", "Its weight is {v} grams."
+          ],
+          "ask": ["How much does it weigh in grams?", "What does the parcel weigh?", "How many grams is it?"],
+          "decoy": ["Not {w} grams, that was the other parcel."]
         },
         "service": {
-          "value": {"type": "enum", "forms": {"standard": ["standard"], "tracked": ["tracked"], "express": ["express"]}},
-          "say": ["by {v} post", ", {v} service", "Send it {v}."],
-          "ask": ["Standard, tracked or express?"]
+          "value": {
+            "type": "enum",
+            "forms": {"standard": ["standard"], "tracked": ["tracked"], "express": ["express"]}
+          },
+          "say": [
+            "by {v} post", ", {v} service", "Send it {v}.", ", using the {v} service", ", {v} delivery",
+            "I want the {v} service.", "Make it {v} delivery."
+          ],
+          "ask": ["Standard, tracked or express?", "Which service do you want?", "How should it be sent?"],
+          "decoy": ["Not {w}, I tried that last time."]
         },
         "destination_country": {
           "value": {"type": "pool", "pool": "countries"},
           "state": ["I'm sending a parcel to {v}."],
-          "say": ["to {v}", ", going to {v}", "It's going to {v}."],
-          "ask": ["Which country is it going to?"]
+          "say": [
+            "to {v}", ", going to {v}", "It's going to {v}.", ", headed for {v}", ", it's off to {v}",
+            "The destination is {v}.", "I'm posting it to {v}."
+          ],
+          "ask": ["Which country is it going to?", "Where is it going?", "What's the destination country?"],
+          "decoy": ["Not {w}, that's where the last one went."]
         }
-      }
+      },
+      "asides": ["I've already wrapped it.", "The post office queue is too long.", "I'd rather print it at home."]
     },
     "redirect_parcel": {
-      "openers": ["Redirect parcel {tracking_code}", "Send my parcel to locker {locker_id}", "I want to redirect a parcel", "Redirect one of my deliveries", "Can you reroute a parcel"],
+      "openers": [
+        "Redirect parcel {tracking_code}", "Send my parcel to locker {locker_id}", "I want to redirect a parcel",
+        "Redirect one of my deliveries", "Can you reroute a parcel", "Reroute parcel {tracking_code} into a locker",
+        "Could you redirect one of my parcels to a pickup locker?",
+        "Have parcel {tracking_code} delivered to a locker instead",
+        "I'd like a parcel sent to a locker and not my house", "Please divert parcel {tracking_code}",
+        "Change where parcel {tracking_code} is delivered", "I won't be in for a delivery, redirect it to a locker",
+        "Can you send an incoming parcel to a locker?", "Divert one of my parcels to locker {locker_id}"
+      ],
       "params": {
         "tracking_code": {
           "value": {"type": "code", "format": "@@########"},
           "state": ["I have a parcel on the way, tracking code {v}."],
-          "say": [", tracking code {v}", ", the tracking code is {v}", "The tracking code is {v}."],
-          "ask": ["What's the tracking code?"]
+          "say": [
+            ", tracking code {v}", ", the tracking code is {v}", "The tracking code is {v}.", ", it's parcel {v}",
+            ", the tracking number is {v}", "Its tracking code is {v}.", "The code on the delivery email is {v}."
+          ],
+          "ask": [
+            "What's the tracking code?", "Can you read me the tracking code?",
+            "Which parcel is it? I need the tracking code."
+          ],
+          "decoy": ["Not {w}, that one arrived already."]
         },
         "locker_id": {
           "value": {"type": "code", "format": "LK-####"},
-          "say": ["to locker {v}", ", the locker is {v}", "Use locker {v}."],
-          "ask": ["Which locker should it go to?"]
+          "say": [
+            ", into locker {v}", ", the locker is {v}", "Use locker {v}.", ", locker number {v}",
+            ", the locker ID is {v}", "The locker I want is {v}.", "Send it to locker {v}."
+          ],
+          "ask": [
+            "Which locker should it go to?", "What's the ID of the locker?", "Which locker do you want to use?"
+          ],
+          "decoy": ["Not {w}, that locker is always full."]
         }
-      }
+      },
+      "asides": ["I won't be home to sign for it.", "The porch isn't safe.", "The last one was left out in the rain."]
     },
     "hold_mail_delivery": {
-      "openers": ["Hold my mail", "Put my mail on hold starting {start_date}", "I need my mail held while I'm away", "Stop my mail delivery for a while", "Pause my post"],
+      "openers": [
+        "Hold my mail", "Put my mail on hold starting {start_date}", "I need my mail held while I'm away",
+        "Stop my mail delivery for a while", "Pause my post", "Put a hold on my mail",
+        "Could you stop my post while I'm away?", "Hold my letters for {days} days",
+        "I'd like my mail delivery paused", "Please hold my post from {start_date}",
+        "Stop letters coming to my house for {days} days", "I'm going away, put my mail on hold",
+        "Can you pause my mail delivery?", "Set up a mail hold starting {start_date}"
+      ],
       "params": {
         "start_date": {
           "value": {"type": "date", "days": [1, 20]},
           "state": ["I'm going away {on_v}."],
-          "say": ["starting {v}", ", from {v}", "Start the hold {on_v}."],
-          "ask": ["When should the hold start?"]
+          "say": [
+            "starting {v}", ", from {v}", "Start the hold {on_v}.", ", beginning {v}", ", I'm off {on_v}",
+            "The hold should begin {on_v}.", "Hold it from {v}."
+          ],
+          "ask": ["When should the hold start?", "What's the first day of the hold?", "From which day?"],
+          "decoy": ["Not {w}, my plans moved."]
         },
         "days": {
           "value": {"type": "int", "choices": [3, 5, 7, 10, 14, 21]},
-          "say": ["for {v} days", ", for {v} days", "Keep it on hold for {v} days."],
-          "ask": ["For how many days?"]
+          "say": [
+            "for {v} days", ", for {v} days", "Keep it on hold for {v} days.", ", {v} days in all",
+            ", lasting {v} days", "I'll be gone {v} days.", "Hold it for {v} days."
+          ],
+          "ask": ["For how many days?", "How long should the hold last?", "How many days should I hold it for?"],
+          "decoy": ["Not {w} days, the trip changed."]
         }
-      }
+      },
+      "asides": ["I don't want letters piling up.", "The mailbox is tiny.", "Nobody can collect it for me."]
     },
     "find_parcel_locker": {
-      "openers": ["Find a parcel locker in {neighborhood}", "Where's the nearest parcel locker to {neighborhood}", "Find me a parcel locker", "I need a pickup locker", "Look for a parcel locker"],
-      "returns": {"locker_id": {"type": "code", "format": "LK-####"}},
+      "openers": [
+        "Find a parcel locker in {neighborhood}", "Where's the nearest parcel locker to {neighborhood}",
+        "Find me a parcel locker", "I need a pickup locker", "Look for a parcel locker",
+        "Search for a parcel locker near {neighborhood}", "Could you find me a pickup locker?",
+        "Which parcel locker is closest to {neighborhood}?", "I need the nearest parcel locker",
+        "Look up a locker in {neighborhood}", "Get me the ID of a parcel locker near {neighborhood}",
+        "Find the closest pickup locker for me", "Can you look for a locker in {neighborhood}?",
+        "Locate a parcel locker around {neighborhood}"
+      ],
+      "returns": {
+        "locker_id": {"type": "code", "format": "LK-####"}
+      },
       "params": {
         "neighborhood": {
           "value": {"type": "pool", "pool": "neighborhoods"},
-          "state": ["I'm staying in {v} this week."],
-          "say": ["in {v}", ", near {v}", "It should be in {v}."],
-          "ask": ["Which area should the locker be in?"]
+          "state": ["I'm staying in {v} this week.", "I live in {v}."],
+          "say": [
+            "in {v}", ", near {v}", "It should be in {v}.", ", around {v}", ", somewhere in {v}", "I'm in {v}.",
+            "The area is {v}."
+          ],
+          "ask": ["Which area should the locker be in?", "Where do you want the locker?", "Which neighbourhood?"],
+          "decoy": ["Not {w}, I've moved from there."]
         }
-      }
+      },
+      "asides": ["I'm out at work all day.", "Home deliveries never work for me.", "I'd rather collect it myself."]
     }
   },
   "chains": [
-    {"first": "find_parcel_locker", "then": "redirect_parcel", "pass": {"locker_id": "locker_id"},
-     "link": ["and redirect parcel {tracking_code} there", ", then send parcel {tracking_code} to it", "and have parcel {tracking_code} delivered there instead"]}
+    {"first": "find_parcel_locker", "then": "redirect_parcel", "pass": {"locker_id": "locker_id"}, "link": ["and redirect parcel {tracking_code} there", ", then have parcel {tracking_code} sent there", "and have parcel {tracking_code} delivered there instead", ", then redirect parcel {tracking_code} into it", "and divert parcel {tracking_code} there", ", and then have parcel {tracking_code} sent to that locker"]}
   ],
   "absent": [
-    {"openers": ["Where is parcel {tracking_code} right now", "Track parcel {tracking_code} for me"], "params": {"tracking_code": {"like": "redirect_parcel.tracking_code"}}},
-    {"openers": ["File a claim for a damaged parcel", "My parcel arrived broken, I want compensation"]},
-    {"openers": ["Change my home delivery address", "Update the address my post is delivered to"]},
-    {"openers": ["Sign for parcel {tracking_code} on my behalf", "Accept delivery of parcel {tracking_code} for me"], "params": {"tracking_code": {"like": "redirect_parcel.tracking_code"}}}
+    {"openers": ["Where is parcel {tracking_code} right now", "Track parcel {tracking_code} for me", "Has parcel {tracking_code} been delivered yet"], "params": {"tracking_code": {"like": "redirect_parcel.tracking_code"}}},
+    {"openers": ["File a claim for a damaged parcel", "My parcel arrived broken, I want compensation", "Claim compensation for a parcel that never arrived"]},
+    {"openers": ["Change my home delivery address", "Update the address my post is delivered to", "I've moved house, change where my mail goes"]},
+    {"openers": ["Sign for parcel {tracking_code} on my behalf", "Accept delivery of parcel {tracking_code} for me", "Tell the courier to leave parcel {tracking_code} with my neighbour"], "params": {"tracking_code": {"like": "redirect_parcel.tracking_code"}}},
+    {"openers": ["Cancel the courier pickup I booked", "Call off my parcel collection", "I don't need the courier any more, cancel the pickup"]},
+    {"openers": ["How much does it cost to send a parcel to {destination_country}", "What's the postage to {destination_country}", "Give me a price for posting to {destination_country}"], "params": {"destination_country": {"like": "buy_postage_label.destination_country"}}},
+    {"openers": ["End my mail hold early", "Start delivering my post again", "Cancel the hold on my mail"]},
+    {"openers": ["Print a customs form for my parcel", "Fill in a customs declaration for me", "I need a customs label for a gift"]},
+    {"openers": ["Open locker {locker_id} for me", "Give me the code to open locker {locker_id}", "Is there space in locker {locker_id}"], "params": {"locker_id": {"like": "redirect_parcel.locker_id"}}}
   ]
 }

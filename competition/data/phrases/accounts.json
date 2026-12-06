@@ -2,101 +2,238 @@
   "domain": "accounts",
   "tools": {
     "set_low_balance_alert": {
-      "openers": ["Alert me when my {account} account drops below {threshold}", "Set a low balance alert", "I want a low balance warning on my {account} account", "Warn me when my balance gets low", "Set up a balance alert"],
+      "openers": [
+        "Alert me when my {account} account drops below {threshold}", "Set a low balance alert",
+        "I want a low balance warning on my {account} account", "Warn me when my balance gets low",
+        "Set up a balance alert", "Set a low balance alert on my {account} account",
+        "Could you warn me if my balance falls under {threshold}?",
+        "Tell me when my {account} account goes below {threshold}",
+        "I'd like a warning when my balance is running low", "Please set up an alert for a low balance",
+        "Notify me if my {account} account drops under {threshold}",
+        "I keep running my account down, set a low balance alert", "Can you alert me when my balance gets low?",
+        "Put a low balance warning on one of my accounts"
+      ],
       "params": {
         "account": {
-          "value": {"type": "enum", "forms": {"checking": ["checking"], "savings": ["savings"], "joint": ["joint"]}},
-          "say": ["on my {v} account", ", for the {v} account", "It's for my {v} account."],
-          "ask": ["Which account?"]
+          "value": {
+            "type": "enum",
+            "forms": {"checking": ["checking"], "savings": ["savings"], "joint": ["joint"]}
+          },
+          "say": [
+            "on my {v} account", ", for the {v} account", "It's for my {v} account.", ", that's my {v} account",
+            ", the {v} one", "I mean my {v} account.", "The account is my {v} one."
+          ],
+          "ask": ["Which account?", "Is it your checking, savings or joint account?", "Which of your accounts?"],
+          "decoy": ["Not my {w} account, that one's fine."]
         },
         "threshold": {
           "value": {"type": "amount", "min": 20, "max": 900, "whole": 1.0},
           "state": ["I never want my balance under {v}."],
-          "say": ["below {v}", ", when it goes under {v}", "The threshold is {v}."],
-          "ask": ["Below what balance should I alert you?"]
+          "say": [
+            "below {v}", ", when it goes under {v}", "The threshold is {v}.", ", once it's under {v}",
+            ", if it dips below {v}", "Warn me under {v}.", "The level I care about is {v}."
+          ],
+          "ask": [
+            "Below what balance should I alert you?", "At what balance should I warn you?",
+            "What's the lowest it should go?"
+          ],
+          "decoy": ["It used to be {w}, but not any more."]
         }
-      }
+      },
+      "asides": ["I went overdrawn last month.", "I'd rather know early.", "The fees for going under are steep."]
     },
     "order_statement_copy": {
-      "openers": ["Send me my {month} statement", "I need a copy of my {month} statement for the {account} account", "Order a statement copy", "I need a copy of a bank statement", "Get me an old statement"],
+      "openers": [
+        "Send me my {month} statement", "I need a copy of my {month} statement for the {account} account",
+        "Order a statement copy", "I need a copy of a bank statement", "Get me an old statement",
+        "Order a copy of my {month} statement", "Could you get me a copy of a bank statement?",
+        "Request my {account} account statement for {month}", "I'd like an old bank statement sent to me",
+        "Please send a copy of my statement for {month}", "Get the {month} statement for my {account} account",
+        "I need a statement for my records, order a copy", "Can you order a statement copy for me?",
+        "Have my {month} statement sent {delivery}"
+      ],
       "params": {
         "account": {"like": "set_low_balance_alert.account"},
         "month": {
-          "value": {"type": "enum", "forms": {"january": ["January"], "february": ["February"], "march": ["March"], "april": ["April"], "may": ["May"], "june": ["June"], "july": ["July"], "august": ["August"], "september": ["September"], "october": ["October"], "november": ["November"], "december": ["December"]}},
+          "value": {
+            "type": "enum",
+            "forms": {
+              "january": ["January"],
+              "february": ["February"],
+              "march": ["March"],
+              "april": ["April"],
+              "may": ["May"],
+              "june": ["June"],
+              "july": ["July"],
+              "august": ["August"],
+              "september": ["September"],
+              "october": ["October"],
+              "november": ["November"],
+              "december": ["December"]
+            }
+          },
           "state": ["My accountant needs my statement for {v}."],
-          "say": ["for {v}", ", the {v} one", "I need the one for {v}."],
-          "ask": ["Which month?"]
+          "say": [
+            "for {v}", ", the {v} one", "I need the one for {v}.", ", it's the {v} statement", ", covering {v}",
+            "The month I need is {v}.", "It's {v} I'm after."
+          ],
+          "ask": ["Which month?", "For which month?", "What month's statement do you need?"],
+          "decoy": ["Not {w}, I have that one."]
         },
         "delivery": {
-          "value": {"type": "enum", "forms": {"email": ["by email"], "post": ["by post", "in the mail"]}},
-          "say": ["{v}", ", sent {v}", "Send it {v}."],
-          "ask": ["By email or by post?"]
+          "value": {
+            "type": "enum",
+            "forms": {"email": ["by email"], "post": ["by post", "in the mail"]}
+          },
+          "say": [
+            "{v}", ", sent {v}", "Send it {v}.", ", and I'd like it {v}", ", delivered {v}",
+            "I'd like to get it {v}.", "It should come {v}."
+          ],
+          "ask": ["By email or by post?", "How do you want it sent?", "Should I email it or post it?"]
         }
-      }
+      },
+      "asides": ["It's for my tax return.", "The bank's website is impossible.", "My landlord wants to see it."]
     },
     "open_savings_pot": {
-      "openers": ["Open a savings pot called {pot_name}", "Create a new savings pot", "I want to start a savings pot named {pot_name}", "Open a savings pot", "Start a new pot for me"],
-      "confirm_ask": ["Should I open that pot?"],
+      "openers": [
+        "Open a savings pot called {pot_name}", "Create a new savings pot",
+        "I want to start a savings pot named {pot_name}", "Open a savings pot", "Start a new pot for me",
+        "Set up a savings pot called {pot_name}", "Could you open a new savings pot for me?",
+        "Start a pot named {pot_name} with a goal of {target_amount}", "I'd like a savings pot to put money aside",
+        "Please create a savings pot called {pot_name}", "Make me a new pot for saving",
+        "I'm saving up for something, open a pot", "Can you start a savings pot named {pot_name}?",
+        "Open a pot and call it {pot_name}"
+      ],
+      "confirm_ask": [
+        "Should I open that pot?", "Do you want me to open the pot?", "Shall I create that savings pot now?",
+        "Is that right? I'll open it when you say."
+      ],
       "params": {
         "pot_name": {
           "value": {"type": "pool", "pool": "pot_names"},
-          "say": ["called {v}", ", name it {v}", "Call it {v}."],
-          "ask": ["What should the pot be called?"]
+          "say": [
+            ", called {v}", ", name it {v}", "Call it {v}.", ", and label it {v}", ", the name should be {v}",
+            "The pot's name is {v}.", "I'd like it named {v}."
+          ],
+          "ask": ["What should the pot be called?", "What name do you want for it?", "What should I call the pot?"],
+          "decoy": ["Not {w}, I already have a pot for that."]
         },
         "target_amount": {
           "value": {"type": "amount", "min": 100, "max": 5000, "whole": 1.0},
           "state": ["I'm trying to save {v}."],
-          "say": ["with a goal of {v}", ", the target is {v}", "I want to save {v}."],
-          "ask": ["How much do you want to save?"]
+          "say": [
+            "with a goal of {v}", ", the target is {v}", "I want to save {v}.", ", aiming for {v}",
+            ", to reach {v}", "The goal is {v}.", "I'm aiming to put away {v}."
+          ],
+          "ask": ["How much do you want to save?", "What's your savings goal?", "What target should I set?"]
         },
         "target_date": {
           "value": {"type": "date", "days": [30, 300]},
-          "say": ["by {v}", ", to reach it by {v}", "I want to get there by {v}."]
+          "say": [
+            "by {v}", ", to reach it by {v}", "I want to get there by {v}.", ", with a deadline of {v}",
+            ", hitting it by {v}", "The date I'm aiming for is {v}.", "I need it saved by {v}."
+          ]
         }
-      }
+      },
+      "asides": ["I'm terrible at saving otherwise.", "It helps to keep it separate.", "Out of sight, out of mind."]
     },
     "find_transaction": {
-      "openers": ["Find my payment to {merchant}", "Look up a transaction at {merchant}", "Find a card transaction for me", "I'm looking for a payment I made", "Search my transactions"],
-      "returns": {"transaction_id": {"type": "code", "format": "TX-######"}},
+      "openers": [
+        "Find my payment to {merchant}", "Look up a transaction at {merchant}", "Find a card transaction for me",
+        "I'm looking for a payment I made, find it", "Search my transactions",
+        "Search my card transactions for {merchant}", "Could you find a transaction on my card?",
+        "Pull up my payment of {amount} at {merchant}", "I need the ID of a card payment",
+        "What's the transaction ID for my payment at {merchant}?",
+        "Look through my transactions for one at {merchant}", "Get me the details of a payment to {merchant}",
+        "Can you look up a card payment for me?", "Check my card for a charge from {merchant}"
+      ],
+      "returns": {
+        "transaction_id": {"type": "code", "format": "TX-######"}
+      },
       "params": {
         "merchant": {
           "value": {"type": "pool", "pool": "merchants"},
-          "state": ["I paid for something at {v}."],
-          "say": ["at {v}", ", the merchant was {v}", "It was at {v}."],
-          "ask": ["Which merchant was it?"]
+          "state": ["I paid for something at {v}.", "There's a charge from {v} on my card."],
+          "say": [
+            "at {v}", ", the merchant was {v}", "It was at {v}.", ", paid to {v}", ", it was {v} I paid",
+            "The payment went to {v}.", "The name on it is {v}."
+          ],
+          "ask": ["Which merchant was it?", "Who was the payment to?", "Where did you pay?"],
+          "decoy": ["Not {w}, that payment was fine."]
         },
         "amount": {
           "value": {"type": "amount", "min": 5, "max": 300},
-          "say": ["for {v}", ", the amount was {v}", "It was {v}."],
-          "ask": ["How much was it for?"]
+          "say": [
+            "for {v}", ", the amount was {v}", "It was {v}.", ", it came to {v}", ", they charged {v}",
+            "The charge was {v}.", "It shows as {v}."
+          ],
+          "ask": ["How much was it for?", "What was the amount?", "How much did they charge?"],
+          "decoy": ["Not the one for {w}, that was right."]
         }
-      }
+      },
+      "asides": [
+        "I can't find the receipt.", "It doesn't look right on my statement.", "I only noticed it this morning."
+      ]
     },
     "flag_transaction": {
-      "openers": ["Flag transaction {transaction_id} for review", "I want to flag a transaction", "Flag one of my payments for review", "There's a transaction I need to report", "Report a problem with transaction {transaction_id}"],
+      "openers": [
+        "Flag transaction {transaction_id} so the bank reviews it", "I want to flag a transaction",
+        "Flag one of my payments for review", "There's a transaction I need to report, flag it",
+        "Report a problem with transaction {transaction_id}",
+        "Report transaction {transaction_id} to the fraud team", "Could you flag one of my card payments?",
+        "Mark transaction {transaction_id} as one the bank should look at",
+        "I'd like a payment checked by the fraud team", "Please flag transaction {transaction_id}",
+        "Something is wrong with a card payment, flag it", "Can you send a transaction for review?",
+        "Raise transaction {transaction_id} with the fraud team",
+        "Get the bank to look into transaction {transaction_id}"
+      ],
       "params": {
         "transaction_id": {
           "value": {"type": "code", "format": "TX-######"},
           "state": ["There's a transaction with the ID {v}."],
-          "say": [", transaction ID {v}", "with the ID {v}", "The transaction ID is {v}."],
-          "ask": ["What's the transaction ID?"]
+          "say": [
+            ", transaction ID {v}", ", the one with the ID {v}", "The transaction ID is {v}.",
+            ", that's transaction {v}", ", I mean transaction {v}", "It's transaction {v}.",
+            "The ID next to it is {v}."
+          ],
+          "ask": [
+            "What's the transaction ID?", "Which transaction is it? I need the ID.",
+            "Can you read me the transaction ID?"
+          ],
+          "decoy": ["Not {w}, that one I do recognise."]
         },
         "reason": {
-          "value": {"type": "enum", "forms": {"not_recognized": ["I don't recognize it", "I didn't make it"], "duplicate": ["it went through twice", "it's a duplicate"], "wrong_amount": ["the amount is wrong", "I was charged the wrong amount"]}},
-          "say": [", because {v}", ", {v}", "The problem is that {v}."],
-          "ask": ["What's wrong with it?"]
+          "value": {
+            "type": "enum",
+            "forms": {
+              "not_recognized": ["I don't recognize it", "I didn't make it", "I have no idea what it is"],
+              "duplicate": ["it went through twice", "it's a duplicate", "I was charged twice for the same thing"],
+              "wrong_amount": ["the amount is wrong", "I was charged the wrong amount", "the figure doesn't match my receipt"]
+            }
+          },
+          "say": [
+            ", because {v}", ", {v}", "The problem is that {v}.", ", the issue is that {v}", ", you see, {v}",
+            "What's wrong is that {v}.", "I'm reporting it because {v}."
+          ],
+          "ask": ["What's wrong with it?", "Why are you flagging it?", "What's the problem with the payment?"],
+          "own_answers": true
         }
-      }
+      },
+      "asides": ["I want it looked at properly.", "It's been bothering me.", "I'd rather be safe."]
     }
   },
   "chains": [
-    {"first": "find_transaction", "then": "flag_transaction", "pass": {"transaction_id": "transaction_id"},
-     "link": ["and flag it because {reason}", ", then flag it for review, {reason}", "and report it, {reason}"]}
+    {"first": "find_transaction", "then": "flag_transaction", "pass": {"transaction_id": "transaction_id"}, "link": ["and flag it because {reason}", ", then flag it for review, {reason}", "and report it, {reason}", ", then report it to the fraud team, {reason}", "and mark it for review because {reason}", ", and then flag it, since {reason}"]}
   ],
   "absent": [
-    {"openers": ["What's the balance on my {account} account", "How much money is in my {account} account"], "params": {"account": {"like": "set_low_balance_alert.account"}}},
-    {"openers": ["Close my {account} account", "I want to shut down my {account} account"], "params": {"account": {"like": "set_low_balance_alert.account"}}},
-    {"openers": ["Order a new checkbook", "Send me a fresh book of checks"]},
-    {"openers": ["What's the interest rate on my savings", "How much interest am I earning this year"]}
+    {"openers": ["What's the balance on my {account} account", "How much money is in my {account} account", "Tell me my {account} account balance"], "params": {"account": {"like": "set_low_balance_alert.account"}}},
+    {"openers": ["Close my {account} account", "I want to shut down my {account} account", "Shut my {account} account for good"], "params": {"account": {"like": "set_low_balance_alert.account"}}},
+    {"openers": ["Order a new checkbook", "Send me a fresh book of checks", "I've run out of checks, order more"]},
+    {"openers": ["What's the interest rate on my savings", "How much interest am I earning this year", "Am I getting a good rate on my savings"]},
+    {"openers": ["Move {amount} from my checking to my savings", "Transfer {amount} between my own accounts", "Shift {amount} out of savings into checking"], "params": {"amount": {"value": {"type": "amount", "min": 20, "max": 900, "whole": 1.0}}}},
+    {"openers": ["Turn off my low balance alert", "Stop the balance warnings on my {account} account", "Remove the alert on my {account} account"], "params": {"account": {"like": "set_low_balance_alert.account"}}},
+    {"openers": ["Close the pot called {pot_name}", "Empty my {pot_name} pot back into checking", "Rename my {pot_name} pot"], "params": {"pot_name": {"like": "open_savings_pot.pot_name"}}},
+    {"openers": ["Block my debit card, I've lost it", "Order a replacement debit card", "My card was swallowed by a cash machine, cancel it"]},
+    {"openers": ["Remove the flag on transaction {transaction_id}", "I made a mistake, unflag transaction {transaction_id}", "Withdraw my report on transaction {transaction_id}"], "params": {"transaction_id": {"like": "flag_transaction.transaction_id"}}}
   ]
 }
