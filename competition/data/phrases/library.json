@@ -28,6 +28,7 @@
       "params": {
         "library_card": {
           "value": {"type": "digits", "length": 10},
+          "one_per_user": true,
           "state": [
             "My library card number is {v}.", "I'm a library member, card number {v}.",
             "The number on my library card is {v}."
@@ -91,7 +92,7 @@
           "state": ["I've been wanting to read {v}.", "Everyone keeps recommending {v}.", "There's a book called {v} I'd like to read."],
           "say": [
             ", it's called {v}", ", the title is {v}", ", the one called {v}", ", the book is {v}",
-            "The book is {v}.", "It's called {v}.", "The title I'm after is {v}."
+            "The book is {v}.", "It's called {v}.", "The title on the cover is {v}."
           ],
           "ask": ["Which title?", "What's the book called?", "Which book would you like me to reserve?"],
           "decoy": ["Not {w}, I've already read that one.", "Someone suggested {w} as well, but I'll leave that for now."]
@@ -108,6 +109,7 @@
         },
         "notify_email": {
           "value": {"type": "email"},
+          "rate": 0.6,
           "say": [
             ", and email me when it's ready at {v}", ", the pickup notice can go to {v}", ", let me know by email at {v}",
             "Send the pickup notice to {v}.", "Email me when it's ready at {v}.", "For the notice, my email is {v}."
@@ -170,8 +172,8 @@
       ],
       "asides": [
         "I only just noticed it.",
-        "I'd like a clean slate before I borrow anything else.",
-        "It's been hanging over me for a while."
+        "It's been hanging over me for a while.",
+        "I'd rather not let it grow."
       ],
       "confirm_ask": [
         "Should I pay that fine now?",
@@ -236,6 +238,7 @@
         },
         "start_time": {
           "value": {"type": "time", "hours": [9, 19]},
+          "with": "date",
           "say": [
             "from {v}", ", starting at {v}", ", beginning at {v}", ", from {v} onwards",
             "I'll start at {v}.", "I'd like to get going at {v}.", "The start time is {v}."
@@ -266,7 +269,7 @@
     }
   ],
   "absent": [
-    {"openers": ["Does the library have {title} as an audiobook", "Is {title} available as an audiobook", "Can I get {title} as an audiobook from the library"], "params": {"title": {"like": "reserve_library_title.title"}}},
+    {"openers": ["Does the library have {title} as an audiobook", "Is {title} available as an audiobook", "Do you know if {title} comes as an audiobook"], "params": {"title": {"like": "reserve_library_title.title"}}},
     {"openers": ["What time does the {branch} branch close", "When does the {branch} library open tomorrow", "Is the {branch} branch open on Sundays"], "params": {"branch": {"like": "book_study_room.branch"}}},
     {"openers": ["Report library card {library_card} as lost", "I lost my library card, number {library_card}, cancel it", "My library card {library_card} has gone missing, block it"], "params": {"library_card": {"like": "renew_library_loan.library_card"}}},
     {"openers": ["Renew my library membership for another year", "My library membership is expiring, extend it", "Sign me up for another year at the library"]},

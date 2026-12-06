@@ -8,7 +8,7 @@
         "Oh,"
       ],
       "dev": [
-        "Well,", "Now,", "Hi there,", "Hello there,", "Erm,", "Look,", "Listen,", "Er,", "Hiya,", "Excuse me,",
+        "Well,", "Now,", "Hi there,", "Hello there,", "Erm,", "Pardon me,", "Listen,", "Er,", "Hiya,", "Excuse me,",
         "Okay then,", "Good day,"
       ],
       "fresh": [
@@ -54,8 +54,8 @@
     },
     "answers": {
       "train": ["It's {v}", "That's {v}", "{v}, please"],
-      "dev": ["It should be {v}", "That would be {v}", "{v}, I think"],
-      "fresh": ["I believe it's {v}", "{v}, I'm fairly sure", "That'll be {v}"]
+      "dev": ["Right, it's {v}", "That would be {v}", "{v}, thanks"],
+      "fresh": ["So that's {v}", "{v}, if that's okay", "That'll be {v}"]
     },
     "acks": {
       "train": [
@@ -66,7 +66,7 @@
         "Thanks, I've made a note of that.", "All right. What do you need?", "I see. How can I help with that?",
         "Fine. What should I do with that?", "Right, I have that down.",
         "Thanks for telling me. What would you like done?", "That's on file now.",
-        "Good, I know that now. What's next?"
+        "I'll keep that in mind. What's next?"
       ],
       "fresh": [
         "Thank you. What can I do for you?", "I've recorded that.", "Good to know. What next?",
@@ -135,12 +135,11 @@
         "That's one less thing to worry about.", "I'm glad I caught this in time.", "My memory isn't what it was."
       ],
       "dev": [
-        "I've been meaning to do this for ages.", "Sorry, it's noisy where I am.",
-        "I'm a bit pressed for time today.", "It slipped my mind earlier.", "I'd appreciate it.",
-        "I only just remembered.", "That will be a weight off my mind.", "I'm trying to get organised this week.",
-        "I meant to do it yesterday.", "It's one of those jobs I keep avoiding.", "Take your time.",
-        "I'm walking while I talk, sorry.", "My hands are full at the moment.",
-        "It's the last thing on today's list."
+        "I've been meaning to do this for ages.", "Sorry, it's noisy where I am.", "I'm a bit pressed for time.",
+        "It slipped my mind earlier.", "I'd appreciate it.", "I only just remembered.",
+        "That will be a weight off my mind.", "I'm trying to get organised this week.", "I kept putting it off.",
+        "It's one of those jobs I keep avoiding.", "Take your time.", "I'm walking while I talk, sorry.",
+        "My hands are full at the moment.", "It's the last thing on my list."
       ],
       "fresh": [
         "It's been on my list all week.", "Apologies, I'm on the move.", "I'd rather get it done now.",
@@ -297,7 +296,7 @@
       "dev": [
         "Mum's phone", "kids' tablet", "work mobile", "Grandpa's phone", "spare handset", "travel phone",
         "Dad's phone", "shop line", "office line", "Nana's phone", "garage phone", "delivery van phone",
-        "reception mobile", "babysitter's phone", "Gran's tablet", "weekend phone", "the old flip phone",
+        "reception mobile", "babysitter's phone", "Gran's tablet", "weekend phone", "old flip phone",
         "on-call phone", "holiday phone", "teen's mobile"
       ]
     },

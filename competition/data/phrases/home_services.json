@@ -31,7 +31,7 @@
           "value": {
             "type": "enum",
             "forms": {
-              "washing_machine": ["washing machine", "washer"],
+              "washing_machine": ["washing machine"],
               "dishwasher": ["dishwasher"],
               "oven": ["oven"],
               "fridge": ["fridge", "refrigerator"],
@@ -67,6 +67,7 @@
           "decoy": ["Not {on_w}, I'm away then."]
         },
         "slot": {
+          "with": "date",
           "value": {
             "type": "enum",
             "forms": {
@@ -165,7 +166,6 @@
         "Report that my bin wasn't emptied on its day"
       ],
       "asides": [
-        "It's starting to smell.",
         "This is the second time this month.",
         "The rest of the street was done.",
         "I put it out the night before, as always."
@@ -181,6 +181,7 @@
               "garden": ["garden waste"]
             }
           },
+          "own_answers": true,
           "state": ["My {v} bin is still full.", "The {v} bin outside my house hasn't been emptied."],
           "say": [
             ", the {v} bin", ", it's the {v} one", ", I mean the {v} bin", ", that's the {v} bin",
@@ -206,7 +207,7 @@
       "openers": [
         "Order some {bag_type}",
         "I've run out of {bag_type}, order some more",
-        "Order recycling bags for me",
+        "Order council waste bags for me",
         "I need more bags from the council",
         "Get me {rolls} rolls of {bag_type}",
         "Could you order me some more {bag_type}?",
@@ -215,7 +216,7 @@
         "Request {rolls} rolls of {bag_type} from the council",
         "I need a fresh supply of {bag_type}, order them from the council",
         "Can you get some waste bags delivered?",
-        "Order a few rolls of bags from the council for me",
+        "Order bags from the council for me",
         "Please send for more {bag_type}",
         "We're nearly out of council bags, order some",
         "Have the council deliver {rolls} rolls of {bag_type}"
@@ -278,8 +279,8 @@
       ],
       "asides": [
         "Something's come up.",
-        "I managed to fix it myself.",
-        "I'll book again when I know my plans."
+        "Sorry for the short notice.",
+        "I hope that's not a problem."
       ],
       "confirm_ask": [
         "Should I cancel that visit?",
@@ -316,6 +317,6 @@
     {"openers": ["Order a new food caddy", "My food caddy is cracked, send a new one", "I need a replacement caddy for food waste"]},
     {"openers": ["Book a pest control visit for a wasp nest", "I've got mice, send pest control", "Get pest control out to deal with ants in my kitchen"]},
     {"openers": ["Someone has dumped rubbish on my street, tell the council", "Report fly-tipping at the end of my road", "There's a heap of dumped rubbish by the park, report it"]},
-    {"openers": ["Sign me up for the garden waste collection service", "I want to start paying for garden waste collections", "Add a garden waste subscription to my address"]}
+    {"openers": ["Sign me up for the garden waste subscription", "I want to start paying for garden waste collections", "Add a garden waste subscription to my address"]}
   ]
 }

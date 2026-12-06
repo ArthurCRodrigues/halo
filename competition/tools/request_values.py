@@ -89,6 +89,8 @@ class Scene:
     """The spoken habits the request used, such as "hesitation"; the row lists them."""
     decoys: list = dataclasses.field(default_factory=list)
     """Each value the user named and did not want; the row lists them."""
+    asides: set = dataclasses.field(default_factory=set)
+    """The asides already said, so that a request for two things does not say one twice."""
 
     @property
     def british(self):
@@ -471,6 +473,9 @@ def sample_slip(spec, value, rng, scene):
         wrong = SAMPLERS[spec["type"]](spec, rng, scene, near=value)
         if wrong is None:
             return None
+        # "the 1st of June, no wait, the 31st" leaves the month of the 31st open, so both dates share a month.
+        if value.kind == "date" and wrong.arg[:7] != value.arg[:7]:
+            continue
         if wrong.arg != value.arg and wrong.written != value.written:
             fix = f", {scene.pick('corrections', rng)} "
             return dataclasses.replace(

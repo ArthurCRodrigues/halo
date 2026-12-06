@@ -42,8 +42,11 @@ CATEGORY_MIX = {
 OFFERED_TOOLS = {"train": (5, 20), "dev": (20, 20), "fresh": (20, 20)}
 OPTIONAL_RATE = 0.35
 SLIP_RATE = 0.12
-# A clip may last 30 seconds. A slow voice says about two words a second, so a turn stays under this many words.
-MAX_TURN_WORDS = 55
+# A clip may last 30 seconds. A slow voice says about two words a second, so a turn holds this many words at most.
+MAX_TURN_WORDS = 60
+# How often a row is worded again before its tools are drawn again, and how many draws of tools it gets.
+TRIES_PER_TOOLS = 25
+DRAWS_OF_TOOLS = 8
 FILLER_RATE = 0.2
 LEAD_IN_RATE = 0.08
 HESITATION_RATE = 0.15
@@ -90,7 +93,7 @@ class Text:
         return as_text(other) + self
 
     def lower_first(self):
-        if self.written.startswith(("I ", "I'")):
+        if self.written.startswith(("I ", "I'", "I,")):
             return self
         return Text(self.written[:1].lower() + self.written[1:], self.spoken[:1].lower() + self.spoken[1:])
 
@@ -275,6 +278,8 @@ def check_details(where, split, params, required, openers, bank, problems):
                 problems.append(f"{where}.{name}: the sentence {say!r} needs its end mark")
         if name in required and (spec["type"] == "flag" or not detail.get("ask")):
             problems.append(f"{where}.{name}: a required detail needs a value the user says and a question for it")
+        if "with" in detail and detail["with"] not in required:
+            problems.append(f"{where}.{name}: goes with {detail['with']}, which is not a required detail of the tool")
         check_text(f"{where}.{name}", detail.get("decoy", []), problems)
         for decoy in detail.get("decoy", []):
             if "w" not in placeholders(decoy) or not is_sentence(decoy):
@@ -411,7 +416,7 @@ def sample_call(tool, rng, scene, skip=()):
     for name, detail in tool.params.items():
         if name in skip:
             continue
-        if name in tool.required or rng.random() < OPTIONAL_RATE:
+        if name in tool.required or rng.random() < detail.get("rate", OPTIONAL_RATE):
             values[name] = sample_value(detail["value"], rng, scene)
     return Call(tool, values)
 
@@ -470,11 +475,11 @@ def ends_with_value(template):
     return template.rstrip(".?").endswith("}")
 
 
-def phrase(openers, params, values, mention, rng, bank, scene, goes_on=False):
+def phrase(openers, params, values, mention, rng, bank, scene, goes_on=False, short=False):
     """One request for a call: (first sentence without its end mark, further sentences, whether it is a question).
 
     With `goes_on` the first sentence is all there is and more words follow it, so it is a command where the
-    tool has one, it is not begun twice, and every detail leans on it.
+    tool has one, it is not begun twice, and every detail leans on it. With `short` every detail leans on it too.
     """
     mention = set(mention)
     fitting = [o for o in openers if placeholders(o) <= mention]
@@ -487,7 +492,7 @@ def phrase(openers, params, values, mention, rng, bank, scene, goes_on=False):
     rng.shuffle(rest)
     chosen = []
     for name in rest:
-        says = [s for s in params[name]["say"] if not s[0].isupper()] if goes_on else params[name]["say"]
+        says = [s for s in params[name]["say"] if not s[0].isupper()] if goes_on or short else params[name]["say"]
         if spelled_after(values[name]):
             says = [s for s in says if ends_with_value(s)] or says
         chosen.append(named(rng.choice(says), name))
@@ -504,9 +509,12 @@ def aside(tool, rng, bank, scene):
     """A sentence that gives no detail, from the tool's own or from the split's, at the aside rate; else None."""
     if rng.random() >= ASIDE_RATE:
         return None
-    scene.wording.append("aside")
     own = tool.phrases.get("asides", []) if tool else []
     text = rng.choice(own) if own and rng.random() < 0.7 else scene.pick("asides", rng)
+    if text in scene.asides:
+        return None
+    scene.asides.add(text)
+    scene.wording.append("aside")
     return fill(text, {}, bank.common["spoken_words"])
 
 
@@ -519,7 +527,8 @@ def decoy(call, mention, rng, bank, scene):
     detail, wanted = call.tool.params[name], call.values[name]
     for _ in range(20):
         wrong = sample_value(detail["value"], rng, scene)
-        if wrong.arg != wanted.arg and wrong.written != wanted.written:
+        # A value that brings its spelling is the one the user wants heard right, so the unwanted one is said plain.
+        if wrong.arg != wanted.arg and wrong.written != wanted.written and not spelled_after(wrong):
             break
     else:
         return None
@@ -530,11 +539,16 @@ def decoy(call, mention, rng, bank, scene):
 
 
 def request(call, mention, rng, bank, scene, alone=False):
-    """One call asked for in words. `alone` says the conversation asks for nothing else, so a decoy can follow."""
+    """One call asked for in words.
+
+    `alone` says the conversation asks for nothing else. Then a decoy can follow. Otherwise the request is kept
+    short, with no aside and each detail leaning on the first sentence: two requests in one breath are terse,
+    and a turn has to fit in a clip.
+    """
     first, sentences, question = phrase(
-        call.tool.phrases["openers"], call.tool.params, call.values, mention, rng, bank, scene
+        call.tool.phrases["openers"], call.tool.params, call.values, mention, rng, bank, scene, short=not alone
     )
-    extra = aside(call.tool, rng, bank, scene)
+    extra = aside(call.tool, rng, bank, scene) if alone else None
     if extra:
         sentences.insert(rng.randint(0, len(sentences)), extra)
     wrong = decoy(call, mention, rng, bank, scene) if alone else None
@@ -640,16 +654,39 @@ def pick_tools(bank, split, count, rng):
     return chosen
 
 
-def build_single(bank, split, rng, scene):
-    call = sample_call(rng.choice(bank.of_split(split, confirm_first=False)), rng, scene)
+def as_one_user(calls):
+    """The calls of one conversation, with a detail that is the user's own, such as a library card, drawn once.
+
+    Two requests that each gave their own card number would leave it open which card the user holds.
+    """
+    own = {}
+    for call in calls:
+        for name in call.values:
+            if call.tool.params[name].get("one_per_user"):
+                call.values[name] = own.setdefault(name, call.values[name])
+    return calls
+
+
+def with_companions(tool, held_back):
+    """The details with those that only make sense beside one of them: a time of day is left out with its day.
+
+    "Book a repair first thing in the morning" with no day said would read as tomorrow.
+    """
+    return held_back + [n for n in tool.askable() if n not in held_back and tool.params[n].get("with") in held_back]
+
+
+def build_single(bank, split, rng, scene, picker):
+    call = sample_call(picker.choice(bank.of_split(split, confirm_first=False)), rng, scene)
     mention = said_details(call.tool.params, call.values)
     call = with_slip(call, rng, scene, mention)
     turns = [user(opened(request(call, mention, rng, bank, scene, alone=True), rng, scene))]
     return [call.tool], turns, tool_call_answer([call]), hard_values([call], all_said([call]))
 
 
-def build_parallel(bank, split, rng, scene):
-    calls = [sample_call(t, rng, scene) for t in pick_tools(bank, split, 2 if rng.random() < 0.8 else 3, rng)]
+def build_parallel(bank, split, rng, scene, picker):
+    calls = as_one_user(
+        [sample_call(t, rng, scene) for t in pick_tools(bank, split, 2 if picker.random() < 0.8 else 3, picker)]
+    )
     texts = [request(c, said_details(c.tool.params, c.values), rng, bank, scene) for c in calls]
     turns = [user(opened(joined(texts, rng, scene), rng, scene))]
     return [c.tool for c in calls], turns, tool_call_answer(calls), hard_values(calls, all_said(calls))
@@ -657,7 +694,7 @@ def build_parallel(bank, split, rng, scene):
 
 def asked_then_answered(call, rng, bank, scene, rounds, alone):
     """Turns in which the user leaves details out and gives each one when the assistant asks for it."""
-    held_back = rng.sample(call.tool.askable(), rounds)
+    held_back = with_companions(call.tool, rng.sample(call.tool.askable(), rounds))
     mention = [n for n in said_details(call.tool.params, call.values) if n not in held_back]
     turns = [user(opened(request(call, mention, rng, bank, scene, alone), rng, scene))]
     for name in held_back:
@@ -681,10 +718,10 @@ def stated_then_requested(call, others, rng, bank, scene):
     ]
 
 
-def build_multi_single(bank, split, rng, scene):
+def build_multi_single(bank, split, rng, scene, picker):
     roll = rng.random()
     if roll < 0.3:
-        call = sample_call(rng.choice(bank.of_split(split, confirm_first=True)), rng, scene)
+        call = sample_call(picker.choice(bank.of_split(split, confirm_first=True)), rng, scene)
         asks = call.tool.phrases.get("confirm_ask", []) + scene.pools["confirm_asks"][split]
         mention = said_details(call.tool.params, call.values)
         turns = [
@@ -693,7 +730,7 @@ def build_multi_single(bank, split, rng, scene):
             user(as_text(scene.pick("yes", rng))),
         ]
     else:
-        call = sample_call(rng.choice(bank.of_split(split, confirm_first=False)), rng, scene)
+        call = sample_call(picker.choice(bank.of_split(split, confirm_first=False)), rng, scene)
         turns = stated_then_requested(call, [], rng, bank, scene) if roll < 0.55 else None
         if turns is None:
             rounds = 2 if len(call.tool.askable()) > 1 and rng.random() < 0.25 else 1
@@ -701,8 +738,8 @@ def build_multi_single(bank, split, rng, scene):
     return [call.tool], turns, tool_call_answer([call]), hard_values([call], all_said([call]))
 
 
-def build_multi_parallel(bank, split, rng, scene):
-    calls = [sample_call(t, rng, scene) for t in pick_tools(bank, split, 2, rng)]
+def build_multi_parallel(bank, split, rng, scene, picker):
+    calls = as_one_user([sample_call(t, rng, scene) for t in pick_tools(bank, split, 2, picker)])
     first, second = calls
     turns = stated_then_requested(first, [second], rng, bank, scene) if rng.random() < 0.5 else None
     if turns is None:
@@ -716,9 +753,9 @@ def as_text_of(turn):
     return Text(turn["written"], turn["spoken"])
 
 
-def build_sequential(bank, split, rng, scene):
+def build_sequential(bank, split, rng, scene, picker):
     chains = [c for d in bank.domains.values() for c in d.get("chains", []) if bank.tools[c["first"]].split == split]
-    chain = rng.choice(chains)
+    chain = picker.choice(chains)
     first = sample_call(bank.tools[chain["first"]], rng, scene)
     passed, kept = set(chain["pass"].values()), chain.get("keep", {})
     then = sample_call(bank.tools[chain["then"]], rng, scene, skip=passed | set(kept))
@@ -745,10 +782,10 @@ def build_sequential(bank, split, rng, scene):
     return [first.tool, then.tool], turns, tool_call_answer([then]), hard_values([then], said)
 
 
-def build_clarify(bank, split, rng, scene):
-    tool = rng.choice([t for t in bank.of_split(split) if t.askable()])
+def build_clarify(bank, split, rng, scene, picker):
+    tool = picker.choice([t for t in bank.of_split(split) if t.askable()])
     count = 2 if len(tool.askable()) > 1 and rng.random() < 0.2 else 1
-    missing = rng.sample(tool.askable(), count)
+    missing = with_companions(tool, rng.sample(tool.askable(), count))
     call = sample_call(tool, rng, scene, skip=missing)
     mention = said_details(tool.params, call.values)
     turns = [user(opened(request(call, mention, rng, bank, scene, alone=True), rng, scene))]
@@ -756,8 +793,8 @@ def build_clarify(bank, split, rng, scene):
     return [tool], turns, known, []
 
 
-def build_confirm(bank, split, rng, scene):
-    call = sample_call(rng.choice(bank.of_split(split, confirm_first=True)), rng, scene)
+def build_confirm(bank, split, rng, scene, picker):
+    call = sample_call(picker.choice(bank.of_split(split, confirm_first=True)), rng, scene)
     mention = said_details(call.tool.params, call.values)
     call = with_slip(call, rng, scene, mention)
     turns = [user(opened(request(call, mention, rng, bank, scene, alone=True), rng, scene))]
@@ -765,19 +802,19 @@ def build_confirm(bank, split, rng, scene):
     return [call.tool], turns, known, hard_values([call], all_said([call]))
 
 
-def build_no_tool(bank, split, rng, scene):
+def build_no_tool(bank, split, rng, scene, picker):
     """A request no offered tool serves: one the domain has no tool for, or one whose own tool is held back."""
     low, _ = OFFERED_TOOLS[split]
     if low < len(bank.of_split(split)) and rng.random() < 0.5:
-        tool = rng.choice(bank.of_split(split))
+        tool = picker.choice(bank.of_split(split))
         call = sample_call(tool, rng, scene)
         text = request(call, said_details(tool.params, call.values), rng, bank, scene)
         gone = [tool, *(bank.tools[name] for name in tool.phrases.get("stand_ins", []))]
         return [], [user(opened(text, rng, scene))], {"decision": "no_tool"}, [], gone
-    domain = rng.choice(
+    domain = picker.choice(
         sorted(d["domain"] for d in bank.domains.values() if bank.tools[next(iter(d["tools"]))].split == split)
     )
-    absent = rng.choice(bank.domains[domain]["absent"])
+    absent = picker.choice(bank.domains[domain]["absent"])
     params = absent.get("params", {})
     values = {name: sample_value(detail["value"], rng, scene) for name, detail in params.items()}
     first, sentences, question = phrase(absent["openers"], params, values, values, rng, bank, scene)
@@ -827,9 +864,9 @@ def make_scene(bank, split, rng):
     return Scene(now, timezone, locale, currency, split, bank.pools)
 
 
-def make_row(bank, row_id, split, category, rng):
+def make_row(bank, row_id, split, category, rng, picker):
     scene = make_scene(bank, split, rng)
-    built = BUILDERS[category](bank, split, rng, scene)
+    built = BUILDERS[category](bank, split, rng, scene, picker)
     needed, turns, known, hard = built[:4]
     held_back = built[4] if len(built) > 4 else []
     shown = category != "no_applicable_tool"
@@ -876,15 +913,18 @@ def generate(bank, batch, seed, counts, mix):
         categories = share_out(counts.get(split, 0), mix, random.Random(f"{seed}:{split}"))
         for index, category in enumerate(categories):
             number += 1
-            for attempt in range(50):
+            for attempt in range(DRAWS_OF_TOOLS * TRIES_PER_TOOLS):
                 rng = random.Random(f"{seed}:{split}:{index}:{attempt}")
-                row = make_row(bank, f"{batch}-{number:06d}", split, category, rng)
+                # The tools a row asks for stay the same over its first tries. A turn too long to say is then
+                # worded again, where a new draw of tools would leave the long requests out of the data.
+                picker = random.Random(f"{seed}:{split}:{index}:tools:{attempt // TRIES_PER_TOOLS}")
+                row = make_row(bank, f"{batch}-{number:06d}", split, category, rng, picker)
                 key = " ".join(t["written"] for t in row["turns"] if t["role"] == "user")
                 longest = max(len(t["spoken"].split()) for t in row["turns"] if t["role"] == "user")
                 if key not in seen and longest <= MAX_TURN_WORDS:
                     break
             else:
-                sys.exit(f"{split} row {index}: 50 tries gave only requests already made or turns too long to say")
+                sys.exit(f"{split} row {index}: every try gave a request already made or a turn too long to say")
             seen.add(key)
             rows.append(row)
     return rows

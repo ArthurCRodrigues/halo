@@ -21,10 +21,9 @@
         "Would you put {amount} on my prepaid phone?"
       ],
       "asides": [
-        "It ran out sooner than I expected.",
         "I don't want to be cut off in the middle of a call.",
-        "That should keep it going for a while.",
-        "It always runs dry at the worst moment."
+        "It always runs dry at the worst moment.",
+        "I keep meaning to set a reminder for this."
       ],
       "params": {
         "phone_number": {
@@ -32,7 +31,7 @@
           "state": ["My prepaid number is {v}.", "My mobile number is {v}.", "The phone I'm calling about is {v}."],
           "say": [
             ", the mobile number is {v}", ", it's {v}", ", that's the line {v}", ", number {v}",
-            ", the phone in question is {v}", ", on {v}",
+            ", the phone in question is {v}", ", for the line {v}",
             "The mobile number is {v}.", "The line is {v}.", "It's the phone with the number {v}.",
             "The phone I mean is {v}.", "That's for the line {v}."
           ],
@@ -56,6 +55,7 @@
         "currency": {"value": {"type": "context", "field": "currency"}},
         "receipt_email": {
           "value": {"type": "email"},
+          "rate": 0.6,
           "say": [
             ", send the receipt to {v}", ", and email the receipt to {v}", ", the receipt can go to {v}",
             "I'd like the receipt sent to {v}.", "Email the receipt to {v}.", "The receipt should go to {v}."
@@ -124,7 +124,7 @@
         "I'm going abroad and need my phone to work there, set up a roaming pass",
         "Switch on a roaming pass for {phone_number}",
         "Could you sort out roaming for my trip to {country}?",
-        "I'm off to {country}, get me a roaming pass",
+        "I'm planning a trip to {country}, get me a roaming pass",
         "My phone needs to work in {country}, activate roaming",
         "I'd like a roaming pass on one of my lines",
         "Can you set up roaming for {days} days in {country}?",
@@ -176,17 +176,17 @@
     "find_mobile_line": {
       "openers": [
         "Find the line I saved as {nickname}",
-        "Look up the number for {nickname}",
+        "Look up the number of the line saved as {nickname}",
         "Which of my lines is {nickname}",
         "Track down one of the lines on my plan",
         "Look up a line on my account",
-        "What's the number for {nickname}?",
+        "What's the number of the line I saved as {nickname}?",
         "I need the phone number of one of my lines",
         "Search my account for the line called {nickname}",
         "Can you find a line on my mobile account?",
-        "Pull up the number I saved as {nickname}",
-        "I've forgotten the number for {nickname}, look it up",
-        "Check which number is saved as {nickname}",
+        "Pull up the number of the line I saved as {nickname}",
+        "I've forgotten the number of the line called {nickname}, look it up",
+        "Check which of my lines is saved as {nickname}",
         "Find a phone line for me",
         "Get the number for the line named {nickname}",
         "There's a line on my account I need the number for"
@@ -219,12 +219,12 @@
         "Suspend the line {phone_number}",
         "I need to suspend a mobile line",
         "Suspend one of my lines",
-        "Block the number {phone_number}",
-        "Put a phone line on hold",
-        "Freeze the line {phone_number} so nobody can use it",
+        "Disable the line {phone_number}",
+        "Put a stop on one of my phone lines",
+        "Freeze the line {phone_number}",
         "I want one of my phone lines suspended",
         "Could you suspend {phone_number} for me?",
-        "Stop the line {phone_number} from making calls or using data",
+        "Stop all service on the line {phone_number}",
         "A line on my account needs suspending",
         "Can you put a block on one of my mobile lines?",
         "Please suspend the number {phone_number}",

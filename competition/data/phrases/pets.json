@@ -4,7 +4,7 @@
     "book_vet_appointment": {
       "openers": [
         "Book a vet appointment for {pet_name}",
-        "I need to take {pet_name} to the vet",
+        "I need to take {pet_name} to the vet, book a visit",
         "Book a vet visit",
         "Make an appointment at the vet",
         "Get {pet_name} in to see the vet",
@@ -20,7 +20,6 @@
         "We need to see the vet, make a booking"
       ],
       "asides": [
-        "The last visit was ages ago.",
         "I'd rather not wait too long.",
         "Any vet at the practice is fine.",
         "We're registered there already."
@@ -43,7 +42,7 @@
               "checkup": ["a checkup", "a routine checkup"],
               "vaccination": ["a vaccination", "booster shots"],
               "limping": ["a limp", "a limp in one leg"],
-              "not_eating": ["a loss of appetite", "an eating problem"],
+              "not_eating": ["a loss of appetite", "a poor appetite"],
               "dental": ["a dental check", "a teeth cleaning"]
             }
           },
@@ -62,12 +61,13 @@
         },
         "time": {
           "value": {"type": "time", "hours": [8, 18]},
+          "with": "date",
           "say": [
             "at {v}", ", at {v}", ", {v} would suit me", ", the time I'd like is {v}",
             "The appointment time should be {v}.", "I can be there at {v}.", "Book it for {v}."
           ],
           "ask": ["What time?", "At what time?", "What time suits you?"],
-          "decoy": ["Not {w}, I can't get there by then."]
+          "decoy": ["Not {w}, that doesn't work for me."]
         }
       }
     },
@@ -118,7 +118,7 @@
             "I want {v} bags.", "Send {v} bags.", "Put {v} bags on the order."
           ],
           "ask": ["How many bags?", "How many bags would you like?", "How many bags should I order?"],
-          "decoy": ["Not {w} bags like last time."]
+          "decoy": ["I don't want {w} bags."]
         }
       }
     },
@@ -157,7 +157,7 @@
           "decoy": ["Not {w}, that's my other pet's chip.", "The old chip was {w}, it stopped working."]
         },
         "pet_name": {
-          "value": {"type": "pool", "pool": "pet_names", "spelled": 0.5},
+          "value": {"type": "pool", "pool": "pet_names", "spelled": 0.7},
           "state": ["My new pet is called {v}.", "We've just got a new pet called {v}."],
           "say": [
             ", the pet's name is {v}", ", the name is {v}", ", the chip is for {v}", ", the animal's name is {v}",
@@ -178,6 +178,7 @@
         },
         "owner_email": {
           "value": {"type": "email"},
+          "rate": 0.6,
           "say": [
             ", the owner's email is {v}", ", and the contact email is {v}", ", the registry can reach me at {v}",
             "The contact email is {v}.", "Put my email down as {v}.", "The registry can write to me at {v}."
@@ -229,7 +230,7 @@
         "Record that pet {pet_id} had its {medication}",
         "Log a medication dose for my pet",
         "I need to record a pet's medication",
-        "Note down a dose I just gave",
+        "Note down a dose I gave my pet",
         "Add a dose of {medication} to the file for pet {pet_id}",
         "Could you log that I gave my pet its {medication}?",
         "Put a medication dose on my pet's clinic record",
@@ -258,7 +259,7 @@
         },
         "medication": {
           "value": {"type": "pool", "pool": "pet_medications"},
-          "state": ["I've just given my pet the {v}.", "My pet has just had the {v}."],
+          "state": ["I gave my pet a dose of {v}.", "My pet has had a dose of {v}."],
           "say": [
             ", the medication was {v}", ", it was the {v}", ", I gave the {v}", ", the dose was {v}",
             "It was the {v}.", "The medication I gave was the {v}.", "That was the {v}."
@@ -297,9 +298,9 @@
     {"openers": ["Cancel the vet appointment for {pet_name}", "Call off the vet visit for {pet_name}", "My pet {pet_name} is better now, cancel the vet"], "params": {"pet_name": {"like": "book_vet_appointment.pet_name"}}},
     {"openers": ["Renew my pet insurance", "My pet insurance runs out soon, extend it", "Get a quote for insuring my pet"]},
     {"openers": ["Book a grooming session for {pet_name}", "Get {pet_name} booked in at the groomer", "My pet {pet_name} needs a trim, book the groomer"], "params": {"pet_name": {"like": "book_vet_appointment.pet_name"}}},
-    {"openers": ["Order more {medication} from the vet", "We're out of {medication}, get a refill", "Ask the vet for another prescription of {medication}"], "params": {"medication": {"like": "log_pet_medication.medication"}}},
-    {"openers": ["Update the weight on the record for {pet_name}", "Change the address on the microchip for {pet_name}", "Correct the date of birth on file for {pet_name}"], "params": {"pet_name": {"like": "book_vet_appointment.pet_name"}}},
-    {"openers": ["What vaccinations is {pet_name} due for", "When was the last booster for {pet_name}", "Is {pet_name} up to date with vaccinations"], "params": {"pet_name": {"like": "book_vet_appointment.pet_name"}}},
+    {"openers": ["Ask the vet for a repeat prescription of {medication}", "My pet needs a new prescription for {medication}, ask the vet", "Renew the vet's prescription for {medication}"], "params": {"medication": {"like": "log_pet_medication.medication"}}},
+    {"openers": ["Order a new collar tag for {pet_name}", "Get a name tag engraved for {pet_name}", "Buy a new lead and harness for {pet_name}"], "params": {"pet_name": {"like": "book_vet_appointment.pet_name"}}},
+    {"openers": ["What are the vet clinic's opening hours", "Is the vet open on Saturdays", "Find me a vet that opens on Sundays"]},
     {"openers": ["Find a kennel for {pet_name} while I'm away", "Book {pet_name} into boarding for next week", "I need a pet sitter for {pet_name}"], "params": {"pet_name": {"like": "book_vet_appointment.pet_name"}}},
     {"openers": ["Report {pet_name} as missing", "My pet {pet_name} has run off, put out an alert", "I can't find {pet_name} anywhere, report a lost pet"], "params": {"pet_name": {"like": "book_vet_appointment.pet_name"}}},
     {"openers": ["Move the vet appointment for {pet_name} to another day", "Reschedule the vet visit for {pet_name}", "Push back the vet appointment for {pet_name}"], "params": {"pet_name": {"like": "book_vet_appointment.pet_name"}}},
