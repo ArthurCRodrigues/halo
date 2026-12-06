@@ -1,14 +1,16 @@
 # Data
 
 The tools, the wording and the requests that training and the development set start from. Check the files
-with [check_requests.py](../tools/check_requests.py) after every change.
+with [check_requests.py](../tools/check_requests.py) after every change, and check every new training batch
+against the development set with [check_overlap.py](../tools/check_overlap.py).
 
 | File | What it holds |
 |---|---|
 | `tools.json` | The 80 tools a request can offer |
 | `phrases/` | The phrase bank the generator words its requests from |
 | `fifty.jsonl` | Fifty requests written by hand |
-| `b001.jsonl` | The first generated batch: 400 train and 100 dev requests |
+| `b001.jsonl` | The first generated batch: 400 train and 100 dev requests. Its dev requests are retired: `e001.jsonl` replaced them. |
+| `e001.jsonl` | [The development set](#the-development-set): 500 dev requests, frozen |
 | `batches.jsonl` | One line per generated batch: seed, counts, mix and checksums |
 
 ## tools.json
@@ -30,6 +32,10 @@ the domain takes. A chain of two calls is built from such a pair.
 
 The checker refuses a tool whose name or description is 80% or more similar to one of AudioFC's 181
 functions.
+
+Three dev tools take an optional email address: `top_up_mobile_credit`, `reserve_library_title` and
+`register_pet_microchip`. Without them the development set would hold no email, one of the values a listener
+loses most.
 
 ## fifty.jsonl
 
@@ -60,9 +66,26 @@ For each argument the generator draws one value and writes it three ways at once
 | amount | `45.5` | $45.50 | forty-five dollars and fifty cents, or forty-five fifty |
 | time | `18:45` | 6:45 p.m., or quarter to seven in the evening | six forty-five p m |
 | date | `2026-12-14` | December 14th, tomorrow, this Friday | December fourteenth |
-| phone | `+447700900123` | +44 7700 900 123 | plus four four, seven seven oh oh, nine oh oh, one two three |
-| email | `lena.okafor@mail.example` | the same | lena dot okafor at mail dot example |
+| phone | `+447794421666` | +44 7794 421 666 | plus four four, seven seven nine four, four two one, six six six |
+| email | `lena.okafor@lakemail.net` | the same | lena dot okafor at lakemail dot net |
 | spelled name | `Okafor` | Okafor, O-K-A-F-O-R | Okafor, O K A F O R |
+
+A phone number has seven or eight random digits after one of several real-looking prefixes, and an email
+ends in `.com`, `.net`, `.org` or `.co.uk` on an invented domain. Both were narrower at first: 100 numbers
+for a US line, and `.example` on every address. A training number then gave most of a development number
+away, and the ending of an address never had to be heard. The numbers and addresses are random and belong to
+nobody we know of.
+
+A speaker also has habits, drawn per value:
+
+| Habit | Written | Spoken | How often |
+|---|---|---|---|
+| A repeated digit as "double" or "triple" | RX-7700316 | R X double seven double oh three one six | 30% of speakers in a British or Irish locale, 10% elsewhere |
+| A code's letters spelled out | M as in Mike, Q as in Queen, 309914 | the same words, digits said one by one | 20% of codes |
+
+The word after "as in" comes from a list of 26 per split: the radio alphabet in training, everyday words
+such as "Pencil" in the development set, and a third list for fresh items. So the development set tests
+taking the first letter of a word the model has not been trained on.
 
 Dates count from the row's `context`, and amounts take its currency. Letters and numbers that sound alike
 (B and D, thirteen and thirty) are drawn more often than chance, because they are what a listener gets wrong.
@@ -92,14 +115,50 @@ The splits share no tool, and names are kept apart too: each list of names in `p
 divided among the splits by a hash of the name, so a person, a place or a title used in training never
 appears in a dev or fresh request. Numbers, codes, dates and amounts are drawn fresh every time.
 
+Wording is kept apart the same way. The stock phrases of speech in `common.json` are written once per split:
+fillers, lead-ins, connectors between two requests, reply forms, the assistant's acknowledgements and
+confirmation questions, ways to say yes, corrections, hesitations, restarts, asides and the words that spell
+letters out. A tool's own phrases belong to its split. `--check` refuses a phrase worded the same for tools of
+two splits, and an entry that two splits' lists share. What the splits do share is the language itself: how a
+time, a date or an amount is said, and short phrases such as "for {v} days".
+
 Beyond the schema, the checker confirms for a generated row that every hard value appears in the written
 turns, that the spoken turns read back to the same code, number, phone or email, and that no user turn shares
 80% or more of its words with an AudioFC transcript. [References](../project/references.md#building-requests-with-known-answers)
 lists the published work these choices follow.
 
-What the generator does not do yet: say digits as "double oh" or letters as "M as in Mike", spell a password
-with capitals, or hesitate and restart mid-sentence. The fifty hand-written requests hold examples of the
-first three. Its sentences come from a fixed bank, so they vary less than real speech does.
+The generator adds what people do when they speak. Each row lists what it got in `wording`:
+
+| `wording` | What the user does | Example | How often |
+|---|---|---|---|
+| `filler` | Starts with a word | "Well, renew a loan for me" | 20% of first turns |
+| `lead_in` | Starts with a sentence | "Got a minute? Renew a loan for me." | 8% of first turns |
+| `hesitation` | Pauses before a number, a code, a date or a name | "my card number is, er, 8398734339" | 15% of requests and of replies that hold one |
+| `restart` | Begins the request twice | "Place a, hold on, place a hold on" | 7% of requests |
+| `aside` | Adds a sentence that carries no detail | "I'm only halfway through it." | 20% of requests that ask for one call |
+| `decoy` | Names a value they do not want | "Not 1662007972, that's my daughter's card." | 20% of requests that ask for one call |
+| `correction` | Says a value wrong and fixes it | "TX-017694, no wait, TX-017649" | 12%, as above |
+| `doubled_digits`, `spelled_out` | The two habits in the table above | | |
+
+A decoy is a second value of the same kind, drawn the same way, so the request holds two card numbers or two
+dates and only one is wanted. The row keeps each one in `decoys`, so a wrong answer that took the decoy can
+be told from one that misheard.
+
+No user turn is longer than 60 spoken words. A clip may last 30 seconds, and a slow voice says
+about two words a second. A row whose turn comes out longer is worded again with the same tools, 25 times
+before its tools are drawn again. Drawing new tools at once would have left the tools with long details out of
+the requests for two things: `reserve_library_title` fell from 6.4% of their calls to 1.9% that way, and
+stands at 5.5% now. A turn that asks for two things is kept short, with no aside and every detail in its
+first sentence. Three requests in one turn are still rarer than they are drawn: 137 rows in 3,000, where 358
+were drawn.
+
+Two rules keep a request from saying more than it means to. A time of day is left out together with its day,
+because "book a repair first thing in the morning" with no day would mean tomorrow. And a detail that is the
+user's own, such as a library card, is drawn once per conversation, because two card numbers from one user
+would leave it open which is theirs.
+
+What the generator does not do yet: spell a password with capitals. Its sentences come from a bank, so they
+still vary less than real speech does.
 
 ## The phrase bank
 
@@ -107,8 +166,9 @@ first three. Its sentences come from a fixed bank, so they vary less than real s
 
 | Field | Content |
 |---|---|
-| `openers` | Ways to start the request. `{name}` stands for a detail; at least one opener names none. |
-| `params` | For each parameter: `value` (how to draw it), `say` (phrases that add it to a request, with `{v}` for the value), `ask` (the assistant's question when it is missing) and `state` (a sentence that gives it ahead of the request) |
+| `openers` | Ways to start the request. `{name}` stands for a detail; at least one opener names none. An opener that ends in `?` is a question. |
+| `params` | For each parameter: `value` (how to draw it), `say` (phrases that add it to a request, with `{v}` for the value), `ask` (the assistant's question when it is missing), `state` (a sentence that gives it ahead of the request) and `decoy` (a sentence that names a value `{w}` the user does not want). Four optional keys: `own_answers: true` keeps the stock reply forms off a value they read wrong with, as "That would be I lost the phone" would; `with: "date"` leaves the detail out whenever that other detail is left out; `one_per_user: true` draws it once per conversation; `rate` says how often an optional detail is given, 35% when absent. |
+| `asides` | Sentences that fit the tool and name no detail |
 | `returns` | For a lookup tool, the fields of its result |
 | `confirm_ask` | The assistant's confirmation question |
 | `stand_ins` | Tools that could serve the request in its place, held back together with it |
@@ -119,8 +179,13 @@ written as `{"like": "tool.param"}` reuses another parameter's entry. A domain a
 lookup tool, the tool that takes its result and the words that link the two) and its `absent` requests, which
 none of its tools can serve.
 
+`common.json` holds two things: `pools`, the lists of names, and `wording`, the stock phrases of speech
+written per split.
+
 To add a tool, add its schema to `tools.json` and its entry to the domain's file, then run
 `uv run competition/tools/generate_requests.py --check`, which lists every disagreement between the two.
+After a change to a phrase, read it in place: the same command prints nothing about meaning, and a phrase
+that reads as a request for a look-alike tool gives a wrong label.
 
 ## The row format
 
@@ -135,6 +200,8 @@ One JSON line per request:
 | `tools` | Names of the tools on offer, from `tools.json` |
 | `turns` | User turns carry `written` and `spoken`. Assistant turns carry `text` or `tool_calls`; a `tool` turn carries a result. |
 | `known_answer` | `decision` is `tool_call` with `tool_calls`, `confirm` with `pending_calls`, `clarify` with the `missing` parameters, or `no_tool` |
+| `wording` | Optional, in rows from generator version 2 on. The spoken habits the row holds, from the table in [The generator](#the-generator). |
+| `decoys` | Optional, as above. Each value the user named and did not want: its `tool`, its `arg`, how it was `said` and the argument `value` it would have given. |
 | `hard_values` | Arguments that are hard to hear: `arg` of call `call`, as `said` in the written turns, and its `kind`: `amount`, `code`, `date`, `digits`, `email`, `phone`, `spelled_name` or `time`. `corrected: true` marks a value the user first said wrong and then fixed. |
 
 The categories carry AudioFC's names, so a score by category on our development set lines up with the same
@@ -175,10 +242,56 @@ A request row holds no audio. Each spoken user turn becomes one clip named `<id>
 the user turns of the row from 1. `h019` has two user turns, so its clips are `h019-u1.wav` and `h019-u2.wav`.
 Assistant, tool and system turns are not counted, so adding one leaves every clip name as it was.
 
+## The development set
+
+`e001.jsonl` holds the 500 requests we tune on. It was generated once, on 6 December 2026, with
+`--batch e001 --seed 20261206 --dev 500`, and it does not change. The same command at the commit that added
+the file writes the same bytes. After a later change to the phrase bank it writes other rows, which is why the
+file is kept. AudioFC stays the exam for milestones.
+
+| What it holds | Count |
+|---|---|
+| Requests, in AudioFC's mix of the eight categories | 500 |
+| Spoken user turns, each one clip | 664 |
+| Hard values | 749: 174 dates, 155 digit strings, 112 codes, 93 times, 103 phone numbers, 57 amounts, 37 emails, 18 spelled names |
+| Requests with a decoy | 59 |
+| Requests with a hesitation, a restart, a filler, a lead-in or an aside | 257 |
+| Requests with none of the habits above | 187 |
+| Longest turn | 60 spoken words |
+
+What was checked before it was frozen:
+
+- [check_requests.py](../tools/check_requests.py) passes, with the comparison against AudioFC's 181 functions
+  and 1,417 user turns.
+- [check_overlap.py](../tools/check_overlap.py) passes against `b001.jsonl`, the training rows of
+  `fifty.jsonl` and a scratch batch of 30,000 training requests made with the same generator: no tool, no
+  name, no code, number, phone or email of six characters or more, no sentence and no near-copy of a turn is
+  on both sides. 3.2% of the runs of four words in the set also occur in that training batch; they
+  are common speech such as "in the morning", and the check lists them.
+- Two sessions of the coding agent read the requests against their stored answers, each on its own. One read
+  all 500 rows of the candidate before last. The other read 250 of them, after all 500 of an earlier
+  candidate. Neither found a wrong answer. They and a reviewer of the phrase files did find wording that could
+  have led to one, 27 findings in the reviewer's count, and it was changed in the phrase bank before the
+  freeze. The frozen file differs from that candidate in 69 rows at most: 55 have a later booking date, each
+  checked against the row's clock, and 14 have a reworded turn, each read.
+- The right tool's place among the 20 offered is spread over all 20 positions, from 14 to 35
+  requests each.
+
+```bash
+uv run competition/tools/check_overlap.py --tools competition/data/tools.json \
+    --train competition/data/b002.jsonl --exam competition/data/e001.jsonl
+```
+
+Run it on every new training batch. When it finds a sentence on both sides, the training phrase changes.
+
 ## What is sealed
 
-The team sealed this format on 6 December 2026. From then on:
+The team sealed the row format on 6 December 2026, and the development set was frozen the same day. From
+then on:
 
+- The development set does not change. A change to the generator applies to training and fresh requests. One
+  that would change how dev requests are worded needs a new set under a new name, and every score measured
+  again on it.
 - No field is renamed and none changes its meaning without all three of us agreeing. A new optional field is
   allowed.
 - A row never changes after its batch is published. A fix goes into a new batch with new ids, so a clip never

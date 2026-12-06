@@ -54,7 +54,7 @@
           "decoy": ["It's not for {w} this time."]
         },
         "date": {
-          "value": {"type": "date", "days": [0, 21]},
+          "value": {"type": "date", "days": [1, 21]},
           "say": ["{on_v}", ", {on_v}", ", ideally {on_v}", "Fit us in {on_v}.", "The day I want is {v}.", "Can it be {on_v}?"],
           "ask": ["Which day?", "What day would you like?", "When do you want to come in?"],
           "decoy": ["Not {on_w}, I'm working then."]
@@ -234,7 +234,7 @@
         "Add a dose of {medication} to the file for pet {pet_id}",
         "Could you log that I gave my pet its {medication}?",
         "Put a medication dose on my pet's clinic record",
-        "I've given my pet its {medication}, log it",
+        "I gave my pet its {medication} earlier, log it",
         "Record a dose for pet {pet_id}",
         "Can you note a dose in my pet's file?",
         "Write down that pet {pet_id} got the {medication}",

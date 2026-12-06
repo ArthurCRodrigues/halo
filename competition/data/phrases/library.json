@@ -231,7 +231,7 @@
           "decoy": ["Not {w}, it's always full.", "The {w} branch is too far for me."]
         },
         "date": {
-          "value": {"type": "date", "days": [0, 14]},
+          "value": {"type": "date", "days": [1, 14]},
           "say": ["{on_v}", ", {on_v}", ", ideally {on_v}", "I need it {on_v}.", "The booking is for {v}.", "Book it {on_v}."],
           "ask": ["Which day?", "For which day?", "What day do you need the room?"],
           "decoy": ["Not {on_w}, I'm busy then."]

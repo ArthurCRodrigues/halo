@@ -25,6 +25,10 @@ that depends on it.
 | The tool library has 80 tools in 16 domains of five look-alikes: 40 for training, 20 for the development set and 20 held back as fresh. Decided on 6 December 2026. | AudioFC shows 20 tools on every item. With the 6 training tools we started from, a model could learn the list, and choosing among 2 development tools tells little. |
 | A development or fresh request offers 20 tools. A training request offers between 5 and 20. | The development set then matches the benchmark's count, and a list that varies keeps the model from learning a fixed set or a position. |
 | The wording comes from a hand-written phrase bank that a seeded program puts together. No model writes requests. | It costs nothing, every label is exact, and the organizers make fresh items by changing the seed. The sentences vary less than real speech does, so a paraphrase pass is the fallback if the failures point at wording. |
+| The phrase bank grows instead of a model rewording requests. Decided on 6 December 2026. | A larger bank gives most of the variety, keeps every label exact, and stays a program the organizers can run with a new seed. A rewording model could change what a request asks for, and no program can check that. |
+| Wording is kept apart by split, as tools and names are. The stock phrases of speech are written once for training, once for the development set and once for fresh items, and a check refuses a phrase worded the same for tools of two splits. Decided on 6 December 2026. | The development set then tests listening and not memory of our phrasing, and the judges' overlap check has nothing to find. |
+| Requests carry the habits of speech: hesitations, restarts, asides, a value the user names and does not want, "double three", a code's letters spelled out. Decided on 6 December 2026. | A listening model fails on these. A development set without them could not show that training fixed them. |
+| The development set is [e001.jsonl](../data/README.md#the-development-set): 500 requests on the 20 dev tools, generated once on 6 December 2026 and frozen. A later change to the generator applies to training and fresh requests only. | A score means something only beside earlier scores on the same set. A set that moves makes them incomparable, and the teacher measurement would have to be paid for again. |
 | About 15% of examples have a text reply as the right answer: a missing detail, a needed confirmation, or no fitting tool. | AudioFC has 140 such scenarios. A model trained only on calls would learn to always call. |
 
 ## How we train and compare
@@ -35,6 +39,7 @@ that depends on it.
 | LoRA on the language model with the audio projector trainable comes first. Training the audio side alone is the follow-up. | The first is the route most likely to work. The second would show that only the hearing changed, and it has never run in Halo. |
 | Day-to-day work is scored on a development set we build, with the exact-argument check and AudioFC's automatic checks. | Both are free and give the same answer every time. The competition rules also disqualify an evaluation tuned on its own test items. |
 | AudioFC is run only at milestones, and the judge only on those runs. | Each full grading costs about $11, and every look at the exam weakens it as evidence. |
+| Before 30,000 requests are made, run A's recipe is trained on 500, 1,000 and 2,000 examples and each checkpoint is scored on the development set. Decided on 6 December 2026. | The line of score against data shows whether more data still pays. Where it goes flat, listening below reading points at hearing, and listening equal to reading at the model's own judgment. |
 | A small set of requests recorded by the team is part of the final evaluation. | Every other recording in the project is synthesized. |
 
 ## How we work
@@ -80,3 +85,4 @@ lines, so we add to Halo only what a run cannot do without.
 | Does training on synthesized speech carry over to AudioFC's voices? | The first run A | 7 December |
 | Can Halo train only the audio side of E2B? | A short test after run A | 7 or 8 December |
 | Who records the real-speech test set, and how many clips? | The team | 6 December |
+| Phone numbers and email addresses in the data are random, on real-looking prefixes and endings, where the first version used reserved ranges such as 555-01xx and `.example`. Is that acceptable in a public dataset? | The team lead. The reserved ranges made requests easier than real ones: see [the data page](../data/README.md#the-generator). | Before the dataset is published |
