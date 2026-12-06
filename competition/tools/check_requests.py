@@ -42,6 +42,10 @@ READ_BACK_KINDS = {"code", "digits", "email", "phone", "spelled_name"}
 # A generated row's id is its batch and number. Hand-written rows say values in ways the read-back does not parse.
 GENERATED_ID = re.compile(r"^[a-z]\d{3}-\d{6}$")
 SPOKEN_FORBIDDEN = re.compile(r"[0-9@+$€£#%&/=_]")
+# The spoken habits a generated row can list in its optional `wording` field.
+WORDING = {
+    "aside", "correction", "decoy", "doubled_digits", "filler", "hesitation", "lead_in", "restart", "spelled_out",
+}  # fmt: skip
 
 
 def load_tools(path, problems):
@@ -134,6 +138,23 @@ def check_category(r, calls, problems):
         problems.append(f"{rid}: category {category} does not fit {len(calls)} known calls")
 
 
+def check_wording(r, calls, user_written, problems):
+    """The optional fields `wording` and `decoys`: a decoy is said, and it is never the value the answer holds."""
+    rid, known, decoys = r["id"], r["known_answer"], r.get("decoys", [])
+    for tag in set(r.get("wording", [])) - WORDING:
+        problems.append(f"{rid}: unknown wording {tag!r}")
+    if "wording" in r and bool(decoys) != ("decoy" in r["wording"]):
+        problems.append(f"{rid}: the wording field and the decoys field disagree on whether a decoy was said")
+    for decoy in decoys:
+        if decoy["said"] not in user_written:
+            problems.append(f"{rid}: decoy {decoy['said']!r} does not appear in the written user turns")
+        if decoy["arg"] in known.get("missing", []):
+            problems.append(f"{rid}: decoy for {decoy['arg']}, the detail the user is supposed to leave out")
+        for call in calls:
+            if call["name"] == decoy["tool"] and call["arguments"].get(decoy["arg"]) == decoy["value"]:
+                problems.append(f"{rid}: the known answer holds {decoy['value']!r}, which the user said not to use")
+
+
 def check_request(r, tools, problems):
     rid = r["id"]
     offered = r["tools"]
@@ -176,6 +197,7 @@ def check_request(r, tools, problems):
             if missing not in props:
                 problems.append(f"{rid}: missing detail {missing} is not a parameter of {known['tool']}")
 
+    check_wording(r, calls, user_written, problems)
     for h in r["hard_values"]:
         if h["kind"] not in HARD_VALUE_KINDS:
             problems.append(f"{rid}: hard value kind {h['kind']!r} is not one of {sorted(HARD_VALUE_KINDS)}")

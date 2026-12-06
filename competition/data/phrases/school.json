@@ -12,12 +12,12 @@
         },
         "date": {
           "value": {"type": "date", "days": [0, 5]},
-          "say": ["{on_v}", ", {on_v}", "It's for {v}."],
+          "say": ["{on_v}", ", {on_v}", "The absence is for {v}."],
           "ask": ["Which day will they be absent?"]
         },
         "reason": {
           "value": {"type": "enum", "forms": {"illness": ["illness", "a stomach bug", "a bad cold"], "medical_appointment": ["a doctor's appointment", "a dental appointment"], "family_matter": ["a family matter", "a family event"]}},
-          "say": ["because of {v}", ", due to {v}", "The reason is {v}."],
+          "say": ["because of {v}", ", due to {v}", "The reason for the absence is {v}."],
           "ask": ["What's the reason for the absence?"]
         }
       }
@@ -29,7 +29,7 @@
         "student_id": {"like": "report_child_absence.student_id"},
         "amount": {
           "value": {"type": "amount", "min": 5, "max": 60, "whole": 0.8},
-          "say": [", {v}", ", the amount is {v}", "Add {v}."],
+          "say": [", {v}", ", the top-up is {v}", "Add {v}."],
           "ask": ["How much should I add?"]
         }
       }
@@ -45,12 +45,12 @@
         },
         "date": {
           "value": {"type": "date", "days": [2, 30]},
-          "say": ["{on_v}", ", {on_v}", "I can come {on_v}."],
+          "say": ["{on_v}", ", {on_v}", "I can make it {on_v}."],
           "ask": ["Which day?"]
         },
         "time": {
           "value": {"type": "time", "hours": [15, 19]},
-          "say": ["at {v}", ", at {v}", "The time should be {v}."],
+          "say": ["at {v}", ", at {v}", "The meeting time should be {v}."],
           "ask": ["What time?"]
         }
       }

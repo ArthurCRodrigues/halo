@@ -7,6 +7,7 @@ text a transcript shows and the words said aloud, so the three always agree.
 import dataclasses
 import datetime
 import hashlib
+import itertools
 import re
 
 ONES = (
@@ -37,22 +38,27 @@ CURRENCIES = {
     "EUR": ("€", "euros", "cents"),
     "BRL": ("R$", "reais", "centavos"),
 }
-# Country code, fixed leading digits, count of random digits, and how the national number is grouped when said.
+# Country code, leading digits to choose from, count of random digits, and how the national number is grouped
+# when said. The first random digit is 2 or more, as in a real number. The ranges are wide so that a number
+# seen in training gives no part of a development number away. The numbers are random and belong to nobody we
+# know of.
 PHONE_PLANS = {
-    "America/New_York": ("1", "21255501", 2, (3, 3, 4)),
-    "America/Chicago": ("1", "31255501", 2, (3, 3, 4)),
-    "America/Los_Angeles": ("1", "41555501", 2, (3, 3, 4)),
-    "Europe/London": ("44", "7700900", 3, (4, 3, 3)),
-    "Europe/Dublin": ("353", "85", 7, (2, 3, 4)),
-    "Europe/Berlin": ("49", "151", 8, (3, 4, 4)),
-    "America/Sao_Paulo": ("55", "119", 8, (2, 5, 4)),
+    "America/New_York": ("1", ("212", "646", "718", "917", "347", "516"), 7, (3, 3, 4)),
+    "America/Chicago": ("1", ("312", "773", "872", "630", "847", "708"), 7, (3, 3, 4)),
+    "America/Los_Angeles": ("1", ("213", "310", "323", "415", "818", "626"), 7, (3, 3, 4)),
+    "Europe/London": ("44", ("74", "75", "77", "78", "79"), 8, (4, 3, 3)),
+    "Europe/Dublin": ("353", ("83", "85", "86", "87", "89"), 7, (2, 3, 4)),
+    "Europe/Berlin": ("49", ("151", "152", "157", "160", "162", "170", "171", "172", "175", "176"), 8, (3, 4, 4)),
+    "America/Sao_Paulo": ("55", ("119", "219", "319", "419", "519", "619", "719", "819"), 8, (2, 5, 4)),
 }
 SPLIT_SHARES = (("train", 6), ("dev", 8), ("fresh", 10))
 # Each number with the one it is misheard as: thirteen and thirty, fourteen and forty.
 SOUND_ALIKE = {
     n: m for a, b in zip(CONFUSABLE_NUMBERS[::2], CONFUSABLE_NUMBERS[1::2], strict=True) for n, m in ((a, b), (b, a))
 }
-CORRECTIONS = [", no wait, ", ", sorry, ", ", actually ", ", no, scratch that, ", ", I mean "]
+# How often a speaker says "double three" for 33, by whether the locale is British, and spells a code's letters out.
+DOUBLES_RATE = {False: 0.1, True: 0.3}
+SPELL_OUT_RATE = 0.2
 
 
 @dataclasses.dataclass(frozen=True)
@@ -79,10 +85,19 @@ class Scene:
     currency: str
     split: str
     pools: dict
+    wording: list = dataclasses.field(default_factory=list)
+    """The spoken habits the request used, such as "hesitation"; the row lists them."""
+    decoys: list = dataclasses.field(default_factory=list)
+    """Each value the user named and did not want; the row lists them."""
 
     @property
     def british(self):
         return self.locale != "en-US"
+
+    @property
+    def spelling(self):
+        """The word this split says after each letter: "M as in Mike"."""
+        return {word[0].upper(): word for word in self.pools["spelling_words"][self.split]}
 
     def pick(self, pool, rng):
         return rng.choice(self.pools[pool][self.split])
@@ -125,25 +140,55 @@ def ordinal_digits(n):
     return f"{n}{suffix}"
 
 
-def say_characters(text, zero):
+@dataclasses.dataclass(frozen=True)
+class Diction:
+    """How one speaker says characters: the word for zero, "double three" for 33, "M as in Mike" for M."""
+
+    zero: str
+    doubles: bool = False
+    spelling: dict | None = None
+
+
+def sample_diction(rng, scene, letters=False):
+    zero = "oh" if rng.random() < 0.7 else "zero"
+    doubles = rng.random() < DOUBLES_RATE[scene.british]
+    spelled = letters and rng.random() < SPELL_OUT_RATE
+    return Diction(zero, doubles, scene.spelling if spelled else None)
+
+
+def say_characters(text, diction):
     """Letters and digits one by one; anything else, such as the hyphen of a code, is not said."""
     words = []
-    for ch in text:
+    for ch, run in itertools.groupby(text):
+        count = len(list(run))
         if ch.isdigit():
-            words.append(zero if ch == "0" else ONES[int(ch)])
+            word = diction.zero if ch == "0" else ONES[int(ch)]
+            if not diction.doubles:
+                words += [word] * count
+            elif count == 3:
+                words.append(f"triple {word}")
+            else:
+                words += [f"double {word}"] * (count // 2) + [word] * (count % 2)
+        elif ch.isalpha() and diction.spelling:
+            words += [f"{ch.upper()} as in {diction.spelling[ch.upper()]},"] * count
         elif ch.isalpha():
-            words.append(ch.upper())
-    return " ".join(words)
+            words += [ch.upper()] * count
+    return " ".join(words).rstrip(",")
 
 
-def say_pairs(digits, zero):
+def write_spelled(text, spelling):
+    """A code as a transcript shows it when its letters were spelled out: "M as in Mike, Q as in Queen, 309914"."""
+    parts = []
+    for is_digit, run in itertools.groupby((ch for ch in text if ch.isalnum()), key=str.isdigit):
+        chars = "".join(run).upper()
+        parts += [chars] if is_digit else [f"{ch} as in {spelling[ch]}," for ch in chars]
+    return " ".join(parts).rstrip(",")
+
+
+def say_pairs(digits, diction):
     """Digits two at a time, "1234" as "twelve thirty-four"; a pair that starts with zero is said digit by digit."""
     pairs = [digits[i : i + 2] for i in range(0, len(digits), 2)]
-    return " ".join(say_characters(p, zero) if p[0] == "0" or len(p) == 1 else cardinal(int(p)) for p in pairs)
-
-
-def zero_word(rng):
-    return "oh" if rng.random() < 0.7 else "zero"
+    return " ".join(say_characters(p, diction) if p[0] == "0" or len(p) == 1 else cardinal(int(p)) for p in pairs)
 
 
 def swap_neighbours(text, rng):
@@ -166,7 +211,9 @@ def sample_code(spec, rng, scene, near=None):
             rng.choice("0123456789") if ch == "#" else rng.choice(letters) if ch == "@" else ch
             for ch in spec["format"]
         )
-    return Value(text, text, say_characters(text, zero_word(rng)), "code", exact_case=True)
+    diction = sample_diction(rng, scene, letters=True)
+    written = write_spelled(text, diction.spelling) if diction.spelling else text
+    return Value(text, written, say_characters(text, diction), "code", exact_case=True)
 
 
 def sample_digits(spec, rng, scene, near=None):
@@ -177,15 +224,15 @@ def sample_digits(spec, rng, scene, near=None):
     else:
         length = spec["length"] if isinstance(spec["length"], int) else rng.randint(*spec["length"])
         digits = rng.choice("123456789") + "".join(rng.choice("0123456789") for _ in range(length - 1))
-    zero = zero_word(rng)
+    diction = sample_diction(rng, scene)
     group = spec.get("group")
     if group and rng.random() < 0.6:
         chunks = [digits[i : i + group] for i in range(0, len(digits), group)]
-        written, spoken = " ".join(chunks), ", ".join(say_characters(c, zero) for c in chunks)
+        written, spoken = " ".join(chunks), ", ".join(say_characters(c, diction) for c in chunks)
     elif len(digits) % 2 == 0 and len(digits) <= 8 and rng.random() < 0.3:
-        written, spoken = digits, say_pairs(digits, zero)
+        written, spoken = digits, say_pairs(digits, diction)
     else:
-        written, spoken = digits, say_characters(digits, zero)
+        written, spoken = digits, say_characters(digits, diction)
     arg = int(digits) if spec.get("as") == "integer" else digits
     return Value(arg, written, spoken, "digits", exact_case=True)
 
@@ -193,7 +240,7 @@ def sample_digits(spec, rng, scene, near=None):
 def sample_passphrase(spec, rng, scene, near=None):
     text = scene.pick(spec["pool"], rng) + "".join(rng.choice("0123456789") for _ in range(rng.randint(2, 4)))
     word = text.rstrip("0123456789")
-    spoken = f"{word} {say_characters(text[len(word) :], zero_word(rng))}"
+    spoken = f"{word} {say_characters(text[len(word) :], sample_diction(rng, scene))}"
     return Value(text, text, spoken, "code", exact_case=True)
 
 
@@ -310,14 +357,14 @@ def sample_date(spec, rng, scene, near=None):
 
 
 def sample_phone(spec, rng, scene, near=None):
-    code, fixed, free, groups = PHONE_PLANS[scene.timezone]
-    national = fixed + "".join(rng.choice("0123456789") for _ in range(free))
+    code, leads, free, groups = PHONE_PLANS[scene.timezone]
+    national = rng.choice(leads) + rng.choice("23456789") + "".join(rng.choice("0123456789") for _ in range(free - 1))
     chunks, start = [], 0
     for size in groups:
         chunks.append(national[start : start + size])
         start += size
-    zero = zero_word(rng)
-    spoken = ", ".join(say_characters(c, zero) for c in [code, *chunks])
+    diction = sample_diction(rng, scene)
+    spoken = ", ".join(say_characters(c, diction) for c in [code, *chunks])
     return Value(f"+{code}{national}", f"+{code} {' '.join(chunks)}", f"plus {spoken}", "phone", exact_case=True)
 
 
@@ -333,9 +380,11 @@ def sample_email(spec, rng, scene, near=None):
     )
     if rng.random() < 0.2:
         digits = "".join(rng.choice("0123456789") for _ in range(2))
-        local, said_local = local + digits, f"{said_local} {say_characters(digits, zero_word(rng))}"
+        local, said_local = local + digits, f"{said_local} {say_characters(digits, sample_diction(rng, scene))}"
     email = f"{local}@{domain}"
-    written, spoken = email, f"{said_local} at {domain.replace('.', ' dot ')}"
+    # "uk" is said letter by letter; a synthesizer reading "dot uk" may say it as one word.
+    said_domain = " dot ".join("U K" if part == "uk" else part for part in domain.split("."))
+    written, spoken = email, f"{said_local} at {said_domain}"
     if rng.random() < 0.25:
         written, spoken = f"{written}, {'-'.join(last.upper())}", f"{spoken}, {' '.join(last.upper())}"
     return Value(email, written, spoken, "email", said=email, exact_case=True)
@@ -423,7 +472,7 @@ def sample_slip(spec, value, rng, scene):
         if wrong is None:
             return None
         if wrong.arg != value.arg and wrong.written != value.written:
-            fix = rng.choice(CORRECTIONS)
+            fix = f", {scene.pick('corrections', rng)} "
             return dataclasses.replace(
                 value,
                 written=wrong.written + fix + value.written,
@@ -444,21 +493,39 @@ def pool_names(spec):
     return [spec["pool"]] if "pool" in spec else []
 
 
+def read_word(word):
+    """One spoken word as the characters it stands for: a number word as its digits, any other word in capitals."""
+    tens, _, unit = word.partition("-")
+    if tens in TENS and unit in ONES[1:10]:
+        return f"{TENS.index(tens) + 2}{ONES.index(unit)}"
+    read = []
+    for part in word.split("-"):
+        if part in ("oh", "zero"):
+            read.append("0")
+        elif part in ONES:
+            read.append(str(ONES.index(part)))
+        elif part in TENS:
+            read.append(f"{TENS.index(part) + 2}0")
+        elif part not in ("dot", "at"):
+            read.append(part.upper())
+    return "".join(read)
+
+
 def spoken_stream(text):
-    """Every word of a spoken turn run together, number words as digits, to test that a value was said."""
-    stream = []
-    for word in re.findall(r"[A-Za-z']+(?:-[A-Za-z']+)*", text.lower()):
-        tens, _, unit = word.partition("-")
-        if tens in TENS and unit in ONES[1:10]:
-            stream.append(f"{TENS.index(tens) + 2}{ONES.index(unit)}")
-            continue
-        for part in word.split("-"):
-            if part in ("oh", "zero"):
-                stream.append("0")
-            elif part in ONES:
-                stream.append(str(ONES.index(part)))
-            elif part in TENS:
-                stream.append(f"{TENS.index(part) + 2}0")
-            elif part not in ("dot", "at"):
-                stream.append(part.upper())
+    """Every word of a spoken turn run together, number words as digits, to test that a value was said.
+
+    "double three" reads as 33, and the word that spells a letter out, "Mike" in "M as in Mike", is left out.
+    """
+    words = re.findall(r"[A-Za-z']+(?:-[A-Za-z']+)*", text.lower())
+    stream, repeat, skip = [], 1, 0
+    for i, word in enumerate(words):
+        if skip:
+            skip -= 1
+        elif words[i : i + 2] == ["as", "in"]:
+            skip = 2
+        elif word in ("double", "triple"):
+            repeat = 2 if word == "double" else 3
+        else:
+            stream.append(read_word(word) * repeat)
+            repeat = 1
     return "".join(stream)

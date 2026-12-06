@@ -34,7 +34,7 @@
         },
         "from_date": {
           "value": {"type": "date", "days": [1, 30]},
-          "say": ["starting {v}", ", from {v}", "It should start {on_v}."],
+          "say": ["starting {v}", ", from {v}", "The freeze should start {on_v}."],
           "ask": ["When should the freeze start?"]
         },
         "months": {
@@ -55,7 +55,7 @@
         },
         "guest_email": {
           "value": {"type": "email"},
-          "say": [", their email is {v}", ", send the pass to {v}", "Their email address is {v}."],
+          "say": [", the guest's email is {v}", ", send the pass to {v}", "Their email address is {v}."],
           "ask": ["What's their email address?"]
         },
         "visit_date": {
@@ -79,12 +79,12 @@
         "booking_code": {
           "value": {"type": "code", "format": "GB-####"},
           "state": ["My class booking has the code {v}."],
-          "say": ["with the code {v}", ", booking code {v}", "The booking code is {v}."],
+          "say": ["using the code {v}", ", booking code {v}", "The booking code is {v}."],
           "ask": ["What's the booking code?"]
         },
         "new_time": {
           "value": {"type": "time", "hours": [6, 20]},
-          "say": ["to {v}", ", the new time is {v}", "Move it to {v}."],
+          "say": ["to {v}", ", the class should now be at {v}", "Move it to {v}."],
           "ask": ["What time do you want to move it to?"]
         }
       }
@@ -92,7 +92,7 @@
   },
   "chains": [
     {"first": "find_class_booking", "then": "move_class_booking", "pass": {"booking_code": "booking_code"},
-     "link": ["and move it to {new_time}", ", then change it to {new_time}", "and switch it to the {new_time} session"]}
+     "link": ["and shift it to {new_time}", ", then swap it to {new_time}", "and switch it to the {new_time} session"]}
   ],
   "absent": [
     {"openers": ["How busy is the gym right now", "Is the gym crowded at the moment"]},

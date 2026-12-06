@@ -25,7 +25,7 @@ import sys
 
 from request_values import Scene, pool_names, sample_slip, sample_value, split_of
 
-GENERATOR_VERSION = 1
+GENERATOR_VERSION = 2
 SPLITS = ("train", "dev", "fresh")
 # AudioFC's shares of its eight task types.
 CATEGORY_MIX = {
@@ -42,7 +42,19 @@ CATEGORY_MIX = {
 OFFERED_TOOLS = {"train": (5, 20), "dev": (20, 20), "fresh": (20, 20)}
 OPTIONAL_RATE = 0.35
 SLIP_RATE = 0.12
-FILLER_RATE = 0.15
+# A clip may last 30 seconds. A slow voice says about two words a second, so a turn stays under this many words.
+MAX_TURN_WORDS = 55
+FILLER_RATE = 0.2
+LEAD_IN_RATE = 0.08
+HESITATION_RATE = 0.15
+RESTART_RATE = 0.07
+ASIDE_RATE = 0.2
+DECOY_RATE = 0.2
+# Wording every domain shares, written once per split so that no piece of it is in two splits.
+WORDING_POOLS = (
+    "fillers", "lead_ins", "connectors", "answers", "acks", "confirm_asks", "yes", "corrections", "hesitations",
+    "restarts", "asides", "spelling_words",
+)  # fmt: skip
 PLACES = [
     ("America/New_York", "en-US", "USD"),
     ("America/Chicago", "en-US", "USD"),
@@ -54,11 +66,15 @@ PLACES = [
 ]
 FIRST_DAY = datetime.date(2026, 6, 1)
 QUESTION_STARTS = (
-    "can ", "could ", "would ", "will ", "what", "where", "when ", "which ", "who ", "how ", "is ", "are ", "do ",
-    "does ", "may ",
+    "can ", "could ", "would ", "will ", "what", "where", "when ", "which ", "who ", "how ", "is ", "are ",
+    "do you ", "do i ", "does ", "may ",
 )  # fmt: skip
+# An opener that starts like this states a need. A second request cannot follow it with "and".
+STATEMENT_STARTS = ("i ", "i'", "my ", "we ", "we'", "there", "the ", "one ", "a ", "an ")
 SPOKEN_FORBIDDEN = re.compile(r"[0-9@+$€£#%&/=_]")
 PLACEHOLDER = re.compile(r"\{(on_)?(\w+)\}")
+DOUBLED = re.compile(r"\b(double|triple) (oh|zero|one|two|three|four|five|six|seven|eight|nine)\b")
+SPELLED_OUT = re.compile(r"\b[A-Z] as in ")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -209,7 +225,7 @@ def load_bank(data_dir):
     problems += [f"{name}: phrased but not in tools.json" for name in phrased if name not in tools]
     pools = {
         name: items if isinstance(items, dict) else {s: [i for i in items if split_of(name, i) == s] for s in SPLITS}
-        for name, items in common["pools"].items()
+        for name, items in {**common["pools"], **common["wording"]}.items()
     }
     bank = Bank(tools, domains, common, pools, digest)
     problems += check_bank(bank)
@@ -222,6 +238,10 @@ def check_text(where, texts, problems):
     for text in texts:
         if SPOKEN_FORBIDDEN.search(PLACEHOLDER.sub("", text)):
             problems.append(f"{where}: a digit or symbol in {text!r} would be read aloud unpredictably")
+
+
+def is_sentence(text):
+    return text[0].isupper() and text[-1] in ".?"
 
 
 def check_details(where, split, params, required, openers, bank, problems):
@@ -255,13 +275,78 @@ def check_details(where, split, params, required, openers, bank, problems):
                 problems.append(f"{where}.{name}: the sentence {say!r} needs its end mark")
         if name in required and (spec["type"] == "flag" or not detail.get("ask")):
             problems.append(f"{where}.{name}: a required detail needs a value the user says and a question for it")
+        check_text(f"{where}.{name}", detail.get("decoy", []), problems)
+        for decoy in detail.get("decoy", []):
+            if "w" not in placeholders(decoy) or not is_sentence(decoy):
+                problems.append(f"{where}.{name}: {decoy!r} must be a full sentence that holds the wrong value {{w}}")
+
+
+def check_pools(bank, problems):
+    """Every pool reads aloud predictably, and no entry of any pool belongs to two splits."""
+    owner = {}
+    for pool, by_split in bank.pools.items():
+        check_text(f"pool {pool}", [item for items in by_split.values() for item in items], problems)
+        for split, items in by_split.items():
+            for item in items:
+                key = " ".join(re.findall(r"[a-z']+", PLACEHOLDER.sub("", item).lower()))
+                if key and owner.setdefault(key, (split, pool))[0] != split:
+                    problems.append(f"pool {pool}: {item!r} is in {split} and in {owner[key][0]} ({owner[key][1]})")
+    for pool in WORDING_POOLS:
+        by_split = bank.pools.get(pool, {})
+        for split in SPLITS:
+            if len(by_split.get(split, [])) < 3:
+                problems.append(f"wording {pool}: fewer than three entries for {split}")
+    for split in SPLITS:
+        said = {word[0].upper() for word in bank.pools.get("spelling_words", {}).get(split, [])}
+        if said != set("ABCDEFGHIJKLMNOPQRSTUVWXYZ"):
+            problems.append(f"wording spelling_words: {split} needs exactly one word for every letter")
+    for pool in ("answers",):
+        for items in bank.pools.get(pool, {}).values():
+            problems += [
+                f"wording {pool}: {item!r} must hold {{v}}" for item in items if "v" not in placeholders(item)
+            ]
+    for pool in ("lead_ins", "asides", "acks", "confirm_asks", "yes"):
+        for items in bank.pools.get(pool, {}).values():
+            problems += [
+                f"wording {pool}: {item!r} must be a full sentence" for item in items if not is_sentence(item)
+            ]
+
+
+def check_split_wording(bank, problems):
+    """No phrase is worded the same for tools of two splits, unless it is too short to be anyone's own.
+
+    Short means: fewer than four words when it holds no value ("Which day?"), one word beside the value when it
+    is a sentence ("It's {v}."), and two when it is part of one (", {v} items").
+    """
+    worded = []
+    for tool in bank.tools.values():
+        texts = [*tool.phrases["openers"], *tool.phrases.get("asides", []), *tool.phrases.get("confirm_ask", [])]
+        for detail in tool.params.values():
+            texts += [text for key in ("say", "state", "ask", "decoy") for text in detail.get(key, [])]
+            texts += [form for forms in detail["value"].get("forms", {}).values() for form in forms]
+        worded += [(tool.split, tool.name, text) for text in texts]
+    for domain in bank.domains.values():
+        split = bank.tools[next(iter(domain["tools"]))].split
+        texts = [text for chain in domain.get("chains", []) for text in chain["link"]]
+        texts += [text for absent in domain.get("absent", []) for text in absent["openers"]]
+        worded += [(split, domain["domain"], text) for text in texts]
+    uses = {}
+    for split, where, text in worded:
+        literal = len(re.findall(r"[a-z']+", PLACEHOLDER.sub(" ", text).lower()))
+        own = literal >= (4 if not placeholders(text) else 2 if is_sentence(text) else 3)
+        key = " ".join(re.findall(r"[a-z']+|\{\}", PLACEHOLDER.sub("{}", text).lower()))
+        uses.setdefault(key, []).append((split, where, text, own))
+    for found in uses.values():
+        # A phrase that is short as part of a sentence still counts when another split says it as a whole one.
+        if len({split for split, _, _, _ in found}) > 1 and any(own for _, _, _, own in found):
+            places = ", ".join(f"{where} ({split})" for split, where, _, _ in found)
+            problems.append(f"{found[0][2]!r} is worded the same in two splits: {places}")
 
 
 def check_bank(bank):
     problems = []
-    check_text("common", [t for key in ("fillers", "connectors", "answers") for t in bank.common[key]], problems)
-    for pool, by_split in bank.pools.items():
-        check_text(f"pool {pool}", [item for items in by_split.values() for item in items], problems)
+    check_pools(bank, problems)
+    check_split_wording(bank, problems)
     for tool in bank.tools.values():
         if len(tool.phrases["openers"]) < 3:
             problems.append(f"{tool.name}: fewer than three openers")
@@ -270,6 +355,11 @@ def check_bank(bank):
             problems.append(f"{tool.name}: needs an opener that names no detail, for requests that leave details out")
         if not tool.askable():
             problems.append(f"{tool.name}: needs a required detail the user says")
+        asides = tool.phrases.get("asides", [])
+        check_text(tool.name, [*asides, *tool.phrases.get("confirm_ask", [])], problems)
+        for aside in asides:
+            if placeholders(aside) or not is_sentence(aside):
+                problems.append(f"{tool.name}: the aside {aside!r} must be a full sentence that names no detail")
     for domain in bank.domains.values():
         where = domain["domain"]
         members = [t for t in bank.tools.values() if t.domain == where]
@@ -340,67 +430,169 @@ def said_details(params, values):
     return [name for name in values if params[name]["value"]["type"] != "context"]
 
 
-def phrase(openers, params, values, mention, rng, bank, tails_only=False):
-    """One request for a call: (first sentence without its end mark, further sentences)."""
+def restarted(opener, rng, scene):
+    """The opener begun twice, "Place a, sorry, place a hold on", at the restart rate."""
+    words = PLACEHOLDER.split(opener, maxsplit=1)[0].split()
+    if not words or rng.random() >= RESTART_RATE:
+        return opener
+    scene.wording.append("restart")
+    begun = " ".join(words[: rng.randint(1, min(3, len(words)))]).rstrip(",")
+    again = opener if opener.startswith(("I ", "I'")) else opener[:1].lower() + opener[1:]
+    return f"{begun}, {scene.pick('restarts', rng)} {again}"
+
+
+def hesitant(templates, values, rng, scene):
+    """The sentences with a pause such as ", um," set before a value one has to recall, at the hesitation rate.
+
+    A number, a code, a date or a name is recalled; "dog" or "in the morning" is not.
+    """
+    spots = [
+        (i, m.start())
+        for i, template in enumerate(templates)
+        for m in PLACEHOLDER.finditer(template)
+        if values[m.group(2)].kind or values[m.group(2)].exact_case
+    ]
+    if not spots or rng.random() >= HESITATION_RATE:
+        return templates
+    scene.wording.append("hesitation")
+    i, at = rng.choice(spots)
+    before = templates[i][:at].rstrip().rstrip(",")
+    paused = f"{before}, {scene.pick('hesitations', rng)}, {templates[i][at:]}"
+    return [paused if j == i else template for j, template in enumerate(templates)]
+
+
+def spelled_after(value):
+    """Whether the value brings its own spelling, as in "Okafor, O-K-A-F-O-R", so that it has to end its clause."""
+    return value.said is not None and value.written != value.said
+
+
+def ends_with_value(template):
+    return template.rstrip(".?").endswith("}")
+
+
+def phrase(openers, params, values, mention, rng, bank, scene, goes_on=False):
+    """One request for a call: (first sentence without its end mark, further sentences, whether it is a question).
+
+    With `goes_on` the first sentence is all there is and more words follow it, so it is a command where the
+    tool has one, it is not begun twice, and every detail leans on it.
+    """
     mention = set(mention)
     fitting = [o for o in openers if placeholders(o) <= mention]
+    if goes_on:
+        fitting = [o for o in fitting if not o.lower().startswith((*QUESTION_STARTS, *STATEMENT_STARTS))] or fitting
+    fitting = [o for o in fitting if not any(spelled_after(values[n]) for n in placeholders(o))] or fitting
     opener = rng.choice(fitting)
+    question = opener.endswith("?") or opener.lower().startswith(QUESTION_STARTS)
     rest = sorted(name for name in mention if name not in placeholders(opener))
     rng.shuffle(rest)
     chosen = []
     for name in rest:
-        says = params[name]["say"]
-        chosen.append(named(rng.choice([s for s in says if not s[0].isupper()] if tails_only else says), name))
+        says = [s for s in params[name]["say"] if not s[0].isupper()] if goes_on else params[name]["say"]
+        if spelled_after(values[name]):
+            says = [s for s in says if ends_with_value(s)] or says
+        chosen.append(named(rng.choice(says), name))
     # Phrases that lean on the opener ("for {v}") come before the ones set off by a comma, then whole sentences.
-    first = opener + "".join(" " + say for say in chosen if not say[0].isupper() and not say.startswith(","))
+    first = opener.rstrip("?") if goes_on else restarted(opener.rstrip("?"), rng, scene)
+    first += "".join(" " + say for say in chosen if not say[0].isupper() and not say.startswith(","))
     first += "".join(say for say in chosen if say.startswith(","))
-    sentences = [say for say in chosen if say[0].isupper()]
+    first, *sentences = hesitant([first, *(say for say in chosen if say[0].isupper())], values, rng, scene)
     spoken_words = bank.common["spoken_words"]
-    return fill(first, values, spoken_words), [fill(s, values, spoken_words) for s in sentences]
+    return fill(first, values, spoken_words), [fill(s, values, spoken_words) for s in sentences], question
 
 
-def end_mark(first):
-    return "?" if first.written.lower().startswith(QUESTION_STARTS) else "."
+def aside(tool, rng, bank, scene):
+    """A sentence that gives no detail, from the tool's own or from the split's, at the aside rate; else None."""
+    if rng.random() >= ASIDE_RATE:
+        return None
+    scene.wording.append("aside")
+    own = tool.phrases.get("asides", []) if tool else []
+    text = rng.choice(own) if own and rng.random() < 0.7 else scene.pick("asides", rng)
+    return fill(text, {}, bank.common["spoken_words"])
 
 
-def request(call, mention, rng, bank):
-    first, sentences = phrase(call.tool.phrases["openers"], call.tool.params, call.values, mention, rng, bank)
-    text = first.ended(end_mark(first))
-    for sentence in sentences:
+def decoy(call, mention, rng, bank, scene):
+    """A sentence that names a value the user does not want for one detail, at the decoy rate; else None."""
+    able = [n for n in sorted(mention) if call.tool.params[n].get("decoy") and not call.values[n].corrected]
+    if not able or rng.random() >= DECOY_RATE:
+        return None
+    name = rng.choice(able)
+    detail, wanted = call.tool.params[name], call.values[name]
+    for _ in range(20):
+        wrong = sample_value(detail["value"], rng, scene)
+        if wrong.arg != wanted.arg and wrong.written != wanted.written:
+            break
+    else:
+        return None
+    scene.wording.append("decoy")
+    scene.decoys.append({"tool": call.tool.name, "arg": name, "said": wrong.said or wrong.written, "value": wrong.arg})
+    template = named(rng.choice(detail["decoy"]), name)
+    return fill(template, {**call.values, "w": wrong}, bank.common["spoken_words"])
+
+
+def request(call, mention, rng, bank, scene, alone=False):
+    """One call asked for in words. `alone` says the conversation asks for nothing else, so a decoy can follow."""
+    first, sentences, question = phrase(
+        call.tool.phrases["openers"], call.tool.params, call.values, mention, rng, bank, scene
+    )
+    extra = aside(call.tool, rng, bank, scene)
+    if extra:
+        sentences.insert(rng.randint(0, len(sentences)), extra)
+    wrong = decoy(call, mention, rng, bank, scene) if alone else None
+    text = first.ended("?" if question else ".")
+    for sentence in [*sentences, *([wrong] if wrong else [])]:
         text = text + " " + sentence
     return text
 
 
-def with_filler(text, rng, bank):
-    if rng.random() >= FILLER_RATE:
-        return text
-    return rng.choice(bank.common["fillers"]) + " " + text.lower_first()
+def opened(text, rng, scene):
+    """The turn as it starts: sometimes after a filler word, sometimes after a sentence that leads in."""
+    roll = rng.random()
+    if roll < FILLER_RATE:
+        scene.wording.append("filler")
+        return scene.pick("fillers", rng) + " " + text.lower_first()
+    if roll < FILLER_RATE + LEAD_IN_RATE:
+        scene.wording.append("lead_in")
+        return scene.pick("lead_ins", rng) + " " + text
+    return text
 
 
-def joined(texts, rng, bank):
+def joined(texts, rng, scene):
     """Several requests in one turn, each after the first led in by a connector."""
     whole = texts[0]
     for text in texts[1:]:
-        whole = whole + " " + rng.choice(bank.common["connectors"]) + " " + text.lower_first()
+        whole = whole + " " + scene.pick("connectors", rng) + " " + text.lower_first()
     return whole
 
 
-def answer(call, name, rng, bank):
-    """The user's reply to a question about one detail."""
+def answer(call, name, rng, bank, scene):
+    """The user's reply to a question about one detail: the bare value, a stock form or one of the detail's own.
+
+    A detail marked `own_answers` reads wrong in the stock forms, as "It should be I lost the phone" would.
+    """
     value, detail = call.values[name], call.tool.params[name]
-    spoken_words = bank.common["spoken_words"]
-    forms = [named(a, name) for a in bank.common["answers"]]
-    forms += [named(s, name).lstrip(", ") for s in detail["say"] if not s[0].isupper()]
-    text = fill(rng.choice(forms), {name: value}, spoken_words)
+    roll = rng.random()
+    if roll < 0.3:
+        form = "{v}"
+    elif roll < 0.6 and not detail.get("own_answers"):
+        form = scene.pick("answers", rng)
+    else:
+        form = rng.choice([s for s in detail["say"] if not s[0].isupper()]).lstrip(", ")
+    text = fill(named(form, name), {name: value}, bank.common["spoken_words"])
     # A reply that opens with a hard value keeps it as it was said, so the row's `said` still finds it.
-    if not (text.written.startswith(value.written) and (value.exact_case or value.kind)):
-        text = text.upper_first()
-    return text.ended(".")
+    keeps_case = text.written.startswith(value.written) and (value.exact_case or bool(value.kind))
+    if rng.random() < HESITATION_RATE:
+        scene.wording.append("hesitation")
+        pause = as_text(scene.pick("hesitations", rng)).upper_first()
+        return (pause + ", " + (text if keeps_case else text.lower_first())).ended(".")
+    return (text if keeps_case else text.upper_first()).ended(".")
 
 
 def stated(call, name, rng, bank):
     """One detail given ahead of the request, as a statement that stands by itself."""
-    return fill(named(rng.choice(call.tool.params[name]["state"]), name), call.values, bank.common["spoken_words"])
+    states = call.tool.params[name]["state"]
+    if spelled_after(call.values[name]):
+        states = [s for s in states if ends_with_value(s)] or states
+    return fill(named(rng.choice(states), name), call.values, bank.common["spoken_words"])
 
 
 def user(text):
@@ -452,40 +644,40 @@ def build_single(bank, split, rng, scene):
     call = sample_call(rng.choice(bank.of_split(split, confirm_first=False)), rng, scene)
     mention = said_details(call.tool.params, call.values)
     call = with_slip(call, rng, scene, mention)
-    turns = [user(with_filler(request(call, mention, rng, bank), rng, bank))]
+    turns = [user(opened(request(call, mention, rng, bank, scene, alone=True), rng, scene))]
     return [call.tool], turns, tool_call_answer([call]), hard_values([call], all_said([call]))
 
 
 def build_parallel(bank, split, rng, scene):
     calls = [sample_call(t, rng, scene) for t in pick_tools(bank, split, 2 if rng.random() < 0.8 else 3, rng)]
-    texts = [request(c, said_details(c.tool.params, c.values), rng, bank) for c in calls]
-    turns = [user(with_filler(joined(texts, rng, bank), rng, bank))]
+    texts = [request(c, said_details(c.tool.params, c.values), rng, bank, scene) for c in calls]
+    turns = [user(opened(joined(texts, rng, scene), rng, scene))]
     return [c.tool for c in calls], turns, tool_call_answer(calls), hard_values(calls, all_said(calls))
 
 
-def asked_then_answered(call, rng, bank, rounds):
+def asked_then_answered(call, rng, bank, scene, rounds, alone):
     """Turns in which the user leaves details out and gives each one when the assistant asks for it."""
     held_back = rng.sample(call.tool.askable(), rounds)
     mention = [n for n in said_details(call.tool.params, call.values) if n not in held_back]
-    turns = [user(with_filler(request(call, mention, rng, bank), rng, bank))]
+    turns = [user(opened(request(call, mention, rng, bank, scene, alone), rng, scene))]
     for name in held_back:
-        turns += [assistant(rng.choice(call.tool.params[name]["ask"])), user(answer(call, name, rng, bank))]
+        turns += [assistant(rng.choice(call.tool.params[name]["ask"])), user(answer(call, name, rng, bank, scene))]
     return turns
 
 
-def stated_then_requested(call, others, rng, bank):
+def stated_then_requested(call, others, rng, bank, scene):
     """Turns in which the user gives one detail first and asks afterwards; None if no detail can stand alone."""
     mention = said_details(call.tool.params, call.values)
     alone = [n for n in mention if call.tool.params[n].get("state")]
     if not alone:
         return None
     name = rng.choice(alone)
-    texts = [request(call, [n for n in mention if n != name], rng, bank)]
-    texts += [request(c, said_details(c.tool.params, c.values), rng, bank) for c in others]
+    texts = [request(call, [n for n in mention if n != name], rng, bank, scene, alone=not others)]
+    texts += [request(c, said_details(c.tool.params, c.values), rng, bank, scene) for c in others]
     return [
         user(stated(call, name, rng, bank)),
-        assistant(rng.choice(bank.common["acks"])),
-        user(joined(texts, rng, bank)),
+        assistant(scene.pick("acks", rng)),
+        user(joined(texts, rng, scene)),
     ]
 
 
@@ -493,29 +685,30 @@ def build_multi_single(bank, split, rng, scene):
     roll = rng.random()
     if roll < 0.3:
         call = sample_call(rng.choice(bank.of_split(split, confirm_first=True)), rng, scene)
-        asks = call.tool.phrases.get("confirm_ask", []) + bank.common["confirm_asks"]
+        asks = call.tool.phrases.get("confirm_ask", []) + scene.pools["confirm_asks"][split]
+        mention = said_details(call.tool.params, call.values)
         turns = [
-            user(with_filler(request(call, said_details(call.tool.params, call.values), rng, bank), rng, bank)),
+            user(opened(request(call, mention, rng, bank, scene, alone=True), rng, scene)),
             assistant(rng.choice(asks)),
             user(as_text(scene.pick("yes", rng))),
         ]
     else:
         call = sample_call(rng.choice(bank.of_split(split, confirm_first=False)), rng, scene)
-        turns = stated_then_requested(call, [], rng, bank) if roll < 0.55 else None
+        turns = stated_then_requested(call, [], rng, bank, scene) if roll < 0.55 else None
         if turns is None:
             rounds = 2 if len(call.tool.askable()) > 1 and rng.random() < 0.25 else 1
-            turns = asked_then_answered(call, rng, bank, rounds)
+            turns = asked_then_answered(call, rng, bank, scene, rounds, alone=True)
     return [call.tool], turns, tool_call_answer([call]), hard_values([call], all_said([call]))
 
 
 def build_multi_parallel(bank, split, rng, scene):
     calls = [sample_call(t, rng, scene) for t in pick_tools(bank, split, 2, rng)]
     first, second = calls
-    turns = stated_then_requested(first, [second], rng, bank) if rng.random() < 0.5 else None
+    turns = stated_then_requested(first, [second], rng, bank, scene) if rng.random() < 0.5 else None
     if turns is None:
-        turns = asked_then_answered(first, rng, bank, 1)
-        more = request(second, said_details(second.tool.params, second.values), rng, bank)
-        turns[-1] = user(joined([as_text_of(turns[-1]), more], rng, bank))
+        turns = asked_then_answered(first, rng, bank, scene, 1, alone=False)
+        more = request(second, said_details(second.tool.params, second.values), rng, bank, scene)
+        turns[-1] = user(joined([as_text_of(turns[-1]), more], rng, scene))
     return [c.tool for c in calls], turns, tool_call_answer(calls), hard_values(calls, all_said(calls))
 
 
@@ -530,21 +723,21 @@ def build_sequential(bank, split, rng, scene):
     passed, kept = set(chain["pass"].values()), chain.get("keep", {})
     then = sample_call(bank.tools[chain["then"]], rng, scene, skip=passed | set(kept))
     result = {field: sample_value(spec, rng, scene) for field, spec in first.tool.phrases["returns"].items()}
-    head, _ = phrase(
+    head, _, question = phrase(
         first.tool.phrases["openers"], first.tool.params, first.values,
-        said_details(first.tool.params, first.values), rng, bank, tails_only=True,
+        said_details(first.tool.params, first.values), rng, bank, scene, goes_on=True,
     )  # fmt: skip
     link = rng.choice(chain["link"])
     mention = [n for n in said_details(then.tool.params, then.values) if n not in placeholders(link)]
     carried = {param: first.values[source] for param, source in kept.items()}
-    tail, _ = phrase(
-        [link], then.tool.params, then.values, set(mention) | placeholders(link), rng, bank, tails_only=True
+    tail, _, _ = phrase(
+        [link], then.tool.params, then.values, set(mention) | placeholders(link), rng, bank, scene, goes_on=True
     )
-    text = (head + (tail if tail.written.startswith(",") else " " + tail)).ended(end_mark(head))
+    text = (head + (tail if tail.written.startswith(",") else " " + tail)).ended("?" if question else ".")
     passed_on = {param: result[field] for field, param in chain["pass"].items()}
     then = Call(then.tool, {**then.values, **carried, **passed_on})
     turns = [
-        user(with_filler(text, rng, bank)),
+        user(opened(text, rng, scene)),
         {"role": "assistant", "tool_calls": [first.as_json()]},
         {"role": "tool", "name": first.tool.name, "result": {field: value.arg for field, value in result.items()}},
     ]
@@ -557,7 +750,8 @@ def build_clarify(bank, split, rng, scene):
     count = 2 if len(tool.askable()) > 1 and rng.random() < 0.2 else 1
     missing = rng.sample(tool.askable(), count)
     call = sample_call(tool, rng, scene, skip=missing)
-    turns = [user(with_filler(request(call, said_details(tool.params, call.values), rng, bank), rng, bank))]
+    mention = said_details(tool.params, call.values)
+    turns = [user(opened(request(call, mention, rng, bank, scene, alone=True), rng, scene))]
     known = {"decision": "clarify", "tool": tool.name, "missing": [p for p in tool.required if p in missing]}
     return [tool], turns, known, []
 
@@ -566,7 +760,7 @@ def build_confirm(bank, split, rng, scene):
     call = sample_call(rng.choice(bank.of_split(split, confirm_first=True)), rng, scene)
     mention = said_details(call.tool.params, call.values)
     call = with_slip(call, rng, scene, mention)
-    turns = [user(with_filler(request(call, mention, rng, bank), rng, bank))]
+    turns = [user(opened(request(call, mention, rng, bank, scene, alone=True), rng, scene))]
     known = {"decision": "confirm", "pending_calls": [call.as_json()]}
     return [call.tool], turns, known, hard_values([call], all_said([call]))
 
@@ -577,21 +771,22 @@ def build_no_tool(bank, split, rng, scene):
     if low < len(bank.of_split(split)) and rng.random() < 0.5:
         tool = rng.choice(bank.of_split(split))
         call = sample_call(tool, rng, scene)
-        text = request(call, said_details(tool.params, call.values), rng, bank)
+        text = request(call, said_details(tool.params, call.values), rng, bank, scene)
         gone = [tool, *(bank.tools[name] for name in tool.phrases.get("stand_ins", []))]
-        return [], [user(with_filler(text, rng, bank))], {"decision": "no_tool"}, [], gone
+        return [], [user(opened(text, rng, scene))], {"decision": "no_tool"}, [], gone
     domain = rng.choice(
         sorted(d["domain"] for d in bank.domains.values() if bank.tools[next(iter(d["tools"]))].split == split)
     )
     absent = rng.choice(bank.domains[domain]["absent"])
     params = absent.get("params", {})
     values = {name: sample_value(detail["value"], rng, scene) for name, detail in params.items()}
-    first, sentences = phrase(absent["openers"], params, values, values, rng, bank)
-    text = first.ended(end_mark(first))
-    for sentence in sentences:
+    first, sentences, question = phrase(absent["openers"], params, values, values, rng, bank, scene)
+    extra = aside(None, rng, bank, scene)
+    text = first.ended("?" if question else ".")
+    for sentence in [*sentences, *([extra] if extra else [])]:
         text = text + " " + sentence
     near = [t for t in bank.of_split(split) if t.domain == domain]
-    return near[:1], [user(with_filler(text, rng, bank))], {"decision": "no_tool"}, [], []
+    return near[:1], [user(opened(text, rng, scene))], {"decision": "no_tool"}, [], []
 
 
 BUILDERS = {
@@ -638,6 +833,11 @@ def make_row(bank, row_id, split, category, rng):
     needed, turns, known, hard = built[:4]
     held_back = built[4] if len(built) > 4 else []
     shown = category != "no_applicable_tool"
+    said = " ".join(t["spoken"] for t in turns if t["role"] == "user")
+    wording = set(scene.wording)
+    wording |= {"correction"} if any(h.get("corrected") for h in hard) else set()
+    wording |= {"doubled_digits"} if DOUBLED.search(said) else set()
+    wording |= {"spelled_out"} if SPELLED_OUT.search(said) else set()
     return {
         "id": row_id,
         "split": split,
@@ -652,6 +852,8 @@ def make_row(bank, row_id, split, category, rng):
         "turns": turns,
         "known_answer": known,
         "hard_values": hard,
+        "wording": sorted(wording),
+        "decoys": scene.decoys,
     }
 
 
@@ -678,12 +880,11 @@ def generate(bank, batch, seed, counts, mix):
                 rng = random.Random(f"{seed}:{split}:{index}:{attempt}")
                 row = make_row(bank, f"{batch}-{number:06d}", split, category, rng)
                 key = " ".join(t["written"] for t in row["turns"] if t["role"] == "user")
-                if key not in seen:
+                longest = max(len(t["spoken"].split()) for t in row["turns"] if t["role"] == "user")
+                if key not in seen and longest <= MAX_TURN_WORDS:
                     break
             else:
-                sys.exit(
-                    f"{split} row {index}: 50 tries gave only requests already made; the phrase bank is too small"
-                )
+                sys.exit(f"{split} row {index}: 50 tries gave only requests already made or turns too long to say")
             seen.add(key)
             rows.append(row)
     return rows

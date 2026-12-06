@@ -2,96 +2,281 @@
   "domain": "library",
   "tools": {
     "renew_library_loan": {
-      "openers": ["Renew library item {item_barcode}", "Renew the book with barcode {item_barcode}", "I want to renew a library book", "Renew one of my library loans", "Can you extend a library loan"],
+      "openers": [
+        "Renew library item {item_barcode}",
+        "Renew the book with barcode {item_barcode}",
+        "I want to renew a library book",
+        "Renew one of my library loans",
+        "Can you extend a library loan",
+        "I need more time with a library book, renew it",
+        "Extend the loan on the item with barcode {item_barcode}",
+        "Could you renew a book I borrowed from the library?",
+        "I'm not finished with a library book, renew the loan",
+        "Please renew {item_barcode} for me",
+        "The book {item_barcode} is due back soon, renew it",
+        "I'd like another loan period on one of my books",
+        "Get a library loan extended for me",
+        "I'd like to keep a library book a bit longer, renew it",
+        "Renew a loan for me at the library"
+      ],
+      "asides": [
+        "I'm only halfway through it.",
+        "I won't make it to the library this week.",
+        "I don't want it going overdue.",
+        "It's taking me longer than I thought."
+      ],
       "params": {
         "library_card": {
           "value": {"type": "digits", "length": 10},
-          "state": ["My library card number is {v}."],
-          "say": [", library card {v}", ", my card number is {v}", "My library card is {v}."],
-          "ask": ["What's your library card number?"]
+          "state": [
+            "My library card number is {v}.", "I'm a library member, card number {v}.",
+            "The number on my library card is {v}."
+          ],
+          "say": [
+            ", library card {v}", ", my card number is {v}", ", the library card number is {v}", ", card {v}",
+            ", it's on card {v}", ", the library membership is {v}",
+            "My library card is {v}.", "My card number is {v}.", "Use library card {v}.",
+            "The card it's under is {v}.", "My library membership number is {v}."
+          ],
+          "ask": ["What's your library card number?", "Can I have your library card number?", "Which card number is the membership under?"],
+          "decoy": [
+            "My old card was {w}, that one's been replaced.",
+            "Not {w}, that's my daughter's card.",
+            "Don't use {w}, that card expired."
+          ]
         },
         "item_barcode": {
           "value": {"type": "code", "format": "@@######"},
-          "state": ["The book I borrowed has the barcode {v}."],
-          "say": [", barcode {v}", ", the barcode is {v}", "The barcode on it is {v}."],
-          "ask": ["What's the barcode on the item?"]
+          "state": ["The book I borrowed has the barcode {v}.", "I have a library book here with the barcode {v}."],
+          "say": [
+            ", barcode {v}", ", the barcode is {v}", ", it has the barcode {v}", ", the code on the back is {v}",
+            "The barcode on it is {v}.", "Its barcode is {v}.", "The barcode reads {v}."
+          ],
+          "ask": ["What's the barcode on the item?", "Can you read me the barcode?", "Which item is it? I need its barcode."],
+          "decoy": [
+            "Not {w}, I already returned that one.",
+            "The other book I have out is {w}, leave that one alone."
+          ]
         }
       }
     },
     "reserve_library_title": {
-      "openers": ["Reserve {title} at the library", "Place a hold on {title}", "I'd like to reserve a library book", "Put a book on hold for me", "Reserve a title from the library"],
+      "openers": [
+        "Reserve {title} at the library",
+        "Place a hold on {title}",
+        "I'd like to reserve a library book",
+        "Put a book on hold for me",
+        "Reserve a title from the library",
+        "Hold {title} for me at the library",
+        "Could you put my name down for {title}?",
+        "I was hoping you could set {title} aside for me at the library",
+        "My book club picked {title}, reserve a copy for me",
+        "Can you reserve a book for me at the library?",
+        "I want a library book put on hold",
+        "Get me on the waiting list for {title}",
+        "Please reserve {title} for me",
+        "There's a book I want held at the library",
+        "Request {title} from the library for me"
+      ],
+      "asides": [
+        "I've heard good things about it.",
+        "No rush, I have plenty to read for now.",
+        "I hope the queue isn't too long.",
+        "A friend keeps telling me to read it."
+      ],
       "params": {
         "library_card": {"like": "renew_library_loan.library_card"},
         "title": {
           "value": {"type": "pool", "pool": "book_titles"},
-          "state": ["I've been wanting to read {v}."],
-          "say": ["called {v}", ", the title is {v}", "The book is {v}."],
-          "ask": ["Which title?"]
+          "state": ["I've been wanting to read {v}.", "Everyone keeps recommending {v}.", "There's a book called {v} I'd like to read."],
+          "say": [
+            ", it's called {v}", ", the title is {v}", ", the one called {v}", ", the book is {v}",
+            "The book is {v}.", "It's called {v}.", "The title I'm after is {v}."
+          ],
+          "ask": ["Which title?", "What's the book called?", "Which book would you like me to reserve?"],
+          "decoy": ["Not {w}, I've already read that one.", "Someone suggested {w} as well, but I'll leave that for now."]
         },
         "pickup_branch": {
           "value": {"type": "pool", "pool": "library_branches"},
-          "say": ["for pickup at the {v} branch", ", I'll collect it from the {v} branch", "I'll pick it up at the {v} branch."],
-          "ask": ["Which branch do you want to collect it from?"]
+          "say": [
+            "for pickup at the {v} branch", ", I'll collect it from the {v} branch", ", to collect at {v}",
+            ", the {v} branch is best for me",
+            "I'll pick it up at the {v} branch.", "Send it to the {v} branch.", "I'd like to collect it at the {v} branch."
+          ],
+          "ask": ["Which branch do you want to collect it from?", "Where would you like to pick it up?", "Which branch should hold it for you?"],
+          "decoy": ["Not the {w} branch, I've moved.", "I used to go to the {w} branch, but not any more."]
+        },
+        "notify_email": {
+          "value": {"type": "email"},
+          "say": [
+            ", and email me when it's ready at {v}", ", the pickup notice can go to {v}", ", let me know by email at {v}",
+            "Send the pickup notice to {v}.", "Email me when it's ready at {v}.", "For the notice, my email is {v}."
+          ],
+          "decoy": ["Not {w}, I've closed that account."]
         }
       }
     },
     "find_library_loan": {
-      "openers": ["Find my loan of {title}", "Look up the copy of {title} I borrowed", "Find one of my library loans", "Which of my loans is {title}", "Look up a book I have out"],
+      "openers": [
+        "Find my loan of {title}",
+        "Look up the copy of {title} I borrowed",
+        "Track down a book I have on loan",
+        "Which of my loans is {title}",
+        "Look up a book I have out",
+        "Search my library loans for {title}",
+        "I need the barcode of a book I borrowed",
+        "What's the barcode on my copy of {title}?",
+        "Check my library account for the loan of {title}",
+        "Pull up one of the books I have on loan",
+        "Find the barcode for {title}",
+        "Can you look up a loan on my library card?",
+        "Get me the details of the copy of {title} I have out",
+        "Look through my loans for a book",
+        "I've got {title} out from the library, find that loan"
+      ],
+      "asides": [
+        "I can't tell which one it is from the shelf.",
+        "I have a few books out at the moment.",
+        "It's somewhere in the pile by my bed."
+      ],
       "returns": {"item_barcode": {"type": "code", "format": "@@######"}},
       "params": {
         "library_card": {"like": "renew_library_loan.library_card"},
-        "title": {"like": "reserve_library_title.title", "state": ["I borrowed {v} from the library."]}
+        "title": {
+          "like": "reserve_library_title.title",
+          "state": ["I borrowed {v} from the library.", "I have {v} out on loan at the moment."],
+          "ask": ["Which title is it?", "What's the book called?", "Which of your books do you mean?"],
+          "decoy": ["Not {w}, that's a different loan.", "I also have {w} out, but I don't mean that one."]
+        }
       }
     },
     "pay_library_fine": {
-      "openers": ["Pay my library fine", "Pay {amount} toward my library fines", "I owe the library a fine", "Clear my library fine", "Settle a late fee with the library"],
-      "confirm_ask": ["Should I pay that fine now?"],
+      "openers": [
+        "Pay my library fine",
+        "Pay {amount} toward my library fines",
+        "I owe the library a fine, pay it",
+        "Clear my library fine",
+        "Settle a late fee with the library",
+        "Could you pay off what I owe the library?",
+        "I've got an overdue fine at the library, pay it",
+        "Pay the late fee on my library account",
+        "Settle my library fine of {amount}",
+        "I want to clear a fine with the library",
+        "Take care of my overdue library fine",
+        "Please pay {amount} to the library for my fine",
+        "Get my library fine paid",
+        "There's a fine on my library card, pay it off",
+        "Can you sort out the fine I owe the library?"
+      ],
+      "asides": [
+        "I only just noticed it.",
+        "I'd like a clean slate before I borrow anything else.",
+        "It's been hanging over me for a while."
+      ],
+      "confirm_ask": [
+        "Should I pay that fine now?",
+        "Do you want me to pay the fine now?",
+        "Shall I go ahead and pay it?",
+        "Paying it will charge your account. Is that okay?"
+      ],
       "params": {
         "library_card": {"like": "renew_library_loan.library_card"},
         "amount": {
           "value": {"type": "amount", "min": 2, "max": 30},
-          "state": ["The library says I owe {v}."],
-          "say": ["of {v}", ", it's {v}", "The fine is {v}."],
-          "ask": ["How much is the fine?"]
+          "state": ["The library says I owe {v}.", "I have a library fine of {v}.", "There's a late fee of {v} on my library account."],
+          "say": [
+            ", it's {v}", ", the fine amount is {v}", ", {v} in total", ", they want {v}",
+            "The fine is {v}.", "The fine comes to {v}.", "They say I owe {v}."
+          ],
+          "ask": ["How much is the fine?", "What's the amount of the fine?", "How much do you owe?"],
+          "decoy": ["Not {w}, that was last year's fine.", "The letter said {w}, but that was wrong."]
         }
       }
     },
     "book_study_room": {
-      "openers": ["Book a study room at the {branch} branch", "Reserve a study room", "I need a study room at the library", "Book me a room to study in", "Get me a study room at the {branch} branch"],
+      "openers": [
+        "Book a study room at the {branch} branch",
+        "Reserve a study room",
+        "I need a study room at the library",
+        "Book me a room to study in",
+        "Get me a study room at the {branch} branch",
+        "I'd like to book a study room at the {branch} branch",
+        "Could you reserve a study room for me?",
+        "Find me a quiet room at the library and book it",
+        "I need somewhere to study, book a room at the library",
+        "Book a study room for {hours} hours",
+        "Can you get me a study room at the library?",
+        "Reserve one of the study rooms at {branch}",
+        "Please get me a study room at the {branch} branch",
+        "We need a study room for a group session, book one",
+        "Set up a study room booking at the library"
+      ],
+      "asides": [
+        "I can't concentrate at home.",
+        "I have an exam coming up.",
+        "It gets busy, so I'd rather book ahead.",
+        "The reading room is always too loud."
+      ],
       "params": {
         "branch": {
           "value": {"type": "pool", "pool": "library_branches"},
-          "state": ["I usually study at the {v} branch."],
-          "say": ["at the {v} branch", ", the {v} branch", "I want the {v} branch."],
-          "ask": ["Which branch?"]
+          "state": ["I usually study at the {v} branch.", "The {v} branch is the closest one to me."],
+          "say": [
+            "at the {v} branch", ", the {v} branch", ", over at {v}", ", at {v} if possible",
+            "I want the {v} branch.", "The {v} branch works best.", "Make it the {v} branch."
+          ],
+          "ask": ["Which branch?", "Which branch would you like?", "At which library branch?"],
+          "decoy": ["Not {w}, it's always full.", "The {w} branch is too far for me."]
         },
         "date": {
           "value": {"type": "date", "days": [0, 14]},
-          "say": ["{on_v}", ", {on_v}", "I need it {on_v}."],
-          "ask": ["Which day?"]
+          "say": ["{on_v}", ", {on_v}", ", ideally {on_v}", "I need it {on_v}.", "The booking is for {v}.", "Book it {on_v}."],
+          "ask": ["Which day?", "For which day?", "What day do you need the room?"],
+          "decoy": ["Not {on_w}, I'm busy then."]
         },
         "start_time": {
           "value": {"type": "time", "hours": [9, 19]},
-          "say": ["from {v}", ", starting at {v}", "I'll start at {v}."],
-          "ask": ["What time do you want to start?"]
+          "say": [
+            "from {v}", ", starting at {v}", ", beginning at {v}", ", from {v} onwards",
+            "I'll start at {v}.", "I'd like to get going at {v}.", "The start time is {v}."
+          ],
+          "ask": ["What time do you want to start?", "From what time?", "When do you want the booking to begin?"],
+          "decoy": ["Not {w}, I can't make that."]
         },
         "hours": {
           "value": {"type": "int", "choices": [2, 3, 4]},
-          "say": ["for {v} hours", ", for {v} hours", "I need it for {v} hours."],
-          "ask": ["For how many hours?"]
+          "say": [
+            "for {v} hours", ", for {v} hours", ", {v} hours should do", ", I'll be there {v} hours",
+            "I need it for {v} hours.", "Book it for {v} hours.", "Make it {v} hours long."
+          ],
+          "ask": ["For how many hours?", "How long do you need it?", "How many hours should I book?"],
+          "decoy": ["Not {w} hours like last time."]
         }
       }
     }
   },
   "chains": [
-    {"first": "find_library_loan", "then": "renew_library_loan", "pass": {"item_barcode": "item_barcode"}, "keep": {"library_card": "library_card"},
-     "link": ["and renew it", ", then renew that loan", "and extend the loan for me"]}
+    {
+      "first": "find_library_loan", "then": "renew_library_loan", "pass": {"item_barcode": "item_barcode"},
+      "keep": {"library_card": "library_card"},
+      "link": [
+        "and renew it", ", then renew that loan", "and extend the loan for me",
+        ", and then renew it for another period", "and get that loan renewed", ", then extend it for me"
+      ]
+    }
   ],
   "absent": [
-    {"openers": ["Does the library have {title} as an audiobook", "Is {title} available as an audiobook"], "params": {"title": {"like": "reserve_library_title.title"}}},
-    {"openers": ["What time does the {branch} branch close", "When does the {branch} library open tomorrow"], "params": {"branch": {"like": "book_study_room.branch"}}},
-    {"openers": ["Report library card {library_card} as lost", "I lost my library card, number {library_card}, cancel it"], "params": {"library_card": {"like": "renew_library_loan.library_card"}}},
-    {"openers": ["Renew my library membership for another year", "My library membership is expiring, extend it"]},
-    {"openers": ["Cancel my hold on {title}", "I don't need {title} any more, drop my reservation"], "params": {"title": {"like": "reserve_library_title.title"}}}
+    {"openers": ["Does the library have {title} as an audiobook", "Is {title} available as an audiobook", "Can I get {title} as an audiobook from the library"], "params": {"title": {"like": "reserve_library_title.title"}}},
+    {"openers": ["What time does the {branch} branch close", "When does the {branch} library open tomorrow", "Is the {branch} branch open on Sundays"], "params": {"branch": {"like": "book_study_room.branch"}}},
+    {"openers": ["Report library card {library_card} as lost", "I lost my library card, number {library_card}, cancel it", "My library card {library_card} has gone missing, block it"], "params": {"library_card": {"like": "renew_library_loan.library_card"}}},
+    {"openers": ["Renew my library membership for another year", "My library membership is expiring, extend it", "Sign me up for another year at the library"]},
+    {"openers": ["Cancel my hold on {title}", "I don't need {title} any more, drop my reservation", "Take me off the waiting list for {title}"], "params": {"title": {"like": "reserve_library_title.title"}}},
+    {"openers": ["Add {title} to my reading list", "Save {title} to my wish list", "Put {title} on my list of books to read"], "params": {"title": {"like": "reserve_library_title.title"}}},
+    {"openers": ["Tell me which books I have on loan right now", "List everything I've borrowed from the library", "How many library books do I have out"]},
+    {"openers": ["Make {branch} my home library", "Change my home branch to {branch}", "Set {branch} as the branch on my membership"], "params": {"branch": {"like": "book_study_room.branch"}}},
+    {"openers": ["Recommend a good mystery novel", "Suggest something to read next", "What should I read after my current book"]},
+    {"openers": ["Return the book with barcode {item_barcode}", "Check in the item {item_barcode} for me", "Mark the book {item_barcode} as returned"], "params": {"item_barcode": {"like": "renew_library_loan.item_barcode"}}},
+    {"openers": ["How much do I owe the library in fines", "Check whether I have any library fines", "Do I have a late fee at the library"]},
+    {"openers": ["Cancel my study room booking for {date}", "I don't need the study room {on_date} any more, cancel it", "Call off the study room I booked for {date}"], "params": {"date": {"like": "book_study_room.date"}}}
   ]
 }

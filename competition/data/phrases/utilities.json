@@ -71,8 +71,8 @@
         "date": {
           "value": {"type": "date", "days": [3, 40]},
           "state": ["I'm working from home {on_v}."],
-          "say": ["{on_v}", ", {on_v}", "I'm free {on_v}."],
-          "ask": ["Which day suits you?"]
+          "say": ["{on_v}", ", {on_v}", "I'm at home {on_v}."],
+          "ask": ["Which day works for the visit?"]
         },
         "slot": {
           "value": {"type": "enum", "forms": {"morning": ["in the morning"], "afternoon": ["in the afternoon"]}},

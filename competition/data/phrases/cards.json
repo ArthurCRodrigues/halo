@@ -13,7 +13,7 @@
         },
         "reason": {
           "value": {"type": "enum", "forms": {"lost": ["I lost it", "it's lost"], "stolen": ["it was stolen", "someone stole it"], "suspicious_activity": ["there's a payment I don't recognize", "I've seen suspicious activity"]}},
-          "say": [", because {v}", ", {v}", "The reason is that {v}."],
+          "say": [", because {v}", ", {v}", "The reason I'm asking is that {v}."],
           "ask": ["Why do you want to freeze it?"]
         }
       }
@@ -41,12 +41,12 @@
         "card_last_four": {"like": "freeze_card.card_last_four"},
         "reason": {
           "value": {"type": "enum", "forms": {"damaged": ["it's damaged", "the chip stopped working"], "lost": ["I lost it", "it's lost"], "stolen": ["it was stolen", "someone stole it"]}},
-          "say": [", because {v}", ", {v}", "The reason is that {v}."],
+          "say": [", because {v}", ", {v}", "The reason I'm asking is that {v}."],
           "ask": ["What happened to the old card?"]
         },
         "delivery": {
           "value": {"type": "enum", "forms": {"standard": ["by standard delivery", "with normal delivery"], "express": ["by express delivery", "as fast as possible"]}},
-          "say": ["{v}", ", sent {v}", "Send it {v}."],
+          "say": ["{v}", ", sent {v}", "Post it {v}."],
           "ask": ["Standard or express delivery?"]
         }
       }
@@ -58,17 +58,17 @@
         "country": {
           "value": {"type": "pool", "pool": "countries"},
           "state": ["I'm flying to {v}."],
-          "say": ["for {v}", ", I'm going to {v}", "I'll be in {v}."],
+          "say": ["for {v}", ", I'm heading to {v}", "I'll be staying in {v}."],
           "ask": ["Which country are you visiting?"]
         },
         "start_date": {
           "value": {"type": "date", "days": [1, 40]},
-          "say": ["starting {v}", ", leaving {on_v}", "I leave {on_v}."],
+          "say": ["starting {v}", ", leaving {on_v}", "My departure is {on_v}."],
           "ask": ["When does the trip start?"]
         },
         "days": {
           "value": {"type": "int", "choices": [3, 5, 7, 10, 14, 21]},
-          "say": ["for {v} days", ", {v} days in total", "I'll be away {v} days."],
+          "say": ["for {v} days", ", {v} days altogether", "I'll be away {v} days."],
           "ask": ["How many days will you be away?"]
         }
       }
@@ -80,7 +80,7 @@
         "nickname": {
           "value": {"type": "pool", "pool": "card_nicknames"},
           "state": ["I have a card I call {v}."],
-          "say": ["called {v}", ", I call it {v}", "I saved it as {v}."],
+          "say": ["called {v}", ", I call it {v}", "I named it {v}."],
           "ask": ["What do you call the card?"]
         }
       }
