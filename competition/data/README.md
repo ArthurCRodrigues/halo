@@ -187,6 +187,25 @@ To add a tool, add its schema to `tools.json` and its entry to the domain's file
 After a change to a phrase, read it in place: the same command prints nothing about meaning, and a phrase
 that reads as a request for a look-alike tool gives a wrong label.
 
+The bank holds 1,144 openers, about 14 for each of the 80 tools, and 6 or 7 ways to say each detail. It also
+holds 250 asides, 174 decoy sentences, 479 openers for requests that no tool serves and 102 chain links. The
+first version had 5 openers for a tool and 3 ways to say a detail.
+
+Rules the phrases are held to, each one learned from a request that read wrong:
+
+- An opener asks for something. "There's a wrong charge on one of my bills" states a fact and is no request,
+  so it ends in "dispute it".
+- No word that sounds like a digit follows a spoken number, code or phone. In "Ask {payer} for {amount}" the
+  "for" after a phone number can be heard as one more four.
+- A time of day or a slot is never booked for today. The scene has a clock, and "a study room today at 10:10"
+  asked at 16:30 is a request no careful assistant would carry out.
+- A length is never given as "{days} days from {start_date}", which also reads as a date.
+- A request that no tool of its split serves is one that no tool of any split serves. A training request to
+  send in a meter reading, with "no tool" as its answer, would teach the wrong reply for a fresh item where
+  `submit_meter_reading` is on offer.
+- A short phrase beside a time of day or a date is a whole turn when it is the reply to a question:
+  "Preferably in the morning." So each split says it its own way, as it does for longer phrases.
+
 ## The row format
 
 One JSON line per request:
@@ -246,8 +265,9 @@ Assistant, tool and system turns are not counted, so adding one leaves every cli
 
 `e001.jsonl` holds the 500 requests we tune on. It was generated once, on 6 December 2026, with
 `--batch e001 --seed 20261206 --dev 500`, and it does not change. The same command at the commit that added
-the file writes the same bytes. After a later change to the phrase bank it writes other rows, which is why the
-file is kept. AudioFC stays the exam for milestones.
+the file writes the same bytes. A change to a dev phrase or to the dev wording would make it write other rows,
+which is why the file is kept. A change to the train or fresh phrases leaves it as it is: the command still
+wrote the same bytes after all 60 of those tools got their larger bank. AudioFC stays the exam for milestones.
 
 | What it holds | Count |
 |---|---|
