@@ -1,9 +1,9 @@
 g1-golem smoke evidence
-run_id: 20261206T203225Z-55c55213
+run_id: 20261206T225657Z-a21aefd3
 dataset: /mnt/halo/tool-calling/splits
 train_row_index: 0
 tool_names: save_spoken_note
-run_log: /mnt/halo/checkpoints/g1-golem-20261206T203225Z-55c55213/log/run.log
+run_log: /mnt/halo/checkpoints/g1-golem-20261206T225657Z-a21aefd3/log/run.log
 
 Checks:
 - PASS: Gemma tool-call syntax in rendered row

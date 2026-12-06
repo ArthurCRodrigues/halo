@@ -1,22 +1,111 @@
-# What the E2B audio training config does
+# How we fine-tune Gemma 4 E2B on spoken requests
 
-The [pilot YAML](configs/e2b-tool-calling-audio-pilot.yaml) tells Halo to fine-tune Gemma 4 E2B on conversations where a user speaks a request and the assistant should answer with the right tool call or reply. It is a recipe for training. It does not create the conversations, record or synthesize speech, ask a teacher model for answers, or score the AudioFC benchmark.
+The [pilot config](configs/e2b-tool-calling-audio-pilot.yaml) starts from pretrained Gemma 4 E2B and teaches it to respond to spoken requests with the right tool call or text reply. **Supervised fine-tuning (SFT)** defines what answer the model learns from. **LoRA** defines which weights Halo updates while it learns. They work together in the same training run.
 
-## What supervised fine-tuning means
+E2B already handles audio, and in our AudioFC baseline it scored 54.2% on speech and 67.9% on the same requests in text. We chose it to measure how much training on spoken examples can improve tool calls. We pin the same model revision as the baseline so we can compare before and after. See [the baseline measurements](02-how-we-got-here.md) and [project decisions](03-decisions.md).
 
-In supervised fine-tuning, each training example pairs an input with a target answer. Halo reads the example, compares the model's answer with the target, and updates the model to make that answer more likely. Here, the input includes spoken audio and the available tool definitions. The target is an assistant response, such as a call with its arguments.
+## From one request to one training row
 
-The project prepares two targets. Run A uses the known correct calls, with the reply written out where the right answer is a question or a refusal. Run B uses the answers E2B gave when it read the request, kept where they match the known call. The YAML does not choose or call a teacher. It trains on whichever prepared dataset its `dataset` path names.
+Suppose the user says "Track package P K seven two." The input to E2B is the recording plus a list of tools it may use. The target answer is a call such as `track_package(tracking_id="PK72")`. We generate the request from a known answer so we can check the exact tool and arguments. Examples also include cases where the correct response is a question, a request for confirmation, or a refusal. Those cases teach the model when to reply in text.
 
-## What each row needs
+```mermaid
+flowchart LR
+    A["Choose a known answer"] --> B["Generate the written request"]
+    B --> C["Synthesize speech"]
+    C --> D["Assemble the Halo row"]
+    E["Available tool definitions"] --> D
+    F["Assistant target for this run"] --> D
+    D --> G["Save the prepared dataset"]
+```
 
-The config expects a saved Hugging Face `DatasetDict` at `/mnt/halo/tool-calling/splits`. It must have `train` and `test` splits, with the development examples stored as `test`. Each row must provide:
+| Row field | What it contains |
+|---|---|
+| `messages` | Conversation turns. Put an audio placeholder in the user turn and the target call or reply in the assistant turn. |
+| `tools` | Definitions of the tools E2B may call. Halo renders them into the prompt. |
+| `audios` | WAV clips in the same order as the audio placeholders. |
 
-- `messages`, the conversation history. The user turn must contain an audio placeholder, and assistant turns must hold the target response.
-- `tools`, the definitions the model may call. Halo passes this column to Gemma's chat template.
-- `audios`, the WAV clip or clips paired with the audio placeholders in order.
+Save the prepared dataset as a Hugging Face `DatasetDict` at `/mnt/halo/tool-calling/splits` on the Modal volume. A `DatasetDict` groups tables of rows by split name. Clips must be mono, 16 kHz, 16-bit PCM WAV, and at most 30 seconds each. See [the audio row format](../../agent-docs/data/dataset-formats.md#sft-vlm) and [Gemma's tool-call format](../../agent-docs/models/gemma4.md#tool-call-rows).
 
-The audio contract is mono, 16 kHz, 16-bit PCM WAV, up to 30 seconds per clip. See the [audio row format](../../agent-docs/data/dataset-formats.md#sft-vlm) for the accepted structure. The dataset is stored outside the repository on the Modal volume, so the configured path must exist there before training starts.
+## Where the target answers come from
+
+**Run A** is the main experiment. It uses the known answers from the generator. It can teach the listening model the correct response even when the original E2B would get the request wrong in text.
+
+**Run B** asks the same pretrained E2B to answer the written request first. It keeps answers that match the known call and uses them as targets for spoken requests. Using E2B's own reading answers to train it on speech is called **cross-modal self-distillation**. We prepare the targets in advance, so Halo uses ordinary SFT in both runs. The config reads the selected dataset and leaves answer generation and filtering to data preparation.
+
+```mermaid
+flowchart LR
+    A["Written request"] --> B["E2B answers in reading mode"]
+    B --> C{"Matches the known call?"}
+    K["Known answer"] --> C
+    K --> D["Run A target"]
+    C -->|Yes| E["Run B target"]
+    C -->|No| F["Exclude from Run B training"]
+    D --> G["SFT on spoken requests"]
+    E --> H["SFT on matching spoken requests"]
+```
+
+Run B tests whether training on requests E2B already handles in text improves its answers to speech. A larger teacher would add cost, and the match filter would still keep calls that agree with the answers we already have. For a comparison that isolates target source, use the same retained requests and recordings in both runs. Comparing the full Run A dataset with Run B also changes which examples the model sees.
+
+## Which examples Halo learns from
+
+A **split** is a named group of examples reserved for a particular job. We keep tools, names and stock wording apart across splits so that a score on the development set tests how the model responds to new examples.
+
+```mermaid
+flowchart LR
+    A["Project train"] --> B["Saved train split"] --> C["Update LoRA weights"]
+    D["Project dev"] --> E["Saved test split"] --> F["Measure loss every 20 updates"]
+    H["Project fresh"] --> I["Generate new evaluation items"]
+```
+
+The saved `test` split contains our [fixed set of 500 development requests](../data/README.md#the-development-set), prepared as audio rows. Halo measures loss on those rows without updating weights. Keeping development requests fixed lets us compare runs on the same examples. The `fresh` tools are reserved for new evaluation items. AudioFC is a separate benchmark.
+
+## What happens during one training update
+
+1. Halo renders the tools and conversation with Gemma's chat template and pairs each audio placeholder with its clip.
+2. E2B uses the audio, tools and conversation as context. For each target token, Halo measures how much probability the model gives the expected next token. That error is the **loss**.
+3. `train_on_completions_only: true` counts loss on the assistant completions. The `<|turn>model\n` marker identifies where those turns start. The user audio and tools still shape the answer.
+4. Halo calculates how to adjust the LoRA weights to lower that loss. On one GPU, it processes one row at a time and combines the gradients from four batches before each optimizer update. The pilot stops after 80 updates.
+
+```mermaid
+flowchart LR
+    A["Spoken request"] --> B["Frozen audio encoder and projector"]
+    B --> D["E2B language model with LoRA"]
+    C["Tools and conversation context"] --> D
+    D --> E["Next-token probabilities"]
+    F["Expected assistant tokens"] --> G["SFT loss"]
+    E --> G
+    G --> H["Accumulate gradients across four batches"]
+    H --> I["Update LoRA weights"]
+    I --> D
+```
+
+**LoRA** adds small trainable matrices to the language model's attention projections. The YAML lists `q_proj`, `k_proj`, `v_proj` and `o_proj` as separate entries. The original weights stay frozen, which reduces the memory needed for training updates. The pilot carries over SDPA, the assistant marker, the LoRA list and `remove_unused_columns: false` from the [80-step audio test](02-how-we-got-here.md#can-halo-train-gemma-4-on-audio). Keeping unused columns lets Halo's batch preparation read the audio clips and tool definitions. The earlier test used transcription, so this run checks whether the recipe works for real tool-call rows.
+
+The audio encoder turns the clip into features. The **audio projector** makes those features usable by the language model. Both stay frozen in this YAML. The adapters learn how to respond to the features they receive. The [training decisions](03-decisions.md#how-we-train-and-compare) also propose training the projector. That requires a separate recipe and verification of which weights train. Halo rejects `unfreeze_layers_patterns` on an adapter run. Its PEFT documentation describes `lora_modules_to_save` for training a full module alongside adapters, but the E2B audio projector has yet to be verified here. See [Halo's PEFT reference](../../agent-docs/optimization/peft.md).
+
+## What we measure before scaling
+
+```mermaid
+flowchart TD
+    A["Parse the YAML on CPU"] --> S["Check rendering and loss in a two-step GPU smoke run"]
+    S --> B["Run the GPU pilot on the prepared project dataset"]
+    B --> C["Development loss: monitor during training"]
+    B --> D["Development tool-call score: compare base and trained E2B"]
+    D --> E["AudioFC and team-recorded speech at milestones"]
+```
+
+| Check | What it tells us |
+|---|---|
+| CPU config parse | Halo accepts the config keys, value types and training arguments with CPU overrides. |
+| GPU smoke run | Two SFT steps on one Modal H100 completed using a FLEURS speech clip and a tool-call target. The rendered row and decoded log used Gemma's tool-call syntax. The collator put the tool call in the loss and confined the loss to the assistant tool-call span. |
+| GPU pilot | The prepared project rows exercise a broader range of audio clips, tools and responses and show whether those rows and batches fit. |
+| Development loss | How much probability the model gives the expected assistant tokens. Halo checks this every 20 updates. |
+| Development task score | Whether the model generates the correct tool and arguments, or the right kind of text reply. Compare base and trained E2B on the same scenarios. |
+| Milestone evaluation | AudioFC and the team-recorded speech set check how well the change carries over to other tools and voices. |
+
+The smoke run checked one fixture row. Tool-call accuracy on the project data still needs measurement. See the [saved smoke evidence](results/training-tests/g1-golem-decoded-row.txt) and [Modal runner](../tools/modal_golem.py).
+
+The plan calls for scoring Run A at 500, 1,000 and 2,000 training examples before scaling. The fixed development set shows whether adding training data improves tool-call results. See [how we train and compare](03-decisions.md#how-we-train-and-compare).
 
 ## Fields in the config
 
@@ -32,8 +121,6 @@ The tables give every YAML key and list value in the pilot file. Halo and Transf
 | `dataset` | `/mnt/halo/tool-calling/splits` | The saved `DatasetDict` on the Modal volume. This YAML has one data source, written as a list because Halo accepts multiple sources. |
 | `conversation_field` | `messages` | Names the column containing the turns that Halo renders as a conversation. |
 | `tools_field` | `tools` | Names the column containing tool definitions. Halo passes these definitions to Gemma's chat template with the conversation. |
-
-The dataset must contain `train` and `test` splits. The `test` split holds development examples for loss evaluation. Each row also needs an `audios` column; Halo detects that column and selects its audio-capable SFT path. Gemma's tool-call formatting is described in the [Gemma 4 tool-call notes](../../agent-docs/models/gemma4.md#tool-call-rows).
 
 ### Input, labels and sequence size
 
@@ -111,8 +198,4 @@ print('CPU config parse passed')
 
 ## What the pilot still needs to establish
 
-The audio test used a 2,048-token limit and batch size four on short transcription examples. Tool definitions make the prompts longer, so this config starts at 8,192 tokens with batch size one. That setting has not been measured. Halo's audio collator raises an error when a row exceeds `max_length`; it does not truncate the audio row. The first tool-calling run must confirm that the rows fit and that the batch fits on the chosen GPU.
-
-`eval_strategy: steps` measures loss on the `test` split every 20 steps. It does not measure tool-call accuracy. A separate evaluation must score the trained checkpoint on the development scenarios. `save_strategy: "no"` disables scheduled step checkpoints, which is appropriate only for this short pilot. `report_to: none` keeps the run from sending metrics to an external tracking service.
-
-The output directory is on the Modal volume, outside the Git checkout. The config is ready to describe a pilot once the prepared dataset exists at the stated path; it has not been run on tool-calling rows.
+The earlier transcription test used a 2,048-token limit and batch size four. Tool definitions make prompts longer, so the pilot allows 8,192 tokens and processes one row at a time per GPU. Halo raises an error if a rendered audio row exceeds the limit. The GPU pilot on the prepared project dataset will establish whether those examples fit the length limit and whether the batches fit in GPU memory.

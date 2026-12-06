@@ -18,7 +18,7 @@ import os
 os.environ.setdefault("MODAL_IMAGE_BUILDER_VERSION", "2025.06")
 
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import modal
@@ -204,10 +204,12 @@ def _find_sequence(sequence: list[int], pattern: list[int], start: int = 0) -> i
 def run_golem_smoke() -> dict:
     import runpy  # noqa: PLC0415
     import sys  # noqa: PLC0415
+
     import yaml  # noqa: PLC0415
 
     sys.path.insert(0, "/work")
     from datasets import DatasetDict, load_from_disk  # noqa: PLC0415
+
     from halo.data.collators.vlm import VLMDataCollator  # noqa: PLC0415
 
     for subdir in ("hf", "hf/datasets", "tmp", "checkpoints"):
@@ -243,7 +245,7 @@ def run_golem_smoke() -> dict:
     if selected_index is None or selected_calls is None:
         raise ValueError("No single-assistant-turn row with tool_calls, tools, and audios was found")
 
-    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:8]
+    run_id = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:8]
     run_dir = Path(ROOT) / "checkpoints" / f"g1-golem-{run_id}"
     temporary_dir = Path(ROOT) / "tmp" / f"g1-golem-{run_id}"
     smoke_dataset_path = temporary_dir / "splits"
@@ -383,16 +385,16 @@ def main() -> None:
     result = run_golem_smoke.remote()
     EVIDENCE_PATH.parent.mkdir(parents=True, exist_ok=True)
     EVIDENCE_PATH.write_text(result["evidence"], encoding="utf-8")
-    print(f"g1-golem run: {result['run_id']}")
-    print(f"Modal output: {result['run_dir']}")
-    print(f"Saved evidence: {EVIDENCE_PATH}")
+    print(f"g1-golem run: {result['run_id']}")  # noqa: T201
+    print(f"Modal output: {result['run_dir']}")  # noqa: T201
+    print(f"Saved evidence: {EVIDENCE_PATH}")  # noqa: T201
     for name, passed in result["checks"].items():
-        print(f"{'PASS' if passed else 'FAIL'}: {name}")
+        print(f"{'PASS' if passed else 'FAIL'}: {name}")  # noqa: T201
 
 
 @app.local_entrypoint()
 def prepare_fixture() -> None:
     result = prepare_fixture_rows.remote()
-    print(f"Saved Golem fixture: {result['dataset']}")
-    print(f"Rows: {result['rows']}")
-    print(f"FLEURS sources: {result['clips']}")
+    print(f"Saved Golem fixture: {result['dataset']}")  # noqa: T201
+    print(f"Rows: {result['rows']}")  # noqa: T201
+    print(f"FLEURS sources: {result['clips']}")  # noqa: T201
