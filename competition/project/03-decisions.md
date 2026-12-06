@@ -30,6 +30,7 @@ that depends on it.
 | Requests carry the habits of speech: hesitations, restarts, asides, a value the user names and does not want, "double three", a code's letters spelled out. Decided on 6 December 2026. | A listening model fails on these. A development set without them could not show that training fixed them. |
 | The development set is [e001.jsonl](../data/README.md#the-development-set): 500 requests on the 20 dev tools, generated once on 6 December 2026 and frozen. A later change to the generator applies to training and fresh requests only. | A score means something only beside earlier scores on the same set. A set that moves makes them incomparable, and the teacher measurement would have to be paid for again. |
 | About 15% of examples have a text reply as the right answer: a missing detail, a needed confirmation, or no fitting tool. In run A the reply is written from the phrase bank: the tool's question for the missing detail, its confirmation question, or a refusal. | AudioFC has 140 such scenarios. A model trained only on calls would learn to always call. |
+| A tool that must ask before acting says so in its description, in one sentence worded once per split. Decided on 6 December 2026. | The model sees only the schema, so without the sentence 20 development requests had a right answer it could not work out. AudioFC writes the same fact into its descriptions, in its own words. The development requests themselves do not change. |
 
 ## How we train and compare
 
@@ -80,7 +81,6 @@ lines, so we add to Halo only what a run cannot do without.
 | Question | Who or what answers it | When |
 |---|---|---|
 | How well does E2B read our development set, and which requests does a 31B Gemma, reading, still get wrong? | The reading line: one reading run of each on the development set, scored with the free checks, and every 31B miss read by hand | 6 and 7 December |
-| No tool tells the model that it must ask before acting, so 20 development requests have a right answer the model cannot work out. Should each such tool say so in its description, worded apart by split? | Arthur, before the reading line is measured. The development requests themselves do not change. | 6 December |
 | Which speech synthesizer: open licence, many voices, digits read clearly? | A bake-off on 50 requests | 6 December |
 | Does training on synthesized speech carry over to AudioFC's voices? | The first run A | 7 December |
 | Can Halo train only the audio side of E2B? | A short test after run A | 7 or 8 December |

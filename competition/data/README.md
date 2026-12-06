@@ -26,7 +26,10 @@ are easy to mistake for one another, such as `pay_bill`, `set_up_autopay`, `get_
 | `fresh` | nowhere of ours; kept for the organizers' fresh items | `utilities`, `cards`, `school`, `gym` |
 
 `tool` is the schema the model sees, in the shape a Halo row's `tools` column takes. `confirm_first: true`
-marks a tool that spends money or blocks something: the assistant asks before it calls it. In 14 of the 16
+marks a tool that spends money or blocks something: the assistant asks before it calls it. The model learns
+this from the tool's description, which ends with one sentence that says so, worded once per split: "Ask the
+user to say yes before calling this." for train, "Only call this once the user has agreed when asked." for dev,
+"Check with the user and wait for a yes before you call this." for fresh. In 14 of the 16
 domains one tool looks something up, most of them named `find_...`, and returns a value that another tool of
 the domain takes. A chain of two calls is built from such a pair.
 

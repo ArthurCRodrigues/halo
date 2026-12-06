@@ -1,6 +1,6 @@
 {
-  "version": 3,
-  "about": "Invented tools for a phone assistant. Each tool belongs to one split: train tools appear only in training data, dev tools only in our development set, fresh tools are held back for the organizers' fresh items. `domain` groups look-alike tools, and all tools of a domain share one split. `tool` is the schema the model sees. `confirm_first` means the assistant asks the user to confirm before it calls the tool.",
+  "version": 4,
+  "about": "Invented tools for a phone assistant. Each tool belongs to one split: train tools appear only in training data, dev tools only in our development set, fresh tools are held back for the organizers' fresh items. `domain` groups look-alike tools, and all tools of a domain share one split. `tool` is the schema the model sees. `confirm_first` means the assistant asks the user to confirm before it calls the tool; such a tool's description ends with a sentence that says so, worded once per split.",
   "tools": [
     {
       "split": "train",
@@ -10,7 +10,7 @@
         "type": "function",
         "function": {
           "name": "pay_bill",
-          "description": "Pay a household bill from the user's checking account.",
+          "description": "Pay a household bill from the user's checking account. Ask the user to say yes before calling this.",
           "parameters": {
             "type": "object",
             "properties": {
@@ -33,7 +33,7 @@
         "type": "function",
         "function": {
           "name": "set_up_autopay",
-          "description": "Turn on automatic monthly payment of a household bill.",
+          "description": "Turn on automatic monthly payment of a household bill. Ask the user to say yes before calling this.",
           "parameters": {
             "type": "object",
             "properties": {
@@ -122,7 +122,7 @@
         "type": "function",
         "function": {
           "name": "send_money",
-          "description": "Send money to a person identified by email address or phone number.",
+          "description": "Send money to a person identified by email address or phone number. Ask the user to say yes before calling this.",
           "parameters": {
             "type": "object",
             "properties": {
@@ -168,7 +168,7 @@
         "type": "function",
         "function": {
           "name": "set_up_standing_order",
-          "description": "Create a repeating bank transfer from the user's checking account to another account.",
+          "description": "Create a repeating bank transfer from the user's checking account to another account. Ask the user to say yes before calling this.",
           "parameters": {
             "type": "object",
             "properties": {
@@ -360,7 +360,7 @@
         "type": "function",
         "function": {
           "name": "transfer_prescription",
-          "description": "Move a prescription from the user's current pharmacy to another one.",
+          "description": "Move a prescription from the user's current pharmacy to another one. Ask the user to say yes before calling this.",
           "parameters": {
             "type": "object",
             "properties": {
@@ -571,7 +571,7 @@
         "type": "function",
         "function": {
           "name": "send_digital_gift_card",
-          "description": "Buy a store gift card and email it to someone.",
+          "description": "Buy a store gift card and email it to someone. Ask the user to say yes before calling this.",
           "parameters": {
             "type": "object",
             "properties": {
@@ -680,7 +680,7 @@
         "type": "function",
         "function": {
           "name": "buy_postage_label",
-          "description": "Pay for a postage label for one outgoing parcel.",
+          "description": "Pay for a postage label for one outgoing parcel. Ask the user to say yes before calling this.",
           "parameters": {
             "type": "object",
             "properties": {
@@ -807,7 +807,7 @@
         "type": "function",
         "function": {
           "name": "open_savings_pot",
-          "description": "Open a named savings pot with a target amount.",
+          "description": "Open a named savings pot with a target amount. Ask the user to say yes before calling this.",
           "parameters": {
             "type": "object",
             "properties": {
@@ -959,7 +959,7 @@
         "type": "function",
         "function": {
           "name": "suspend_mobile_line",
-          "description": "Suspend a phone line so it can neither call nor use data.",
+          "description": "Suspend a phone line so it can neither call nor use data. Only call this once the user has agreed when asked.",
           "parameters": {
             "type": "object",
             "properties": {
@@ -1045,7 +1045,7 @@
         "type": "function",
         "function": {
           "name": "pay_library_fine",
-          "description": "Pay an overdue fine on a library membership.",
+          "description": "Pay an overdue fine on a library membership. Only call this once the user has agreed when asked.",
           "parameters": {
             "type": "object",
             "properties": {
@@ -1176,7 +1176,7 @@
         "type": "function",
         "function": {
           "name": "cancel_service_visit",
-          "description": "Cancel a booked home visit by an engineer.",
+          "description": "Cancel a booked home visit by an engineer. Only call this once the user has agreed when asked.",
           "parameters": {
             "type": "object",
             "properties": {
@@ -1219,7 +1219,7 @@
         "type": "function",
         "function": {
           "name": "order_pet_food_refill",
-          "description": "Order again a pet food the user has bought before.",
+          "description": "Order again a pet food the user has bought before. Only call this once the user has agreed when asked.",
           "parameters": {
             "type": "object",
             "properties": {
@@ -1350,7 +1350,7 @@
         "type": "function",
         "function": {
           "name": "switch_energy_tariff",
-          "description": "Move the user's energy supply to a different tariff.",
+          "description": "Move the user's energy supply to a different tariff. Check with the user and wait for a yes before you call this.",
           "parameters": {
             "type": "object",
             "properties": {
@@ -1413,7 +1413,7 @@
         "type": "function",
         "function": {
           "name": "freeze_card",
-          "description": "Temporarily block a payment card so it cannot be used.",
+          "description": "Temporarily block a payment card so it cannot be used. Check with the user and wait for a yes before you call this.",
           "parameters": {
             "type": "object",
             "properties": {
@@ -1456,7 +1456,7 @@
         "type": "function",
         "function": {
           "name": "order_replacement_card",
-          "description": "Order a new payment card to replace an existing one.",
+          "description": "Order a new payment card to replace an existing one. Check with the user and wait for a yes before you call this.",
           "parameters": {
             "type": "object",
             "properties": {
@@ -1543,7 +1543,7 @@
         "type": "function",
         "function": {
           "name": "top_up_lunch_account",
-          "description": "Add money to a pupil's school lunch account.",
+          "description": "Add money to a pupil's school lunch account. Check with the user and wait for a yes before you call this.",
           "parameters": {
             "type": "object",
             "properties": {
@@ -1649,7 +1649,7 @@
         "type": "function",
         "function": {
           "name": "freeze_gym_membership",
-          "description": "Pause a gym membership and its payments for a number of months.",
+          "description": "Pause a gym membership and its payments for a number of months. Check with the user and wait for a yes before you call this.",
           "parameters": {
             "type": "object",
             "properties": {
