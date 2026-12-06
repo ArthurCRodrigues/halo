@@ -2,111 +2,244 @@
   "domain": "transfers",
   "tools": {
     "send_money": {
-      "openers": ["Send {amount} to {recipient}", "I need to send some money", "Can you send money for me", "Transfer {amount} to {recipient}", "Send money to {recipient}"],
-      "confirm_ask": ["Do you want me to send that payment?"],
+      "openers": [
+        "Send {amount} to {recipient}", "I need to send some money", "Can you send money for me",
+        "Transfer {amount} to {recipient}", "Send money to {recipient}", "Pay {amount} to {recipient}",
+        "Could you send {amount} to {recipient}?", "I owe someone money, send it for me",
+        "Wire {amount} over to {recipient}", "I'd like to make a payment to {recipient}",
+        "Please send a payment of {amount}", "Get {amount} over to {recipient}",
+        "Can you transfer some money for me?", "There's a payment I need to send", "Make a transfer for me"
+      ],
+      "confirm_ask": [
+        "Do you want me to send that payment?", "Shall I send the money now?",
+        "This can't be recalled once sent. Do I go ahead?", "Is it okay to send that payment?"
+      ],
       "params": {
         "recipient": {
           "value": {"type": "choice", "of": [{"type": "email"}, {"type": "phone"}]},
-          "state": ["My friend's contact for payments is {v}."],
-          "say": ["to {v}", ", the recipient is {v}", "It goes to {v}."],
-          "ask": ["Who should I send it to? An email address or a phone number works."]
+          "state": ["My friend's contact for payments is {v}.", "The person I need to pay is at {v}."],
+          "say": [
+            "to {v}", ", the recipient is {v}", "It goes to {v}.", ", and send it to {v}", ", it's for {v}",
+            "The person to pay is {v}.", "Send it over to {v}."
+          ],
+          "ask": [
+            "Who should I send it to? An email address or a phone number works.",
+            "Who is the payment for? I need an email address or a phone number.", "Where should the money go?"
+          ],
+          "decoy": ["Not {w}, that's their old contact."]
         },
         "amount": {
           "value": {"type": "amount", "min": 5, "max": 600, "name_currency": true},
-          "say": [", {v}", ", the amount is {v}", "Make it {v}."],
-          "ask": ["How much do you want to send?"]
+          "say": [
+            ", {v}", ", the amount is {v}", "Make it {v}.", ", {v} in total", ", a payment of {v}",
+            "The sum is {v}.", "I'm sending {v}."
+          ],
+          "ask": ["How much do you want to send?", "What amount should I send?", "How much is the payment?"],
+          "decoy": ["Not {w}, that was a different payment."]
         },
-        "currency": {"value": {"type": "context", "field": "currency"}},
+        "currency": {
+          "value": {"type": "context", "field": "currency"}
+        },
         "note": {
           "value": {"type": "pool", "pool": "transfer_notes"},
-          "say": [", note {v}", "with the note {v}", "Put {v} as the note."]
+          "say": [
+            ", note {v}", "with the note {v}", "Put {v} as the note.", ", and mark it {v}",
+            "The note should read {v}.", "Label it {v}."
+          ]
         }
-      }
+      },
+      "asides": ["I owe them from the weekend.", "They've been waiting long enough.", "I promised I'd do it."]
     },
     "request_money": {
-      "openers": ["Request {amount} from {payer}", "Ask {payer} to pay me {amount}", "I need to request some money", "Can you request a payment for me"],
+      "openers": [
+        "Request {amount} from {payer}", "Have {payer} pay me {amount}", "I need to request some money",
+        "Can you request a payment for me", "Ask for {amount} from {payer}",
+        "Could you request {amount} from {payer}?", "Send a payment request to {payer}",
+        "Someone owes me money, send them a request", "I'd like to be paid back by {payer}",
+        "Please request a payment of {amount}", "Chase up the {amount} that {payer} owes me",
+        "Can you ask someone to pay me?", "Send a bill for {amount} to {payer}",
+        "There's money I need to collect from someone, request it"
+      ],
       "params": {
         "payer": {
           "value": {"type": "choice", "of": [{"type": "email"}, {"type": "phone"}]},
           "state": ["The person who owes me money can be reached at {v}."],
-          "say": ["from {v}", ", it should go to {v}", "Send the request to {v}."],
-          "ask": ["Who should I send the request to?"]
+          "say": [
+            ", from {v}", ", it should go to {v}", "Send the request to {v}.", ", the person is {v}",
+            ", they're at {v}", "The request is for {v}.", "They can be reached at {v}."
+          ],
+          "ask": [
+            "Who should I send the request to?", "Who owes you the money?",
+            "Whose email or phone number should the request go to?"
+          ],
+          "decoy": ["Not {w}, they've already paid me."]
         },
         "amount": {
           "value": {"type": "amount", "min": 5, "max": 600, "name_currency": true},
-          "say": ["for {v}", ", the amount is {v}", "They owe me {v}."],
-          "ask": ["How much should I request?"]
+          "say": [
+            ", asking for {v}", ", the amount is {v}", "They owe me {v}.", ", it's {v} they owe",
+            ", {v} altogether", "The amount to ask for is {v}.", "It should be a request for {v}."
+          ],
+          "ask": ["How much should I request?", "What amount should I ask for?", "How much do they owe you?"]
         },
-        "currency": {"value": {"type": "context", "field": "currency"}},
+        "currency": {
+          "value": {"type": "context", "field": "currency"}
+        },
         "due_by": {
           "value": {"type": "date", "days": [1, 30]},
-          "say": ["by {v}", ", due {on_v}", "They should pay by {v}."]
+          "say": [
+            "by {v}", ", due {on_v}", "They should pay by {v}.", ", to be paid by {v}", ", with a deadline of {v}",
+            "I need it by {v}.", "The deadline is {v}."
+          ]
         }
-      }
+      },
+      "asides": ["They keep forgetting.", "It's been a while since I lent it.", "I feel awkward asking in person."]
     },
     "set_up_standing_order": {
-      "openers": ["Set up a standing order", "I want a recurring transfer of {amount}", "Create a standing order for {amount} {frequency}", "Can you set up a regular payment"],
-      "confirm_ask": ["Should I create that standing order?"],
+      "openers": [
+        "Set up a standing order", "I want a recurring transfer of {amount}",
+        "Create a standing order for {amount} {frequency}", "Can you set up a regular payment",
+        "Create a standing order", "Could you set up a standing order to account {to_account}?",
+        "I'd like a regular transfer from my checking account", "Send {amount} {frequency} to account {to_account}",
+        "Please set up a repeating transfer", "Start a standing order of {amount}",
+        "I pay the same amount regularly, make it a standing order",
+        "Can you arrange a repeating transfer of {amount}?", "Set up a transfer that repeats {frequency}",
+        "Put a recurring bank transfer in place"
+      ],
+      "confirm_ask": [
+        "Should I create that standing order?", "Do you want me to set up the standing order?",
+        "It will keep paying until you cancel it. Shall I create it?", "Is that right? I'll set it up when you say."
+      ],
       "params": {
         "to_account": {
           "value": {"type": "digits", "length": [8, 10]},
           "state": ["My landlord's account number is {v}."],
-          "say": ["to account {v}", ", the receiving account is {v}", "The account number is {v}."],
-          "ask": ["Which account number should receive it?"]
+          "say": [
+            "to account {v}", ", the receiving account is {v}", "The account number is {v}.",
+            ", going to account {v}", ", the account to pay is {v}", "It should land in account {v}.",
+            "Pay it into account {v}."
+          ],
+          "ask": [
+            "Which account number should receive it?", "What's the number of the receiving account?",
+            "Where should the transfers go? I need the account number."
+          ],
+          "decoy": ["Not {w}, that's my own savings account."]
         },
         "amount": {
           "value": {"type": "amount", "min": 10, "max": 900, "whole": 0.7},
-          "say": ["of {v}", "for {v}", "The amount is {v}."],
-          "ask": ["How much should each payment be?"]
+          "say": [
+            ", {v} a time", ", at {v} per transfer", "The amount is {v}.", ", {v} each time", ", {v} per payment",
+            "Each payment is {v}.", "Send {v} every time."
+          ],
+          "ask": [
+            "How much should each payment be?", "What's the amount of each transfer?",
+            "How much goes out each time?"
+          ]
         },
         "frequency": {
-          "value": {"type": "enum", "forms": {"weekly": ["every week", "weekly"], "every_two_weeks": ["every two weeks", "fortnightly"], "monthly": ["every month", "monthly"]}},
-          "say": ["{v}", ", paid {v}", "It should go out {v}."],
-          "ask": ["How often should it be paid?"]
+          "value": {
+            "type": "enum",
+            "forms": {
+              "weekly": ["every week", "weekly"],
+              "every_two_weeks": ["every two weeks", "fortnightly"],
+              "monthly": ["every month", "monthly"]
+            }
+          },
+          "say": [
+            "{v}", ", paid {v}", "It should go out {v}.", ", going out {v}", ", repeating {v}",
+            "Have it repeat {v}.", "The transfer should run {v}."
+          ],
+          "ask": [
+            "How often should it be paid?", "How often should it repeat?", "Weekly, every two weeks or monthly?"
+          ],
+          "decoy": ["It shouldn't go out {w}."]
         },
         "start_date": {
           "value": {"type": "date", "days": [1, 40]},
-          "say": ["starting {v}", ", the first one {on_v}", "Start it {on_v}."]
+          "say": [
+            "starting {v}", ", the first one {on_v}", "Start it {on_v}.", ", beginning {v}",
+            ", with the first payment {on_v}", "The first transfer should be {on_v}.", "Begin {on_v}."
+          ]
         }
-      }
+      },
+      "asides": [
+        "It saves me doing it by hand.", "I never want to miss one.", "I'm fed up with setting it up each time."
+      ]
     },
     "find_saved_payee": {
-      "openers": ["Find the payee I saved as {nickname}", "Look up my saved payee {nickname}", "I need to find a saved payee", "Search my saved payees"],
-      "returns": {"payee_id": {"type": "code", "format": "PY-#####"}},
+      "openers": [
+        "Find the payee I saved as {nickname}", "Look up my saved payee {nickname}", "I need to find a saved payee",
+        "Search my saved payees", "Search my saved payees for {nickname}", "Could you find one of my saved payees?",
+        "Pull up the payee called {nickname}", "I need the ID of a saved payee",
+        "What's the payee ID for {nickname}?", "Look through my payees for {nickname}",
+        "Get me the details of a payee I saved", "Can you look up a payee by nickname?",
+        "Find {nickname} among my saved payees", "Check my payee list for {nickname}"
+      ],
+      "returns": {
+        "payee_id": {"type": "code", "format": "PY-#####"}
+      },
       "params": {
         "nickname": {
           "value": {"type": "pool", "pool": "payee_nicknames"},
-          "state": ["I have a payee saved as {v}."],
-          "say": ["called {v}", ", the nickname is {v}", "I saved it as {v}."],
-          "ask": ["What nickname did you save the payee under?"]
+          "state": ["I have a payee saved as {v}.", "One of my saved payees is called {v}."],
+          "say": [
+            ", under the name {v}", ", the nickname is {v}", "I saved it as {v}.", ", saved under {v}",
+            ", it's listed as {v}", "The nickname I gave it is {v}.", "It's in my list as {v}."
+          ],
+          "ask": [
+            "What nickname did you save the payee under?", "Which payee are you looking for?",
+            "What's the nickname on it?"
+          ],
+          "decoy": ["Not {w}, that's someone else."]
         }
-      }
+      },
+      "asides": ["I have too many payees saved.", "I set it up a long time ago.", "The list has got out of hand."]
     },
     "rename_saved_payee": {
-      "openers": ["Rename payee {payee_id}", "Change the nickname of payee {payee_id}", "I want to rename a saved payee", "Rename one of my payees"],
+      "openers": [
+        "Rename payee {payee_id}", "Change the nickname of payee {payee_id}", "I want to rename a saved payee",
+        "Rename one of my payees", "Give payee {payee_id} a new nickname",
+        "Could you rename one of my saved payees?", "Change what payee {payee_id} is called",
+        "I'd like to give one of my payees a different nickname", "Rename payee {payee_id} to {new_nickname}",
+        "Please change the nickname on payee {payee_id}", "The nickname on one of my payees is wrong, change it",
+        "Can you relabel a saved payee?", "Update the nickname of payee {payee_id}",
+        "Rename payee {payee_id} so that it's called {new_nickname}"
+      ],
       "params": {
         "payee_id": {
           "value": {"type": "code", "format": "PY-#####"},
           "state": ["One of my payees has the ID {v}."],
-          "say": [", the payee ID is {v}", "with ID {v}", "The payee ID is {v}."],
-          "ask": ["What's the payee ID?"]
+          "say": [
+            ", the payee ID is {v}", ", the one with ID {v}", "The payee ID is {v}.", ", ID {v}",
+            ", that's payee {v}", "The ID on it is {v}.", "I mean payee {v}."
+          ],
+          "ask": ["What's the payee ID?", "Which payee is it? I need the ID.", "Can you give me the payee's ID?"],
+          "decoy": ["Not {w}, that one is named correctly."]
         },
         "new_nickname": {
           "value": {"type": "pool", "pool": "payee_nicknames"},
-          "say": ["to {v}", ", call it {v}", "The new nickname is {v}."],
-          "ask": ["What should the new nickname be?"]
+          "say": [
+            ", renamed to {v}", ", call it {v}", "The new nickname is {v}.", ", the new name is {v}",
+            ", make it {v}", "Change it to {v}.", "From now on it's {v}."
+          ],
+          "ask": ["What should the new nickname be?", "What would you like to call it?", "What's the new name?"]
         }
-      }
+      },
+      "asides": ["The old name makes no sense any more.", "I can never tell them apart.", "I named it in a hurry."]
     }
   },
   "chains": [
-    {"first": "find_saved_payee", "then": "rename_saved_payee", "pass": {"payee_id": "payee_id"},
-     "link": ["and rename it to {new_nickname}", ", then change its nickname to {new_nickname}", "and call it {new_nickname} from now on"]}
+    {"first": "find_saved_payee", "then": "rename_saved_payee", "pass": {"payee_id": "payee_id"}, "link": ["and rename it to {new_nickname}", ", then change its nickname to {new_nickname}", "and call it {new_nickname} from now on", ", then give it the nickname {new_nickname}", "and change what it's called to {new_nickname}", ", and then relabel it {new_nickname}"]}
   ],
   "absent": [
-    {"openers": ["Email me a receipt for the last transfer I made", "Print a receipt for my last transfer", "I need a receipt for my most recent payment"]},
-    {"openers": ["Delete the payee I saved as {nickname}", "Remove {nickname} from my saved payees"], "params": {"nickname": {"like": "find_saved_payee.nickname"}}},
-    {"openers": ["Raise my daily transfer limit to {amount}", "Increase my transfer limit to {amount} a day"], "params": {"amount": {"value": {"type": "amount", "min": 500, "max": 5000, "whole": 1.0}}}},
-    {"openers": ["What's the exchange rate for {country} right now", "How much is my money worth in {country}"], "params": {"country": {"value": {"type": "pool", "pool": "countries"}}}}
+    {"openers": ["Email me a receipt for the last transfer I made", "Print a receipt for my last transfer", "I need a receipt for my most recent payment", "Send me proof of the payment I just made"]},
+    {"openers": ["Delete the payee I saved as {nickname}", "Remove {nickname} from my saved payees", "Take {nickname} off my list of payees"], "params": {"nickname": {"like": "find_saved_payee.nickname"}}},
+    {"openers": ["Raise my daily transfer limit to {amount}", "Increase my transfer limit to {amount} a day", "Lift my transfer limit to {amount} per day"], "params": {"amount": {"value": {"type": "amount", "min": 500, "max": 5000, "whole": 1.0}}}},
+    {"openers": ["What's the exchange rate for {country} right now", "How much is my money worth in {country}", "Tell me today's exchange rate for {country}"], "params": {"country": {"value": {"type": "pool", "pool": "countries"}}}},
+    {"openers": ["Cancel my standing order to account {to_account}", "Stop the regular transfer going to account {to_account}", "End the standing order that pays account {to_account}"], "params": {"to_account": {"like": "set_up_standing_order.to_account"}}},
+    {"openers": ["Cancel the payment I just sent", "Recall the transfer I made by mistake", "Get back the money I sent to the wrong person"]},
+    {"openers": ["Save a new payee called {nickname}", "Add {nickname} to my saved payees", "Create a payee and name it {nickname}"], "params": {"nickname": {"like": "find_saved_payee.nickname"}}},
+    {"openers": ["Split a restaurant bill four ways", "Work out who owes what for the holiday", "Divide the cost of the gift between five people"]},
+    {"openers": ["Show me every transfer I made last month", "List the payments I sent this week", "How much have I sent to other people this year"]}
   ]
 }

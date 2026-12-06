@@ -2,101 +2,246 @@
   "domain": "bills",
   "tools": {
     "pay_bill": {
-      "openers": ["Pay my {biller} bill", "I need to pay the {biller} bill", "Can you pay a bill for me", "I want to pay a bill", "Take care of my {biller} bill"],
-      "confirm_ask": ["Should I pay that bill now?"],
+      "openers": [
+        "Pay my {biller} bill", "I need to pay the {biller} bill", "Can you pay a bill for me",
+        "I want to pay a bill", "Take care of my {biller} bill", "Settle my {biller} bill",
+        "Could you pay my {biller} bill for me?", "My {biller} bill has come in, pay it",
+        "I'd like to pay off a household bill", "Get my {biller} bill paid",
+        "Please pay the {biller} bill of {amount}", "There's a bill I need paid from my checking account",
+        "Send {amount} to cover my {biller} bill", "Can you sort out a bill payment for me?",
+        "Make a payment on my {biller} bill"
+      ],
+      "confirm_ask": [
+        "Should I pay that bill now?", "Do you want me to pay that bill?",
+        "Paying takes the money from your checking account. Shall I?", "The payment is ready. Do I send it?"
+      ],
       "params": {
         "biller": {
-          "value": {"type": "enum", "forms": {"electricity": ["electricity", "power", "electric"], "water": ["water"], "gas": ["gas"], "internet": ["internet", "broadband"], "phone": ["phone"]}},
-          "say": [", the {v} one", ", it's the {v} bill", "It's the {v} bill."],
-          "ask": ["Which bill is it?", "Which bill do you mean?"]
+          "value": {
+            "type": "enum",
+            "forms": {
+              "electricity": ["electricity", "power", "electric"],
+              "water": ["water"],
+              "gas": ["gas"],
+              "internet": ["internet", "broadband"],
+              "phone": ["phone"]
+            }
+          },
+          "say": [
+            ", the {v} one", ", it's the {v} bill", "It's the {v} bill.", ", I mean the {v} bill",
+            ", that's the {v} account", "The bill I mean is the {v} one.", "I'm talking about the {v} bill."
+          ],
+          "ask": [
+            "Which bill is it?", "Which bill do you mean?", "What kind of bill is it?",
+            "Is it electricity, water, gas, internet or phone?"
+          ],
+          "state": ["I've got my {v} bill in front of me.", "My {v} bill arrived this week."],
+          "decoy": ["Not the {w} bill, that one's paid.", "The {w} bill can wait."],
+          "own_answers": true
         },
         "account_number": {
           "value": {"type": "digits", "length": [8, 12]},
-          "state": ["The account number on my bill is {v}."],
-          "say": [", account number {v}", ", the account number is {v}", "The account number is {v}."],
-          "ask": ["What's the account number on the bill?"]
+          "state": ["The account number on my bill is {v}.", "My account with the supplier is {v}."],
+          "say": [
+            ", account number {v}", ", the account number is {v}", "The account number is {v}.",
+            ", it's account {v}", ", the account is {v}", "The account it's under is {v}.",
+            "My customer account number is {v}."
+          ],
+          "ask": [
+            "What's the account number on the bill?", "Can you read me the account number?",
+            "Which account number is the bill under?"
+          ],
+          "decoy": ["Not {w}, that's the account for my old flat.", "The account {w} is closed, don't use it."]
         },
         "amount": {
           "value": {"type": "amount", "min": 12, "max": 320},
-          "state": ["My bill this month came to {v}."],
-          "say": ["for {v}", ", the amount is {v}", "It comes to {v}."],
-          "ask": ["How much should I pay?"]
+          "state": ["My bill this month came to {v}.", "The bill I'm holding says {v}."],
+          "say": [
+            "for {v}", ", the amount is {v}", "It comes to {v}.", ", it's {v} this time", ", that's {v} in all",
+            "The total on it is {v}.", "They're asking for {v}."
+          ],
+          "ask": ["How much should I pay?", "What's the amount on the bill?", "How much is the bill for?"],
+          "decoy": ["Last month's bill was {w}, and that one is settled."]
         },
         "pay_on": {
           "value": {"type": "date", "days": [0, 30]},
-          "say": ["{on_v}", ", pay it {on_v}", "Schedule the payment for {v}."]
+          "say": [
+            "{on_v}", ", pay it {on_v}", "Schedule the payment for {v}.", ", and send it {on_v}",
+            ", to go out {on_v}", "The money should leave {on_v}.", "Pay it {on_v}."
+          ]
         }
-      }
+      },
+      "asides": [
+        "I don't want a late fee.", "It's been sitting on the fridge for a week.",
+        "I'd rather get it out of the way.", "The envelope has been on my desk for days."
+      ]
     },
     "set_up_autopay": {
-      "openers": ["Set up autopay for my {biller} bill", "Put my {biller} bill on automatic payment", "I want to set up autopay", "Can you turn on automatic payments for a bill"],
-      "confirm_ask": ["Should I turn on autopay for that bill?"],
+      "openers": [
+        "Set up autopay for my {biller} bill", "Put my {biller} bill on automatic payment",
+        "I want to set up autopay", "Can you turn on automatic payments for a bill",
+        "Turn on autopay for the {biller} bill", "Could you put my {biller} bill on autopay?",
+        "I'd like my {biller} bill paid automatically every month", "Make the {biller} bill pay itself each month",
+        "Set a bill to be paid automatically", "Please start automatic payments for my {biller} bill",
+        "Have my {biller} bill taken on the {day_of_month} of each month automatically",
+        "I'm tired of paying a bill by hand, put it on autopay",
+        "Can you arrange automatic monthly payment of a bill?", "Enrol my {biller} bill in automatic payment"
+      ],
+      "confirm_ask": [
+        "Should I turn on autopay for that bill?", "Do you want me to switch autopay on?",
+        "This lets the supplier take payment every month. Is that okay?", "Shall I set up the automatic payment?"
+      ],
       "params": {
         "biller": {"like": "pay_bill.biller"},
         "account_number": {"like": "pay_bill.account_number"},
         "day_of_month": {
           "value": {"type": "int", "min": 1, "max": 28, "ordinal": true},
-          "say": ["on the {v} of each month", ", taken on the {v} of every month", "Take it on the {v} of each month."],
-          "ask": ["Which day of the month should the payment go out?"]
+          "say": [
+            "on the {v} of each month", ", taken on the {v} of every month", "Take it on the {v} of each month.",
+            ", on the {v} every month", ", make it the {v} of the month", "The {v} of the month works best.",
+            "It should go out on the {v}."
+          ],
+          "ask": [
+            "Which day of the month should the payment go out?", "What day of the month suits you?",
+            "On which day each month?"
+          ],
+          "decoy": ["Not the {w}, that's when the rent goes out."]
         },
         "max_amount": {
           "value": {"type": "amount", "min": 40, "max": 400, "whole": 1.0},
-          "say": [", but never more than {v}", "with a limit of {v}", "Cap it at {v}."]
+          "say": [
+            ", but never more than {v}", "with a limit of {v}", "Cap it at {v}.", ", capped at {v}",
+            ", and stop at {v}", "Don't let it take more than {v}.", "The most it should pay is {v}."
+          ]
         }
-      }
+      },
+      "asides": [
+        "I keep forgetting to pay it by hand.", "It would save me the trouble every month.",
+        "I've missed it twice this year."
+      ]
     },
     "get_bill_balance": {
-      "openers": ["How much do I owe on my {biller} bill", "What's the balance on my {biller} bill", "Check what's due on a bill for me", "Look up a bill balance"],
-      "returns": {"amount_due": {"type": "amount", "min": 12, "max": 320}, "due_date": {"type": "date", "days": [3, 25]}},
+      "openers": [
+        "How much do I owe on my {biller} bill", "What's the balance on my {biller} bill",
+        "Check what's due on a bill for me", "Look up a bill balance", "How much is my {biller} bill",
+        "Tell me what I owe on the {biller} bill", "Look up the balance on my {biller} bill",
+        "I'd like to know what's due on a household bill", "Could you check a bill balance for me?",
+        "Find out how much the {biller} bill comes to", "What do I owe on one of my bills",
+        "Check the amount due on my {biller} account", "When is my {biller} bill due and for how much",
+        "See what's outstanding on a bill of mine"
+      ],
+      "returns": {
+        "amount_due": {"type": "amount", "min": 12, "max": 320},
+        "due_date": {"type": "date", "days": [3, 25]}
+      },
       "params": {
         "biller": {"like": "pay_bill.biller"},
         "account_number": {"like": "pay_bill.account_number"}
-      }
+      },
+      "asides": [
+        "I can't find the letter.", "The envelope went in the recycling by mistake.", "I never open these on time."
+      ]
     },
     "schedule_bill_reminder": {
-      "openers": ["Remind me about my {biller} bill", "Set a reminder for the {biller} bill", "I need a bill reminder", "Set up a bill reminder for me"],
+      "openers": [
+        "Remind me about my {biller} bill", "Set a reminder for the {biller} bill", "I need a bill reminder",
+        "Set up a bill reminder for me", "Put a reminder in my bill planner for the {biller} bill",
+        "Could you remind me to pay my {biller} bill?", "Add a note to pay the {biller} bill {on_remind_on}",
+        "I don't want to forget my {biller} bill, set a reminder", "Remind me {on_remind_on} to pay a bill",
+        "Put a bill in my planner", "Please set a payment reminder for my {biller} bill",
+        "Can you make a note in the planner to pay a bill?", "Schedule a reminder to pay the {biller} bill",
+        "I'd like a nudge to pay my {biller} bill"
+      ],
       "stand_ins": ["set_alarm"],
       "params": {
         "biller": {"like": "pay_bill.biller"},
         "remind_on": {
           "value": {"type": "date", "days": [1, 30]},
           "state": ["My next bill is due {on_v}."],
-          "say": ["{on_v}", ", remind me {on_v}", "Make it for {v}."],
-          "ask": ["When should I remind you?"]
+          "say": [
+            "{on_v}", ", remind me {on_v}", "Make it for {v}.", ", ideally {on_v}",
+            ", the reminder should be {on_v}", "Remind me {on_v}.", "Set it for {v}."
+          ],
+          "ask": [
+            "When should I remind you?", "What day should the reminder be?",
+            "Which day do you want it in the planner?"
+          ],
+          "decoy": ["Not {on_w}, I'll be travelling."]
         },
         "note": {
           "value": {"type": "pool", "pool": "reminder_notes"},
-          "say": [", with the note {v}", "Add the note {v}."]
+          "say": [
+            ", with the note {v}", "Add the note {v}.", ", and the note is {v}", "The note should say {v}.",
+            "For the note, write {v}."
+          ]
         }
-      }
+      },
+      "asides": [
+        "Otherwise it slips my mind.", "I always pay these at the last minute.",
+        "My planner is the only thing I check."
+      ]
     },
     "dispute_bill_charge": {
-      "openers": ["I want to dispute a charge on my {biller} bill", "Dispute a charge on the {biller} bill", "There's a wrong charge on one of my bills", "I need to dispute a bill charge"],
+      "openers": [
+        "I want to dispute a charge on my {biller} bill", "Dispute a charge on the {biller} bill",
+        "There's a wrong charge on one of my bills, dispute it", "I need to dispute a bill charge",
+        "Open a dispute about a charge on my {biller} bill", "Could you challenge a charge on the {biller} bill?",
+        "I've been charged wrongly on my {biller} bill, dispute it",
+        "Raise a dispute with my {biller} supplier over a charge", "Contest a charge on one of my household bills",
+        "Please dispute the charge from {charge_date} on my {biller} bill",
+        "There's a charge on the {biller} bill I don't agree with, open a dispute",
+        "I want to challenge a charge on a bill", "Can you take up a billing error with a supplier for me?",
+        "File a dispute for a charge on my {biller} account"
+      ],
       "params": {
         "biller": {"like": "pay_bill.biller"},
         "account_number": {"like": "pay_bill.account_number"},
         "charge_date": {
           "value": {"type": "date", "days": [-60, -1]},
           "state": ["There's a charge on my bill dated {v}."],
-          "say": ["from {v}", ", the charge was {on_v}", "The charge is dated {v}."],
-          "ask": ["What date was the charge?"]
+          "say": [
+            ", the one from {v}", ", the charge was {on_v}", "The charge is dated {v}.", ", it went through {on_v}",
+            ", dated {v}", "It shows up {on_v}.", "They took it {on_v}."
+          ],
+          "ask": ["What date was the charge?", "When was the charge made?", "Which date is on the charge?"],
+          "decoy": ["The charge {on_w} is fine, I don't mean that one."]
         },
         "reason": {
-          "value": {"type": "enum", "forms": {"charged_twice": ["I was charged twice", "they charged me twice"], "wrong_amount": ["the amount is wrong", "they billed the wrong amount"], "service_not_received": ["I never got the service", "the service was never provided"], "already_paid": ["I already paid it", "I had already paid"]}},
-          "say": [", because {v}", ", {v}", "The reason is that {v}."],
-          "ask": ["What's wrong with the charge?"]
+          "value": {
+            "type": "enum",
+            "forms": {
+              "charged_twice": ["I was charged twice", "they charged me twice", "the same charge appears twice"],
+              "wrong_amount": ["the amount is wrong", "they billed the wrong amount", "they got the amount wrong"],
+              "service_not_received": ["I never got the service", "the service was never provided", "nothing was ever delivered"],
+              "already_paid": ["I already paid it", "I had already paid", "the bill was settled already"]
+            }
+          },
+          "say": [
+            ", because {v}", ", {v}", "The reason is that {v}.", ", the problem is that {v}", ", you see, {v}",
+            "The trouble is that {v}.", "My complaint is that {v}."
+          ],
+          "ask": ["What's wrong with the charge?", "Why are you disputing it?", "What's the reason for the dispute?"],
+          "decoy": ["I'm not saying that {w}."],
+          "own_answers": true
         }
-      }
+      },
+      "asides": ["I've checked my records twice.", "I don't think that's fair.", "I'd like this sorted out properly."]
     }
   },
   "chains": [
-    {"first": "get_bill_balance", "then": "schedule_bill_reminder", "pass": {"due_date": "remind_on"}, "keep": {"biller": "biller"},
-     "link": ["and remind me the day it's due", ", then set a reminder for the due date", "and set a bill reminder for whenever it's due"]}
+    {"first": "get_bill_balance", "then": "schedule_bill_reminder", "pass": {"due_date": "remind_on"}, "keep": {"biller": "biller"}, "link": ["and remind me the day it's due", ", then set a reminder for the due date", "and set a bill reminder for whenever it's due", ", then put a reminder in my planner for the day it's due", "and add a planner note for its due date", ", and then remind me when it falls due"]}
   ],
   "absent": [
-    {"openers": ["Send me a paper copy of my last {biller} bill", "Mail me a printed copy of my {biller} bill"], "params": {"biller": {"like": "pay_bill.biller"}}},
-    {"openers": ["Switch my {biller} bill to paperless", "Turn on paperless billing for my {biller} account"], "params": {"biller": {"like": "pay_bill.biller"}}},
-    {"openers": ["Find me a cheaper {biller} provider", "Compare {biller} providers in my area"], "params": {"biller": {"like": "pay_bill.biller"}}},
-    {"openers": ["Change the billing address on account {account_number}", "Update the address for bill account {account_number}"], "params": {"account_number": {"like": "pay_bill.account_number"}}}
+    {"openers": ["Send me a paper copy of my last {biller} bill", "Mail me a printed copy of my {biller} bill", "Post me a paper version of the latest {biller} bill"], "params": {"biller": {"like": "pay_bill.biller"}}},
+    {"openers": ["Switch my {biller} bill to paperless", "Turn on paperless billing for my {biller} account", "Stop sending my {biller} bill by post"], "params": {"biller": {"like": "pay_bill.biller"}}},
+    {"openers": ["Find me a cheaper {biller} provider", "Compare {biller} providers in my area", "Who has the best {biller} deal right now"], "params": {"biller": {"like": "pay_bill.biller"}}},
+    {"openers": ["Change the billing address on account {account_number}", "Update the address for bill account {account_number}", "My address has changed, tell the supplier for account {account_number}"], "params": {"account_number": {"like": "pay_bill.account_number"}}},
+    {"openers": ["Split my {biller} bill with my flatmates", "Divide the {biller} bill between the three of us", "Work out each person's share of the {biller} bill"], "params": {"biller": {"like": "pay_bill.biller"}}},
+    {"openers": ["Cancel autopay on my {biller} bill", "Turn off automatic payment for the {biller} bill", "Stop the {biller} bill from paying itself"], "params": {"biller": {"like": "pay_bill.biller"}}},
+    {"openers": ["How many units of electricity did I use last month", "Show my gas usage for the winter", "Tell me how much water we used this quarter"]},
+    {"openers": ["Submit a meter reading for my electricity account", "Send in my gas meter reading", "Give the water company my meter reading"]},
+    {"openers": ["Cancel my reminder for the {biller} bill", "Delete the bill reminder I set", "Take the {biller} bill out of my planner"], "params": {"biller": {"like": "pay_bill.biller"}}},
+    {"openers": ["Set up a payment plan for my {biller} bill", "I can't pay the {biller} bill in one go, arrange instalments", "Ask the {biller} supplier to spread what I owe over six months"], "params": {"biller": {"like": "pay_bill.biller"}}},
+    {"openers": ["Download last year's {biller} bills", "Show me my {biller} bills for the past six months", "Email me every {biller} bill from this year"], "params": {"biller": {"like": "pay_bill.biller"}}}
   ]
 }

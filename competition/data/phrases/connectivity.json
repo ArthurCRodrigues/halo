@@ -2,93 +2,196 @@
   "domain": "connectivity",
   "tools": {
     "join_wifi_network": {
-      "openers": ["Connect to the Wi-Fi network {network_name}", "Join the network {network_name}", "Connect me to a Wi-Fi network", "I want to join a wireless network", "Get me onto a Wi-Fi network"],
+      "openers": [
+        "Connect to the Wi-Fi network {network_name}", "Join the network {network_name}",
+        "Connect me to a Wi-Fi network", "I want to join a wireless network", "Get me onto a Wi-Fi network",
+        "Hook my phone up to the Wi-Fi called {network_name}", "Could you connect me to {network_name}?",
+        "Get this phone on the wireless network {network_name}", "I need to get online, join a Wi-Fi network",
+        "Please connect to a wireless network for me", "Put me on the {network_name} Wi-Fi",
+        "Can you join a Wi-Fi network for me?", "Log my phone into the network {network_name}",
+        "Connect my phone to the wireless here"
+      ],
       "params": {
         "network_name": {
           "value": {"type": "pool", "pool": "wifi_names"},
-          "state": ["The Wi-Fi here is called {v}."],
-          "say": ["called {v}", ", the network is {v}", "The network name is {v}."],
-          "ask": ["What's the network called?"]
+          "state": ["The Wi-Fi here is called {v}.", "I can see a network named {v}."],
+          "say": [
+            ", called {v}", ", the network is {v}", "The network name is {v}.", ", it shows up as {v}",
+            ", the Wi-Fi name is {v}", "It appears in the list as {v}.", "The Wi-Fi is named {v}."
+          ],
+          "ask": [
+            "What's the network called?", "Which network do you want to join?", "What's the name of the Wi-Fi?"
+          ],
+          "decoy": ["Not {w}, that's the one next door."]
         },
         "password": {
           "value": {"type": "passphrase", "pool": "password_words"},
           "state": ["The Wi-Fi password here is {v}, all lowercase."],
-          "say": [", the password is {v}, all lowercase", "with the password {v}, all lowercase with no spaces", "The password is {v}, all lowercase."]
+          "say": [
+            ", the password is {v}, all lowercase", "with the password {v}, all lowercase with no spaces",
+            "The password is {v}, all lowercase.", ", password {v}, all in lowercase",
+            "They gave me the password {v}, all lowercase.", "The password on the sign is {v}, in lowercase."
+          ]
         },
         "remember": {
           "value": {"type": "flag", "arg": false},
-          "say": [", but don't save it", ", and don't join it automatically next time", "Don't remember this network."]
+          "say": [
+            ", but don't save it", ", and don't join it automatically next time", "Don't remember this network.",
+            ", and forget it afterwards", "I don't want my phone to remember it."
+          ]
         }
-      }
+      },
+      "asides": ["The signal is weak on mobile data here.", "I need to send a big file.", "My data is nearly used up."]
     },
     "create_guest_wifi_pass": {
-      "openers": ["Create a guest Wi-Fi pass for {guest_name}", "Make a guest pass for the Wi-Fi", "I need a Wi-Fi guest pass", "Can you set up guest Wi-Fi access", "Give {guest_name} guest access to the Wi-Fi"],
+      "openers": [
+        "Create a guest Wi-Fi pass for {guest_name}", "Make a guest pass for the Wi-Fi",
+        "I need a Wi-Fi guest pass", "Can you set up guest Wi-Fi access",
+        "Give {guest_name} guest access to the Wi-Fi", "Set up a guest pass on the Wi-Fi for {guest_name}",
+        "Could you make a temporary Wi-Fi login?", "Someone is staying with me, make a guest Wi-Fi pass",
+        "Let {guest_name} use the home Wi-Fi as a guest", "Please create a guest login for the home network",
+        "Make {guest_name} a guest pass for the Wi-Fi", "Can you set up temporary Wi-Fi access?",
+        "Generate a guest Wi-Fi pass", "A friend needs to use our Wi-Fi, set up a guest pass"
+      ],
       "params": {
         "guest_name": {
           "value": {"type": "pool", "pool": "first_names"},
-          "state": ["My friend {v} is visiting."],
-          "say": ["for {v}", ", the guest is {v}", "It's for {v}."],
-          "ask": ["Who is the pass for?"]
+          "state": ["My friend {v} is visiting.", "I have a guest called {v} staying with me."],
+          "say": [
+            "for {v}", ", the guest is {v}", "It's for {v}.", ", it's for my friend {v}", ", the visitor is {v}",
+            "The pass is for {v}.", "The person visiting is {v}."
+          ],
+          "ask": ["Who is the pass for?", "What's the guest's name?", "Who is visiting?"],
+          "decoy": ["Not {w}, they already have one."]
         },
         "valid_hours": {
           "value": {"type": "int", "choices": [2, 4, 8, 12, 24, 48]},
-          "say": ["for {v} hours", ", valid for {v} hours", "It should last {v} hours."],
-          "ask": ["How many hours should it last?"]
+          "say": [
+            "for {v} hours", ", valid for {v} hours", "It should last {v} hours.", ", good for {v} hours",
+            ", {v} hours is enough", "Make it work for {v} hours.", "They need it for {v} hours."
+          ],
+          "ask": ["How many hours should it last?", "How long should the pass work?", "How many hours do they need?"],
+          "decoy": ["I said {w} hours before, but that's changed."]
         }
-      }
+      },
+      "asides": [
+        "I'd rather not hand out the main password.", "They've got work to do while they're here.",
+        "It's easier than reading the password out."
+      ]
     },
     "find_network_device": {
-      "openers": ["Find the device called {device_name} on my network", "Look up {device_name} on the home network", "Find a device on my network", "Which device on the network is {device_name}", "I need to look up a network device"],
-      "returns": {"device_id": {"type": "code", "format": "DV-@@##"}},
+      "openers": [
+        "Find the device called {device_name} on my network", "Look up {device_name} on the home network",
+        "Find a device on my network", "Which device on the network is {device_name}",
+        "I need to look up a network device", "Search my home network for {device_name}",
+        "Could you find a device on the home network?", "Pull up the device named {device_name}",
+        "I need the ID of a device on my network", "What's the device ID for {device_name}?",
+        "Look through the network devices for {device_name}", "Get me the ID of {device_name} on the network",
+        "Can you look up a device by its name?", "Check the home network for a device called {device_name}"
+      ],
+      "returns": {
+        "device_id": {"type": "code", "format": "DV-@@##"}
+      },
       "params": {
         "device_name": {
           "value": {"type": "pool", "pool": "device_names"},
-          "state": ["There's a device on my network called {v}."],
-          "say": ["called {v}", ", it's named {v}", "The device is named {v}."],
-          "ask": ["What's the device called?"]
+          "state": ["There's a device on my network called {v}.", "One of the devices on my network is {v}."],
+          "say": [
+            ", called {v}", ", it's named {v}", "The device is named {v}.", ", it shows as {v}",
+            ", the name on it is {v}", "It's listed as {v}.", "On the network it's {v}."
+          ],
+          "ask": [
+            "What's the device called?", "Which device are you looking for?", "What name does the device have?"
+          ],
+          "decoy": ["Not {w}, that's a different device."]
         }
-      }
+      },
+      "asides": [
+        "There are so many gadgets in this house.", "I don't recognise half the names.",
+        "The router page is a mess."
+      ]
     },
     "pause_device_internet": {
-      "openers": ["Pause the internet on device {device_id}", "Cut off the internet for device {device_id}", "Pause the internet for one of the devices", "I want to pause a device's internet", "Block one of the devices from the internet"],
+      "openers": [
+        "Pause the internet on device {device_id}", "Cut off the internet for device {device_id}",
+        "Pause the internet for one of the devices", "I want to pause a device's internet",
+        "Block one of the devices from the internet", "Stop device {device_id} from using the internet",
+        "Could you pause the internet on one of our devices?", "Take device {device_id} offline for a while",
+        "I'd like to cut a device off from the internet", "Please pause the connection for device {device_id}",
+        "One of the devices needs a break from the internet, pause it",
+        "Can you block device {device_id} from going online?", "Suspend internet access for device {device_id}",
+        "Shut off the internet for a device on my network"
+      ],
       "params": {
         "device_id": {
           "value": {"type": "code", "format": "DV-@@##"},
           "state": ["The device I mean has the ID {v}."],
-          "say": [", device ID {v}", "with the ID {v}", "The device ID is {v}."],
-          "ask": ["What's the device ID?"]
+          "say": [
+            ", device ID {v}", ", the one with the ID {v}", "The device ID is {v}.", ", that's device {v}",
+            ", I mean device {v}", "It's device {v}.", "The ID shown for it is {v}."
+          ],
+          "ask": ["What's the device ID?", "Which device is it? I need the ID.", "Can you read me the device ID?"],
+          "decoy": ["Not {w}, that one needs to stay online."]
         },
         "minutes": {
           "value": {"type": "int", "choices": [15, 30, 45, 60, 90, 120]},
-          "say": ["for {v} minutes", ", for {v} minutes", "Keep it paused for {v} minutes."],
-          "ask": ["For how many minutes?"]
+          "say": [
+            ", {v} minutes should do", ", for {v} minutes", "Keep it paused for {v} minutes.",
+            ", pausing it for {v} minutes", ", just {v} minutes", "Give it {v} minutes offline.",
+            "Bring it back after {v} minutes."
+          ],
+          "ask": ["For how many minutes?", "How long should it stay paused?", "How many minutes offline?"]
         }
-      }
+      },
+      "asides": ["Homework comes first.", "It's been streaming all day.", "Dinner is on the table."]
     },
     "set_mobile_data_limit": {
-      "openers": ["Set my mobile data limit to {limit_gb} gigabytes", "Cap my mobile data at {limit_gb} gigabytes", "Set a mobile data limit", "I want a limit on my mobile data", "Put a cap on my data usage"],
+      "openers": [
+        "Set my mobile data limit to {limit_gb} gigabytes", "Cap my mobile data at {limit_gb} gigabytes",
+        "Set a mobile data limit", "I want a limit on my mobile data", "Put a cap on my data usage",
+        "Limit my mobile data to {limit_gb} gigabytes a month", "Could you set a monthly cap on my mobile data?",
+        "Put a {limit_gb} gigabyte cap on my mobile data", "I don't want to go over my data, set a limit",
+        "Please set a monthly data cap on my phone", "Change my mobile data cap to {limit_gb} gigabytes",
+        "Can you cap my phone's data use?", "Set the monthly data limit on my phone",
+        "Stop my phone using more than {limit_gb} gigabytes a month"
+      ],
       "params": {
         "limit_gb": {
           "value": {"type": "int", "choices": [2, 5, 10, 15, 20, 30, 50, 100]},
           "state": ["My plan only includes {v} gigabytes a month."],
-          "say": ["of {v} gigabytes", ", {v} gigabytes", "The limit should be {v} gigabytes."],
-          "ask": ["How many gigabytes?"]
+          "say": [
+            "of {v} gigabytes", ", {v} gigabytes", "The limit should be {v} gigabytes.",
+            ", capped at {v} gigabytes", ", no more than {v} gigabytes", "Set it at {v} gigabytes.",
+            "I want the cap at {v} gigabytes."
+          ],
+          "ask": ["How many gigabytes?", "What should the cap be?", "Where do you want the limit?"],
+          "decoy": ["Not {w} gigabytes, that was my old plan."]
         },
         "warn_at_percent": {
           "value": {"type": "int", "choices": [50, 60, 70, 75, 80, 90]},
-          "say": [", and warn me at {v} percent", "with a warning at {v} percent", "Warn me at {v} percent."]
+          "say": [
+            ", and warn me at {v} percent", "with a warning at {v} percent", "Warn me at {v} percent.",
+            ", with an alert at {v} percent", ", and tell me at {v} percent", "Give me a warning at {v} percent.",
+            "Alert me when I reach {v} percent."
+          ]
         }
-      }
+      },
+      "asides": ["Last month's bill was a shock.", "I always go over.", "The kids borrow my phone a lot."]
     }
   },
   "chains": [
-    {"first": "find_network_device", "then": "pause_device_internet", "pass": {"device_id": "device_id"},
-     "link": ["and pause its internet for {minutes} minutes", ", then cut its internet for {minutes} minutes", "and block it from the internet for {minutes} minutes"]}
+    {"first": "find_network_device", "then": "pause_device_internet", "pass": {"device_id": "device_id"}, "link": ["and pause its internet for {minutes} minutes", ", then cut its internet for {minutes} minutes", "and block it from the internet for {minutes} minutes", ", then take it offline for {minutes} minutes", "and stop its internet for {minutes} minutes", ", and then pause it for {minutes} minutes"]}
   ],
   "absent": [
     {"openers": ["What's my Wi-Fi password", "Tell me the password for my home Wi-Fi", "Read me my Wi-Fi password"]},
     {"openers": ["Restart the router", "Reboot my home router", "Turn the router off and on again"]},
-    {"openers": ["Forget the network called {network_name}", "Remove {network_name} from my saved networks"], "params": {"network_name": {"like": "join_wifi_network.network_name"}}},
-    {"openers": ["Run a speed test on my connection", "How fast is my internet right now", "Test my download speed"]}
+    {"openers": ["Forget the network called {network_name}", "Remove {network_name} from my saved networks", "Delete {network_name} from the networks my phone knows"], "params": {"network_name": {"like": "join_wifi_network.network_name"}}},
+    {"openers": ["Run a speed test on my connection", "How fast is my internet right now", "Test my download speed"]},
+    {"openers": ["Change my Wi-Fi password", "Set a new password for the home Wi-Fi", "Make the Wi-Fi password something easier"]},
+    {"openers": ["Unpause device {device_id}", "Give device {device_id} its internet back", "Put device {device_id} back online"], "params": {"device_id": {"like": "pause_device_internet.device_id"}}},
+    {"openers": ["How much mobile data have I used this month", "Show my data usage", "Am I close to my data limit"]},
+    {"openers": ["Turn on my phone's hotspot", "Share my mobile data with my laptop", "Switch on tethering"]},
+    {"openers": ["Revoke the guest pass for {guest_name}", "Cancel the guest Wi-Fi access for {guest_name}", "Take away the Wi-Fi pass I made for {guest_name}"], "params": {"guest_name": {"like": "create_guest_wifi_pass.guest_name"}}},
+    {"openers": ["Rename the device {device_name} on my network", "Give the device {device_name} a new name", "Remove {device_name} from the network for good"], "params": {"device_name": {"like": "find_network_device.device_name"}}}
   ]
 }

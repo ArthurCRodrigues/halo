@@ -2,100 +2,214 @@
   "domain": "pharmacy",
   "tools": {
     "refill_prescription": {
-      "openers": ["Refill prescription {prescription_number}", "I need a refill on {prescription_number}", "Refill my prescription", "Can you order a prescription refill", "I need a prescription refilled"],
+      "openers": [
+        "Refill prescription {prescription_number}", "I need a refill on {prescription_number}",
+        "Refill my prescription", "Can you order a prescription refill", "I need a prescription refilled",
+        "Order a refill of prescription {prescription_number}", "Could you refill {prescription_number} for me?",
+        "I'm running out of my medication, refill the prescription",
+        "Get prescription {prescription_number} refilled", "Please ask the pharmacy for a refill",
+        "Put in a refill request for {prescription_number}", "I'd like my prescription filled again",
+        "Can you get my pharmacy to refill a prescription?",
+        "Request a repeat of prescription {prescription_number}"
+      ],
       "params": {
         "prescription_number": {
           "value": {"type": "code", "format": "RX-#######"},
-          "state": ["The number on my prescription bottle is {v}."],
-          "say": [", number {v}", ", the prescription number is {v}", "The number on the bottle is {v}."],
-          "ask": ["What's the prescription number on the label?"]
+          "state": ["The number on my prescription bottle is {v}.", "I have a prescription with the number {v}."],
+          "say": [
+            ", number {v}", ", the prescription number is {v}", "The number on the bottle is {v}.",
+            ", it's prescription {v}", ", the number on the label is {v}", "The prescription number is {v}.",
+            "It's listed as {v}."
+          ],
+          "ask": [
+            "What's the prescription number on the label?", "Can you read me the prescription number?",
+            "Which prescription is it? I need the number."
+          ],
+          "decoy": ["Not {w}, that one has no refills left."]
         },
         "supply_days": {
           "value": {"type": "int", "choices": [30, 60, 90]},
-          "say": ["for {v} days", ", a {v} day supply", "Make it a {v} day supply."]
+          "say": [
+            ", for {v} days", ", a {v} day supply", "Make it a {v} day supply.", ", enough for {v} days",
+            ", the {v} day pack", "I need {v} days' worth.", "It should cover {v} days."
+          ]
         },
         "pickup_date": {
           "value": {"type": "date", "days": [0, 14]},
-          "say": ["to pick up {on_v}", ", for pickup {on_v}", "I'll pick it up {on_v}."]
+          "say": [
+            "to pick up {on_v}", ", for pickup {on_v}", "I'll pick it up {on_v}.", ", and I'll collect it {on_v}",
+            ", ready {on_v}", "I'll come by {on_v}.", "Have it ready {on_v}."
+          ]
         }
-      }
+      },
+      "asides": ["I'm down to my last few.", "I don't want to run out.", "The bottle is nearly empty."]
     },
     "transfer_prescription": {
-      "openers": ["Transfer prescription {prescription_number} to {to_pharmacy}", "Move my prescription to {to_pharmacy}", "I want to transfer a prescription", "Transfer one of my prescriptions"],
-      "confirm_ask": ["Should I move that prescription now?"],
+      "openers": [
+        "Transfer prescription {prescription_number} over to {to_pharmacy}",
+        "Move my prescription to {to_pharmacy}", "I want to transfer a prescription",
+        "Transfer one of my prescriptions", "Send prescription {prescription_number} across to {to_pharmacy}",
+        "Could you move one of my prescriptions for me?",
+        "I'd like my prescription handled by {to_pharmacy} from now on",
+        "Switch prescription {prescription_number} over to {to_pharmacy}",
+        "Please transfer my prescription to {to_pharmacy}", "I've changed pharmacy, move a prescription over",
+        "Can you transfer a prescription for me?",
+        "Have {to_pharmacy} take over prescription {prescription_number}", "Move a prescription for me"
+      ],
+      "confirm_ask": [
+        "Should I move that prescription now?", "Do you want me to transfer the prescription?",
+        "Your current pharmacy will stop filling it. Shall I move it?", "Is it okay to move it across?"
+      ],
       "params": {
         "prescription_number": {"like": "refill_prescription.prescription_number"},
         "to_pharmacy": {
           "value": {"type": "pool", "pool": "pharmacies"},
-          "state": ["I've started using {v} as my pharmacy."],
-          "say": ["to {v}", ", the new pharmacy is {v}", "Send it to {v}."],
-          "ask": ["Which pharmacy should it move to?"]
+          "state": ["I've started using {v} as my pharmacy.", "My new pharmacy is {v}."],
+          "say": [
+            "to {v}", ", the new pharmacy is {v}", "Send it to {v}.", ", moving it to {v}", ", I use {v} now",
+            "It should go to {v}.", "My pharmacy is now {v}."
+          ],
+          "ask": [
+            "Which pharmacy should it move to?", "Where should I send it?", "What's the name of the new pharmacy?"
+          ],
+          "decoy": ["Not {w}, they closed down."]
         }
-      }
+      },
+      "asides": ["The old one is too far away now.", "I've moved across town.", "The queues there are terrible."]
     },
     "book_vaccination": {
-      "openers": ["Book me a {vaccine} shot", "I'd like to book a {vaccine} vaccination", "Book a vaccination", "I need a vaccine appointment", "Can you schedule a vaccination"],
+      "openers": [
+        "Book me a {vaccine} shot", "I'd like to book a {vaccine} vaccination", "Book a vaccination",
+        "I need a vaccine appointment", "Can you schedule a vaccination", "Get me a {vaccine} jab",
+        "Could you book a {vaccine} vaccine for me?", "I'm due a vaccination, book an appointment",
+        "Set up a vaccination appointment at my pharmacy", "Please book my {vaccine} vaccination",
+        "I want to get vaccinated, book a slot", "Can you get me an appointment for a {vaccine} shot?",
+        "Arrange a {vaccine} vaccination {on_date}", "Put me down for a vaccination at the pharmacy"
+      ],
       "params": {
         "vaccine": {
-          "value": {"type": "enum", "forms": {"flu": ["flu"], "covid": ["covid"], "tetanus": ["tetanus"], "shingles": ["shingles"], "hepatitis_b": ["hepatitis B"]}},
+          "value": {
+            "type": "enum",
+            "forms": {
+              "flu": ["flu"],
+              "covid": ["covid"],
+              "tetanus": ["tetanus"],
+              "shingles": ["shingles"],
+              "hepatitis_b": ["hepatitis B"]
+            }
+          },
           "state": ["I'm due for my {v} vaccine."],
-          "say": [", the {v} one", "for {v}", "It's for {v}."],
-          "ask": ["Which vaccine do you need?"]
+          "say": [
+            ", the {v} one", "for {v}", "It's for {v}.", ", it's the {v} vaccine", ", I need the {v} one",
+            "The vaccine is {v}.", "I'm after the {v} vaccine."
+          ],
+          "ask": [
+            "Which vaccine do you need?", "Which vaccination is it?",
+            "Flu, covid, tetanus, shingles or hepatitis B?"
+          ],
+          "decoy": ["Not the {w} one, I've had that."]
         },
         "date": {
           "value": {"type": "date", "days": [1, 30]},
-          "say": ["{on_v}", ", {on_v}", "Make it {on_v}."],
-          "ask": ["Which day works for you?"]
+          "say": [
+            "{on_v}", ", {on_v}", "Make it {on_v}.", ", ideally {on_v}", "I can come {on_v}.",
+            "The day that suits me is {v}."
+          ],
+          "ask": ["Which day works for you?", "Which date shall I book?", "When can you come in?"],
+          "decoy": ["Not {on_w}, I'm at work."]
         },
         "time": {
           "value": {"type": "time", "hours": [8, 18]},
-          "say": ["at {v}", ", at {v}", "The time should be {v}."],
-          "ask": ["What time?"]
+          "say": [
+            "at {v}", ", at {v}", "The time should be {v}.", ", {v} is best", "I'd like the slot at {v}.",
+            "Book me in for {v}."
+          ],
+          "ask": ["What time?", "Which time slot?", "At what time can you come?"],
+          "decoy": ["Not {w}, that's during the school run."],
+          "with": "date"
         }
-      }
+      },
+      "asides": ["I've been putting it off.", "My arm will ache for a day, I know.", "Work has been asking for proof."]
     },
     "set_medication_reminder": {
-      "openers": ["Remind me to take my {medication} at {time}", "Set a medication reminder", "I need a reminder for my {medication}", "Can you remind me to take my medicine", "Set up a pill reminder"],
+      "openers": [
+        "Remind me to take my {medication} at {time}", "Set a medication reminder",
+        "I need a reminder for my {medication}", "Can you remind me to take my medicine", "Set up a pill reminder",
+        "Set a reminder to take my {medication}", "Could you remind me about my {medication} at {time}?",
+        "I keep forgetting my {medication}, set a reminder", "Remind me to take a medication",
+        "Please set a reminder for my {medication}", "I'd like a nudge when it's time for my {medication}",
+        "Can you set up a medication reminder at {time}?", "Add a reminder to take my {medication} at {time}",
+        "Put a pill reminder on my phone"
+      ],
       "stand_ins": ["set_alarm"],
       "params": {
         "medication": {
           "value": {"type": "pool", "pool": "medications"},
           "state": ["I've just started taking my {v}."],
-          "say": [", it's for my {v}", ", the one for my {v}", "The medication is my {v}."],
-          "ask": ["Which medication is it for?"]
+          "say": [
+            ", it's for my {v}", ", the one for my {v}", "The medication is my {v}.", ", that's my {v}",
+            ", for my {v}", "It's my {v} I need reminding about.", "The reminder is for my {v}."
+          ],
+          "ask": ["Which medication is it for?", "What do you need reminding to take?", "Which medicine?"],
+          "decoy": ["Not my {w}, that's sorted."]
         },
         "time": {
           "value": {"type": "time"},
-          "say": ["at {v}", ", at {v}", "The time is {v}."],
-          "ask": ["What time should I remind you?"]
+          "say": ["at {v}", ", at {v}", "The time is {v}.", ", due at {v}", "I take it at {v}.", "Remind me at {v}."],
+          "ask": ["What time should I remind you?", "When do you take it?", "At what time should the reminder come?"],
+          "decoy": ["Not {w}, that's my other medicine."]
         },
         "days": {
           "value": {"type": "days"},
-          "say": ["{v}", ", {v}", "Do it {v}."]
+          "say": ["{v}", ", {v}", "Do it {v}.", ", repeating {v}", "I take it {v}.", "Remind me {v}."]
         }
-      }
+      },
+      "asides": ["I keep forgetting it.", "I missed two doses last week.", "My memory is hopeless with these."]
     },
     "find_prescription": {
-      "openers": ["Find my prescription for my {medication}", "Look up the prescription number for my {medication}", "Which prescription is my {medication}", "Find one of my prescriptions", "I need to look up a prescription"],
-      "returns": {"prescription_number": {"type": "code", "format": "RX-#######"}},
+      "openers": [
+        "Find my prescription for my {medication}", "Look up the prescription number for my {medication}",
+        "Which prescription is my {medication}", "Find one of my prescriptions", "I need to look up a prescription",
+        "Search my prescriptions for my {medication}", "Could you find one of my prescriptions?",
+        "What's the prescription number for my {medication}?", "I need the number of a prescription",
+        "Pull up the prescription for my {medication}",
+        "Look through my prescriptions for the one for my {medication}",
+        "Get me the prescription number for my {medication}", "Can you look up a prescription by medication?",
+        "Check which prescription covers my {medication}"
+      ],
+      "returns": {
+        "prescription_number": {"type": "code", "format": "RX-#######"}
+      },
       "params": {
         "medication": {
           "value": {"type": "pool", "pool": "medications"},
-          "state": ["I'm running low on my {v}."],
-          "say": ["for my {v}", ", the one for my {v}", "It's the one for my {v}."],
-          "ask": ["Which medication is the prescription for?"]
+          "state": ["I'm running low on my {v}.", "I'm on a prescription for my {v}."],
+          "say": [
+            "for my {v}", ", the one for my {v}", "It's the one for my {v}.", ", it's for my {v}",
+            ", I mean my {v}", "The prescription is for my {v}.", "It covers my {v}."
+          ],
+          "ask": [
+            "Which medication is the prescription for?", "Which medicine is it for?",
+            "What's the medication called?"
+          ],
+          "decoy": ["Not my {w}, that's a different prescription."]
         }
-      }
+      },
+      "asides": ["The label has rubbed off.", "I threw the box away.", "I can't read the print on it."]
     }
   },
   "chains": [
-    {"first": "find_prescription", "then": "refill_prescription", "pass": {"prescription_number": "prescription_number"},
-     "link": ["and refill it", ", then order a refill", "and get it refilled for me"]}
+    {"first": "find_prescription", "then": "refill_prescription", "pass": {"prescription_number": "prescription_number"}, "link": ["and refill it", ", then order a refill", "and get it refilled for me", ", then put in a refill request", "and ask the pharmacy to refill it", ", and then have it refilled"]}
   ],
   "absent": [
-    {"openers": ["Is it safe to take my {medication} with alcohol", "What are the side effects of my {medication}"], "params": {"medication": {"like": "find_prescription.medication"}}},
-    {"openers": ["Book a doctor's appointment {on_date}", "Get me in to see my doctor {on_date}"], "params": {"date": {"like": "book_vaccination.date"}}},
-    {"openers": ["Cancel my vaccination appointment", "I can't make my vaccine appointment, cancel it"]},
-    {"openers": ["How much does my {medication} cost without insurance", "What's the price of my {medication}"], "params": {"medication": {"like": "find_prescription.medication"}}}
+    {"openers": ["Is it safe to take my {medication} with alcohol", "What are the side effects of my {medication}", "Can I take my {medication} on an empty stomach"], "params": {"medication": {"like": "find_prescription.medication"}}},
+    {"openers": ["Book a doctor's appointment {on_date}", "Get me in to see my doctor {on_date}", "I need to see my doctor {on_date}, book it"], "params": {"date": {"like": "book_vaccination.date"}}},
+    {"openers": ["Cancel my vaccination appointment", "I can't make my vaccine appointment, cancel it", "Call off the vaccination I booked"]},
+    {"openers": ["How much does my {medication} cost without insurance", "What's the price of my {medication}", "Is there a cheaper version of my {medication}"], "params": {"medication": {"like": "find_prescription.medication"}}},
+    {"openers": ["Cancel my refill for prescription {prescription_number}", "Stop the refill I ordered for {prescription_number}", "I don't need the refill on {prescription_number} any more"], "params": {"prescription_number": {"like": "refill_prescription.prescription_number"}}},
+    {"openers": ["What time does {to_pharmacy} close", "Is {to_pharmacy} open on Sundays", "Give me the phone number for {to_pharmacy}"], "params": {"to_pharmacy": {"like": "transfer_prescription.to_pharmacy"}}},
+    {"openers": ["Have my prescription delivered to my house", "Can the pharmacy post my medication to me", "Arrange home delivery for my medicine"]},
+    {"openers": ["Turn off my reminder for my {medication}", "Stop reminding me about my {medication}", "Delete the pill reminder for my {medication}"], "params": {"medication": {"like": "find_prescription.medication"}}},
+    {"openers": ["Which vaccines am I due for", "When did I last have a tetanus shot", "Show me my vaccination record"]}
   ]
 }

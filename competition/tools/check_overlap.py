@@ -92,9 +92,17 @@ def names(row, schemas):
     return found
 
 
-def long_values(row):
+def is_long_kind(schema):
+    """Whether a detail holds a code, a number string, a phone or an email, going by its schema.
+
+    A date, a time, an amount or a count can be the same on both sides: how it is said belongs to the language.
+    """
+    return schema.get("format") == "email" or ("pattern" in schema and ":" not in schema["pattern"])
+
+
+def long_values(row, schemas):
     said = {h["said"] for h in row["hard_values"] if h["kind"] in LONG_VALUE_KINDS}
-    said |= {d["said"] for d in row.get("decoys", [])}
+    said |= {d["said"] for d in row.get("decoys", []) if is_long_kind(schemas[d["tool"]].get(d["arg"], {}))}
     return {value for value in said if sum(ch.isalnum() for ch in value) >= HARD_VALUE_CHARS}
 
 
@@ -176,7 +184,7 @@ def main():
     checks = [
         ("tool", lambda row: {*row["tools"], *(call["name"] for call in calls_of(row))}),
         ("name", lambda row: names(row, schemas)),
-        ("value", long_values),
+        ("value", lambda row: long_values(row, schemas)),
         ("sentence", sentences),
     ]
     for kind, pick in checks:
