@@ -11,6 +11,7 @@ against the development set with [check_overlap.py](../tools/check_overlap.py).
 | `fifty.jsonl` | Fifty requests written by hand |
 | `b001.jsonl` | The first generated batch: 400 train and 100 dev requests. Its dev requests are retired: `e001.jsonl` replaced them. |
 | `e001.jsonl` | [The development set](#the-development-set): 500 dev requests, frozen |
+| `b002.jsonl` | [The first training batch](#the-first-training-batch): 5,000 train requests from generator version 6 |
 | `batches.jsonl` | One line per generated batch: seed, counts, mix and checksums |
 
 ## tools.json
@@ -383,6 +384,33 @@ uv run competition/tools/check_overlap.py --tools competition/data/tools.json \
 ```
 
 Run it on every new training batch. When it finds a sentence on both sides, the training phrase changes.
+
+## The first training batch
+
+`b002.jsonl` holds 5,000 training requests, made on 6 December 2026 with `--batch b002 --seed 2 --train 5000`
+by generator version 6, for runs A and B and the data curve. Its line in `batches.jsonl` holds the checksums.
+
+| What it holds | Count |
+|---|---|
+| Requests, in AudioFC's mix of the eight categories | 5,000: 4,300 calls, 300 clarify, 200 confirm, 200 no tool |
+| Spoken user turns, each one clip | 6,590 |
+| Hard values | 5,546: 1,527 codes, 1,102 dates, 965 times, 878 digit strings, 737 amounts, 173 emails, 101 phone numbers, 63 spelled names |
+| Requests with a decoy | 504 |
+| Requests with none of the spoken habits | 1,823 |
+| Longest turn | 60 spoken words |
+
+What was checked:
+
+- [check_requests.py](../tools/check_requests.py) passes, with the comparison against AudioFC's functions and
+  transcripts, and [check_overlap.py](../tools/check_overlap.py) passes against `e001.jsonl`.
+- Readers, each a separate session of the coding agent, read 132 random requests of version 2 and then 146,
+  91 and 70 requests of versions 3 to 5, each sample weighted toward what the last change touched. None found a
+  stored answer that is wrong. What they found that could mislead a listener or let a model guess without
+  listening led to versions 3 to 6, described in [The generator](#the-generator). Version 6 itself was not
+  read by a separate reader; the session that made it read 20 of its rows that open with a fact.
+- Known and kept: code letters said bare, such as "D P", which the recognizer check of each clip judges; names
+  with more than one spelling, such as Rhea; letter case in network names; whether a bedtime schedule's
+  `nights` are the nights before the wake-up days.
 
 ## What is sealed
 
