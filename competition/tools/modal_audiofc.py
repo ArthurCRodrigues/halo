@@ -8,6 +8,7 @@ Cost order: everything that can fail is checked on CPU first; the GPU starts onl
     modal run competition/tools/modal_audiofc.py::full --size e2b                # GPU, capped: 1,000 scenarios, both modes, resumable
 """
 
+import contextlib
 import os
 import subprocess
 import threading
@@ -84,13 +85,16 @@ def _server_failure(reason: str) -> RuntimeError:
     return RuntimeError(f"{reason}; full log saved to {saved}\n" + "\n".join(engine[-80:])[-9000:])
 
 
-def _predict(size: str, limit: int, modes: tuple = MODES) -> None:
+@contextlib.contextmanager
+def serving(size: str, max_num_seqs: int = 1):
+    """The model served on localhost:8000 from start to ready, the volume committed every two minutes; stopped on
+    exit. ``max_num_seqs`` 1 is serve.sh's own setting."""
     log = open("/tmp/server.log", "w")  # noqa: SIM115 - held for the server's lifetime
     repo, revision = MODELS[size]
     # examples/gemma4/serve.sh's arguments, run from the environment the image built with the same pins.
     serve = [
         "/opt/server/bin/vllm", "serve", repo, "--revision", revision, "--tokenizer-revision", revision,
-        "--host", "127.0.0.1", "--dtype", "bfloat16", "--max-model-len", "32768", "--max-num-seqs", "1",
+        "--host", "127.0.0.1", "--dtype", "bfloat16", "--max-model-len", "32768", "--max-num-seqs", str(max_num_seqs),
         "--limit-mm-per-prompt", '{"image":16,"audio":3}', "--enable-auto-tool-choice",
         "--tool-call-parser", "gemma4", "--worker-cls", "examples.gemma4.vllm_worker.Gemma4Worker",
     ]  # fmt: skip
@@ -123,13 +127,18 @@ def _predict(size: str, limit: int, modes: tuple = MODES) -> None:
                     raise _server_failure("vLLM not ready after 15 minutes") from None
                 time.sleep(5)
         print(f"server ready after {900 - (deadline - time.monotonic()):.0f} s", flush=True)  # noqa: T201
-        for mode in modes:
-            command = [*CLIENT, "predict", "--mode", mode, "--out", _out(size, mode, limit), "--limit", str(limit)]
-            subprocess.run(command, cwd="/bench", check=True)
+        yield
     finally:
         stop.set()
         server.terminate()
         volume.commit()
+
+
+def _predict(size: str, limit: int, modes: tuple = MODES) -> None:
+    with serving(size):
+        for mode in modes:
+            command = [*CLIENT, "predict", "--mode", mode, "--out", _out(size, mode, limit), "--limit", str(limit)]
+            subprocess.run(command, cwd="/bench", check=True)
 
 
 @app.function(gpu="L40S", volumes={ROOT: volume}, timeout=900)

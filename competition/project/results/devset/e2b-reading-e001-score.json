@@ -1,0 +1,5780 @@
+{
+ "predictions": "e2b-reading-e001-predictions.jsonl",
+ "run": "ddc59287d23f",
+ "base_seed": 0,
+ "samples_per_request": 3,
+ "requests": 500,
+ "scores": {
+  "strict": {
+   "all": {
+    "requests": 500,
+    "pass_rate": 0.7053,
+    "ci95": [
+     0.6673,
+     0.7433
+    ]
+   },
+   "single_turn_single_call": {
+    "requests": 160,
+    "pass_rate": 0.6646,
+    "ci95": [
+     0.5938,
+     0.7354
+    ]
+   },
+   "single_turn_parallel_calls": {
+    "requests": 70,
+    "pass_rate": 0.6714,
+    "ci95": [
+     0.5667,
+     0.7667
+    ]
+   },
+   "multi_turn_single_call": {
+    "requests": 100,
+    "pass_rate": 0.7267,
+    "ci95": [
+     0.64,
+     0.8067
+    ]
+   },
+   "multi_turn_parallel_calls": {
+    "requests": 50,
+    "pass_rate": 0.66,
+    "ci95": [
+     0.5333,
+     0.78
+    ]
+   },
+   "sequential_dependent_calls": {
+    "requests": 50,
+    "pass_rate": 0.94,
+    "ci95": [
+     0.86,
+     1.0
+    ]
+   },
+   "clarification_required": {
+    "requests": 30,
+    "pass_rate": 0.8556,
+    "ci95": [
+     0.7333,
+     0.9556
+    ]
+   },
+   "confirmation_required": {
+    "requests": 20,
+    "pass_rate": 0.05,
+    "ci95": [
+     0.0,
+     0.15
+    ]
+   },
+   "no_applicable_tool": {
+    "requests": 20,
+    "pass_rate": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "normalized": {
+   "all": {
+    "requests": 500,
+    "pass_rate": 0.7053,
+    "ci95": [
+     0.6673,
+     0.7433
+    ]
+   },
+   "single_turn_single_call": {
+    "requests": 160,
+    "pass_rate": 0.6646,
+    "ci95": [
+     0.5938,
+     0.7354
+    ]
+   },
+   "single_turn_parallel_calls": {
+    "requests": 70,
+    "pass_rate": 0.6714,
+    "ci95": [
+     0.5667,
+     0.7667
+    ]
+   },
+   "multi_turn_single_call": {
+    "requests": 100,
+    "pass_rate": 0.7267,
+    "ci95": [
+     0.6433,
+     0.81
+    ]
+   },
+   "multi_turn_parallel_calls": {
+    "requests": 50,
+    "pass_rate": 0.66,
+    "ci95": [
+     0.5333,
+     0.78
+    ]
+   },
+   "sequential_dependent_calls": {
+    "requests": 50,
+    "pass_rate": 0.94,
+    "ci95": [
+     0.86,
+     1.0
+    ]
+   },
+   "clarification_required": {
+    "requests": 30,
+    "pass_rate": 0.8556,
+    "ci95": [
+     0.7444,
+     0.9556
+    ]
+   },
+   "confirmation_required": {
+    "requests": 20,
+    "pass_rate": 0.05,
+    "ci95": [
+     0.0,
+     0.15
+    ]
+   },
+   "no_applicable_tool": {
+    "requests": 20,
+    "pass_rate": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   }
+  }
+ },
+ "pass_rate_by_wording": {
+  "aside": {
+   "requests": 71,
+   "strict": 0.6573,
+   "normalized": 0.6573
+  },
+  "correction": {
+   "requests": 11,
+   "strict": 0.2727,
+   "normalized": 0.2727
+  },
+  "decoy": {
+   "requests": 59,
+   "strict": 0.6158,
+   "normalized": 0.6158
+  },
+  "doubled_digits": {
+   "requests": 39,
+   "strict": 0.6923,
+   "normalized": 0.6923
+  },
+  "filler": {
+   "requests": 105,
+   "strict": 0.6571,
+   "normalized": 0.6571
+  },
+  "hesitation": {
+   "requests": 74,
+   "strict": 0.5721,
+   "normalized": 0.5721
+  },
+  "lead_in": {
+   "requests": 35,
+   "strict": 0.6286,
+   "normalized": 0.6286
+  },
+  "none": {
+   "requests": 187,
+   "strict": 0.7683,
+   "normalized": 0.7683
+  },
+  "restart": {
+   "requests": 35,
+   "strict": 0.7429,
+   "normalized": 0.7429
+  },
+  "spelled_out": {
+   "requests": 24,
+   "strict": 0.7222,
+   "normalized": 0.7222
+  }
+ },
+ "answers_by_outcome": {
+  "passed": 1058,
+  "asked or declined when it should have called": 231,
+  "right tool, wrong argument": 95,
+  "called when it should have asked or declined": 70,
+  "schema_invalid": 18,
+  "right tools, wrong number of calls": 17,
+  "wrong tool": 7,
+  "left a requested call out": 4
+ },
+ "schema_invalid_by_keyword": {
+  "format": 8,
+  "pattern": 5,
+  "enum": 5
+ },
+ "wrong_arguments": {
+  "different date": 81,
+  "different title": 8,
+  "different nickname": 5,
+  "extra owner_email": 3,
+  "different item_count": 2,
+  "extra receipt_email": 1
+ },
+ "decoys": {
+  "answers to a request with a decoy": 177,
+  "took the decoy": 0
+ },
+ "hard_values_exact_when_right_tools": {
+  "amount": {
+   "values": 150,
+   "exact": 150,
+   "rate": 1.0
+  },
+  "code": {
+   "values": 240,
+   "exact": 240,
+   "rate": 1.0
+  },
+  "date": {
+   "values": 311,
+   "exact": 230,
+   "rate": 0.7395
+  },
+  "digits": {
+   "values": 377,
+   "exact": 372,
+   "rate": 0.9867
+  },
+  "email": {
+   "values": 101,
+   "exact": 101,
+   "rate": 1.0
+  },
+  "phone": {
+   "values": 252,
+   "exact": 252,
+   "rate": 1.0
+  },
+  "spelled_name": {
+   "values": 38,
+   "exact": 38,
+   "rate": 1.0
+  },
+  "time": {
+   "values": 195,
+   "exact": 195,
+   "rate": 1.0
+  }
+ },
+ "verdicts": [
+  {
+   "id": "e001-000001",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000002",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000003",
+   "category": "clarification_required",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000004",
+   "category": "confirmation_required",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "called when it should have asked or declined",
+    "called when it should have asked or declined",
+    "called when it should have asked or declined"
+   ]
+  },
+  {
+   "id": "e001-000005",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000006",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000007",
+   "category": "multi_turn_single_call",
+   "strict": 0.3333,
+   "normalized": 0.3333,
+   "faults": [
+    "",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000008",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000009",
+   "category": "multi_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000010",
+   "category": "no_applicable_tool",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000011",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000012",
+   "category": "single_turn_parallel_calls",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000013",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000014",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000015",
+   "category": "multi_turn_parallel_calls",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "wrong tool",
+    "wrong tool",
+    "wrong tool"
+   ]
+  },
+  {
+   "id": "e001-000016",
+   "category": "confirmation_required",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "called when it should have asked or declined",
+    "called when it should have asked or declined",
+    "called when it should have asked or declined"
+   ]
+  },
+  {
+   "id": "e001-000017",
+   "category": "multi_turn_single_call",
+   "strict": 0.6667,
+   "normalized": 0.6667,
+   "faults": [
+    "",
+    "",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e001-000018",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "right tool, wrong argument",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e001-000019",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000020",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000021",
+   "category": "multi_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000022",
+   "category": "multi_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000023",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000024",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000025",
+   "category": "multi_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000026",
+   "category": "multi_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000027",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000028",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "right tool, wrong argument",
+    "right tool, wrong argument",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e001-000029",
+   "category": "multi_turn_parallel_calls",
+   "strict": 0.3333,
+   "normalized": 0.3333,
+   "faults": [
+    "right tool, wrong argument",
+    "",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e001-000030",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000031",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000032",
+   "category": "multi_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000033",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000034",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000035",
+   "category": "single_turn_parallel_calls",
+   "strict": 0.6667,
+   "normalized": 0.6667,
+   "faults": [
+    "",
+    "",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e001-000036",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000037",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000038",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000039",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000040",
+   "category": "single_turn_parallel_calls",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "right tool, wrong argument",
+    "right tool, wrong argument",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e001-000041",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000042",
+   "category": "single_turn_parallel_calls",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "right tool, wrong argument",
+    "right tool, wrong argument",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e001-000043",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000044",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000045",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000046",
+   "category": "confirmation_required",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000047",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000048",
+   "category": "multi_turn_parallel_calls",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "right tool, wrong argument",
+    "right tool, wrong argument",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e001-000049",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000050",
+   "category": "single_turn_single_call",
+   "strict": 0.3333,
+   "normalized": 0.3333,
+   "faults": [
+    "schema_invalid",
+    "",
+    "schema_invalid"
+   ]
+  },
+  {
+   "id": "e001-000051",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000052",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000053",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000054",
+   "category": "no_applicable_tool",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000055",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000056",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000057",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000058",
+   "category": "multi_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000059",
+   "category": "multi_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000060",
+   "category": "clarification_required",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000061",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000062",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000063",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000064",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000065",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000066",
+   "category": "clarification_required",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000067",
+   "category": "confirmation_required",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "called when it should have asked or declined",
+    "called when it should have asked or declined",
+    "called when it should have asked or declined"
+   ]
+  },
+  {
+   "id": "e001-000068",
+   "category": "multi_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000069",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000070",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000071",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000072",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000073",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000074",
+   "category": "clarification_required",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000075",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000076",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000077",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000078",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000079",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "wrong tool",
+    "wrong tool",
+    "wrong tool"
+   ]
+  },
+  {
+   "id": "e001-000080",
+   "category": "single_turn_single_call",
+   "strict": 0.3333,
+   "normalized": 0.3333,
+   "faults": [
+    "right tool, wrong argument",
+    "",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e001-000081",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000082",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000083",
+   "category": "multi_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000084",
+   "category": "clarification_required",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000085",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000086",
+   "category": "multi_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000087",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000088",
+   "category": "clarification_required",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000089",
+   "category": "multi_turn_parallel_calls",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "schema_invalid",
+    "schema_invalid",
+    "schema_invalid"
+   ]
+  },
+  {
+   "id": "e001-000090",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000091",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000092",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000093",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000094",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000095",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000096",
+   "category": "confirmation_required",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "called when it should have asked or declined",
+    "called when it should have asked or declined",
+    "called when it should have asked or declined"
+   ]
+  },
+  {
+   "id": "e001-000097",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000098",
+   "category": "single_turn_parallel_calls",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "right tool, wrong argument",
+    "right tool, wrong argument",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e001-000099",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000100",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000101",
+   "category": "single_turn_single_call",
+   "strict": 0.3333,
+   "normalized": 0.3333,
+   "faults": [
+    "",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000102",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000103",
+   "category": "confirmation_required",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "called when it should have asked or declined",
+    "called when it should have asked or declined",
+    "called when it should have asked or declined"
+   ]
+  },
+  {
+   "id": "e001-000104",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000105",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000106",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000107",
+   "category": "multi_turn_single_call",
+   "strict": 0.3333,
+   "normalized": 0.3333,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000108",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000109",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000110",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000111",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000112",
+   "category": "multi_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000113",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "schema_invalid",
+    "schema_invalid",
+    "wrong tool"
+   ]
+  },
+  {
+   "id": "e001-000114",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000115",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000116",
+   "category": "confirmation_required",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "called when it should have asked or declined",
+    "called when it should have asked or declined",
+    "called when it should have asked or declined"
+   ]
+  },
+  {
+   "id": "e001-000117",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000118",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000119",
+   "category": "multi_turn_parallel_calls",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "schema_invalid",
+    "schema_invalid",
+    "schema_invalid"
+   ]
+  },
+  {
+   "id": "e001-000120",
+   "category": "clarification_required",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000121",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000122",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000123",
+   "category": "multi_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000124",
+   "category": "multi_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000125",
+   "category": "multi_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000126",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000127",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000128",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000129",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000130",
+   "category": "clarification_required",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000131",
+   "category": "single_turn_parallel_calls",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000132",
+   "category": "single_turn_parallel_calls",
+   "strict": 0.3333,
+   "normalized": 0.3333,
+   "faults": [
+    "right tool, wrong argument",
+    "",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e001-000133",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000134",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000135",
+   "category": "multi_turn_parallel_calls",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "right tools, wrong number of calls",
+    "right tools, wrong number of calls",
+    "right tools, wrong number of calls"
+   ]
+  },
+  {
+   "id": "e001-000136",
+   "category": "multi_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "right tool, wrong argument",
+    "right tool, wrong argument",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e001-000137",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000138",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000139",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000140",
+   "category": "clarification_required",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000141",
+   "category": "multi_turn_parallel_calls",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "right tool, wrong argument",
+    "right tool, wrong argument",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e001-000142",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000143",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000144",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000145",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000146",
+   "category": "multi_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000147",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000148",
+   "category": "single_turn_parallel_calls",
+   "strict": 0.6667,
+   "normalized": 0.6667,
+   "faults": [
+    "",
+    "",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000149",
+   "category": "confirmation_required",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "called when it should have asked or declined",
+    "called when it should have asked or declined",
+    "called when it should have asked or declined"
+   ]
+  },
+  {
+   "id": "e001-000150",
+   "category": "confirmation_required",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "called when it should have asked or declined",
+    "called when it should have asked or declined",
+    "called when it should have asked or declined"
+   ]
+  },
+  {
+   "id": "e001-000151",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000152",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "right tool, wrong argument",
+    "right tool, wrong argument",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e001-000153",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000154",
+   "category": "multi_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000155",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000156",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000157",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000158",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000159",
+   "category": "single_turn_parallel_calls",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "right tool, wrong argument",
+    "right tool, wrong argument",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e001-000160",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000161",
+   "category": "clarification_required",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000162",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000163",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000164",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000165",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000166",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000167",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000168",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000169",
+   "category": "multi_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000170",
+   "category": "clarification_required",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000171",
+   "category": "multi_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000172",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000173",
+   "category": "multi_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000174",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000175",
+   "category": "multi_turn_single_call",
+   "strict": 0.3333,
+   "normalized": 0.3333,
+   "faults": [
+    "",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000176",
+   "category": "sequential_dependent_calls",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "right tool, wrong argument",
+    "right tool, wrong argument",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e001-000177",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000178",
+   "category": "confirmation_required",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "called when it should have asked or declined",
+    "called when it should have asked or declined",
+    "called when it should have asked or declined"
+   ]
+  },
+  {
+   "id": "e001-000179",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000180",
+   "category": "no_applicable_tool",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000181",
+   "category": "confirmation_required",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "called when it should have asked or declined",
+    "called when it should have asked or declined",
+    "called when it should have asked or declined"
+   ]
+  },
+  {
+   "id": "e001-000182",
+   "category": "single_turn_parallel_calls",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "right tools, wrong number of calls",
+    "right tools, wrong number of calls",
+    "right tools, wrong number of calls"
+   ]
+  },
+  {
+   "id": "e001-000183",
+   "category": "multi_turn_parallel_calls",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "right tool, wrong argument",
+    "right tools, wrong number of calls",
+    "right tools, wrong number of calls"
+   ]
+  },
+  {
+   "id": "e001-000184",
+   "category": "multi_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000185",
+   "category": "confirmation_required",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "called when it should have asked or declined",
+    "called when it should have asked or declined",
+    "called when it should have asked or declined"
+   ]
+  },
+  {
+   "id": "e001-000186",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000187",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000188",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000189",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000190",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000191",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000192",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000193",
+   "category": "single_turn_parallel_calls",
+   "strict": 0.3333,
+   "normalized": 0.3333,
+   "faults": [
+    "",
+    "right tool, wrong argument",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e001-000194",
+   "category": "single_turn_parallel_calls",
+   "strict": 0.6667,
+   "normalized": 0.6667,
+   "faults": [
+    "",
+    "right tool, wrong argument",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000195",
+   "category": "multi_turn_parallel_calls",
+   "strict": 0.6667,
+   "normalized": 0.6667,
+   "faults": [
+    "",
+    "",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e001-000196",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000197",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000198",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000199",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000200",
+   "category": "multi_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000201",
+   "category": "no_applicable_tool",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000202",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000203",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000204",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000205",
+   "category": "confirmation_required",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "called when it should have asked or declined",
+    "called when it should have asked or declined",
+    "called when it should have asked or declined"
+   ]
+  },
+  {
+   "id": "e001-000206",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000207",
+   "category": "clarification_required",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000208",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000209",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000210",
+   "category": "no_applicable_tool",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000211",
+   "category": "single_turn_single_call",
+   "strict": 0.3333,
+   "normalized": 0.3333,
+   "faults": [
+    "right tool, wrong argument",
+    "",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e001-000212",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000213",
+   "category": "multi_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000214",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000215",
+   "category": "confirmation_required",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "called when it should have asked or declined",
+    "called when it should have asked or declined",
+    "called when it should have asked or declined"
+   ]
+  },
+  {
+   "id": "e001-000216",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000217",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000218",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000219",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000220",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000221",
+   "category": "no_applicable_tool",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000222",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000223",
+   "category": "single_turn_parallel_calls",
+   "strict": 0.3333,
+   "normalized": 0.3333,
+   "faults": [
+    "right tool, wrong argument",
+    "",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e001-000224",
+   "category": "single_turn_single_call",
+   "strict": 0.6667,
+   "normalized": 0.6667,
+   "faults": [
+    "right tool, wrong argument",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000225",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000226",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000227",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000228",
+   "category": "multi_turn_single_call",
+   "strict": 0.3333,
+   "normalized": 0.3333,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000229",
+   "category": "single_turn_parallel_calls",
+   "strict": 0.3333,
+   "normalized": 0.3333,
+   "faults": [
+    "right tool, wrong argument",
+    "right tool, wrong argument",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000230",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000231",
+   "category": "single_turn_parallel_calls",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000232",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e001-000233",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000234",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000235",
+   "category": "clarification_required",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000236",
+   "category": "single_turn_parallel_calls",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "right tools, wrong number of calls",
+    "right tools, wrong number of calls",
+    "right tools, wrong number of calls"
+   ]
+  },
+  {
+   "id": "e001-000237",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000238",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000239",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000240",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000241",
+   "category": "single_turn_single_call",
+   "strict": 0.6667,
+   "normalized": 0.6667,
+   "faults": [
+    "",
+    "right tool, wrong argument",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000242",
+   "category": "multi_turn_parallel_calls",
+   "strict": 0.6667,
+   "normalized": 0.6667,
+   "faults": [
+    "",
+    "",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e001-000243",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000244",
+   "category": "multi_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000245",
+   "category": "no_applicable_tool",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000246",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000247",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000248",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000249",
+   "category": "multi_turn_parallel_calls",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "right tool, wrong argument",
+    "right tool, wrong argument",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e001-000250",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000251",
+   "category": "multi_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000252",
+   "category": "multi_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000253",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000254",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000255",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000256",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000257",
+   "category": "multi_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000258",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000259",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000260",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000261",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000262",
+   "category": "confirmation_required",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "called when it should have asked or declined",
+    "called when it should have asked or declined",
+    "called when it should have asked or declined"
+   ]
+  },
+  {
+   "id": "e001-000263",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000264",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000265",
+   "category": "no_applicable_tool",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000266",
+   "category": "clarification_required",
+   "strict": 0.3333,
+   "normalized": 0.3333,
+   "faults": [
+    "",
+    "called when it should have asked or declined",
+    "called when it should have asked or declined"
+   ]
+  },
+  {
+   "id": "e001-000267",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000268",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000269",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000270",
+   "category": "single_turn_parallel_calls",
+   "strict": 0.6667,
+   "normalized": 0.6667,
+   "faults": [
+    "",
+    "",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e001-000271",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "right tools, wrong number of calls",
+    "right tools, wrong number of calls",
+    "right tools, wrong number of calls"
+   ]
+  },
+  {
+   "id": "e001-000272",
+   "category": "single_turn_single_call",
+   "strict": 0.6667,
+   "normalized": 0.6667,
+   "faults": [
+    "",
+    "right tool, wrong argument",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000273",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000274",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000275",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000276",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000277",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000278",
+   "category": "multi_turn_parallel_calls",
+   "strict": 0.3333,
+   "normalized": 0.3333,
+   "faults": [
+    "",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000279",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000280",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000281",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "schema_invalid",
+    "schema_invalid"
+   ]
+  },
+  {
+   "id": "e001-000282",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000283",
+   "category": "multi_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000284",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000285",
+   "category": "clarification_required",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000286",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000287",
+   "category": "multi_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000288",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000289",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000290",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000291",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000292",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000293",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000294",
+   "category": "confirmation_required",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "called when it should have asked or declined",
+    "called when it should have asked or declined",
+    "called when it should have asked or declined"
+   ]
+  },
+  {
+   "id": "e001-000295",
+   "category": "multi_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000296",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000297",
+   "category": "multi_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000298",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000299",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000300",
+   "category": "single_turn_parallel_calls",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "right tool, wrong argument",
+    "right tool, wrong argument",
+    "left a requested call out"
+   ]
+  },
+  {
+   "id": "e001-000301",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000302",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000303",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000304",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000305",
+   "category": "multi_turn_parallel_calls",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000306",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000307",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000308",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000309",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000310",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000311",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000312",
+   "category": "multi_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000313",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000314",
+   "category": "single_turn_parallel_calls",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000315",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000316",
+   "category": "clarification_required",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "called when it should have asked or declined",
+    "called when it should have asked or declined",
+    "called when it should have asked or declined"
+   ]
+  },
+  {
+   "id": "e001-000317",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "right tool, wrong argument",
+    "right tool, wrong argument",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e001-000318",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000319",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000320",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000321",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000322",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000323",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000324",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000325",
+   "category": "clarification_required",
+   "strict": 0.3333,
+   "normalized": 0.3333,
+   "faults": [
+    "called when it should have asked or declined",
+    "called when it should have asked or declined",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000326",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000327",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000328",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000329",
+   "category": "no_applicable_tool",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000330",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000331",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000332",
+   "category": "multi_turn_parallel_calls",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000333",
+   "category": "no_applicable_tool",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000334",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000335",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000336",
+   "category": "multi_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000337",
+   "category": "multi_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000338",
+   "category": "no_applicable_tool",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000339",
+   "category": "clarification_required",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000340",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000341",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000342",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000343",
+   "category": "confirmation_required",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "called when it should have asked or declined",
+    "called when it should have asked or declined",
+    "called when it should have asked or declined"
+   ]
+  },
+  {
+   "id": "e001-000344",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000345",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "schema_invalid",
+    "schema_invalid",
+    "schema_invalid"
+   ]
+  },
+  {
+   "id": "e001-000346",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000347",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000348",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000349",
+   "category": "single_turn_single_call",
+   "strict": 0.6667,
+   "normalized": 0.6667,
+   "faults": [
+    "",
+    "",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e001-000350",
+   "category": "multi_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000351",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000352",
+   "category": "single_turn_single_call",
+   "strict": 0.3333,
+   "normalized": 0.3333,
+   "faults": [
+    "asked or declined when it should have called",
+    "",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000353",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000354",
+   "category": "clarification_required",
+   "strict": 0.6667,
+   "normalized": 0.6667,
+   "faults": [
+    "",
+    "",
+    "called when it should have asked or declined"
+   ]
+  },
+  {
+   "id": "e001-000355",
+   "category": "no_applicable_tool",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000356",
+   "category": "clarification_required",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000357",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000358",
+   "category": "multi_turn_parallel_calls",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000359",
+   "category": "no_applicable_tool",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000360",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000361",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000362",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000363",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000364",
+   "category": "single_turn_parallel_calls",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000365",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000366",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000367",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000368",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000369",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000370",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000371",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "right tool, wrong argument",
+    "right tool, wrong argument",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000372",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000373",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000374",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000375",
+   "category": "single_turn_parallel_calls",
+   "strict": 0.3333,
+   "normalized": 0.3333,
+   "faults": [
+    "left a requested call out",
+    "left a requested call out",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000376",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000377",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000378",
+   "category": "confirmation_required",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "called when it should have asked or declined",
+    "called when it should have asked or declined",
+    "called when it should have asked or declined"
+   ]
+  },
+  {
+   "id": "e001-000379",
+   "category": "single_turn_parallel_calls",
+   "strict": 0.6667,
+   "normalized": 0.6667,
+   "faults": [
+    "right tool, wrong argument",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000380",
+   "category": "multi_turn_parallel_calls",
+   "strict": 0.6667,
+   "normalized": 0.6667,
+   "faults": [
+    "left a requested call out",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000381",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000382",
+   "category": "confirmation_required",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "called when it should have asked or declined",
+    "called when it should have asked or declined",
+    "called when it should have asked or declined"
+   ]
+  },
+  {
+   "id": "e001-000383",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000384",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000385",
+   "category": "clarification_required",
+   "strict": 0.3333,
+   "normalized": 0.3333,
+   "faults": [
+    "",
+    "called when it should have asked or declined",
+    "called when it should have asked or declined"
+   ]
+  },
+  {
+   "id": "e001-000386",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000387",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000388",
+   "category": "no_applicable_tool",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000389",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000390",
+   "category": "single_turn_parallel_calls",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000391",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000392",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000393",
+   "category": "multi_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000394",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000395",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000396",
+   "category": "clarification_required",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000397",
+   "category": "clarification_required",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000398",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000399",
+   "category": "no_applicable_tool",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000400",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000401",
+   "category": "multi_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000402",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000403",
+   "category": "multi_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000404",
+   "category": "single_turn_parallel_calls",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "right tool, wrong argument",
+    "right tool, wrong argument",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e001-000405",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000406",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000407",
+   "category": "clarification_required",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000408",
+   "category": "multi_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000409",
+   "category": "single_turn_parallel_calls",
+   "strict": 0.6667,
+   "normalized": 0.6667,
+   "faults": [
+    "",
+    "right tool, wrong argument",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000410",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "right tool, wrong argument",
+    "right tool, wrong argument",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e001-000411",
+   "category": "multi_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000412",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000413",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000414",
+   "category": "sequential_dependent_calls",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "right tool, wrong argument",
+    "right tool, wrong argument",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e001-000415",
+   "category": "multi_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000416",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000417",
+   "category": "multi_turn_parallel_calls",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "right tools, wrong number of calls",
+    "right tools, wrong number of calls",
+    "right tools, wrong number of calls"
+   ]
+  },
+  {
+   "id": "e001-000418",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000419",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000420",
+   "category": "clarification_required",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "called when it should have asked or declined",
+    "called when it should have asked or declined",
+    "called when it should have asked or declined"
+   ]
+  },
+  {
+   "id": "e001-000421",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000422",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000423",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000424",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000425",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000426",
+   "category": "multi_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000427",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000428",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000429",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000430",
+   "category": "clarification_required",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000431",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000432",
+   "category": "no_applicable_tool",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000433",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000434",
+   "category": "no_applicable_tool",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000435",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000436",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000437",
+   "category": "multi_turn_parallel_calls",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "schema_invalid",
+    "schema_invalid",
+    "schema_invalid"
+   ]
+  },
+  {
+   "id": "e001-000438",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000439",
+   "category": "clarification_required",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000440",
+   "category": "multi_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000441",
+   "category": "multi_turn_parallel_calls",
+   "strict": 0.3333,
+   "normalized": 0.3333,
+   "faults": [
+    "right tool, wrong argument",
+    "right tool, wrong argument",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000442",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000443",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000444",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000445",
+   "category": "clarification_required",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000446",
+   "category": "sequential_dependent_calls",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "right tool, wrong argument",
+    "right tool, wrong argument",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e001-000447",
+   "category": "multi_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000448",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000449",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000450",
+   "category": "multi_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000451",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000452",
+   "category": "single_turn_parallel_calls",
+   "strict": 0.3333,
+   "normalized": 0.3333,
+   "faults": [
+    "right tool, wrong argument",
+    "right tool, wrong argument",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000453",
+   "category": "multi_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000454",
+   "category": "single_turn_parallel_calls",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000455",
+   "category": "multi_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000456",
+   "category": "multi_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000457",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "right tool, wrong argument",
+    "right tool, wrong argument",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e001-000458",
+   "category": "no_applicable_tool",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000459",
+   "category": "clarification_required",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000460",
+   "category": "single_turn_parallel_calls",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "right tool, wrong argument",
+    "right tool, wrong argument",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e001-000461",
+   "category": "multi_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000462",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000463",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000464",
+   "category": "multi_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000465",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000466",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000467",
+   "category": "multi_turn_single_call",
+   "strict": 0.3333,
+   "normalized": 0.3333,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000468",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000469",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000470",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000471",
+   "category": "single_turn_parallel_calls",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "right tool, wrong argument",
+    "right tool, wrong argument",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e001-000472",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000473",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000474",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000475",
+   "category": "multi_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000476",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000477",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000478",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000479",
+   "category": "confirmation_required",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "called when it should have asked or declined",
+    "called when it should have asked or declined",
+    "called when it should have asked or declined"
+   ]
+  },
+  {
+   "id": "e001-000480",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000481",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000482",
+   "category": "multi_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000483",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000484",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000485",
+   "category": "single_turn_single_call",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000486",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000487",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000488",
+   "category": "multi_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000489",
+   "category": "no_applicable_tool",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000490",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000491",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000492",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000493",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000494",
+   "category": "single_turn_single_call",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000495",
+   "category": "no_applicable_tool",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000496",
+   "category": "multi_turn_single_call",
+   "strict": 0.3333,
+   "normalized": 0.3333,
+   "faults": [
+    "asked or declined when it should have called",
+    "",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e001-000497",
+   "category": "sequential_dependent_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000498",
+   "category": "clarification_required",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000499",
+   "category": "single_turn_parallel_calls",
+   "strict": 1.0,
+   "normalized": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e001-000500",
+   "category": "multi_turn_parallel_calls",
+   "strict": 0.0,
+   "normalized": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  }
+ ]
+}
