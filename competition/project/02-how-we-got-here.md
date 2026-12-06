@@ -2,7 +2,8 @@
 
 We reached the project's direction by asking six questions in order and answering each with a test on Gemma 4.
 This page gives each question, the test, the numbers and what the test does not show. All runs are from
-5 December 2026.
+5 December 2026. The last section records how the plan for training changed on 6 December, before any
+training run.
 
 ## The path in one picture
 
@@ -231,6 +232,23 @@ The parameter counts are from the [model card](https://huggingface.co/google/gem
 from [its card](https://huggingface.co/LiquidAI/LFM3-Audio-2B). E4B stays available as a second model if time
 allows, since the same code trains both.
 
+## Which answers to train on
+
+On 5 December the plan had three runs: A on E2B's reading answers, B on a larger Gemma's, C on the known answers.
+On 6 December, before any of them ran, the team made the known answers the main run. No new measurement went
+into the change. It rests on three facts already on this page and on the competition's scoring:
+
+- The plan kept a teacher's answer only where it matched the known answer. A filtered teacher's answers are then
+  the known answers on fewer examples, so a larger teacher could add cost and nothing else.
+- A run on E2B's own answers cannot pass E2B's reading score, 67.9% on AudioFC. The known answers have no such
+  ceiling.
+- The organizers score the measured gain, on our development set and on fresh items they build, with 35 of 100
+  points.
+
+Run A now trains on the known answers. Run B trains on E2B's matching reading answers, on 5,000 examples, as the
+test of where the gain comes from. The larger teacher is dropped for now. The decision is on
+[Decisions](03-decisions.md#how-we-train-and-compare).
+
 ## What the measurements cost
 
 | Item | Cost |
@@ -256,9 +274,9 @@ Three things cost time and will cost you time if you rebuild the benchmark image
 ## What is not proven yet
 
 - That training closes any of the gap. No tool-calling training run exists yet.
-- That the reading score of 67.9% is a ceiling the student can reach. It is the most that E2B's own answers can
-  teach.
-- That a larger Gemma is a better teacher. No 12B or 31B model has been run on these scenarios.
+- That run B, trained on E2B's own reading answers, comes close to run A. No training run exists yet.
+- That a larger Gemma would teach better. No 12B or 31B model has been run on these scenarios, and that run is
+  dropped for now.
 - That any of this holds for human voices. AudioFC is synthesized speech, and so is the training-test data.
 - That the results hold across runs. Each number above is one run at the benchmark's random sampling.
 - That the merged audio code passes Halo's wider CPU test suite. The 124 tests of the audio and dispatch paths

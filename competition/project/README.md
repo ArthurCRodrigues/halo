@@ -8,9 +8,9 @@ training run. Every number in it comes from a run or a source that the page name
 Gemma 4 E2B is the smallest Gemma that takes speech as input, and it fits on a phone. On AudioFC, a public
 benchmark for calling tools from spoken requests, it passes 54.2% of scenarios when it listens to the request and
 67.9% when it reads the same words. Most of the 13.7 points are lost on exact details such as digits, codes,
-emails and names. We will train the listening model on answers written by a model that reads, so no person labels
-anything. The target is to move E2B from 54.2% toward its own reading score, and past it with a larger Gemma as
-the teacher.
+emails and names. We train the listening model on spoken requests whose right answer is known, because each
+request is written from its answer, so no person labels anything. The target is to move E2B from 54.2% to its own
+reading score of 67.9%, and a side run trained on E2B's own reading answers shows where that gain comes from.
 
 ## What to read
 
@@ -38,7 +38,7 @@ number on it.
 | Judge | The GPT-5.4 model that AudioFC's scorer asks whether an answer is correct. |
 | Exact-argument check | Our free comparison of a tool call with the benchmark's reference call, value by value. It is stricter than the judge. |
 | Training example | A request paired with the answer the model should give. |
-| Teacher and student | In distillation the teacher writes the answers and the student is trained to reproduce them. Our student is E2B listening. |
+| Teacher and student | In distillation the teacher writes the answers and the student is trained to reproduce them. Our student is E2B listening. In run B the teacher is E2B reading. |
 | Distillation | Training in which the answers come from another model, with no person writing them. |
 | LoRA | A way to fine-tune that freezes the model's weights and trains a small set of added ones. The result is still Gemma. |
 | Halo | White Circle's open-source training framework. The competition requires it. |

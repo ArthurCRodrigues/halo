@@ -1,6 +1,8 @@
 # Execution plan
 
-This is the first plan, written on 5 December 2026. The cutoff is 13 December at 11:59 PM Pacific time, which is
+This is the first plan, written on 5 December 2026 and updated on 6 December, when the known answers became the
+main training run ([Decisions](03-decisions.md#how-we-train-and-compare)). The quest map is the current plan
+where the two differ. The cutoff is 13 December at 11:59 PM Pacific time, which is
 14 December at 8:59 AM CET. The plan was laid out when the cutoff was 10 December, and it still aims at a complete
 submission by the evening of the 10th. The three days after that are a reserve. Every figure marked as an
 estimate is a guess from the runs on [How we got here](02-how-we-got-here.md) and gets replaced by a measurement
@@ -26,10 +28,10 @@ gantt
     Record the real-speech test set          :b3, 2026-12-08, 1d
     section Training
     Halo config and one-hour trial run       :c1, 2026-12-06, 1d
-    Runs A and C on 5,000 examples           :c2, 2026-12-07, 1d
-    Runs A, C and B on the full set          :c3, 2026-12-08, 2d
+    Runs A and B on 5,000 examples           :c2, 2026-12-07, 1d
+    Run A on the full set                    :c3, 2026-12-08, 2d
     section Evaluation
-    Measure the teachers, scoring command    :d1, 2026-12-06, 1d
+    Reading line, scoring command            :d1, 2026-12-06, 1d
     Score every run on the development set   :d2, 2026-12-07, 3d
     AudioFC with the judge, final scores     :d3, 2026-12-09, 1d
     section Submission
@@ -42,9 +44,9 @@ gantt
 
 | Day | Must be true by the end of the day | If it is not |
 |---|---|---|
-| 6 December | 5,000 examples exist with recordings. The development set exists. A teacher is chosen by measurement. One Halo training run on tool-calling data has finished. | Cut the tool library before cutting the checks. |
-| 7 December | Runs A and C on 5,000 examples are scored on the development set. | With a gain under 4 points on the exact-argument check, change the data before scaling it. |
-| 8 December | The full set is synthesized. One full run is scored. The real-speech clips are recorded. | Train on what exists. Drop run B first. |
+| 6 December | 5,000 examples exist with recordings. The development set exists. The runs are chosen. One Halo training run on tool-calling data has finished. | Cut the tool library before cutting the checks. |
+| 7 December | Run A on 5,000 examples is scored on the development set, and run B beside it. | With a gain under 4 points on the exact-argument check, change the data before scaling it. |
+| 8 December | The full set is synthesized. One full run is scored. The real-speech clips are recorded. | Train on what exists. |
 | 9 December | Final runs are done with three seeds each on the free checks. AudioFC is judged. The writeup is drafted. | Submit the best finished run. |
 | 10 December | A complete submission exists, still private: final code and manifest in the private fork, model and datasets on Hugging Face, writeup drafted. | The reserve days absorb the slip. |
 | 11 to 13 December | The reserve is spent in this order: a second round on improved data, the check on text tasks, more seeds, E4B as a second model, the writeup. Everything becomes public on the 13th: the public fork, the model, the datasets and the writeup. | Nothing pushed after 13 December, 11:59 PM Pacific time, counts. |
@@ -56,9 +58,9 @@ The work splits into four streams. With three people, the first two merge.
 ```mermaid
 flowchart LR
     R["1. Requests<br/>tool library, generator,<br/>development set"] --> S["2. Speech<br/>synthesis, real recordings"]
-    R --> E["4. Evaluation<br/>teachers, scoring, writeup"]
+    R --> E["4. Evaluation<br/>reading line, scoring, writeup"]
     S --> T["3. Training<br/>Halo configs and runs"]
-    E -- "teacher answers" --> T
+    E -- "reading answers for run B" --> T
     T -- "checkpoints" --> E
 ```
 
@@ -66,8 +68,8 @@ flowchart LR
 |---|---|---|---|
 | 1. Requests | A library of tools unlike AudioFC's, a generator that starts from a tool call and writes the request, the switches for a missing detail and for no fitting tool, the development set | 500 requests with known answers, reviewed by a person | 30,000 or more requests pass the format and overlap checks |
 | 2. Speech | The synthesizer choice, recordings for every request at 16 kHz mono, the team's own recordings | 50 requests through two or three synthesizers, digits checked by ear | Every request has a clip under 30 seconds, and the real-speech set is recorded |
-| 3. Training | A Halo config for E2B on tool-calling audio rows, the three runs, any Halo fix they need | One run that finishes on 500 examples | Runs A, C and B have checkpoints on Hugging Face |
-| 4. Evaluation | The teacher measurements, the teacher's answers for the data, one scoring command, regression checks, the writeup | A table of teacher candidates scored on the development set, reading | Every run has a development-set score, and the final ones an AudioFC score |
+| 3. Training | A Halo config for E2B on tool-calling audio rows, runs A and B, any Halo fix they need | One run that finishes on 500 examples | Runs A and B have checkpoints on Hugging Face |
+| 4. Evaluation | The reading line, E2B's reading answers for run B, one scoring command, regression checks, the writeup | E2B and a 31B Gemma scored reading on the development set | Every run has a development-set score, and the final ones an AudioFC score |
 
 Each stream writes its scripts under `competition/tools/` or the Halo folder they belong to, and pushes daily.
 
@@ -79,7 +81,7 @@ Each stream writes its scripts under `competition/tools/` or the Halo folder the
 | Tools | Between 5 and 20 candidate tools, including distractors close to the right one |
 | Context | The current date and the user's timezone, as AudioFC scenarios have |
 | Known answer | The tool call the request was written from, or the reason no call is right |
-| Teacher answers | What E2B reading wrote and what the larger teacher wrote, with a flag for a match |
+| Reading answers | For run B's 5,000 examples: what E2B reading wrote, with a flag for a match |
 | Split | Training or development. No tool, name or sentence appears in both. |
 
 ## Estimates
@@ -92,9 +94,9 @@ them.
 | Tokens per training example | about 2,500 | Twelve tool schemas at 150 to 200 tokens each, plus 25 audio tokens per second of speech |
 | One pass over 5,000 examples | 15 to 45 minutes on one H100 | An assumed 5,000 to 15,000 tokens per second. The 80-step test is too small to tell. |
 | One full run, 30,000 examples, three passes | 4 to 13 hours on one H100, about $16 to $50 | The same assumption, at about $4 per H100 hour on Modal |
-| Three full runs | $50 to $150 | |
+| One full run of A, and run B on 5,000 examples | about $20 to $60 | Run B is about a sixth of a full run |
 | Speech for 30,000 requests | about 65 hours of audio | 8 seconds per request. Synthesis speed is unknown until the bake-off. |
-| Teacher answers for 30,000 requests | 2 to 4 GPU hours per teacher | E2B answered an AudioFC scenario in 0.7 s one at a time, and batching is faster |
+| E2B reading answers for 5,000 requests | about one GPU hour or less | E2B answered an AudioFC scenario in 0.7 s one at a time, and batching is faster |
 | One development-set score | about 10 minutes | 500 scenarios at 0.7 s, plus 5 minutes to start the server |
 | One AudioFC run with the judge | about 20 minutes of GPU and $11 of judge fees | Measured on E2B |
 
@@ -110,8 +112,8 @@ them.
 
 | Risk | The number to watch | What we do |
 |---|---|---|
-| The teacher's answers are not good enough to learn from | Reading E2B passes 67.9% of AudioFC, so about a third of its answers are wrong | Filter against the known answer. Run C shows what clean answers achieve. |
-| Self-teaching tops out below a visible result | The ceiling of run A is the reading score, 67.9%, and the realistic result is lower | Run B with a larger teacher. A gain past 58.1% is already a result at this size. |
+| The teacher's answers are not good enough to learn from | Reading E2B passes 67.9% of AudioFC, so about a third of its answers are wrong | Run A trains on the known answers. Run B keeps an answer only where it matches the known one. |
+| Self-teaching tops out below a visible result | Run B's ceiling is the reading score, 67.9% | Run A trains on the known answers and has no such ceiling. A gain past 58.1% is already a result at this size. |
 | The student copies the reader's habit of asking | Reading E2B replies without a call in 26.0% of scenarios, listening E2B in 10.9% | Keep a text reply only where the example was built to need one |
 | Training on synthesized voices does not carry over | Unknown until run A is scored on AudioFC | More voices, added noise, and the real-speech set as a second check |
 | A gain is too small to tell from sampling | One AudioFC run moves by about 1.6 points | Three seeds on the free checks, and no claim under 4 to 5 points |
@@ -126,5 +128,5 @@ them.
 2. Add the teammates as collaborators on the private fork, and log this machine in to Hugging Face.
 3. Write 50 requests by hand from 10 invented tools, to agree on what a good example looks like.
 4. Run the synthesizer bake-off on those 50.
-5. Run a 12B and a 31B Gemma, reading, on the first development requests and score them with the free checks.
+5. Have E2B and a 31B Gemma read the development requests and score them with the free checks.
 6. Train E2B for one hour on whatever examples exist by the evening, to measure tokens per second.

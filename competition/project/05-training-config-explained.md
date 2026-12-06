@@ -6,7 +6,7 @@ The [pilot YAML](configs/e2b-tool-calling-audio-pilot.yaml) tells Halo to fine-t
 
 In supervised fine-tuning, each training example pairs an input with a target answer. Halo reads the example, compares the model's answer with the target, and updates the model to make that answer more likely. Here, the input includes spoken audio and the available tool definitions. The target is an assistant response, such as a call with its arguments.
 
-The project plans to prepare different targets for runs A, C and B. Run A uses answers from E2B reading; run C uses the known correct calls; run B uses answers from a larger Gemma teacher. The YAML does not choose or call the teacher. It trains on whichever prepared dataset its `dataset` path names.
+The project prepares two targets. Run A uses the known correct calls, with the reply written out where the right answer is a question or a refusal. Run B uses the answers E2B gave when it read the request, kept where they match the known call. The YAML does not choose or call a teacher. It trains on whichever prepared dataset its `dataset` path names.
 
 ## What each row needs
 
