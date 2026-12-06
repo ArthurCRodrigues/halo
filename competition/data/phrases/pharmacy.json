@@ -23,7 +23,7 @@
           ],
           "ask": [
             "What's the prescription number on the label?", "Can you read me the prescription number?",
-            "Which prescription is it? I need the number."
+            "Which prescription is it? Tell me its number."
           ],
           "decoy": ["Not {w}, that one has no refills left."]
         },
@@ -112,7 +112,7 @@
         "date": {
           "value": {"type": "date", "days": [1, 30]},
           "say": [
-            "{on_v}", ", {on_v}", "Make it {on_v}.", ", ideally {on_v}", "I can come {on_v}.",
+            "{on_v}", ", {on_v}", "Make it {on_v}.", ", {on_v} if I can", "I can come {on_v}.",
             "The day that suits me is {v}."
           ],
           "ask": ["Which day works for you?", "Which date shall I book?", "When can you come in?"],

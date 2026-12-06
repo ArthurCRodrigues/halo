@@ -130,7 +130,7 @@
             ", device ID {v}", ", the one with the ID {v}", "The device ID is {v}.", ", that's device {v}",
             ", I mean device {v}", "It's device {v}.", "The ID shown for it is {v}."
           ],
-          "ask": ["What's the device ID?", "Which device is it? I need the ID.", "Can you read me the device ID?"],
+          "ask": ["What's the device ID?", "Which device is it? Tell me its ID.", "Can you read me the device ID?"],
           "decoy": ["Not {w}, that one needs to stay online."]
         },
         "minutes": {

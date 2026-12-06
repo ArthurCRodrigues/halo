@@ -21,7 +21,7 @@
           ],
           "ask": [
             "What's the card number?", "Can you read me the number on the card?",
-            "Which gift card is it? I need the number."
+            "Which gift card is it? Tell me its number."
           ],
           "decoy": ["Not {w}, that card is empty."]
         },
@@ -152,7 +152,7 @@
           ],
           "ask": [
             "What's the voucher code?", "Can you read me the code on the voucher?",
-            "Which voucher is it? I need the code."
+            "Which voucher is it? Read me its code."
           ],
           "decoy": ["Not {w}, I've used that one."]
         },
@@ -186,13 +186,13 @@
             ", order code {v}", ", the order code is {v}", "The order code is {v}.", ", it's order {v}",
             ", the code on the email is {v}", "My order code is {v}.", "The collection code is {v}."
           ],
-          "ask": ["What's the order code?", "Which order is it? I need the code.", "Can you read me the order code?"],
+          "ask": ["What's the order code?", "Which order is it? Read me its code.", "Can you read me the order code?"],
           "decoy": ["Not {w}, I collected that one already."]
         },
         "date": {
           "value": {"type": "date", "days": [1, 10]},
           "say": [
-            "{on_v}", ", {on_v}", "I'll come {on_v}.", ", ideally {on_v}", "I'd like to collect it {on_v}.",
+            "{on_v}", ", {on_v}", "I'll come {on_v}.", ", {on_v} if I can", "I'd like to collect it {on_v}.",
             "The day I can come is {v}."
           ],
           "ask": [
@@ -206,7 +206,7 @@
             "forms": {"morning": ["in the morning"], "afternoon": ["in the afternoon"], "evening": ["in the evening"]}
           },
           "say": [
-            "{v}", ", sometime {v}", "I can come {v}.", ", preferably {v}", "It would have to be {v}.",
+            "{v}", ", sometime {v}", "I can come {v}.", ", {v} would suit", "It would have to be {v}.",
             "Put me down for a slot {v}."
           ],
           "ask": [

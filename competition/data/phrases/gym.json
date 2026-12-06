@@ -2,103 +2,241 @@
   "domain": "gym",
   "tools": {
     "book_gym_class": {
-      "openers": ["Book me into a {class_name} class", "Sign me up for {class_name}", "Book a gym class", "I want to book a class at the gym", "Reserve a spot in a {class_name} class"],
+      "openers": [
+        "Book me into the {class_name} class", "Sign me up for {class_name}", "Book a gym class",
+        "I want to book a class at the gym", "Reserve a spot in the {class_name} class",
+        "Get me a place in the {class_name} class", "Could you book a class at the gym for me?",
+        "Put me down for {class_name} {on_date}", "I'd like a spot in a gym class",
+        "Please book me into {class_name}", "Reserve me a place in a class at the gym",
+        "I fancy the {class_name} class, book me in", "Can you sign me up for a gym class?",
+        "Add me to the {class_name} class {on_date}"
+      ],
       "params": {
         "class_name": {
-          "value": {"type": "enum", "forms": {"yoga": ["yoga"], "spin": ["spin", "indoor cycling"], "pilates": ["pilates"], "boxing": ["boxing"], "swimming": ["swimming"]}},
+          "value": {
+            "type": "enum",
+            "forms": {
+              "yoga": ["yoga"],
+              "spin": ["spin", "indoor cycling"],
+              "pilates": ["pilates"],
+              "boxing": ["boxing"],
+              "swimming": ["swimming"]
+            }
+          },
           "state": ["I want to try {v} at the gym."],
-          "say": [", the {v} one", ", it's {v}", "It's the {v} class."],
-          "ask": ["Which class?"]
+          "say": [
+            ", the {v} one", ", it's {v}", "It's the {v} class.", ", I'm after {v}", ", {v} this time",
+            "The class I want is {v}.", "Put me in {v}."
+          ],
+          "ask": ["Which class?", "What class would you like?", "Yoga, spin, pilates, boxing or swimming?"],
+          "decoy": ["Not {w}, I did that last week."]
         },
         "date": {
-          "value": {"type": "date", "days": [0, 10]},
-          "say": ["{on_v}", ", {on_v}", "I want to go {on_v}."],
-          "ask": ["Which day?"]
+          "value": {"type": "date", "days": [1, 10]},
+          "say": [
+            "{on_v}", ", {on_v}", "I want to go {on_v}.", ", {on_v} would be best", "Book me in {on_v}.",
+            "The day for me is {v}."
+          ],
+          "ask": ["Which day?", "What day do you want to go?", "On which day is the class?"],
+          "decoy": ["Not {on_w}, I'm busy."]
         },
         "time": {
           "value": {"type": "time", "hours": [6, 20]},
-          "say": ["at {v}", ", at {v}", "The session is at {v}."],
-          "ask": ["What time is the session?"]
+          "say": [
+            "at {v}", ", at {v}", "The session is at {v}.", ", the session at {v}", "I'd like the one at {v}.",
+            "It starts at {v}."
+          ],
+          "ask": ["What time is the session?", "Which session time?", "What time does it start?"],
+          "decoy": ["Not {w}, that one's always packed."],
+          "with": "date"
         }
-      }
+      },
+      "asides": ["I've been meaning to go for weeks.", "It fills up fast.", "I need to get moving again."]
     },
     "freeze_gym_membership": {
-      "openers": ["Freeze my gym membership", "Put my gym membership on hold", "I need to pause my gym membership", "Freeze membership {member_number}", "Pause my membership at the gym"],
-      "confirm_ask": ["Should I freeze your membership?"],
+      "openers": [
+        "Freeze my gym membership", "Put my gym membership on hold", "I need to pause my gym membership",
+        "Freeze membership {member_number}", "Pause my membership at the gym",
+        "Pause gym membership {member_number}", "Could you freeze my membership at the gym?",
+        "Put a hold on my gym membership for {months} months", "I'd like my gym membership and payments paused",
+        "Please freeze my gym membership from {from_date}",
+        "Stop my gym payments for a while by freezing the membership",
+        "I can't get to the gym for a while, freeze my membership", "Can you put my gym membership on pause?",
+        "Suspend my gym membership for {months} months"
+      ],
+      "confirm_ask": [
+        "Should I freeze your membership?", "Do you want me to freeze the membership?",
+        "Payments stop while it's frozen. Shall I do it?", "Is it okay to pause your membership now?"
+      ],
       "params": {
         "member_number": {
           "value": {"type": "digits", "length": 8},
           "state": ["My gym member number is {v}."],
-          "say": [", member number {v}", ", my membership number is {v}", "My member number is {v}."],
-          "ask": ["What's your member number?"]
+          "say": [
+            ", member number {v}", ", my membership number is {v}", "My member number is {v}.",
+            ", the number on my card is {v}", ", it's membership {v}", "The membership is {v}.",
+            "My gym number is {v}."
+          ],
+          "ask": [
+            "What's your member number?", "Can you read me your member number?",
+            "Which membership is it? I need the number."
+          ],
+          "decoy": ["Not {w}, that's my partner's membership."]
         },
         "from_date": {
           "value": {"type": "date", "days": [1, 30]},
-          "say": ["starting {v}", ", from {v}", "The freeze should start {on_v}."],
-          "ask": ["When should the freeze start?"]
+          "say": [
+            "starting {v}", ", from {v}", "The freeze should start {on_v}.", ", beginning {v}", ", to begin {on_v}",
+            "Pause it from {v}.", "I'd like it frozen from {v}."
+          ],
+          "ask": [
+            "When should the freeze start?", "From what date should it be paused?",
+            "What's the first day of the freeze?"
+          ],
+          "decoy": ["Not {w}, I mixed up the dates."]
         },
         "months": {
           "value": {"type": "int", "choices": [2, 3]},
-          "say": ["for {v} months", ", for {v} months", "Keep it frozen for {v} months."],
-          "ask": ["For how many months?"]
+          "say": [
+            ", {v} months in all", ", for {v} months", "Keep it frozen for {v} months.", ", a {v} month break",
+            "I need {v} months off.", "The pause should last {v} months."
+          ],
+          "ask": ["For how many months?", "How long should it stay frozen?", "Two months or three?"]
         }
-      }
+      },
+      "asides": ["I've hurt my knee.", "I'll be travelling a lot.", "Work is going to be hectic."]
     },
     "add_gym_guest_pass": {
-      "openers": ["Add a guest pass for {guest_name}", "I want to bring a guest to the gym", "Get a guest pass for a friend", "Add a gym guest pass", "Sign {guest_name} in as my guest"],
+      "openers": [
+        "Add a guest pass for {guest_name}", "I want to bring a guest to the gym, add a pass",
+        "Get a guest pass for a friend", "Add a gym guest pass", "Sign {guest_name} in as my guest",
+        "Register {guest_name} as my guest at the gym", "Could you add a day guest for me at the gym?",
+        "Get {guest_name} a guest pass", "I'd like to bring a friend to the gym, set up a guest pass",
+        "Please add a guest pass for my friend", "Put a visitor on my gym account for a day",
+        "My friend {guest_name} is coming to the gym with me, add a pass", "Can you register a gym guest for me?",
+        "Arrange a day pass for a guest at my gym"
+      ],
       "params": {
         "guest_name": {
           "value": {"type": "pool", "pool": "first_names"},
           "state": ["My friend {v} wants to come to the gym with me."],
-          "say": [", my guest is {v}", ", the guest's name is {v}", "The guest's name is {v}."],
-          "ask": ["What's your guest's first name?"]
+          "say": [
+            ", my guest is {v}", ", the guest's name is {v}", "The guest's name is {v}.", ", I'm bringing {v}",
+            ", the friend is {v}", "The person coming with me is {v}.", "I'm bringing along {v}."
+          ],
+          "ask": ["What's your guest's first name?", "Who are you bringing?", "What is your guest called?"],
+          "decoy": ["Not {w}, they came last time."]
         },
         "guest_email": {
           "value": {"type": "email"},
-          "say": [", the guest's email is {v}", ", send the pass to {v}", "Their email address is {v}."],
-          "ask": ["What's their email address?"]
+          "say": [
+            ", the guest's email is {v}", ", send the pass to {v}", "Their email address is {v}.",
+            ", and their email is {v}", ", the pass can go to {v}", "Email the pass to {v}.",
+            "My friend's address is {v}."
+          ],
+          "ask": [
+            "What's their email address?", "Where should the pass be sent?", "What email should the pass go to?"
+          ],
+          "decoy": ["Not {w}, that's an old address."]
         },
         "visit_date": {
           "value": {"type": "date", "days": [0, 14]},
-          "say": ["{on_v}", ", for {v}", "We're coming {on_v}."],
-          "ask": ["Which day are you bringing them?"]
+          "say": [
+            "{on_v}", ", for {v}", "We're coming {on_v}.", ", visiting {on_v}", "The visit is {on_v}.",
+            "We'll be in {on_v}."
+          ],
+          "ask": ["Which day are you bringing them?", "What day is the visit?", "When are they coming along?"],
+          "decoy": ["Not {on_w}, they can't make it."]
         }
-      }
+      },
+      "asides": ["They want to see what it's like.", "They're thinking of joining.", "I get two free passes a month."]
     },
     "find_class_booking": {
-      "openers": ["Find my {class_name} booking", "Look up my booking for the {class_name} class", "Find one of my class bookings", "Which booking do I have {on_date}", "Look up a gym class I booked"],
-      "returns": {"booking_code": {"type": "code", "format": "GB-####"}},
+      "openers": [
+        "Find my {class_name} booking", "Look up my booking for the {class_name} class",
+        "Find one of my class bookings", "Which booking do I have {on_date}", "Look up a gym class I booked",
+        "Search my gym bookings for the {class_name} class", "Could you find a class booking of mine?",
+        "What's the booking code for my {class_name} class?", "I need the code of a class I booked",
+        "Pull up my {class_name} booking {on_date}", "Get me the booking code for {class_name} {on_date}",
+        "Check which class I have booked {on_date}", "Can you look up one of my gym bookings?",
+        "Look through my bookings for the {class_name} class"
+      ],
+      "returns": {
+        "booking_code": {"type": "code", "format": "GB-####"}
+      },
       "params": {
-        "class_name": {"like": "book_gym_class.class_name", "say": ["for {v}", ", the {v} class", "It's the {v} class."], "state": ["I booked a {v} class."]},
-        "date": {"like": "book_gym_class.date", "say": ["{on_v}", ", the one {on_v}", "It's {on_v}."], "ask": ["Which day is the class?"]}
-      }
+        "class_name": {
+          "like": "book_gym_class.class_name",
+          "say": [
+            "for {v}", ", the {v} class", "It's the {v} class.", ", my {v} one", "The class I booked is {v}.",
+            "I mean my {v} booking."
+          ],
+          "state": ["I booked the {v} class.", "I have the {v} class booked."]
+        },
+        "date": {
+          "like": "book_gym_class.date",
+          "say": [
+            "{on_v}", ", the one {on_v}", "It's {on_v}.", ", booked for {v}", "The class is {on_v}.",
+            "It's the booking {on_v}."
+          ],
+          "ask": ["Which day is the class?", "What day did you book it for?", "On which date is the booking?"]
+        }
+      },
+      "asides": ["I lost the confirmation email.", "I book so many I lose track.", "The app won't show it to me."]
     },
     "move_class_booking": {
-      "openers": ["Move booking {booking_code} to {new_time}", "Change the time of booking {booking_code}", "I need to move a class booking", "Reschedule one of my gym classes", "Change one of my class bookings"],
+      "openers": [
+        "Move booking {booking_code} so it's at {new_time}", "Change the time of booking {booking_code}",
+        "I need to move a class booking", "Reschedule one of my gym classes", "Change one of my class bookings",
+        "Change booking {booking_code} so I'm in the session at {new_time}",
+        "Could you move one of my class bookings?", "Switch booking {booking_code} over to a different time",
+        "I'd like a different session for a class I booked", "Please move booking {booking_code}",
+        "My class booking needs moving to another time", "Shift booking {booking_code} into the session at {new_time}",
+        "Can you change the time of a class I booked?", "Put booking {booking_code} in the session at {new_time}"
+      ],
       "params": {
         "booking_code": {
           "value": {"type": "code", "format": "GB-####"},
           "state": ["My class booking has the code {v}."],
-          "say": ["using the code {v}", ", booking code {v}", "The booking code is {v}."],
-          "ask": ["What's the booking code?"]
+          "say": [
+            "using the code {v}", ", booking code {v}", "The booking code is {v}.", ", it's booking {v}",
+            ", the code I was sent is {v}", "My booking code is {v}.", "The code on the confirmation is {v}."
+          ],
+          "ask": [
+            "What's the booking code?", "Can you read me the booking code?", "Which booking is it? Tell me the code on it."
+          ],
+          "decoy": ["Not {w}, that booking stays where it is."]
         },
         "new_time": {
           "value": {"type": "time", "hours": [6, 20]},
-          "say": ["to {v}", ", the class should now be at {v}", "Move it to {v}."],
-          "ask": ["What time do you want to move it to?"]
+          "say": [
+            ", the new time being {v}", ", the class should now be at {v}", "Move it to {v}.",
+            ", to the session at {v}", "I'd like the session at {v} now.", "The time I can do is {v}."
+          ],
+          "ask": [
+            "What time do you want to move it to?", "Which session would you like?",
+            "What time works better for you?"
+          ],
+          "decoy": ["Not {w}, I can't do that one."]
         }
-      }
+      },
+      "asides": [
+        "Something came up at work.", "My day has been rearranged.", "The original time clashes with something."
+      ]
     }
   },
   "chains": [
-    {"first": "find_class_booking", "then": "move_class_booking", "pass": {"booking_code": "booking_code"},
-     "link": ["and shift it to {new_time}", ", then swap it to {new_time}", "and switch it to the {new_time} session"]}
+    {"first": "find_class_booking", "then": "move_class_booking", "pass": {"booking_code": "booking_code"}, "link": ["and shift it to {new_time}", ", then swap it to {new_time}", "and switch it to the {new_time} session", ", then put it in the session at {new_time}", "and change it to the session at {new_time}", ", and then move me into the one at {new_time}"]}
   ],
   "absent": [
-    {"openers": ["How busy is the gym right now", "Is the gym crowded at the moment"]},
-    {"openers": ["Cancel my gym membership for good", "I want to quit the gym, end my membership"]},
-    {"openers": ["Book a session with a personal trainer {on_date}", "Get me a personal training session {on_date}"], "params": {"date": {"like": "book_gym_class.date"}}},
-    {"openers": ["What classes are on {date}", "Read me the class timetable for {date}"], "params": {"date": {"like": "book_gym_class.date"}}},
-    {"openers": ["Upgrade my membership to include the pool", "Add the sauna to my gym membership"]}
+    {"openers": ["How busy is the gym right now", "Is the gym crowded at the moment", "How many people are in the gym now"]},
+    {"openers": ["Cancel my gym membership for good", "I want to quit the gym, end my membership", "Close my gym membership permanently"]},
+    {"openers": ["Book a session with a personal trainer {on_date}", "Get me a personal training session {on_date}", "Find me a personal trainer for {date}"], "params": {"date": {"like": "book_gym_class.date"}}},
+    {"openers": ["What classes are on {date}", "Read me the class timetable for {date}", "Which classes run {on_date}"], "params": {"date": {"like": "book_gym_class.date"}}},
+    {"openers": ["Upgrade my membership to include the pool", "Add the sauna to my gym membership", "Change my membership to the premium plan"]},
+    {"openers": ["Cancel my {class_name} class", "I can't make {class_name}, cancel my place", "Drop me from the {class_name} class"], "params": {"class_name": {"like": "book_gym_class.class_name"}}},
+    {"openers": ["What time does the gym close tonight", "Is the gym open on bank holidays", "When does the pool open in the morning"]},
+    {"openers": ["Unfreeze my gym membership", "End the freeze on my membership early", "Start my gym membership up again"]},
+    {"openers": ["How many times have I been to the gym this month", "Show my gym visits for the year", "When did I last go to the gym"]}
   ]
 }

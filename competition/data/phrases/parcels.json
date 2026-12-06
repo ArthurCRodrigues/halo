@@ -16,7 +16,7 @@
         "date": {
           "value": {"type": "date", "days": [1, 10]},
           "say": [
-            "{on_v}", ", {on_v}", "The pickup should be {on_v}.", ", ideally {on_v}", "The courier should call {on_v}.",
+            "{on_v}", ", {on_v}", "The pickup should be {on_v}.", ", {on_v} if I can", "The courier should call {on_v}.",
             "The day that works is {v}."
           ],
           "ask": [
@@ -34,7 +34,7 @@
             }
           },
           "say": [
-            "{v}", ", {v}", "Have them come {v}.", ", preferably {v}", "Someone will be here {v}.", "The best time is {v}."
+            "{v}", ", {v}", "Have them come {v}.", ", {v} would suit", "Someone will be here {v}.", "The best time is {v}."
           ],
           "ask": [
             "Morning, midday or afternoon?", "Which part of the day should they come?",

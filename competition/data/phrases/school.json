@@ -2,95 +2,211 @@
   "domain": "school",
   "tools": {
     "report_child_absence": {
-      "openers": ["Report an absence for student {student_id}", "My child won't be at school {on_date}", "I need to report my child absent", "Tell the school about an absence", "Report a school absence"],
+      "openers": [
+        "Report an absence for student {student_id}", "My child won't be at school {on_date}, report the absence",
+        "I need to report my child absent", "Tell the school about an absence", "Report a school absence",
+        "Let the school know my child is off {on_date}", "Could you report my child absent?",
+        "Tell the school student {student_id} will be away", "I'd like to report an absence to the school",
+        "Please report an absence {on_date}", "My child is staying home {on_date}, tell the school",
+        "Log an absence with the school office", "Can you tell the school my child won't be in?",
+        "Mark student {student_id} as absent"
+      ],
       "params": {
         "student_id": {
           "value": {"type": "digits", "length": 6},
           "state": ["My child's student ID is {v}."],
-          "say": [", student ID {v}", ", the student number is {v}", "The student ID is {v}."],
-          "ask": ["What's the student ID?"]
+          "say": [
+            ", student ID {v}", ", the student number is {v}", "The student ID is {v}.", ", that's student {v}",
+            ", their ID is {v}", "The ID on the school letter is {v}.", "My child's number is {v}."
+          ],
+          "ask": [
+            "What's the student ID?", "Can you give me the student ID?", "Which pupil is it? I need the student ID."
+          ],
+          "decoy": ["Not {w}, that's my other child's ID."]
         },
         "date": {
           "value": {"type": "date", "days": [0, 5]},
-          "say": ["{on_v}", ", {on_v}", "The absence is for {v}."],
-          "ask": ["Which day will they be absent?"]
+          "say": [
+            "{on_v}", ", {on_v}", "The absence is for {v}.", ", they'll be off {on_v}", "They won't be in {on_v}.",
+            "The day in question is {v}."
+          ],
+          "ask": ["Which day will they be absent?", "What day are they off?", "On which date?"],
+          "decoy": ["Not {on_w}, that day is fine."]
         },
         "reason": {
-          "value": {"type": "enum", "forms": {"illness": ["illness", "a stomach bug", "a bad cold"], "medical_appointment": ["a doctor's appointment", "a dental appointment"], "family_matter": ["a family matter", "a family event"]}},
-          "say": ["because of {v}", ", due to {v}", "The reason for the absence is {v}."],
-          "ask": ["What's the reason for the absence?"]
+          "value": {
+            "type": "enum",
+            "forms": {
+              "illness": ["illness", "a stomach bug", "a bad cold"],
+              "medical_appointment": ["a doctor's appointment", "a dental appointment"],
+              "family_matter": ["a family matter", "a family event"]
+            }
+          },
+          "say": [
+            "because of {v}", ", due to {v}", "The reason for the absence is {v}.", ", it's {v}",
+            ", on account of {v}", "It's down to {v}.", "The school should put {v} as the reason."
+          ],
+          "ask": [
+            "What's the reason for the absence?", "Why will they be absent?",
+            "Is it illness, a medical appointment or a family matter?"
+          ],
+          "decoy": ["It's not because of {w}."],
+          "own_answers": true
         }
-      }
+      },
+      "asides": ["I'll send a note in as well.", "The office line is always busy.", "I couldn't get through by phone."]
     },
     "top_up_lunch_account": {
-      "openers": ["Top up the lunch account for student {student_id}", "Add {amount} to my child's lunch account", "I need to top up a school lunch account", "Put money on the lunch account", "Add lunch money for my child"],
-      "confirm_ask": ["Should I add that to the lunch account?"],
+      "openers": [
+        "Top up the lunch account for student {student_id}", "Add {amount} to my child's lunch account",
+        "I need to top up a school lunch account", "Put money on the lunch account", "Add lunch money for my child",
+        "Add money to the lunch account of student {student_id}", "Could you top up my child's lunch account?",
+        "Put {amount} on the school lunch account", "I'd like to add lunch money to a pupil's account",
+        "Please top up the lunch account with {amount}", "The lunch account is running low, add money to it",
+        "Load {amount} onto my child's lunch account", "Can you add money for school lunches?",
+        "Top up school dinners for student {student_id}"
+      ],
+      "confirm_ask": [
+        "Should I add that to the lunch account?", "Do you want me to add the money?",
+        "This will be taken from your card. Shall I top it up?", "Is it okay to add that now?"
+      ],
       "params": {
         "student_id": {"like": "report_child_absence.student_id"},
         "amount": {
           "value": {"type": "amount", "min": 5, "max": 60, "whole": 0.8},
-          "say": [", {v}", ", the top-up is {v}", "Add {v}."],
-          "ask": ["How much should I add?"]
+          "say": [
+            ", {v}", ", the top-up is {v}", "Add {v}.", ", {v} this time", ", make it {v} of lunch money",
+            "Load the account with {v}.", "The amount to add is {v}."
+          ],
+          "ask": ["How much should I add?", "What amount should go on the account?", "How much lunch money?"],
+          "decoy": ["Not {w} like last term."]
         }
-      }
+      },
+      "asides": [
+        "The canteen sent a reminder.", "They say the balance is nearly gone.", "I don't want them going hungry."
+      ]
     },
     "book_parent_meeting": {
-      "openers": ["Book a parent meeting", "Set up a meeting with my child's teacher", "I need to see one of the teachers", "Book a parent-teacher meeting", "Arrange a meeting at the school"],
+      "openers": [
+        "Book a parent meeting", "Set up a meeting with my child's teacher",
+        "I need to see one of the teachers, book a meeting", "Book a parent-teacher meeting",
+        "Arrange a meeting at the school", "Book a meeting with one of my child's teachers",
+        "Could you arrange a parent-teacher meeting?", "Set up a parent meeting {on_date}",
+        "I'd like to talk to a teacher, book a meeting", "Please book me a meeting at the school",
+        "Get me a slot with my child's teacher", "Arrange for me to meet a teacher {on_date}",
+        "Can you book a parent meeting for me?", "Schedule a meeting with a teacher at the school"
+      ],
       "params": {
         "teacher_name": {
           "value": {"type": "pool", "pool": "surnames", "spelled": 0.6},
           "state": ["My child's teacher is called {v}."],
-          "say": ["with the teacher named {v}", ", the teacher's surname is {v}", "The teacher's surname is {v}."],
-          "ask": ["What's the teacher's surname?"]
+          "say": [
+            "with the teacher named {v}", ", the teacher's surname is {v}", "The teacher's surname is {v}.",
+            ", it's the teacher called {v}", ", I'd like to see the teacher named {v}",
+            "The teacher I need to see is called {v}.", "The meeting is with a teacher named {v}."
+          ],
+          "ask": [
+            "What's the teacher's surname?", "Which teacher would you like to meet?", "What is the teacher called?"
+          ]
         },
         "date": {
           "value": {"type": "date", "days": [2, 30]},
-          "say": ["{on_v}", ", {on_v}", "I can make it {on_v}."],
-          "ask": ["Which day?"]
+          "say": [
+            "{on_v}", ", {on_v}", "I can make it {on_v}.", ", {on_v} would be best", "The day I'm free is {v}.",
+            "Let's have it {on_v}."
+          ],
+          "ask": ["Which day?", "What date would suit you?", "On what day should I book it?"],
+          "decoy": ["Not {on_w}, I'm working late."]
         },
         "time": {
           "value": {"type": "time", "hours": [15, 19]},
-          "say": ["at {v}", ", at {v}", "The meeting time should be {v}."],
-          "ask": ["What time?"]
+          "say": [
+            "at {v}", ", at {v}", "The meeting time should be {v}.", ", {v} would work", "I can get there for {v}.",
+            "Put it in for {v}."
+          ],
+          "ask": ["What time?", "At what hour?", "What time can you get to the school?"],
+          "decoy": ["Not {w}, I can't leave work by then."],
+          "with": "date"
         }
-      }
+      },
+      "asides": [
+        "I've got a few questions about homework.", "It's been a while since we spoke.",
+        "The last report raised some questions."
+      ]
     },
     "sign_permission_slip": {
-      "openers": ["Sign permission slip {slip_code}", "Sign the permission slip for the school trip", "I need to sign a permission slip", "Approve a school permission slip", "Give my permission on slip {slip_code}"],
+      "openers": [
+        "Sign permission slip {slip_code}", "Sign the permission slip for the school trip",
+        "I need to sign a permission slip", "Approve a school permission slip",
+        "Give my permission on slip {slip_code}", "Sign the slip with code {slip_code}",
+        "Could you sign a permission slip for my child?", "Give consent on permission slip {slip_code}",
+        "I'd like to approve a permission slip from the school", "Please sign a school permission slip for me",
+        "There's a permission slip waiting, sign it", "Approve slip {slip_code} for my child",
+        "Can you give my consent on a permission slip?", "Sign off a permission slip from the school"
+      ],
       "params": {
         "slip_code": {
           "value": {"type": "code", "format": "PS-####"},
           "state": ["I got a permission slip with the code {v}."],
-          "say": [", slip code {v}", ", the code on the slip is {v}", "The slip code is {v}."],
-          "ask": ["What's the code on the slip?"]
+          "say": [
+            ", slip code {v}", ", the code on the slip is {v}", "The slip code is {v}.", ", it's slip {v}",
+            ", the form's code is {v}", "The code printed at the top is {v}.", "The slip is numbered {v}."
+          ],
+          "ask": [
+            "What's the code on the slip?", "Can you read me the code on the form?",
+            "Which slip is it? Tell me the code on it."
+          ],
+          "decoy": ["Not {w}, I signed that one already."]
         },
         "student_id": {"like": "report_child_absence.student_id"}
-      }
+      },
+      "asides": ["The form came home in the school bag.", "It's due back soon.", "They've been nagging me about it."]
     },
     "find_student_record": {
-      "openers": ["Find the student record for {child_name}", "Look up the student ID for {child_name}", "Find my child's school record", "Look up a student record", "Pull up one of my children's records"],
-      "returns": {"student_id": {"type": "digits", "length": 6}},
+      "openers": [
+        "Find the student record for {child_name}", "Look up the student ID for {child_name}",
+        "Find my child's school record", "Look up a student record", "Pull up one of my children's records",
+        "Search the school records for {child_name}", "Could you look up my child's student ID?",
+        "What's the student ID for {child_name}?", "I need the student ID of one of my children",
+        "Pull up the school record for {child_name}", "Get me the student number for {child_name}",
+        "Check the school's record for my child", "Can you find a student record for me?",
+        "Look for {child_name} in the school records"
+      ],
+      "returns": {
+        "student_id": {"type": "digits", "length": 6}
+      },
       "params": {
         "child_name": {
           "value": {"type": "pool", "pool": "first_names"},
-          "state": ["My child's first name is {v}."],
-          "say": ["for {v}", ", the child's name is {v}", "My child's name is {v}."],
-          "ask": ["What's your child's first name?"]
+          "state": ["My child's first name is {v}.", "One of my children is called {v}."],
+          "say": [
+            "for {v}", ", the child's name is {v}", "My child's name is {v}.", ", it's for my child {v}",
+            ", the pupil is {v}", "The record is for {v}.", "I'm asking about {v}."
+          ],
+          "ask": ["What's your child's first name?", "Which of your children?", "What's the pupil's first name?"],
+          "decoy": ["Not {w}, that's my other child."]
         }
-      }
+      },
+      "asides": [
+        "I can never find the letter with the number.", "The school changed all the IDs this year.",
+        "It's on a form I've lost."
+      ]
     }
   },
   "chains": [
-    {"first": "find_student_record", "then": "report_child_absence", "pass": {"student_id": "student_id"},
-     "link": ["and report an absence {on_date} because of {reason}", ", then report them absent {on_date} due to {reason}", "and tell the school they're off {on_date} because of {reason}"]},
-    {"first": "find_student_record", "then": "sign_permission_slip", "pass": {"student_id": "student_id"},
-     "link": ["and sign permission slip {slip_code} for them", ", then sign slip {slip_code}", "and give my permission on slip {slip_code}"]}
+    {"first": "find_student_record", "then": "report_child_absence", "pass": {"student_id": "student_id"}, "link": ["and report an absence {on_date} because of {reason}", ", then report them absent {on_date} due to {reason}", "and tell the school they're off {on_date} because of {reason}", ", then let the school know they're away {on_date}, the reason being {reason}", "and log an absence {on_date} due to {reason}"]},
+    {"first": "find_student_record", "then": "sign_permission_slip", "pass": {"student_id": "student_id"}, "link": ["and sign their permission slip {slip_code}", ", then sign slip {slip_code}", "and give my permission on slip {slip_code}", ", and then sign off slip {slip_code}", "and approve slip {slip_code}"]}
   ],
   "absent": [
-    {"openers": ["What's for lunch at school {on_date}", "Read me the school lunch menu for {date}"], "params": {"date": {"like": "report_child_absence.date"}}},
-    {"openers": ["When does the school term end", "What's the last day of term"]},
-    {"openers": ["Show me the latest grades for {child_name}", "How did {child_name} do on the last report card"], "params": {"child_name": {"like": "find_student_record.child_name"}}},
-    {"openers": ["Order a new school uniform", "Buy a school jumper in the next size up"]},
-    {"openers": ["Sign {child_name} up for the after-school club", "Enrol {child_name} in the school football team"], "params": {"child_name": {"like": "find_student_record.child_name"}}}
+    {"openers": ["What's for lunch at school {on_date}", "Read me the school lunch menu for {date}", "Is there a vegetarian option at school {on_date}"], "params": {"date": {"like": "report_child_absence.date"}}},
+    {"openers": ["When does the school term end", "What's the last day of term", "When do the school holidays start"]},
+    {"openers": ["Show me the latest grades for {child_name}", "How did {child_name} do on the last report card", "What marks did {child_name} get this term"], "params": {"child_name": {"like": "find_student_record.child_name"}}},
+    {"openers": ["Order a new school uniform", "Buy a school jumper in the next size up", "Get a PE kit for my child"]},
+    {"openers": ["Sign {child_name} up for the after-school club", "Enrol {child_name} in the school football team", "Put {child_name} down for the school choir"], "params": {"child_name": {"like": "find_student_record.child_name"}}},
+    {"openers": ["Cancel the absence I reported for student {student_id}", "My child is going in after all, withdraw the absence for student {student_id}", "Take back the absence report for student {student_id}"], "params": {"student_id": {"like": "report_child_absence.student_id"}}},
+    {"openers": ["How much is left on the lunch account", "Check the balance of my child's lunch account", "Has the lunch money run out"]},
+    {"openers": ["Cancel my meeting with the teacher", "Call off the parent meeting I booked", "I can't make the parent meeting, cancel it"]},
+    {"openers": ["Email my child's teacher about the homework", "Send a message to the class teacher", "Tell the teacher my child forgot the reading book"]},
+    {"openers": ["Pay for the school trip", "How much does the school trip cost", "Send the trip money to the school"]}
   ]
 }

@@ -197,7 +197,7 @@
             "The ID next to it is {v}."
           ],
           "ask": [
-            "What's the transaction ID?", "Which transaction is it? I need the ID.",
+            "What's the transaction ID?", "Which transaction is it? Tell me its ID.",
             "Can you read me the transaction ID?"
           ],
           "decoy": ["Not {w}, that one I do recognise."]
@@ -233,7 +233,6 @@
     {"openers": ["Move {amount} from my checking to my savings", "Transfer {amount} between my own accounts", "Shift {amount} out of savings into checking"], "params": {"amount": {"value": {"type": "amount", "min": 20, "max": 900, "whole": 1.0}}}},
     {"openers": ["Turn off my low balance alert", "Stop the balance warnings on my {account} account", "Remove the alert on my {account} account"], "params": {"account": {"like": "set_low_balance_alert.account"}}},
     {"openers": ["Close the pot called {pot_name}", "Empty my {pot_name} pot back into checking", "Rename my {pot_name} pot"], "params": {"pot_name": {"like": "open_savings_pot.pot_name"}}},
-    {"openers": ["Block my debit card, I've lost it", "Order a replacement debit card", "My card was swallowed by a cash machine, cancel it"]},
     {"openers": ["Remove the flag on transaction {transaction_id}", "I made a mistake, unflag transaction {transaction_id}", "Withdraw my report on transaction {transaction_id}"], "params": {"transaction_id": {"like": "flag_transaction.transaction_id"}}}
   ]
 }

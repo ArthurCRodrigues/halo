@@ -159,7 +159,7 @@
           "value": {"type": "date", "days": [1, 30]},
           "state": ["My next bill is due {on_v}."],
           "say": [
-            "{on_v}", ", remind me {on_v}", "Make it for {v}.", ", ideally {on_v}",
+            "{on_v}", ", remind me {on_v}", "Make it for {v}.", ", {on_v} if I can",
             ", the reminder should be {on_v}", "Remind me {on_v}.", "Set it for {v}."
           ],
           "ask": [
@@ -239,7 +239,6 @@
     {"openers": ["Split my {biller} bill with my flatmates", "Divide the {biller} bill between the three of us", "Work out each person's share of the {biller} bill"], "params": {"biller": {"like": "pay_bill.biller"}}},
     {"openers": ["Cancel autopay on my {biller} bill", "Turn off automatic payment for the {biller} bill", "Stop the {biller} bill from paying itself"], "params": {"biller": {"like": "pay_bill.biller"}}},
     {"openers": ["How many units of electricity did I use last month", "Show my gas usage for the winter", "Tell me how much water we used this quarter"]},
-    {"openers": ["Submit a meter reading for my electricity account", "Send in my gas meter reading", "Give the water company my meter reading"]},
     {"openers": ["Cancel my reminder for the {biller} bill", "Delete the bill reminder I set", "Take the {biller} bill out of my planner"], "params": {"biller": {"like": "pay_bill.biller"}}},
     {"openers": ["Set up a payment plan for my {biller} bill", "I can't pay the {biller} bill in one go, arrange instalments", "Ask the {biller} supplier to spread what I owe over six months"], "params": {"biller": {"like": "pay_bill.biller"}}},
     {"openers": ["Download last year's {biller} bills", "Show me my {biller} bills for the past six months", "Email me every {biller} bill from this year"], "params": {"biller": {"like": "pay_bill.biller"}}}

@@ -55,7 +55,7 @@
     "answers": {
       "train": ["It's {v}", "That's {v}", "{v}, please"],
       "dev": ["The answer is {v}", "That would be {v}", "{v}, thanks"],
-      "fresh": ["So that's {v}", "{v}, if that's okay", "That'll be {v}"]
+      "fresh": ["{v} it is", "{v}, if that's okay", "That'll be {v}"]
     },
     "acks": {
       "train": [

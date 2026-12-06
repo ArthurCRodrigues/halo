@@ -213,7 +213,7 @@
             ", the payee ID is {v}", ", the one with ID {v}", "The payee ID is {v}.", ", ID {v}",
             ", that's payee {v}", "The ID on it is {v}.", "I mean payee {v}."
           ],
-          "ask": ["What's the payee ID?", "Which payee is it? I need the ID.", "Can you give me the payee's ID?"],
+          "ask": ["What's the payee ID?", "Which payee is it? Tell me its ID.", "Can you give me the payee's ID?"],
           "decoy": ["Not {w}, that one is named correctly."]
         },
         "new_nickname": {
