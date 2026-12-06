@@ -1,0 +1,101 @@
+{
+  "domain": "pharmacy",
+  "tools": {
+    "refill_prescription": {
+      "openers": ["Refill prescription {prescription_number}", "I need a refill on {prescription_number}", "Refill my prescription", "Can you order a prescription refill", "I need a prescription refilled"],
+      "params": {
+        "prescription_number": {
+          "value": {"type": "code", "format": "RX-#######"},
+          "state": ["The number on my prescription bottle is {v}."],
+          "say": [", number {v}", ", the prescription number is {v}", "The number on the bottle is {v}."],
+          "ask": ["What's the prescription number on the label?"]
+        },
+        "supply_days": {
+          "value": {"type": "int", "choices": [30, 60, 90]},
+          "say": ["for {v} days", ", a {v} day supply", "Make it a {v} day supply."]
+        },
+        "pickup_date": {
+          "value": {"type": "date", "days": [0, 14]},
+          "say": ["to pick up {on_v}", ", for pickup {on_v}", "I'll pick it up {on_v}."]
+        }
+      }
+    },
+    "transfer_prescription": {
+      "openers": ["Transfer prescription {prescription_number} to {to_pharmacy}", "Move my prescription to {to_pharmacy}", "I want to transfer a prescription", "Transfer one of my prescriptions"],
+      "confirm_ask": ["Should I move that prescription now?"],
+      "params": {
+        "prescription_number": {"like": "refill_prescription.prescription_number"},
+        "to_pharmacy": {
+          "value": {"type": "pool", "pool": "pharmacies"},
+          "state": ["I've started using {v} as my pharmacy."],
+          "say": ["to {v}", ", the new pharmacy is {v}", "Send it to {v}."],
+          "ask": ["Which pharmacy should it move to?"]
+        }
+      }
+    },
+    "book_vaccination": {
+      "openers": ["Book me a {vaccine} shot", "I'd like to book a {vaccine} vaccination", "Book a vaccination", "I need a vaccine appointment", "Can you schedule a vaccination"],
+      "params": {
+        "vaccine": {
+          "value": {"type": "enum", "forms": {"flu": ["flu"], "covid": ["covid"], "tetanus": ["tetanus"], "shingles": ["shingles"], "hepatitis_b": ["hepatitis B"]}},
+          "state": ["I'm due for my {v} vaccine."],
+          "say": [", the {v} one", "for {v}", "It's for {v}."],
+          "ask": ["Which vaccine do you need?"]
+        },
+        "date": {
+          "value": {"type": "date", "days": [1, 30]},
+          "say": ["{on_v}", ", {on_v}", "Make it {on_v}."],
+          "ask": ["Which day works for you?"]
+        },
+        "time": {
+          "value": {"type": "time", "hours": [8, 18]},
+          "say": ["at {v}", ", at {v}", "The time should be {v}."],
+          "ask": ["What time?"]
+        }
+      }
+    },
+    "set_medication_reminder": {
+      "openers": ["Remind me to take my {medication} at {time}", "Set a medication reminder", "I need a reminder for my {medication}", "Can you remind me to take my medicine", "Set up a pill reminder"],
+      "stand_ins": ["set_alarm"],
+      "params": {
+        "medication": {
+          "value": {"type": "pool", "pool": "medications"},
+          "state": ["I've just started taking my {v}."],
+          "say": [", it's for my {v}", ", the one for my {v}", "The medication is my {v}."],
+          "ask": ["Which medication is it for?"]
+        },
+        "time": {
+          "value": {"type": "time"},
+          "say": ["at {v}", ", at {v}", "The time is {v}."],
+          "ask": ["What time should I remind you?"]
+        },
+        "days": {
+          "value": {"type": "days"},
+          "say": ["{v}", ", {v}", "Do it {v}."]
+        }
+      }
+    },
+    "find_prescription": {
+      "openers": ["Find my prescription for my {medication}", "Look up the prescription number for my {medication}", "Which prescription is my {medication}", "Find one of my prescriptions", "I need to look up a prescription"],
+      "returns": {"prescription_number": {"type": "code", "format": "RX-#######"}},
+      "params": {
+        "medication": {
+          "value": {"type": "pool", "pool": "medications"},
+          "state": ["I'm running low on my {v}."],
+          "say": ["for my {v}", ", the one for my {v}", "It's the one for my {v}."],
+          "ask": ["Which medication is the prescription for?"]
+        }
+      }
+    }
+  },
+  "chains": [
+    {"first": "find_prescription", "then": "refill_prescription", "pass": {"prescription_number": "prescription_number"},
+     "link": ["and refill it", ", then order a refill", "and get it refilled for me"]}
+  ],
+  "absent": [
+    {"openers": ["Is it safe to take my {medication} with alcohol", "What are the side effects of my {medication}"], "params": {"medication": {"like": "find_prescription.medication"}}},
+    {"openers": ["Book a doctor's appointment {on_date}", "Get me in to see my doctor {on_date}"], "params": {"date": {"like": "book_vaccination.date"}}},
+    {"openers": ["Cancel my vaccination appointment", "I can't make my vaccine appointment, cancel it"]},
+    {"openers": ["How much does my {medication} cost without insurance", "What's the price of my {medication}"], "params": {"medication": {"like": "find_prescription.medication"}}}
+  ]
+}

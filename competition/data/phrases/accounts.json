@@ -1,0 +1,102 @@
+{
+  "domain": "accounts",
+  "tools": {
+    "set_low_balance_alert": {
+      "openers": ["Alert me when my {account} account drops below {threshold}", "Set a low balance alert", "I want a low balance warning on my {account} account", "Warn me when my balance gets low", "Set up a balance alert"],
+      "params": {
+        "account": {
+          "value": {"type": "enum", "forms": {"checking": ["checking"], "savings": ["savings"], "joint": ["joint"]}},
+          "say": ["on my {v} account", ", for the {v} account", "It's for my {v} account."],
+          "ask": ["Which account?"]
+        },
+        "threshold": {
+          "value": {"type": "amount", "min": 20, "max": 900, "whole": 1.0},
+          "state": ["I never want my balance under {v}."],
+          "say": ["below {v}", ", when it goes under {v}", "The threshold is {v}."],
+          "ask": ["Below what balance should I alert you?"]
+        }
+      }
+    },
+    "order_statement_copy": {
+      "openers": ["Send me my {month} statement", "I need a copy of my {month} statement for the {account} account", "Order a statement copy", "I need a copy of a bank statement", "Get me an old statement"],
+      "params": {
+        "account": {"like": "set_low_balance_alert.account"},
+        "month": {
+          "value": {"type": "enum", "forms": {"january": ["January"], "february": ["February"], "march": ["March"], "april": ["April"], "may": ["May"], "june": ["June"], "july": ["July"], "august": ["August"], "september": ["September"], "october": ["October"], "november": ["November"], "december": ["December"]}},
+          "state": ["My accountant needs my statement for {v}."],
+          "say": ["for {v}", ", the {v} one", "I need the one for {v}."],
+          "ask": ["Which month?"]
+        },
+        "delivery": {
+          "value": {"type": "enum", "forms": {"email": ["by email"], "post": ["by post", "in the mail"]}},
+          "say": ["{v}", ", sent {v}", "Send it {v}."],
+          "ask": ["By email or by post?"]
+        }
+      }
+    },
+    "open_savings_pot": {
+      "openers": ["Open a savings pot called {pot_name}", "Create a new savings pot", "I want to start a savings pot named {pot_name}", "Open a savings pot", "Start a new pot for me"],
+      "confirm_ask": ["Should I open that pot?"],
+      "params": {
+        "pot_name": {
+          "value": {"type": "pool", "pool": "pot_names"},
+          "say": ["called {v}", ", name it {v}", "Call it {v}."],
+          "ask": ["What should the pot be called?"]
+        },
+        "target_amount": {
+          "value": {"type": "amount", "min": 100, "max": 5000, "whole": 1.0},
+          "state": ["I'm trying to save {v}."],
+          "say": ["with a goal of {v}", ", the target is {v}", "I want to save {v}."],
+          "ask": ["How much do you want to save?"]
+        },
+        "target_date": {
+          "value": {"type": "date", "days": [30, 300]},
+          "say": ["by {v}", ", to reach it by {v}", "I want to get there by {v}."]
+        }
+      }
+    },
+    "find_transaction": {
+      "openers": ["Find my payment to {merchant}", "Look up a transaction at {merchant}", "Find a card transaction for me", "I'm looking for a payment I made", "Search my transactions"],
+      "returns": {"transaction_id": {"type": "code", "format": "TX-######"}},
+      "params": {
+        "merchant": {
+          "value": {"type": "pool", "pool": "merchants"},
+          "state": ["I paid for something at {v}."],
+          "say": ["at {v}", ", the merchant was {v}", "It was at {v}."],
+          "ask": ["Which merchant was it?"]
+        },
+        "amount": {
+          "value": {"type": "amount", "min": 5, "max": 300},
+          "say": ["for {v}", ", the amount was {v}", "It was {v}."],
+          "ask": ["How much was it for?"]
+        }
+      }
+    },
+    "flag_transaction": {
+      "openers": ["Flag transaction {transaction_id} for review", "I want to flag a transaction", "Flag one of my payments for review", "There's a transaction I need to report", "Report a problem with transaction {transaction_id}"],
+      "params": {
+        "transaction_id": {
+          "value": {"type": "code", "format": "TX-######"},
+          "state": ["There's a transaction with the ID {v}."],
+          "say": [", transaction ID {v}", "with the ID {v}", "The transaction ID is {v}."],
+          "ask": ["What's the transaction ID?"]
+        },
+        "reason": {
+          "value": {"type": "enum", "forms": {"not_recognized": ["I don't recognize it", "I didn't make it"], "duplicate": ["it went through twice", "it's a duplicate"], "wrong_amount": ["the amount is wrong", "I was charged the wrong amount"]}},
+          "say": [", because {v}", ", {v}", "The problem is that {v}."],
+          "ask": ["What's wrong with it?"]
+        }
+      }
+    }
+  },
+  "chains": [
+    {"first": "find_transaction", "then": "flag_transaction", "pass": {"transaction_id": "transaction_id"},
+     "link": ["and flag it because {reason}", ", then flag it for review, {reason}", "and report it, {reason}"]}
+  ],
+  "absent": [
+    {"openers": ["What's the balance on my {account} account", "How much money is in my {account} account"], "params": {"account": {"like": "set_low_balance_alert.account"}}},
+    {"openers": ["Close my {account} account", "I want to shut down my {account} account"], "params": {"account": {"like": "set_low_balance_alert.account"}}},
+    {"openers": ["Order a new checkbook", "Send me a fresh book of checks"]},
+    {"openers": ["What's the interest rate on my savings", "How much interest am I earning this year"]}
+  ]
+}

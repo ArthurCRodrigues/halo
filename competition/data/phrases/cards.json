@@ -1,0 +1,102 @@
+{
+  "domain": "cards",
+  "tools": {
+    "freeze_card": {
+      "openers": ["Freeze my card ending in {card_last_four}", "Block the card ending in {card_last_four}", "I need to freeze a card", "Freeze one of my cards", "Put a block on my card"],
+      "confirm_ask": ["Should I freeze that card now?"],
+      "params": {
+        "card_last_four": {
+          "value": {"type": "digits", "length": 4},
+          "state": ["One of my cards ends in {v}."],
+          "say": ["ending in {v}", ", the one ending in {v}", "It ends in {v}."],
+          "ask": ["What are the last four digits of the card?"]
+        },
+        "reason": {
+          "value": {"type": "enum", "forms": {"lost": ["I lost it", "it's lost"], "stolen": ["it was stolen", "someone stole it"], "suspicious_activity": ["there's a payment I don't recognize", "I've seen suspicious activity"]}},
+          "say": [", because {v}", ", {v}", "The reason is that {v}."],
+          "ask": ["Why do you want to freeze it?"]
+        }
+      }
+    },
+    "set_card_spending_limit": {
+      "openers": ["Set a daily limit of {daily_limit} on my card", "Limit the card ending in {card_last_four} to {daily_limit} a day", "Set a spending limit on a card", "I want a daily limit on one of my cards", "Put a daily cap on my card"],
+      "params": {
+        "card_last_four": {"like": "freeze_card.card_last_four"},
+        "daily_limit": {
+          "value": {"type": "amount", "min": 50, "max": 2000, "whole": 1.0},
+          "state": ["I don't want to spend more than {v} a day."],
+          "say": ["at {v} a day", ", {v} per day", "The limit should be {v} a day."],
+          "ask": ["What should the daily limit be?"]
+        },
+        "channel": {
+          "value": {"type": "enum", "forms": {"online": ["online purchases", "online shopping"], "in_store": ["in-store purchases", "shop purchases"], "cash_withdrawal": ["cash withdrawals", "cash machine withdrawals"]}},
+          "say": ["for {v}", ", only for {v}", "Apply it to {v}."]
+        }
+      }
+    },
+    "order_replacement_card": {
+      "openers": ["Order a replacement for the card ending in {card_last_four}", "I need a replacement card", "Send me a new card", "Replace one of my cards", "Order a new card to replace the one ending in {card_last_four}"],
+      "confirm_ask": ["Should I order the replacement?"],
+      "params": {
+        "card_last_four": {"like": "freeze_card.card_last_four"},
+        "reason": {
+          "value": {"type": "enum", "forms": {"damaged": ["it's damaged", "the chip stopped working"], "lost": ["I lost it", "it's lost"], "stolen": ["it was stolen", "someone stole it"]}},
+          "say": [", because {v}", ", {v}", "The reason is that {v}."],
+          "ask": ["What happened to the old card?"]
+        },
+        "delivery": {
+          "value": {"type": "enum", "forms": {"standard": ["by standard delivery", "with normal delivery"], "express": ["by express delivery", "as fast as possible"]}},
+          "say": ["{v}", ", sent {v}", "Send it {v}."],
+          "ask": ["Standard or express delivery?"]
+        }
+      }
+    },
+    "add_travel_notice": {
+      "openers": ["Add a travel notice for {country}", "Tell the bank I'm travelling to {country}", "I need a travel notice on my card", "Set up a travel notice", "Put a travel notice on one of my cards"],
+      "params": {
+        "card_last_four": {"like": "freeze_card.card_last_four"},
+        "country": {
+          "value": {"type": "pool", "pool": "countries"},
+          "state": ["I'm flying to {v}."],
+          "say": ["for {v}", ", I'm going to {v}", "I'll be in {v}."],
+          "ask": ["Which country are you visiting?"]
+        },
+        "start_date": {
+          "value": {"type": "date", "days": [1, 40]},
+          "say": ["starting {v}", ", leaving {on_v}", "I leave {on_v}."],
+          "ask": ["When does the trip start?"]
+        },
+        "days": {
+          "value": {"type": "int", "choices": [3, 5, 7, 10, 14, 21]},
+          "say": ["for {v} days", ", {v} days in total", "I'll be away {v} days."],
+          "ask": ["How many days will you be away?"]
+        }
+      }
+    },
+    "find_card": {
+      "openers": ["Find the card I call {nickname}", "Look up my {nickname} card", "Which card is my {nickname} one", "Find one of my cards", "Look up a card on my account"],
+      "returns": {"card_last_four": {"type": "digits", "length": 4}},
+      "params": {
+        "nickname": {
+          "value": {"type": "pool", "pool": "card_nicknames"},
+          "state": ["I have a card I call {v}."],
+          "say": ["called {v}", ", I call it {v}", "I saved it as {v}."],
+          "ask": ["What do you call the card?"]
+        }
+      }
+    }
+  },
+  "chains": [
+    {"first": "find_card", "then": "set_card_spending_limit", "pass": {"card_last_four": "card_last_four"},
+     "link": ["and set a daily limit of {daily_limit} on it", ", then cap it at {daily_limit} a day", "and limit it to {daily_limit} per day"]},
+    {"first": "find_card", "then": "add_travel_notice", "pass": {"card_last_four": "card_last_four"},
+     "link": ["and add a travel notice for {country} starting {start_date} for {days} days", ", then tell the bank I'll be in {country} for {days} days from {start_date}"]}
+  ],
+  "absent": [
+    {"openers": ["Show me the PIN for the card ending in {card_last_four}", "Remind me of the PIN on my card ending in {card_last_four}"], "params": {"card_last_four": {"like": "freeze_card.card_last_four"}}},
+    {"openers": ["Increase my credit limit to {amount}", "Raise the credit limit on my card to {amount}"], "params": {"amount": {"value": {"type": "amount", "min": 1000, "max": 9000, "whole": 1.0}}}},
+    {"openers": ["Unfreeze the card ending in {card_last_four}", "Take the block off my card ending in {card_last_four}"], "params": {"card_last_four": {"like": "freeze_card.card_last_four"}}},
+    {"openers": ["Add my card to my phone wallet", "Put the card ending in {card_last_four} into my phone's wallet"], "params": {"card_last_four": {"like": "freeze_card.card_last_four"}}},
+    {"openers": ["Dispute the last charge on my card", "I want my money back for the last card payment"]}
+  ]
+}

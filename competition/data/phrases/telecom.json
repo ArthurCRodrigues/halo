@@ -1,0 +1,97 @@
+{
+  "domain": "telecom",
+  "tools": {
+    "top_up_mobile_credit": {
+      "openers": ["Top up {phone_number} with {amount}", "Add {amount} of credit to {phone_number}", "Top up a phone for me", "I need to top up a mobile", "Do a mobile top-up for me"],
+      "params": {
+        "phone_number": {
+          "value": {"type": "phone"},
+          "state": ["My prepaid number is {v}."],
+          "say": ["for the number {v}", ", the number is {v}", "The number is {v}."],
+          "ask": ["Which number should I top up?"]
+        },
+        "amount": {
+          "value": {"type": "amount", "choices": [5, 10, 20, 50], "name_currency": true},
+          "say": ["with {v}", ", {v} of credit", "Make it {v}."],
+          "ask": ["How much credit should I add?"]
+        },
+        "currency": {"value": {"type": "context", "field": "currency"}}
+      }
+    },
+    "buy_data_pass": {
+      "openers": ["Buy a {size_gb} gigabyte data pass for {phone_number}", "Add a data pass to {phone_number}", "I need more data on a phone", "Buy a data pass", "Get a data bundle for a phone line"],
+      "params": {
+        "phone_number": {"like": "top_up_mobile_credit.phone_number", "ask": ["Which number is the pass for?"]},
+        "size_gb": {
+          "value": {"type": "int", "choices": [3, 5, 10, 20, 50]},
+          "say": [", {v} gigabytes", ", the {v} gigabyte one", "I want {v} gigabytes."],
+          "ask": ["How many gigabytes?"]
+        },
+        "valid_days": {
+          "value": {"type": "int", "choices": [7, 14, 30]},
+          "say": ["for {v} days", ", valid for {v} days", "It should last {v} days."],
+          "ask": ["For how many days?"]
+        }
+      }
+    },
+    "activate_roaming_pass": {
+      "openers": ["Turn on roaming for {country}", "Activate a roaming pass for {phone_number}", "I need roaming for a trip to {country}", "Set up roaming on a phone", "Activate a roaming pass"],
+      "params": {
+        "phone_number": {"like": "top_up_mobile_credit.phone_number", "ask": ["Which number needs roaming?"]},
+        "country": {
+          "value": {"type": "pool", "pool": "countries"},
+          "state": ["I'm travelling to {v} soon."],
+          "say": ["for {v}", ", I'm going to {v}", "The trip is to {v}."],
+          "ask": ["Which country are you travelling to?"]
+        },
+        "start_date": {
+          "value": {"type": "date", "days": [0, 30]},
+          "say": ["starting {v}", ", from {v}", "It should start {on_v}."],
+          "ask": ["When should it start?"]
+        },
+        "days": {
+          "value": {"type": "int", "choices": [3, 5, 7, 10, 14]},
+          "say": ["for {v} days", ", {v} days in total", "I need it for {v} days."],
+          "ask": ["For how many days?"]
+        }
+      }
+    },
+    "find_mobile_line": {
+      "openers": ["Find the line I saved as {nickname}", "Look up the number for {nickname}", "Which of my lines is {nickname}", "Find one of my mobile lines", "Look up a line on my account"],
+      "returns": {"phone_number": {"type": "phone"}},
+      "params": {
+        "nickname": {
+          "value": {"type": "pool", "pool": "line_nicknames"},
+          "state": ["One of my lines is saved as {v}."],
+          "say": ["called {v}", ", saved as {v}", "It's saved as {v}."],
+          "ask": ["What's the line saved as?"]
+        }
+      }
+    },
+    "suspend_mobile_line": {
+      "openers": ["Suspend the line {phone_number}", "I need to suspend a mobile line", "Suspend one of my lines", "Block the number {phone_number}", "Put a phone line on hold"],
+      "confirm_ask": ["Should I suspend that line now?"],
+      "params": {
+        "phone_number": {"like": "top_up_mobile_credit.phone_number", "ask": ["Which number should I suspend?"]},
+        "reason": {
+          "value": {"type": "enum", "forms": {"lost": ["I lost the phone", "the phone is lost"], "stolen": ["the phone was stolen", "it got stolen"], "not_in_use": ["nobody is using it", "it's not being used"]}},
+          "say": [", because {v}", ", {v}", "The reason is that {v}."],
+          "ask": ["Why should it be suspended?"]
+        }
+      }
+    }
+  },
+  "chains": [
+    {"first": "find_mobile_line", "then": "top_up_mobile_credit", "pass": {"phone_number": "phone_number"},
+     "link": ["and top it up with {amount}", ", then add {amount} of credit to it", "and put {amount} of credit on it"]},
+    {"first": "find_mobile_line", "then": "buy_data_pass", "pass": {"phone_number": "phone_number"},
+     "link": ["and buy it a {size_gb} gigabyte data pass for {valid_days} days", ", then add {size_gb} gigabytes of data for {valid_days} days", "and get it a data pass, {size_gb} gigabytes for {valid_days} days"]}
+  ],
+  "absent": [
+    {"openers": ["How much data do I have left this month", "Check how much data I've used", "What's my remaining data allowance"]},
+    {"openers": ["Change the voicemail greeting on {phone_number}", "Record a new voicemail message for {phone_number}"], "params": {"phone_number": {"like": "top_up_mobile_credit.phone_number"}}},
+    {"openers": ["Move the number {phone_number} to another carrier", "Port {phone_number} to a different network"], "params": {"phone_number": {"like": "top_up_mobile_credit.phone_number"}}},
+    {"openers": ["Unlock my phone so it works on other networks", "Get my handset unlocked"]},
+    {"openers": ["Turn off roaming for {country}", "Cancel my roaming pass for {country}"], "params": {"country": {"like": "activate_roaming_pass.country"}}}
+  ]
+}

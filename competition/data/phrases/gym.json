@@ -1,0 +1,104 @@
+{
+  "domain": "gym",
+  "tools": {
+    "book_gym_class": {
+      "openers": ["Book me into a {class_name} class", "Sign me up for {class_name}", "Book a gym class", "I want to book a class at the gym", "Reserve a spot in a {class_name} class"],
+      "params": {
+        "class_name": {
+          "value": {"type": "enum", "forms": {"yoga": ["yoga"], "spin": ["spin", "indoor cycling"], "pilates": ["pilates"], "boxing": ["boxing"], "swimming": ["swimming"]}},
+          "state": ["I want to try {v} at the gym."],
+          "say": [", the {v} one", ", it's {v}", "It's the {v} class."],
+          "ask": ["Which class?"]
+        },
+        "date": {
+          "value": {"type": "date", "days": [0, 10]},
+          "say": ["{on_v}", ", {on_v}", "I want to go {on_v}."],
+          "ask": ["Which day?"]
+        },
+        "time": {
+          "value": {"type": "time", "hours": [6, 20]},
+          "say": ["at {v}", ", at {v}", "The session is at {v}."],
+          "ask": ["What time is the session?"]
+        }
+      }
+    },
+    "freeze_gym_membership": {
+      "openers": ["Freeze my gym membership", "Put my gym membership on hold", "I need to pause my gym membership", "Freeze membership {member_number}", "Pause my membership at the gym"],
+      "confirm_ask": ["Should I freeze your membership?"],
+      "params": {
+        "member_number": {
+          "value": {"type": "digits", "length": 8},
+          "state": ["My gym member number is {v}."],
+          "say": [", member number {v}", ", my membership number is {v}", "My member number is {v}."],
+          "ask": ["What's your member number?"]
+        },
+        "from_date": {
+          "value": {"type": "date", "days": [1, 30]},
+          "say": ["starting {v}", ", from {v}", "It should start {on_v}."],
+          "ask": ["When should the freeze start?"]
+        },
+        "months": {
+          "value": {"type": "int", "choices": [2, 3]},
+          "say": ["for {v} months", ", for {v} months", "Keep it frozen for {v} months."],
+          "ask": ["For how many months?"]
+        }
+      }
+    },
+    "add_gym_guest_pass": {
+      "openers": ["Add a guest pass for {guest_name}", "I want to bring a guest to the gym", "Get a guest pass for a friend", "Add a gym guest pass", "Sign {guest_name} in as my guest"],
+      "params": {
+        "guest_name": {
+          "value": {"type": "pool", "pool": "first_names"},
+          "state": ["My friend {v} wants to come to the gym with me."],
+          "say": [", my guest is {v}", ", the guest's name is {v}", "The guest's name is {v}."],
+          "ask": ["What's your guest's first name?"]
+        },
+        "guest_email": {
+          "value": {"type": "email"},
+          "say": [", their email is {v}", ", send the pass to {v}", "Their email address is {v}."],
+          "ask": ["What's their email address?"]
+        },
+        "visit_date": {
+          "value": {"type": "date", "days": [0, 14]},
+          "say": ["{on_v}", ", for {v}", "We're coming {on_v}."],
+          "ask": ["Which day are you bringing them?"]
+        }
+      }
+    },
+    "find_class_booking": {
+      "openers": ["Find my {class_name} booking", "Look up my booking for the {class_name} class", "Find one of my class bookings", "Which booking do I have {on_date}", "Look up a gym class I booked"],
+      "returns": {"booking_code": {"type": "code", "format": "GB-####"}},
+      "params": {
+        "class_name": {"like": "book_gym_class.class_name", "say": ["for {v}", ", the {v} class", "It's the {v} class."], "state": ["I booked a {v} class."]},
+        "date": {"like": "book_gym_class.date", "say": ["{on_v}", ", the one {on_v}", "It's {on_v}."], "ask": ["Which day is the class?"]}
+      }
+    },
+    "move_class_booking": {
+      "openers": ["Move booking {booking_code} to {new_time}", "Change the time of booking {booking_code}", "I need to move a class booking", "Reschedule one of my gym classes", "Change one of my class bookings"],
+      "params": {
+        "booking_code": {
+          "value": {"type": "code", "format": "GB-####"},
+          "state": ["My class booking has the code {v}."],
+          "say": ["with the code {v}", ", booking code {v}", "The booking code is {v}."],
+          "ask": ["What's the booking code?"]
+        },
+        "new_time": {
+          "value": {"type": "time", "hours": [6, 20]},
+          "say": ["to {v}", ", the new time is {v}", "Move it to {v}."],
+          "ask": ["What time do you want to move it to?"]
+        }
+      }
+    }
+  },
+  "chains": [
+    {"first": "find_class_booking", "then": "move_class_booking", "pass": {"booking_code": "booking_code"},
+     "link": ["and move it to {new_time}", ", then change it to {new_time}", "and switch it to the {new_time} session"]}
+  ],
+  "absent": [
+    {"openers": ["How busy is the gym right now", "Is the gym crowded at the moment"]},
+    {"openers": ["Cancel my gym membership for good", "I want to quit the gym, end my membership"]},
+    {"openers": ["Book a session with a personal trainer {on_date}", "Get me a personal training session {on_date}"], "params": {"date": {"like": "book_gym_class.date"}}},
+    {"openers": ["What classes are on {date}", "Read me the class timetable for {date}"], "params": {"date": {"like": "book_gym_class.date"}}},
+    {"openers": ["Upgrade my membership to include the pool", "Add the sauna to my gym membership"]}
+  ]
+}

@@ -52,6 +52,32 @@ a released model that already listens.
 | Fathullah et al. [AudioChatLlama: Towards General-Purpose Speech Abilities for LLMs](https://arxiv.org/abs/2311.06753). arXiv, November 2023. | Trains only the audio encoder, on a frozen model's replies to transcripts, with no curated paired data. |
 | Shao et al. [AzeroS: Extending LLM to Speech with Self-Generated Instruction-Free Tuning](https://arxiv.org/abs/2601.06086). Technical report, December 2025. | The frozen model generates its own targets from a text version of the speech. Self-generated targets score 68.70 on VoiceBench where ordinary instruction tuning scores 22.26, read in the paper's third table. |
 
+## Building requests with known answers
+
+These are the sources the request generator follows; [the data page](../data/README.md#the-generator) says how.
+They were checked on 6 December 2026: titles, authors and venues on the arXiv, ACL Anthology or proceedings
+pages. The method notes for ToolACE, Hammer, the Schema-Guided Dialogue dataset and When2Call were read in the
+papers. The others come from a summary of the abstract and should be read in the paper before the public
+writeup quotes them.
+
+| Source | What the generator takes from it |
+|---|---|
+| Liu et al., Salesforce. [APIGen: Automated Pipeline for Generating Verifiable and Diverse Function-Calling Datasets](https://arxiv.org/abs/2406.18518). NeurIPS 2024, Datasets and Benchmarks. | Every generated item passes "format checking, actual function executions, and semantic verification". Our checker keeps the first stage as a schema check. The other two are replaced by building each request from its call, so the label is known before the sentence exists. |
+| Liu et al. [ToolACE: Winning the Points of LLM Function Calling](https://arxiv.org/abs/2409.00920). ICLR 2025. | A rule layer checks the tool name, the required parameters and the formats without running anything, and the data covers single, parallel, dependent and non-tool-use dialogs. Our categories cover the same four, under AudioFC's names. |
+| Lin et al. ["Hammer: Robust Function-Calling for On-Device Language Models via Function Masking"](https://arxiv.org/abs/2410.04587). ICLR 2025. | Irrelevance examples are made by removing the correct function from the candidates. Half of our no-tool training requests are made this way. The paper also replaces function and parameter names with random strings in training, so the model reads descriptions; we have not done this. |
+| Ross et al., NVIDIA. [When2Call: When (not) to Call Tools](https://aclanthology.org/2025.naacl-long.174). NAACL 2025. | Each item with a known call yields a variant with one required parameter dropped, where the right answer is a follow-up question, and a variant the tool cannot answer. Our clarification and no-tool switches are these two variants. |
+| Patil et al. [The Berkeley Function Calling Leaderboard (BFCL)](https://proceedings.mlr.press/v267/patil25a.html). ICML 2025. Version 3 is described in a [blog post](https://gorilla.cs.berkeley.edu/blogs/13_bfcl_v3_multi_turn.html) of 19 September 2024. | Version 3 adds "Missing Parameters" and "Missing Functions" categories, built by removing a detail from the request or withholding a function. |
+| Rastogi et al., Google. [Towards Scalable Multi-domain Conversational Agents: The Schema-Guided Dialogue Dataset](https://arxiv.org/abs/1909.05855). AAAI 2020 according to the arXiv record. | A simulator produces outlines from service schemas, templates turn them into sentences, and paraphrasers must repeat each value exactly, so values are found again by string search. The evaluation sets hold services that training never saw. We use the first two steps and the same split by service; a paraphrase pass is the step we have not added. |
+| Shah et al., Google. [Building a Conversational Agent Overnight with Dialogue Self-Play](https://arxiv.org/abs/1801.04871). arXiv, 2018. | Outlines come first and natural wording second. |
+| Tian et al. [SAP: State-Guided Data Synthesis with Argument Provenance for Multi-Turn Tool Use](https://arxiv.org/abs/2609.06124). EMNLP 2026 according to the arXiv record. | Every argument has a declared source, and a deterministic check confirms that a value the user gave appears in the user's message. Our rows mark which arguments the user said, and the checker looks for each one in the written turns and reads it back from the spoken turns. |
+| Mao et al., Salesforce. [BFCL Audio: An Audio Function Calling Evaluation for Large Language Models](https://proceedings.mlr.press/v306/mao26b.html). ICML 2026. | Text queries are rewritten as speech, with fillers and with key entities spelled letter by letter, and the original call stays the label. |
+| Gardner et al. [Evaluating Models' Local Decision Boundaries via Contrast Sets](https://aclanthology.org/2020.findings-emnlp.117). Findings of EMNLP 2020. | Small edits to a test item that change the right answer. Their edits are made by hand. Ours are drawn by program: values that sound alike, and a wrong value with two digits swapped that the user then corrects. |
+
+Peng et al., listed under tool calling from speech above, add spoken features and say formats aloud ("abc at
+gmail dot com") in a separate pass after the label is fixed, and keep speakers apart across their splits. The
+AudioFC post describes the same order: dates, numbers and email addresses are rewritten to be pronounced, and
+the reference arguments stay in written form.
+
 ## What we looked for and did not find
 
 - A published measurement of Gemma 4 calling tools from audio, apart from AudioFC and Liquid's internal test.

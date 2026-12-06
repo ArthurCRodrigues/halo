@@ -1,10 +1,10 @@
 {
-  "version": 1,
-  "about": "Invented tools for a phone assistant. Each tool belongs to one split: train tools appear only in training data, dev tools only in our development set, fresh tools are held back for the organizers' fresh items. `tool` is the schema the model sees. `confirm_first` means the assistant asks the user to confirm before it calls the tool.",
+  "version": 2,
+  "about": "Invented tools for a phone assistant. Each tool belongs to one split: train tools appear only in training data, dev tools only in our development set, fresh tools are held back for the organizers' fresh items. `domain` groups look-alike tools, and all tools of a domain share one split. `tool` is the schema the model sees. `confirm_first` means the assistant asks the user to confirm before it calls the tool.",
   "tools": [
     {
       "split": "train",
-      "domain": "finance",
+      "domain": "bills",
       "confirm_first": true,
       "tool": {
         "type": "function",
@@ -27,7 +27,96 @@
     },
     {
       "split": "train",
-      "domain": "finance",
+      "domain": "bills",
+      "confirm_first": true,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "set_up_autopay",
+          "description": "Turn on automatic monthly payment of a household bill.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "biller": {"type": "string", "enum": ["electricity", "water", "gas", "internet", "phone"], "description": "Kind of bill."},
+              "account_number": {"type": "string", "pattern": "^[0-9]{6,14}$", "description": "The customer account number printed on the bill, digits only."},
+              "day_of_month": {"type": "integer", "minimum": 1, "maximum": 28, "description": "Day of the month the payment is taken, 1 to 28."},
+              "max_amount": {"type": "number", "exclusiveMinimum": 0, "description": "Largest amount one payment may take, in the user's currency."}
+            },
+            "required": ["biller", "account_number", "day_of_month"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "bills",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "get_bill_balance",
+          "description": "Look up the amount owed on a household bill and the date it is due.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "biller": {"type": "string", "enum": ["electricity", "water", "gas", "internet", "phone"], "description": "Kind of bill."},
+              "account_number": {"type": "string", "pattern": "^[0-9]{6,14}$", "description": "The customer account number printed on the bill, digits only."}
+            },
+            "required": ["biller", "account_number"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "bills",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "schedule_bill_reminder",
+          "description": "Put a note in the user's bill planner to pay a household bill on a given day.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "biller": {"type": "string", "enum": ["electricity", "water", "gas", "internet", "phone"], "description": "Kind of bill."},
+              "remind_on": {"type": "string", "format": "date", "description": "Day of the reminder, YYYY-MM-DD."},
+              "note": {"type": "string", "description": "Short note shown with the reminder."}
+            },
+            "required": ["biller", "remind_on"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "bills",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "dispute_bill_charge",
+          "description": "Open a dispute with a supplier about one charge on a household bill.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "biller": {"type": "string", "enum": ["electricity", "water", "gas", "internet", "phone"], "description": "Kind of bill."},
+              "account_number": {"type": "string", "pattern": "^[0-9]{6,14}$", "description": "The customer account number printed on the bill, digits only."},
+              "charge_date": {"type": "string", "format": "date", "description": "Date of the disputed charge, YYYY-MM-DD."},
+              "reason": {"type": "string", "enum": ["charged_twice", "wrong_amount", "service_not_received", "already_paid"]}
+            },
+            "required": ["biller", "account_number", "charge_date", "reason"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "transfers",
       "confirm_first": true,
       "tool": {
         "type": "function",
@@ -43,6 +132,93 @@
               "note": {"type": "string", "description": "Short message shown to the recipient."}
             },
             "required": ["recipient", "amount", "currency"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "transfers",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "request_money",
+          "description": "Ask a person to pay the user a sum of money.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "payer": {"type": "string", "description": "Who is asked to pay. An email address, or a phone number in international format such as +5511987654321."},
+              "amount": {"type": "number", "exclusiveMinimum": 0},
+              "currency": {"type": "string", "enum": ["USD", "EUR", "GBP", "BRL"]},
+              "due_by": {"type": "string", "format": "date", "description": "Last day to pay, YYYY-MM-DD."}
+            },
+            "required": ["payer", "amount", "currency"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "transfers",
+      "confirm_first": true,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "set_up_standing_order",
+          "description": "Create a repeating bank transfer from the user's checking account to another account.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "to_account": {"type": "string", "pattern": "^[0-9]{8,10}$", "description": "Receiving account number, digits only."},
+              "amount": {"type": "number", "exclusiveMinimum": 0, "description": "Amount of each payment in the user's currency."},
+              "frequency": {"type": "string", "enum": ["weekly", "every_two_weeks", "monthly"]},
+              "start_date": {"type": "string", "format": "date", "description": "Date of the first payment, YYYY-MM-DD. Defaults to today."}
+            },
+            "required": ["to_account", "amount", "frequency"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "transfers",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "find_saved_payee",
+          "description": "Search the user's saved payees by nickname and return the payee's ID.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "nickname": {"type": "string", "description": "The nickname the payee was saved under."}
+            },
+            "required": ["nickname"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "transfers",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "rename_saved_payee",
+          "description": "Change the nickname of a saved payee.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "payee_id": {"type": "string", "pattern": "^PY-[0-9]{5}$", "description": "Payee ID such as PY-48213."},
+              "new_nickname": {"type": "string"}
+            },
+            "required": ["payee_id", "new_nickname"],
             "additionalProperties": false
           }
         }
@@ -72,7 +248,91 @@
     },
     {
       "split": "train",
-      "domain": "health",
+      "domain": "clock",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "start_countdown_timer",
+          "description": "Start a countdown on the phone that rings when it reaches zero.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "minutes": {"type": "integer", "minimum": 1, "maximum": 600, "description": "Length of the countdown in minutes."},
+              "label": {"type": "string"}
+            },
+            "required": ["minutes"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "clock",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "set_bedtime_schedule",
+          "description": "Set the nightly wind-down and wake-up times of the phone's sleep mode.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "bedtime": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$", "description": "When sleep mode starts, 24-hour HH:MM."},
+              "wake_time": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$", "description": "When sleep mode ends, 24-hour HH:MM."},
+              "nights": {"type": "array", "items": {"type": "string", "enum": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]}, "uniqueItems": true, "description": "Days the schedule applies to. Absent means every day."}
+            },
+            "required": ["bedtime", "wake_time"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "clock",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "find_alarm",
+          "description": "Search the phone's alarms by label and return the alarm's ID.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "label": {"type": "string", "description": "The label the alarm was given."}
+            },
+            "required": ["label"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "clock",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "reschedule_alarm",
+          "description": "Change the time an existing alarm rings.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "alarm_id": {"type": "string", "pattern": "^AL-[0-9]{4}$", "description": "Alarm ID such as AL-0417."},
+              "new_time": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$", "description": "24-hour time, HH:MM."}
+            },
+            "required": ["alarm_id", "new_time"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "pharmacy",
       "confirm_first": false,
       "tool": {
         "type": "function",
@@ -87,6 +347,91 @@
               "pickup_date": {"type": "string", "format": "date"}
             },
             "required": ["prescription_number"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "pharmacy",
+      "confirm_first": true,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "transfer_prescription",
+          "description": "Move a prescription from the user's current pharmacy to another one.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "prescription_number": {"type": "string", "pattern": "^RX-[0-9]{7}$", "description": "Prescription number from the bottle label, such as RX-4471902."},
+              "to_pharmacy": {"type": "string", "description": "Name of the pharmacy that takes it over."}
+            },
+            "required": ["prescription_number", "to_pharmacy"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "pharmacy",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "book_vaccination",
+          "description": "Book a vaccination appointment at the user's pharmacy.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "vaccine": {"type": "string", "enum": ["flu", "covid", "tetanus", "shingles", "hepatitis_b"]},
+              "date": {"type": "string", "format": "date", "description": "Day of the appointment, YYYY-MM-DD."},
+              "time": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$", "description": "24-hour time, HH:MM."}
+            },
+            "required": ["vaccine", "date", "time"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "pharmacy",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "set_medication_reminder",
+          "description": "Remind the user to take a medication at a set time of day.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "medication": {"type": "string", "description": "What to take, as the user names it."},
+              "time": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$", "description": "24-hour time, HH:MM."},
+              "days": {"type": "array", "items": {"type": "string", "enum": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]}, "uniqueItems": true, "description": "Days of the reminder. Absent means every day."}
+            },
+            "required": ["medication", "time"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "pharmacy",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "find_prescription",
+          "description": "Search the user's prescriptions by medication and return the prescription number.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "medication": {"type": "string", "description": "The medication, as the user names it."}
+            },
+            "required": ["medication"],
             "additionalProperties": false
           }
         }
@@ -116,6 +461,89 @@
     },
     {
       "split": "train",
+      "domain": "connectivity",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "create_guest_wifi_pass",
+          "description": "Create a temporary login to the home wireless network for a visitor.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "guest_name": {"type": "string", "description": "First name of the visitor."},
+              "valid_hours": {"type": "integer", "minimum": 1, "maximum": 72, "description": "Hours until the login stops working."}
+            },
+            "required": ["guest_name", "valid_hours"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "connectivity",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "find_network_device",
+          "description": "Search the devices on the home network by name and return the device's ID.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "device_name": {"type": "string", "description": "The name the device shows on the network."}
+            },
+            "required": ["device_name"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "connectivity",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "pause_device_internet",
+          "description": "Cut one device off from the internet for a number of minutes.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "device_id": {"type": "string", "pattern": "^DV-[A-Z]{2}[0-9]{2}$", "description": "Device ID such as DV-KM42."},
+              "minutes": {"type": "integer", "minimum": 1, "maximum": 720}
+            },
+            "required": ["device_id", "minutes"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "connectivity",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "set_mobile_data_limit",
+          "description": "Set the monthly cap on the phone's mobile data.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "limit_gb": {"type": "integer", "minimum": 1, "description": "The cap in gigabytes."},
+              "warn_at_percent": {"type": "integer", "minimum": 1, "maximum": 99, "description": "Share of the cap at which the phone warns."}
+            },
+            "required": ["limit_gb"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
       "domain": "retail",
       "confirm_first": false,
       "tool": {
@@ -130,6 +558,306 @@
               "pin": {"type": "string", "pattern": "^[0-9]{4}$", "description": "The 4-digit PIN under the scratch strip."}
             },
             "required": ["card_number", "pin"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "retail",
+      "confirm_first": true,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "send_digital_gift_card",
+          "description": "Buy a store gift card and email it to someone.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "recipient_email": {"type": "string", "format": "email", "description": "Email address the card is sent to."},
+              "amount": {"type": "number", "exclusiveMinimum": 0, "description": "Value of the card in the user's currency."},
+              "store": {"type": "string", "description": "Name of the store the card is for."},
+              "deliver_on": {"type": "string", "format": "date", "description": "Day the email is sent, YYYY-MM-DD. Defaults to today."}
+            },
+            "required": ["recipient_email", "amount", "store"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "retail",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "register_loyalty_card",
+          "description": "Save a store's loyalty card in the user's wallet.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "store": {"type": "string", "description": "Name of the store."},
+              "member_number": {"type": "string", "pattern": "^[0-9]{9,12}$", "description": "The member number on the card, digits only."}
+            },
+            "required": ["store", "member_number"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "retail",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "redeem_voucher_code",
+          "description": "Turn a printed voucher into credit at the store that issued it.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "voucher_code": {"type": "string", "pattern": "^[A-Z]{4}[0-9]{4}$", "description": "Four letters then four digits, such as BDTG4471."},
+              "store": {"type": "string", "description": "Name of the store."}
+            },
+            "required": ["voucher_code", "store"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "retail",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "book_collection_slot",
+          "description": "Reserve a time window to collect an online order from the store counter.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "order_code": {"type": "string", "pattern": "^CC-[0-9]{6}$", "description": "Order code such as CC-204117."},
+              "date": {"type": "string", "format": "date", "description": "Day of collection, YYYY-MM-DD."},
+              "window": {"type": "string", "enum": ["morning", "afternoon", "evening"]}
+            },
+            "required": ["order_code", "date", "window"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "parcels",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "schedule_parcel_pickup",
+          "description": "Ask a courier to collect outgoing parcels from the user's home.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "date": {"type": "string", "format": "date", "description": "Day of the collection, YYYY-MM-DD."},
+              "window": {"type": "string", "enum": ["morning", "midday", "afternoon"]},
+              "parcel_count": {"type": "integer", "minimum": 1, "description": "Number of parcels. Defaults to 1."}
+            },
+            "required": ["date", "window"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "parcels",
+      "confirm_first": true,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "buy_postage_label",
+          "description": "Pay for a postage label for one outgoing parcel.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "weight_grams": {"type": "integer", "minimum": 1, "description": "Weight of the parcel in grams."},
+              "service": {"type": "string", "enum": ["standard", "tracked", "express"]},
+              "destination_country": {"type": "string", "description": "Country the parcel goes to."}
+            },
+            "required": ["weight_grams", "service", "destination_country"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "parcels",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "redirect_parcel",
+          "description": "Send an incoming parcel to a pickup locker in place of the home address.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "tracking_code": {"type": "string", "pattern": "^[A-Z]{2}[0-9]{8}$", "description": "Two letters then eight digits, such as ZP10482137."},
+              "locker_id": {"type": "string", "pattern": "^LK-[0-9]{4}$", "description": "Locker ID such as LK-0193."}
+            },
+            "required": ["tracking_code", "locker_id"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "parcels",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "hold_mail_delivery",
+          "description": "Stop letter delivery to the user's home for a number of days.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "start_date": {"type": "string", "format": "date", "description": "First day of the hold, YYYY-MM-DD."},
+              "days": {"type": "integer", "minimum": 1, "maximum": 60, "description": "Length of the hold in days."}
+            },
+            "required": ["start_date", "days"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "parcels",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "find_parcel_locker",
+          "description": "Find the pickup locker closest to a neighbourhood and return its ID.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "neighborhood": {"type": "string", "description": "Name of the neighbourhood."}
+            },
+            "required": ["neighborhood"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "accounts",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "set_low_balance_alert",
+          "description": "Notify the user when a bank account falls below a balance.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "account": {"type": "string", "enum": ["checking", "savings", "joint"]},
+              "threshold": {"type": "number", "minimum": 0, "description": "Balance below which the alert fires, in the user's currency."}
+            },
+            "required": ["account", "threshold"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "accounts",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "order_statement_copy",
+          "description": "Request a copy of one month's bank statement.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "account": {"type": "string", "enum": ["checking", "savings", "joint"]},
+              "month": {"type": "string", "enum": ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"], "description": "The most recent month of that name."},
+              "delivery": {"type": "string", "enum": ["email", "post"]}
+            },
+            "required": ["account", "month", "delivery"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "accounts",
+      "confirm_first": true,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "open_savings_pot",
+          "description": "Open a named savings pot with a target amount.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "pot_name": {"type": "string"},
+              "target_amount": {"type": "number", "exclusiveMinimum": 0, "description": "Amount to save, in the user's currency."},
+              "target_date": {"type": "string", "format": "date", "description": "Date to reach the target by, YYYY-MM-DD."}
+            },
+            "required": ["pot_name", "target_amount"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "accounts",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "find_transaction",
+          "description": "Search the user's card transactions by merchant and amount and return the transaction's ID.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "merchant": {"type": "string", "description": "Name of the merchant."},
+              "amount": {"type": "number", "exclusiveMinimum": 0, "description": "Amount of the transaction in the user's currency."}
+            },
+            "required": ["merchant", "amount"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "accounts",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "flag_transaction",
+          "description": "Mark a card transaction for review by the bank's fraud team.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "transaction_id": {"type": "string", "pattern": "^TX-[0-9]{6}$", "description": "Transaction ID such as TX-204117."},
+              "reason": {"type": "string", "enum": ["not_recognized", "duplicate", "wrong_amount"]}
+            },
+            "required": ["transaction_id", "reason"],
             "additionalProperties": false
           }
         }
@@ -159,6 +887,92 @@
     },
     {
       "split": "dev",
+      "domain": "telecom",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "buy_data_pass",
+          "description": "Add a one-off bundle of mobile data to a phone line.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "phone_number": {"type": "string", "pattern": "^\\+[0-9]{8,15}$", "description": "The line that gets the data, in international format such as +447700900123."},
+              "size_gb": {"type": "integer", "minimum": 1, "description": "Size of the bundle in gigabytes."},
+              "valid_days": {"type": "integer", "enum": [7, 14, 30], "description": "Days until the bundle expires."}
+            },
+            "required": ["phone_number", "size_gb", "valid_days"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "domain": "telecom",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "activate_roaming_pass",
+          "description": "Switch on a roaming pass so a phone line works in another country.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "phone_number": {"type": "string", "pattern": "^\\+[0-9]{8,15}$", "description": "The line that will roam, in international format such as +447700900123."},
+              "country": {"type": "string", "description": "Country the user is visiting."},
+              "start_date": {"type": "string", "format": "date", "description": "First day of the pass, YYYY-MM-DD."},
+              "days": {"type": "integer", "minimum": 1, "maximum": 30, "description": "Length of the pass in days."}
+            },
+            "required": ["phone_number", "country", "start_date", "days"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "domain": "telecom",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "find_mobile_line",
+          "description": "Search the lines on the user's mobile account by nickname and return the phone number.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "nickname": {"type": "string", "description": "The nickname the line was saved under."}
+            },
+            "required": ["nickname"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "domain": "telecom",
+      "confirm_first": true,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "suspend_mobile_line",
+          "description": "Suspend a phone line so it can neither call nor use data.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "phone_number": {"type": "string", "pattern": "^\\+[0-9]{8,15}$", "description": "The line to suspend, in international format such as +447700900123."},
+              "reason": {"type": "string", "enum": ["lost", "stolen", "not_in_use"]}
+            },
+            "required": ["phone_number", "reason"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "dev",
       "domain": "library",
       "confirm_first": false,
       "tool": {
@@ -173,6 +987,308 @@
               "item_barcode": {"type": "string", "pattern": "^[A-Z]{2}[0-9]{6}$", "description": "Barcode on the item, two letters then six digits, such as LB204117."}
             },
             "required": ["library_card", "item_barcode"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "domain": "library",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "reserve_library_title",
+          "description": "Place a hold on a library title for pickup at a branch.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "library_card": {"type": "string", "pattern": "^[0-9]{10}$", "description": "The 10-digit library card number."},
+              "title": {"type": "string", "description": "Title of the book."},
+              "pickup_branch": {"type": "string", "description": "Name of the branch where the user collects it."}
+            },
+            "required": ["library_card", "title", "pickup_branch"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "domain": "library",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "find_library_loan",
+          "description": "Search the items a library member has on loan by title and return the item's barcode.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "library_card": {"type": "string", "pattern": "^[0-9]{10}$", "description": "The 10-digit library card number."},
+              "title": {"type": "string", "description": "Title of the borrowed item."}
+            },
+            "required": ["library_card", "title"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "domain": "library",
+      "confirm_first": true,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "pay_library_fine",
+          "description": "Pay an overdue fine on a library membership.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "library_card": {"type": "string", "pattern": "^[0-9]{10}$", "description": "The 10-digit library card number."},
+              "amount": {"type": "number", "exclusiveMinimum": 0, "description": "Amount to pay in the user's currency."}
+            },
+            "required": ["library_card", "amount"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "domain": "library",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "book_study_room",
+          "description": "Reserve a study room at a library branch.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "branch": {"type": "string", "description": "Name of the branch."},
+              "date": {"type": "string", "format": "date", "description": "Day of the booking, YYYY-MM-DD."},
+              "start_time": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$", "description": "24-hour start time, HH:MM."},
+              "hours": {"type": "integer", "minimum": 1, "maximum": 4, "description": "Length of the booking in hours."}
+            },
+            "required": ["branch", "date", "start_time", "hours"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "domain": "home_services",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "book_appliance_repair",
+          "description": "Book an engineer to fix a household appliance that shows a fault code.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "appliance": {"type": "string", "enum": ["washing_machine", "dishwasher", "oven", "fridge", "dryer"]},
+              "fault_code": {"type": "string", "pattern": "^[A-Z][0-9]{2}$", "description": "The code on the appliance's display, a letter then two digits, such as E21."},
+              "date": {"type": "string", "format": "date", "description": "Day of the visit, YYYY-MM-DD."},
+              "slot": {"type": "string", "enum": ["morning", "afternoon"]}
+            },
+            "required": ["appliance", "fault_code", "date", "slot"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "domain": "home_services",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "schedule_bulky_waste_pickup",
+          "description": "Ask the council to collect large unwanted items from outside the user's home.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "item_type": {"type": "string", "enum": ["furniture", "mattress", "appliance", "garden_waste"]},
+              "item_count": {"type": "integer", "minimum": 1, "maximum": 10},
+              "date": {"type": "string", "format": "date", "description": "Day of the collection, YYYY-MM-DD."}
+            },
+            "required": ["item_type", "item_count", "date"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "domain": "home_services",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "report_missed_bin_collection",
+          "description": "Tell the council that a household bin was not emptied on its day.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "bin": {"type": "string", "enum": ["general", "recycling", "food", "garden"]},
+              "missed_on": {"type": "string", "format": "date", "description": "The day the bin should have been emptied, YYYY-MM-DD."}
+            },
+            "required": ["bin", "missed_on"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "domain": "home_services",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "order_recycling_bags",
+          "description": "Order free rolls of council waste bags for delivery to the user's home.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "bag_type": {"type": "string", "enum": ["clear", "green", "food_liners"]},
+              "rolls": {"type": "integer", "minimum": 1, "maximum": 5, "description": "Number of rolls."}
+            },
+            "required": ["bag_type", "rolls"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "domain": "home_services",
+      "confirm_first": true,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "cancel_service_visit",
+          "description": "Cancel a booked home visit by an engineer.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "booking_reference": {"type": "string", "pattern": "^SV-[0-9]{6}$", "description": "Booking reference such as SV-204117."}
+            },
+            "required": ["booking_reference"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "domain": "pets",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "book_vet_appointment",
+          "description": "Book an appointment for a pet at the user's veterinary clinic.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "pet_name": {"type": "string"},
+              "reason": {"type": "string", "enum": ["checkup", "vaccination", "limping", "not_eating", "dental"]},
+              "date": {"type": "string", "format": "date", "description": "Day of the appointment, YYYY-MM-DD."},
+              "time": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$", "description": "24-hour time, HH:MM."}
+            },
+            "required": ["pet_name", "reason", "date", "time"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "domain": "pets",
+      "confirm_first": true,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "order_pet_food_refill",
+          "description": "Order again a pet food the user has bought before.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "product_code": {"type": "string", "pattern": "^PF-[0-9]{4}$", "description": "Product code on the bag, such as PF-4471."},
+              "bags": {"type": "integer", "minimum": 1, "maximum": 6, "description": "Number of bags."}
+            },
+            "required": ["product_code", "bags"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "domain": "pets",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "register_pet_microchip",
+          "description": "Record a pet's microchip in the national pet registry.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "microchip_number": {"type": "string", "pattern": "^[0-9]{15}$", "description": "The 15-digit number of the chip."},
+              "pet_name": {"type": "string"},
+              "species": {"type": "string", "enum": ["dog", "cat", "rabbit"]}
+            },
+            "required": ["microchip_number", "pet_name", "species"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "domain": "pets",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "find_pet_record",
+          "description": "Search the user's pets at the clinic by name and return the pet's ID.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "pet_name": {"type": "string"}
+            },
+            "required": ["pet_name"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "domain": "pets",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "log_pet_medication",
+          "description": "Record in a pet's clinic file that a dose of medication was given.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "pet_id": {"type": "string", "pattern": "^PT-[0-9]{4}$", "description": "Pet ID such as PT-0417."},
+              "medication": {"type": "string", "description": "What was given, as the user names it."},
+              "given_at": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$", "description": "Time the dose was given, 24-hour HH:MM."}
+            },
+            "required": ["pet_id", "medication", "given_at"],
             "additionalProperties": false
           }
         }
@@ -203,7 +1319,92 @@
     },
     {
       "split": "fresh",
-      "domain": "finance",
+      "domain": "utilities",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "report_power_outage",
+          "description": "Report a loss of electricity at the user's home to the network operator.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "affected": {"type": "string", "enum": ["whole_home", "some_rooms", "whole_street"]},
+              "started_at": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$", "description": "When the power went off, 24-hour HH:MM."},
+              "contact_phone": {"type": "string", "pattern": "^\\+[0-9]{8,15}$", "description": "Number the operator can call back, in international format such as +447700900123."}
+            },
+            "required": ["affected", "started_at", "contact_phone"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "fresh",
+      "domain": "utilities",
+      "confirm_first": true,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "switch_energy_tariff",
+          "description": "Move the user's energy supply to a different tariff.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "tariff_code": {"type": "string", "pattern": "^[A-Z]{2}-[0-9]{3}$", "description": "Two letters, a hyphen and three digits, such as FX-120."},
+              "start_date": {"type": "string", "format": "date", "description": "First day on the new tariff, YYYY-MM-DD."}
+            },
+            "required": ["tariff_code", "start_date"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "fresh",
+      "domain": "utilities",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "book_boiler_service",
+          "description": "Book the yearly service of the user's boiler.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "date": {"type": "string", "format": "date", "description": "Day of the visit, YYYY-MM-DD."},
+              "slot": {"type": "string", "enum": ["morning", "afternoon"]},
+              "gas_safety_check": {"type": "boolean", "default": false, "description": "Add a gas safety check to the visit."}
+            },
+            "required": ["date", "slot"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "fresh",
+      "domain": "utilities",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "find_meter",
+          "description": "Look up the meter the user has for one utility and return its serial.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "utility": {"type": "string", "enum": ["electricity", "gas", "water"]}
+            },
+            "required": ["utility"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "fresh",
+      "domain": "cards",
       "confirm_first": true,
       "tool": {
         "type": "function",
@@ -217,6 +1418,307 @@
               "reason": {"type": "string", "enum": ["lost", "stolen", "suspicious_activity", "other"]}
             },
             "required": ["card_last_four", "reason"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "fresh",
+      "domain": "cards",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "set_card_spending_limit",
+          "description": "Set the most a payment card may spend in one day.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "card_last_four": {"type": "string", "pattern": "^[0-9]{4}$", "description": "Last four digits of the card."},
+              "daily_limit": {"type": "number", "exclusiveMinimum": 0, "description": "The limit in the user's currency."},
+              "channel": {"type": "string", "enum": ["online", "in_store", "cash_withdrawal"], "description": "Kind of spending the limit covers. Absent means all."}
+            },
+            "required": ["card_last_four", "daily_limit"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "fresh",
+      "domain": "cards",
+      "confirm_first": true,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "order_replacement_card",
+          "description": "Order a new payment card to replace an existing one.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "card_last_four": {"type": "string", "pattern": "^[0-9]{4}$", "description": "Last four digits of the card."},
+              "reason": {"type": "string", "enum": ["damaged", "lost", "stolen"]},
+              "delivery": {"type": "string", "enum": ["standard", "express"]}
+            },
+            "required": ["card_last_four", "reason", "delivery"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "fresh",
+      "domain": "cards",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "add_travel_notice",
+          "description": "Tell the bank that a payment card will be used abroad.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "card_last_four": {"type": "string", "pattern": "^[0-9]{4}$", "description": "Last four digits of the card."},
+              "country": {"type": "string", "description": "Country the user is visiting."},
+              "start_date": {"type": "string", "format": "date", "description": "First day of the trip, YYYY-MM-DD."},
+              "days": {"type": "integer", "minimum": 1, "maximum": 90, "description": "Length of the trip in days."}
+            },
+            "required": ["card_last_four", "country", "start_date", "days"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "fresh",
+      "domain": "cards",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "find_card",
+          "description": "Search the user's payment cards by nickname and return the card's last four digits.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "nickname": {"type": "string", "description": "The nickname the user gave the card."}
+            },
+            "required": ["nickname"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "fresh",
+      "domain": "school",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "report_child_absence",
+          "description": "Tell a school that a pupil will be absent on a given day.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "student_id": {"type": "string", "pattern": "^[0-9]{6}$", "description": "The 6-digit student ID."},
+              "date": {"type": "string", "format": "date", "description": "Day of the absence, YYYY-MM-DD."},
+              "reason": {"type": "string", "enum": ["illness", "medical_appointment", "family_matter"]}
+            },
+            "required": ["student_id", "date", "reason"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "fresh",
+      "domain": "school",
+      "confirm_first": true,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "top_up_lunch_account",
+          "description": "Add money to a pupil's school lunch account.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "student_id": {"type": "string", "pattern": "^[0-9]{6}$", "description": "The 6-digit student ID."},
+              "amount": {"type": "number", "exclusiveMinimum": 0, "description": "Amount to add in the user's currency."}
+            },
+            "required": ["student_id", "amount"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "fresh",
+      "domain": "school",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "book_parent_meeting",
+          "description": "Book a meeting between a parent and one of a pupil's teachers.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "teacher_name": {"type": "string", "description": "Surname of the teacher."},
+              "date": {"type": "string", "format": "date", "description": "Day of the meeting, YYYY-MM-DD."},
+              "time": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$", "description": "24-hour time, HH:MM."}
+            },
+            "required": ["teacher_name", "date", "time"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "fresh",
+      "domain": "school",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "sign_permission_slip",
+          "description": "Give a parent's consent on a school permission slip.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "slip_code": {"type": "string", "pattern": "^PS-[0-9]{4}$", "description": "Code printed on the slip, such as PS-0417."},
+              "student_id": {"type": "string", "pattern": "^[0-9]{6}$", "description": "The 6-digit student ID."}
+            },
+            "required": ["slip_code", "student_id"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "fresh",
+      "domain": "school",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "find_student_record",
+          "description": "Search the user's children at the school by first name and return the student ID.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "child_name": {"type": "string", "description": "First name of the child."}
+            },
+            "required": ["child_name"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "fresh",
+      "domain": "gym",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "book_gym_class",
+          "description": "Book a place in a group class at the user's gym.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "class_name": {"type": "string", "enum": ["yoga", "spin", "pilates", "boxing", "swimming"]},
+              "date": {"type": "string", "format": "date", "description": "Day of the class, YYYY-MM-DD."},
+              "time": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$", "description": "Start of the class, 24-hour HH:MM."}
+            },
+            "required": ["class_name", "date", "time"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "fresh",
+      "domain": "gym",
+      "confirm_first": true,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "freeze_gym_membership",
+          "description": "Pause a gym membership and its payments for a number of months.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "member_number": {"type": "string", "pattern": "^[0-9]{8}$", "description": "The 8-digit member number."},
+              "from_date": {"type": "string", "format": "date", "description": "First day of the pause, YYYY-MM-DD."},
+              "months": {"type": "integer", "minimum": 1, "maximum": 3, "description": "Length of the pause in months."}
+            },
+            "required": ["member_number", "from_date", "months"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "fresh",
+      "domain": "gym",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "add_gym_guest_pass",
+          "description": "Register a day visitor the user brings to the gym.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "guest_name": {"type": "string", "description": "First name of the visitor."},
+              "guest_email": {"type": "string", "format": "email", "description": "Email address the pass is sent to."},
+              "visit_date": {"type": "string", "format": "date", "description": "Day of the visit, YYYY-MM-DD."}
+            },
+            "required": ["guest_name", "guest_email", "visit_date"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "fresh",
+      "domain": "gym",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "find_class_booking",
+          "description": "Search the user's gym class bookings by class and day and return the booking code.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "class_name": {"type": "string", "enum": ["yoga", "spin", "pilates", "boxing", "swimming"]},
+              "date": {"type": "string", "format": "date", "description": "Day of the class, YYYY-MM-DD."}
+            },
+            "required": ["class_name", "date"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "fresh",
+      "domain": "gym",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "move_class_booking",
+          "description": "Move a gym class booking to a session at another time on the same day.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "booking_code": {"type": "string", "pattern": "^GB-[0-9]{4}$", "description": "Booking code such as GB-0417."},
+              "new_time": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$", "description": "Start of the new session, 24-hour HH:MM."}
+            },
+            "required": ["booking_code", "new_time"],
             "additionalProperties": false
           }
         }

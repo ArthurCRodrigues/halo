@@ -1,0 +1,107 @@
+{
+  "domain": "utilities",
+  "tools": {
+    "submit_meter_reading": {
+      "openers": ["Submit a meter reading", "Send in my {utility} meter reading", "I have a meter reading to submit", "Submit a reading of {reading} for my {utility} meter", "Report my {utility} meter reading"],
+      "params": {
+        "utility": {
+          "value": {"type": "enum", "forms": {"electricity": ["electricity", "electric"], "gas": ["gas"], "water": ["water"]}},
+          "say": ["for {v}", ", it's the {v} meter", "It's the {v} meter."],
+          "ask": ["Which utility is the reading for?"]
+        },
+        "meter_serial": {
+          "value": {"type": "code", "format": "@##@#####"},
+          "state": ["The serial on my meter is {v}."],
+          "say": [", serial number {v}", ", the meter serial is {v}", "The serial on the meter is {v}."],
+          "ask": ["What's the serial number on the meter?"]
+        },
+        "reading": {
+          "value": {"type": "digits", "length": [4, 6], "as": "integer"},
+          "state": ["My meter display says {v}."],
+          "say": ["of {v}", ", the reading is {v}", "The display says {v}."],
+          "ask": ["What number is on the display?"]
+        },
+        "read_on": {
+          "value": {"type": "date", "days": [-3, 0]},
+          "say": ["taken {on_v}", ", read {on_v}", "I read it {on_v}."]
+        }
+      }
+    },
+    "report_power_outage": {
+      "openers": ["Report a power outage", "The power is out, report it", "I need to report a power cut", "Tell the supplier our electricity is off", "Report that the power has gone out"],
+      "params": {
+        "affected": {
+          "value": {"type": "enum", "forms": {"whole_home": ["the whole house", "my whole home"], "some_rooms": ["only some rooms", "part of the house"], "whole_street": ["the whole street", "every house on the street"]}},
+          "say": [", it's affecting {v}", ", {v} is without power", "It's affecting {v}."],
+          "ask": ["How much is affected: some rooms, the whole home or the whole street?"]
+        },
+        "started_at": {
+          "value": {"type": "time"},
+          "say": ["since {v}", ", it went off at {v}", "It started at {v}."],
+          "ask": ["What time did it start?"]
+        },
+        "contact_phone": {
+          "value": {"type": "phone"},
+          "state": ["My phone number is {v}."],
+          "say": [", my number is {v}", ", call me back on {v}", "You can reach me on {v}."],
+          "ask": ["What number can the supplier reach you on?"]
+        }
+      }
+    },
+    "switch_energy_tariff": {
+      "openers": ["Switch me to tariff {tariff_code}", "Change my energy tariff", "I want to change tariff", "Switch my energy plan to {tariff_code}", "Switch my energy tariff"],
+      "confirm_ask": ["Should I switch your tariff?"],
+      "params": {
+        "tariff_code": {
+          "value": {"type": "code", "format": "@@-###"},
+          "state": ["I saw a tariff with the code {v}."],
+          "say": ["to the one with code {v}", ", the tariff code is {v}", "The new tariff is {v}."],
+          "ask": ["What's the code of the tariff you want?"]
+        },
+        "start_date": {
+          "value": {"type": "date", "days": [7, 45]},
+          "say": ["starting {v}", ", from {v}", "It should begin {on_v}."],
+          "ask": ["When should the new tariff start?"]
+        }
+      }
+    },
+    "book_boiler_service": {
+      "openers": ["Book a boiler service", "I need my boiler serviced", "Schedule the annual boiler service", "Get an engineer to service the boiler", "Book my boiler in for a service {on_date}"],
+      "params": {
+        "date": {
+          "value": {"type": "date", "days": [3, 40]},
+          "state": ["I'm working from home {on_v}."],
+          "say": ["{on_v}", ", {on_v}", "I'm free {on_v}."],
+          "ask": ["Which day suits you?"]
+        },
+        "slot": {
+          "value": {"type": "enum", "forms": {"morning": ["in the morning"], "afternoon": ["in the afternoon"]}},
+          "say": ["{v}", ", {v}", "It needs to be {v}."],
+          "ask": ["Morning or afternoon?"]
+        },
+        "gas_safety_check": {
+          "value": {"type": "flag"},
+          "say": [", with a gas safety check too", "with a gas safety check", "Include a gas safety check."]
+        }
+      }
+    },
+    "find_meter": {
+      "openers": ["Find the serial number of my {utility} meter", "Look up my {utility} meter", "Which meter do I have for {utility}", "Find one of my meters", "Look up a meter on my account"],
+      "returns": {"meter_serial": {"type": "code", "format": "@##@#####"}},
+      "params": {
+        "utility": {"like": "submit_meter_reading.utility", "say": ["for {v}", ", the {v} one", "It's the {v} meter."], "ask": ["Which utility is the meter for?"]}
+      }
+    }
+  },
+  "chains": [
+    {"first": "find_meter", "then": "submit_meter_reading", "pass": {"meter_serial": "meter_serial"}, "keep": {"utility": "utility"},
+     "link": ["and submit a reading of {reading}", ", then send in a reading of {reading}", "and report that it reads {reading}"]}
+  ],
+  "absent": [
+    {"openers": ["Why is my {utility} bill so high this month", "Explain why my {utility} bill went up"], "params": {"utility": {"like": "submit_meter_reading.utility"}}},
+    {"openers": ["Close my energy account, I'm moving out", "I'm moving house, shut down my energy account"]},
+    {"openers": ["How much {utility} did I use yesterday", "Show me last week's {utility} usage"], "params": {"utility": {"like": "submit_meter_reading.utility"}}},
+    {"openers": ["Install a smart meter at my house", "I want a smart meter fitted"]},
+    {"openers": ["Cancel my boiler service", "Call off the boiler engineer's visit"]}
+  ]
+}

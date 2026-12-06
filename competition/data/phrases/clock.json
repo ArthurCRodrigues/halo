@@ -1,0 +1,100 @@
+{
+  "domain": "clock",
+  "tools": {
+    "set_alarm": {
+      "openers": ["Set an alarm for {time}", "Wake me up at {time}", "I need an alarm", "Can you set an alarm", "Set an alarm"],
+      "params": {
+        "time": {
+          "value": {"type": "time"},
+          "state": ["I need to be woken at {v}."],
+          "say": ["for {v}", "at {v}", ", make it {v}", "Set it for {v}."],
+          "ask": ["What time should the alarm go off?"]
+        },
+        "label": {
+          "value": {"type": "pool", "pool": "alarm_labels"},
+          "state": ["When I ask for an alarm, label it {v}."],
+          "say": [", label it {v}", "called {v}", "Name it {v}."]
+        },
+        "repeat_days": {
+          "value": {"type": "days"},
+          "say": ["{v}", ", repeating {v}", "It should repeat {v}."]
+        }
+      }
+    },
+    "start_countdown_timer": {
+      "openers": ["Start a timer for {minutes} minutes", "Set a {minutes} minute timer", "Start a timer", "I need a countdown timer", "Can you time something for me"],
+      "stand_ins": ["set_alarm"],
+      "params": {
+        "minutes": {
+          "value": {"type": "int", "min": 2, "max": 120},
+          "state": ["The recipe says it needs {v} minutes."],
+          "say": ["for {v} minutes", ", {v} minutes", "Make it {v} minutes."],
+          "ask": ["How many minutes?"]
+        },
+        "label": {
+          "value": {"type": "pool", "pool": "timer_labels"},
+          "say": ["for the {v}", ", call it {v}", "Label it {v}."]
+        }
+      }
+    },
+    "set_bedtime_schedule": {
+      "openers": ["Set my bedtime schedule", "Set up a sleep schedule for me", "I want a bedtime of {bedtime}", "Set my bedtime to {bedtime} and my wake-up to {wake_time}", "Change my sleep schedule"],
+      "params": {
+        "bedtime": {
+          "value": {"type": "time", "hours": [20, 23]},
+          "state": ["I'd like to be in bed by {v} from now on."],
+          "say": [", bedtime at {v}", "with lights out at {v}", "Bedtime is {v}."],
+          "ask": ["What time do you want to go to bed?"]
+        },
+        "wake_time": {
+          "value": {"type": "time", "hours": [5, 9]},
+          "state": ["I need to get up at {v} these days."],
+          "say": [", waking up at {v}", "with a wake-up time of {v}", "Wake-up is {v}."],
+          "ask": ["What time do you want to wake up?"]
+        },
+        "nights": {
+          "value": {"type": "days"},
+          "say": ["{v}", ", {v} only", "Use it {v}."]
+        }
+      }
+    },
+    "find_alarm": {
+      "openers": ["Find my alarm called {label}", "Look for the alarm labeled {label}", "Which alarm is my {label} one", "Find one of my alarms", "Look up an alarm for me"],
+      "returns": {"alarm_id": {"type": "code", "format": "AL-####"}},
+      "params": {
+        "label": {
+          "value": {"type": "pool", "pool": "alarm_labels"},
+          "state": ["I have an alarm labeled {v}."],
+          "say": ["called {v}", ", the label is {v}", "It's labeled {v}."],
+          "ask": ["What is the alarm labeled?"]
+        }
+      }
+    },
+    "reschedule_alarm": {
+      "openers": ["Move alarm {alarm_id} to {new_time}", "Change the time of alarm {alarm_id}", "Reschedule one of my alarms", "I need to change an alarm's time"],
+      "params": {
+        "alarm_id": {
+          "value": {"type": "code", "format": "AL-####"},
+          "state": ["The alarm I mean has the ID {v}."],
+          "say": [", alarm ID {v}", "with the ID {v}", "The alarm ID is {v}."],
+          "ask": ["Which alarm ID is it?"]
+        },
+        "new_time": {
+          "value": {"type": "time"},
+          "say": ["to {v}", ", the new time is {v}", "Make it ring at {v}."],
+          "ask": ["What's the new time?"]
+        }
+      }
+    }
+  },
+  "chains": [
+    {"first": "find_alarm", "then": "reschedule_alarm", "pass": {"alarm_id": "alarm_id"},
+     "link": ["and move it to {new_time}", ", then change it to {new_time}", "and make it ring at {new_time} instead"]}
+  ],
+  "absent": [
+    {"openers": ["What time is it in {country} right now", "Tell me the current time in {country}"], "params": {"country": {"value": {"type": "pool", "pool": "countries"}}}},
+    {"openers": ["Start a stopwatch", "Start the stopwatch and count my laps", "Run a stopwatch for me"]},
+    {"openers": ["Change my alarm sound to {sound}", "Make my alarms play {sound}"], "params": {"sound": {"value": {"type": "pool", "pool": "alarm_sounds"}}}},
+    {"openers": ["Turn my alarm volume up to {level} percent", "Set the alarm volume to {level} percent"], "params": {"level": {"value": {"type": "int", "choices": [20, 40, 50, 60, 80, 100]}}}}
+  ]
+}

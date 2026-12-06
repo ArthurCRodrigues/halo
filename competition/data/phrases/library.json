@@ -1,0 +1,97 @@
+{
+  "domain": "library",
+  "tools": {
+    "renew_library_loan": {
+      "openers": ["Renew library item {item_barcode}", "Renew the book with barcode {item_barcode}", "I want to renew a library book", "Renew one of my library loans", "Can you extend a library loan"],
+      "params": {
+        "library_card": {
+          "value": {"type": "digits", "length": 10},
+          "state": ["My library card number is {v}."],
+          "say": [", library card {v}", ", my card number is {v}", "My library card is {v}."],
+          "ask": ["What's your library card number?"]
+        },
+        "item_barcode": {
+          "value": {"type": "code", "format": "@@######"},
+          "state": ["The book I borrowed has the barcode {v}."],
+          "say": [", barcode {v}", ", the barcode is {v}", "The barcode on it is {v}."],
+          "ask": ["What's the barcode on the item?"]
+        }
+      }
+    },
+    "reserve_library_title": {
+      "openers": ["Reserve {title} at the library", "Place a hold on {title}", "I'd like to reserve a library book", "Put a book on hold for me", "Reserve a title from the library"],
+      "params": {
+        "library_card": {"like": "renew_library_loan.library_card"},
+        "title": {
+          "value": {"type": "pool", "pool": "book_titles"},
+          "state": ["I've been wanting to read {v}."],
+          "say": ["called {v}", ", the title is {v}", "The book is {v}."],
+          "ask": ["Which title?"]
+        },
+        "pickup_branch": {
+          "value": {"type": "pool", "pool": "library_branches"},
+          "say": ["for pickup at the {v} branch", ", I'll collect it from the {v} branch", "I'll pick it up at the {v} branch."],
+          "ask": ["Which branch do you want to collect it from?"]
+        }
+      }
+    },
+    "find_library_loan": {
+      "openers": ["Find my loan of {title}", "Look up the copy of {title} I borrowed", "Find one of my library loans", "Which of my loans is {title}", "Look up a book I have out"],
+      "returns": {"item_barcode": {"type": "code", "format": "@@######"}},
+      "params": {
+        "library_card": {"like": "renew_library_loan.library_card"},
+        "title": {"like": "reserve_library_title.title", "state": ["I borrowed {v} from the library."]}
+      }
+    },
+    "pay_library_fine": {
+      "openers": ["Pay my library fine", "Pay {amount} toward my library fines", "I owe the library a fine", "Clear my library fine", "Settle a late fee with the library"],
+      "confirm_ask": ["Should I pay that fine now?"],
+      "params": {
+        "library_card": {"like": "renew_library_loan.library_card"},
+        "amount": {
+          "value": {"type": "amount", "min": 2, "max": 30},
+          "state": ["The library says I owe {v}."],
+          "say": ["of {v}", ", it's {v}", "The fine is {v}."],
+          "ask": ["How much is the fine?"]
+        }
+      }
+    },
+    "book_study_room": {
+      "openers": ["Book a study room at the {branch} branch", "Reserve a study room", "I need a study room at the library", "Book me a room to study in", "Get me a study room at the {branch} branch"],
+      "params": {
+        "branch": {
+          "value": {"type": "pool", "pool": "library_branches"},
+          "state": ["I usually study at the {v} branch."],
+          "say": ["at the {v} branch", ", the {v} branch", "I want the {v} branch."],
+          "ask": ["Which branch?"]
+        },
+        "date": {
+          "value": {"type": "date", "days": [0, 14]},
+          "say": ["{on_v}", ", {on_v}", "I need it {on_v}."],
+          "ask": ["Which day?"]
+        },
+        "start_time": {
+          "value": {"type": "time", "hours": [9, 19]},
+          "say": ["from {v}", ", starting at {v}", "I'll start at {v}."],
+          "ask": ["What time do you want to start?"]
+        },
+        "hours": {
+          "value": {"type": "int", "choices": [2, 3, 4]},
+          "say": ["for {v} hours", ", for {v} hours", "I need it for {v} hours."],
+          "ask": ["For how many hours?"]
+        }
+      }
+    }
+  },
+  "chains": [
+    {"first": "find_library_loan", "then": "renew_library_loan", "pass": {"item_barcode": "item_barcode"}, "keep": {"library_card": "library_card"},
+     "link": ["and renew it", ", then renew that loan", "and extend the loan for me"]}
+  ],
+  "absent": [
+    {"openers": ["Does the library have {title} as an audiobook", "Is {title} available as an audiobook"], "params": {"title": {"like": "reserve_library_title.title"}}},
+    {"openers": ["What time does the {branch} branch close", "When does the {branch} library open tomorrow"], "params": {"branch": {"like": "book_study_room.branch"}}},
+    {"openers": ["Report library card {library_card} as lost", "I lost my library card, number {library_card}, cancel it"], "params": {"library_card": {"like": "renew_library_loan.library_card"}}},
+    {"openers": ["Renew my library membership for another year", "My library membership is expiring, extend it"]},
+    {"openers": ["Cancel my hold on {title}", "I don't need {title} any more, drop my reservation"], "params": {"title": {"like": "reserve_library_title.title"}}}
+  ]
+}

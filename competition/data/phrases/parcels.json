@@ -1,0 +1,102 @@
+{
+  "domain": "parcels",
+  "tools": {
+    "schedule_parcel_pickup": {
+      "openers": ["Schedule a parcel pickup", "Book a courier to collect a parcel {on_date}", "I need a courier to pick up a package", "Have a courier collect my parcels", "Arrange a parcel collection from my house"],
+      "params": {
+        "date": {
+          "value": {"type": "date", "days": [0, 10]},
+          "say": ["{on_v}", ", {on_v}", "The pickup should be {on_v}."],
+          "ask": ["Which day should the courier come?"]
+        },
+        "window": {
+          "value": {"type": "enum", "forms": {"morning": ["in the morning"], "midday": ["around midday", "in the middle of the day"], "afternoon": ["in the afternoon"]}},
+          "say": ["{v}", ", {v}", "Have them come {v}."],
+          "ask": ["Morning, midday or afternoon?"]
+        },
+        "parcel_count": {
+          "value": {"type": "int", "choices": [2, 3, 4, 5, 6]},
+          "state": ["I have {v} parcels ready to send."],
+          "say": [", {v} parcels", ", {v} parcels in all", "There are {v} parcels."]
+        }
+      }
+    },
+    "buy_postage_label": {
+      "openers": ["Buy a postage label", "I need a postage label for a parcel to {destination_country}", "Buy postage for a package", "Get me a shipping label to {destination_country}", "I want to buy a label for a parcel"],
+      "confirm_ask": ["Should I buy that label?"],
+      "params": {
+        "weight_grams": {
+          "value": {"type": "int", "choices": [100, 250, 500, 750, 1000, 1500, 2000]},
+          "state": ["My parcel weighs {v} grams."],
+          "say": [", it weighs {v} grams", ", {v} grams", "The parcel weighs {v} grams."],
+          "ask": ["How much does it weigh in grams?"]
+        },
+        "service": {
+          "value": {"type": "enum", "forms": {"standard": ["standard"], "tracked": ["tracked"], "express": ["express"]}},
+          "say": ["by {v} post", ", {v} service", "Send it {v}."],
+          "ask": ["Standard, tracked or express?"]
+        },
+        "destination_country": {
+          "value": {"type": "pool", "pool": "countries"},
+          "state": ["I'm sending a parcel to {v}."],
+          "say": ["to {v}", ", going to {v}", "It's going to {v}."],
+          "ask": ["Which country is it going to?"]
+        }
+      }
+    },
+    "redirect_parcel": {
+      "openers": ["Redirect parcel {tracking_code}", "Send my parcel to locker {locker_id}", "I want to redirect a parcel", "Redirect one of my deliveries", "Can you reroute a parcel"],
+      "params": {
+        "tracking_code": {
+          "value": {"type": "code", "format": "@@########"},
+          "state": ["I have a parcel on the way, tracking code {v}."],
+          "say": [", tracking code {v}", ", the tracking code is {v}", "The tracking code is {v}."],
+          "ask": ["What's the tracking code?"]
+        },
+        "locker_id": {
+          "value": {"type": "code", "format": "LK-####"},
+          "say": ["to locker {v}", ", the locker is {v}", "Use locker {v}."],
+          "ask": ["Which locker should it go to?"]
+        }
+      }
+    },
+    "hold_mail_delivery": {
+      "openers": ["Hold my mail", "Put my mail on hold starting {start_date}", "I need my mail held while I'm away", "Stop my mail delivery for a while", "Pause my post"],
+      "params": {
+        "start_date": {
+          "value": {"type": "date", "days": [1, 20]},
+          "state": ["I'm going away {on_v}."],
+          "say": ["starting {v}", ", from {v}", "Start the hold {on_v}."],
+          "ask": ["When should the hold start?"]
+        },
+        "days": {
+          "value": {"type": "int", "choices": [3, 5, 7, 10, 14, 21]},
+          "say": ["for {v} days", ", for {v} days", "Keep it on hold for {v} days."],
+          "ask": ["For how many days?"]
+        }
+      }
+    },
+    "find_parcel_locker": {
+      "openers": ["Find a parcel locker in {neighborhood}", "Where's the nearest parcel locker to {neighborhood}", "Find me a parcel locker", "I need a pickup locker", "Look for a parcel locker"],
+      "returns": {"locker_id": {"type": "code", "format": "LK-####"}},
+      "params": {
+        "neighborhood": {
+          "value": {"type": "pool", "pool": "neighborhoods"},
+          "state": ["I'm staying in {v} this week."],
+          "say": ["in {v}", ", near {v}", "It should be in {v}."],
+          "ask": ["Which area should the locker be in?"]
+        }
+      }
+    }
+  },
+  "chains": [
+    {"first": "find_parcel_locker", "then": "redirect_parcel", "pass": {"locker_id": "locker_id"},
+     "link": ["and redirect parcel {tracking_code} there", ", then send parcel {tracking_code} to it", "and have parcel {tracking_code} delivered there instead"]}
+  ],
+  "absent": [
+    {"openers": ["Where is parcel {tracking_code} right now", "Track parcel {tracking_code} for me"], "params": {"tracking_code": {"like": "redirect_parcel.tracking_code"}}},
+    {"openers": ["File a claim for a damaged parcel", "My parcel arrived broken, I want compensation"]},
+    {"openers": ["Change my home delivery address", "Update the address my post is delivered to"]},
+    {"openers": ["Sign for parcel {tracking_code} on my behalf", "Accept delivery of parcel {tracking_code} for me"], "params": {"tracking_code": {"like": "redirect_parcel.tracking_code"}}}
+  ]
+}

@@ -1,28 +1,126 @@
 # Data
 
-The tools and requests that the generator and the development set start from. Check both files with
-[check_requests.py](../tools/check_requests.py) after every change.
+The tools, the wording and the requests that training and the development set start from. Check the files
+with [check_requests.py](../tools/check_requests.py) after every change.
+
+| File | What it holds |
+|---|---|
+| `tools.json` | The 80 tools a request can offer |
+| `phrases/` | The phrase bank the generator words its requests from |
+| `fifty.jsonl` | Fifty requests written by hand |
+| `b001.jsonl` | The first generated batch: 400 train and 100 dev requests |
+| `batches.jsonl` | One line per generated batch: seed, counts, mix and checksums |
 
 ## tools.json
 
-Ten tools a phone assistant could call, in domains AudioFC does not cover. Each one has a `split`:
+Eighty tools a phone assistant could call, in domains AudioFC does not cover. A domain holds five tools that
+are easy to mistake for one another, such as `pay_bill`, `set_up_autopay`, `get_bill_balance`,
+`schedule_bill_reminder` and `dispute_bill_charge`. All tools of a domain share one `split`:
 
-| Split | Where it appears | Tools |
+| Split | Where it appears | Domains |
 |---|---|---|
-| `train` | training data only | `pay_bill`, `send_money`, `set_alarm`, `refill_prescription`, `join_wifi_network`, `check_gift_card_balance` |
-| `dev` | our development set only | `top_up_mobile_credit`, `renew_library_loan` |
-| `fresh` | nowhere of ours; kept for the organizers' fresh items | `submit_meter_reading`, `freeze_card` |
+| `train` | training data only | `bills`, `transfers`, `clock`, `pharmacy`, `connectivity`, `retail`, `parcels`, `accounts` |
+| `dev` | our development set only | `telecom`, `library`, `home_services`, `pets` |
+| `fresh` | nowhere of ours; kept for the organizers' fresh items | `utilities`, `cards`, `school`, `gym` |
 
 `tool` is the schema the model sees, in the shape a Halo row's `tools` column takes. `confirm_first: true`
-marks a tool that moves money or blocks a card: the assistant asks before it calls it.
+marks a tool that spends money or blocks something: the assistant asks before it calls it. In 14 of the 16
+domains one tool looks something up, most of them named `find_...`, and returns a value that another tool of
+the domain takes. A chain of two calls is built from such a pair.
 
 The checker refuses a tool whose name or description is 80% or more similar to one of AudioFC's 181
-functions. The closest of the ten scores 0.53.
+functions.
 
 ## fifty.jsonl
 
 Fifty hand-written requests, 40 on train tools and 10 on dev tools. Each was written backwards from the tool
 call that answers it. Every file of requests in the project uses the row format below.
+
+## The generator
+
+[generate_requests.py](../tools/generate_requests.py) writes requests in the row format below. It starts from
+the answer: it picks a tool call, draws each argument, and only then words a request that asks for it. So
+every label is right by construction, and the checker can test each one with a program.
+
+```bash
+uv run competition/tools/generate_requests.py --batch b002 --seed 2 --train 4000 --dev 1000 \
+    --out competition/data/b002.jsonl --manifest competition/data/batches.jsonl
+```
+
+The same batch name, seed, counts and data files give the same rows, byte for byte. `--fresh 500` makes
+requests on the fresh tools, with `fresh` as their `split`, which is how new test items are produced: change
+the seed and the batch name. The generator calls no model and needs no key.
+
+For each argument the generator draws one value and writes it three ways at once:
+
+| Kind of value | Argument | Written | Spoken |
+|---|---|---|---|
+| code | `RX-0273193` | RX-0273193 | R X oh two seven three one nine three |
+| digits | `7299` | 7299 | seven two nine nine, or seventy-two ninety-nine |
+| amount | `45.5` | $45.50 | forty-five dollars and fifty cents, or forty-five fifty |
+| time | `18:45` | 6:45 p.m., or quarter to seven in the evening | six forty-five p m |
+| date | `2026-12-14` | December 14th, tomorrow, this Friday | December fourteenth |
+| phone | `+447700900123` | +44 7700 900 123 | plus four four, seven seven oh oh, nine oh oh, one two three |
+| email | `lena.okafor@mail.example` | the same | lena dot okafor at mail dot example |
+| spelled name | `Okafor` | Okafor, O-K-A-F-O-R | Okafor, O K A F O R |
+
+Dates count from the row's `context`, and amounts take its currency. Letters and numbers that sound alike
+(B and D, thirteen and thirty) are drawn more often than chance, because they are what a listener gets wrong.
+In a request for one call, or for a call that needs confirmation, 12% of those with a hard value have the
+user say it wrong and then fix it: "TX-017694, no wait, TX-017649".
+
+`--mix` sets the share of each category. The default is AudioFC's own mix, filled as exact quotas.
+`--mix clarification_required=1` gives only requests that lack a detail, and
+`--mix no_applicable_tool=1` only requests no offered tool can serve.
+
+| Category | How the generator builds it |
+|---|---|
+| `single_turn_single_call` | One request for one call |
+| `single_turn_parallel_calls` | Two or three requests joined in one turn, often for look-alike tools |
+| `multi_turn_single_call` | The user leaves a detail out and gives it when asked; or states a detail first and asks afterwards; or answers yes to a confirmation question |
+| `multi_turn_parallel_calls` | The same, with a second request in the last turn |
+| `sequential_dependent_calls` | A lookup call and its result are in the turns, and the answer is the call that uses the returned value |
+| `clarification_required` | One or two required details are left out |
+| `confirmation_required` | A `confirm_first` tool is asked for directly |
+| `no_applicable_tool` | A request the domain has no tool for; or, in training, a request whose own tool is held back |
+
+A train request offers between 5 and 20 tools. A dev or fresh request offers 20, as every AudioFC item does.
+The tools it needs come first, then the other tools of the same domain, then tools of other domains, and the
+list is shuffled so position tells nothing.
+
+The splits share no tool, and names are kept apart too: each list of names in `phrases/common.json` is
+divided among the splits by a hash of the name, so a person, a place or a title used in training never
+appears in a dev or fresh request. Numbers, codes, dates and amounts are drawn fresh every time.
+
+Beyond the schema, the checker confirms for a generated row that every hard value appears in the written
+turns, that the spoken turns read back to the same code, number, phone or email, and that no user turn shares
+80% or more of its words with an AudioFC transcript. [References](../project/references.md#building-requests-with-known-answers)
+lists the published work these choices follow.
+
+What the generator does not do yet: say digits as "double oh" or letters as "M as in Mike", spell a password
+with capitals, or hesitate and restart mid-sentence. The fifty hand-written requests hold examples of the
+first three. Its sentences come from a fixed bank, so they vary less than real speech does.
+
+## The phrase bank
+
+`phrases/` holds one file per domain and `common.json` for what all domains share. A tool's entry has:
+
+| Field | Content |
+|---|---|
+| `openers` | Ways to start the request. `{name}` stands for a detail; at least one opener names none. |
+| `params` | For each parameter: `value` (how to draw it), `say` (phrases that add it to a request, with `{v}` for the value), `ask` (the assistant's question when it is missing) and `state` (a sentence that gives it ahead of the request) |
+| `returns` | For a lookup tool, the fields of its result |
+| `confirm_ask` | The assistant's confirmation question |
+| `stand_ins` | Tools that could serve the request in its place, held back together with it |
+
+A `say` phrase that starts with a comma or in lower case continues the opener; one that starts with a capital
+is a sentence of its own. `{on_v}` writes a date with its preposition: "on Friday", "tomorrow". A parameter
+written as `{"like": "tool.param"}` reuses another parameter's entry. A domain also lists its `chains` (a
+lookup tool, the tool that takes its result and the words that link the two) and its `absent` requests, which
+none of its tools can serve.
+
+To add a tool, add its schema to `tools.json` and its entry to the domain's file, then run
+`uv run competition/tools/generate_requests.py --check`, which lists every disagreement between the two.
 
 ## The row format
 

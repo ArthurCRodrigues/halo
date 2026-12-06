@@ -22,6 +22,9 @@ that depends on it.
 | The data shares nothing with AudioFC: our own tool names and schemas, names, values and voices, with a near-duplicate check against AudioFC's transcripts. | The judges check for overlap, and a result on data shaped like the exam would not mean much. |
 | The requests lean on what E2B loses by ear: digit strings, codes, emails, spelled names, lists, corrections and distractors. | Those are the values with the widest gap, 52.8% against 68.8% for phone numbers, codes and emails. |
 | Every scenario states the current date, and some requests give a date without its year. | Listening E2B wrote the wrong year for 49 of 131 date values. |
+| The tool library has 80 tools in 16 domains of five look-alikes: 40 for training, 20 for the development set and 20 held back as fresh. Decided on 6 December 2026. | AudioFC shows 20 tools on every item. With the 6 training tools we started from, a model could learn the list, and choosing among 2 development tools tells little. |
+| A development or fresh request offers 20 tools. A training request offers between 5 and 20. | The development set then matches the benchmark's count, and a list that varies keeps the model from learning a fixed set or a position. |
+| The wording comes from a hand-written phrase bank that a seeded program puts together. No model writes requests. | It costs nothing, every label is exact, and the organizers make fresh items by changing the seed. The sentences vary less than real speech does, so a paraphrase pass is the fallback if the failures point at wording. |
 | About 15% of examples have a text reply as the right answer: a missing detail, a needed confirmation, or no fitting tool. | AudioFC has 140 such scenarios. A model trained only on calls would learn to always call. |
 
 ## How we train and compare

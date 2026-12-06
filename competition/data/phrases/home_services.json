@@ -1,0 +1,104 @@
+{
+  "domain": "home_services",
+  "tools": {
+    "book_appliance_repair": {
+      "openers": ["Book a repair for my {appliance}", "My {appliance} is showing error {fault_code}, book a repair", "I need an appliance repaired", "Book an engineer for a broken appliance", "Get someone out to fix my {appliance}"],
+      "params": {
+        "appliance": {
+          "value": {"type": "enum", "forms": {"washing_machine": ["washing machine", "washer"], "dishwasher": ["dishwasher"], "oven": ["oven"], "fridge": ["fridge", "refrigerator"], "dryer": ["dryer", "tumble dryer"]}},
+          "state": ["My {v} has stopped working."],
+          "say": [", it's the {v}", ", the {v}", "The appliance is the {v}."],
+          "ask": ["Which appliance is it?"]
+        },
+        "fault_code": {
+          "value": {"type": "code", "format": "@##"},
+          "state": ["My appliance is showing the code {v}."],
+          "say": ["showing code {v}", ", the fault code is {v}", "The display shows {v}."],
+          "ask": ["What fault code is it showing?"]
+        },
+        "date": {
+          "value": {"type": "date", "days": [1, 14]},
+          "say": ["{on_v}", ", {on_v}", "I'm free {on_v}."],
+          "ask": ["Which day suits you?"]
+        },
+        "slot": {
+          "value": {"type": "enum", "forms": {"morning": ["in the morning"], "afternoon": ["in the afternoon"]}},
+          "say": ["{v}", ", {v}", "It has to be {v}."],
+          "ask": ["Morning or afternoon?"]
+        }
+      }
+    },
+    "schedule_bulky_waste_pickup": {
+      "openers": ["Schedule a bulky waste pickup", "Book a collection for some old {item_type}", "I need bulky waste collected", "Arrange a bulky item collection", "Have the council collect some large items"],
+      "params": {
+        "item_type": {
+          "value": {"type": "enum", "forms": {"furniture": ["furniture"], "mattress": ["mattresses"], "appliance": ["appliances"], "garden_waste": ["garden waste"]}},
+          "say": [", it's {v}", ", all {v}", "It's all {v}."],
+          "ask": ["What kind of items are they?"]
+        },
+        "item_count": {
+          "value": {"type": "int", "choices": [2, 3, 4, 5, 6]},
+          "state": ["I have {v} large items to get rid of."],
+          "say": [", {v} items", ", {v} items in all", "There are {v} items."],
+          "ask": ["How many items?"]
+        },
+        "date": {
+          "value": {"type": "date", "days": [2, 21]},
+          "say": ["{on_v}", ", {on_v}", "Have them come {on_v}."],
+          "ask": ["Which day should they collect?"]
+        }
+      }
+    },
+    "report_missed_bin_collection": {
+      "openers": ["Report a missed bin collection", "My {bin} bin wasn't collected", "They didn't empty my {bin} bin", "I need to report that my bin was missed", "Tell the council my bin was skipped"],
+      "params": {
+        "bin": {
+          "value": {"type": "enum", "forms": {"general": ["general waste", "rubbish"], "recycling": ["recycling"], "food": ["food waste"], "garden": ["garden waste"]}},
+          "state": ["My {v} bin is still full."],
+          "say": [", the {v} bin", ", it's the {v} one", "It was the {v} bin."],
+          "ask": ["Which bin was missed?"]
+        },
+        "missed_on": {
+          "value": {"type": "date", "days": [-5, 0]},
+          "say": ["{on_v}", ", it was due {on_v}", "It should have been collected {on_v}."],
+          "ask": ["Which day was it due?"]
+        }
+      }
+    },
+    "order_recycling_bags": {
+      "openers": ["Order some {bag_type}", "I've run out of {bag_type}", "Order recycling bags for me", "I need more bags from the council", "Get me {rolls} rolls of {bag_type}"],
+      "params": {
+        "bag_type": {
+          "value": {"type": "enum", "forms": {"clear": ["clear recycling sacks"], "green": ["green garden sacks"], "food_liners": ["food caddy liners"]}},
+          "state": ["I've used up all my {v}."],
+          "say": [", the {v}", ", I need {v}", "I need {v}."],
+          "ask": ["Which kind of bags?"]
+        },
+        "rolls": {
+          "value": {"type": "int", "choices": [2, 3, 4, 5]},
+          "say": [", {v} rolls", ", {v} rolls of them", "Send {v} rolls."],
+          "ask": ["How many rolls?"]
+        }
+      }
+    },
+    "cancel_service_visit": {
+      "openers": ["Cancel service visit {booking_reference}", "Cancel my engineer visit", "I need to cancel a booked visit", "Cancel a home service booking", "Call off the visit with reference {booking_reference}"],
+      "confirm_ask": ["Should I cancel that visit?"],
+      "params": {
+        "booking_reference": {
+          "value": {"type": "code", "format": "SV-######"},
+          "state": ["I have a visit booked with the reference {v}."],
+          "say": [", reference {v}", ", the booking reference is {v}", "The reference is {v}."],
+          "ask": ["What's the booking reference?"]
+        }
+      }
+    }
+  },
+  "absent": [
+    {"openers": ["How much will it cost to repair my {appliance}", "Give me a price for fixing the {appliance}"], "params": {"appliance": {"like": "book_appliance_repair.appliance"}}},
+    {"openers": ["Find me a plumber for a leaking tap", "I need a plumber, the kitchen tap is leaking"]},
+    {"openers": ["When is my next {bin} collection", "Which day do they collect the {bin} bin"], "params": {"bin": {"like": "report_missed_bin_collection.bin"}}},
+    {"openers": ["Order a new {bin} bin", "My {bin} bin is broken, send a replacement"], "params": {"bin": {"like": "report_missed_bin_collection.bin"}}},
+    {"openers": ["Move service visit {booking_reference} to another day", "Reschedule the visit with reference {booking_reference}"], "params": {"booking_reference": {"like": "cancel_service_visit.booking_reference"}}}
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "about": "Wording every domain shares. A pool written as a list is divided among train, dev and fresh by a hash of each entry, so no name is used by two splits; a pool written per split belongs to that split alone. `spoken_words` gives the said form of a word that a synthesizer would otherwise spell out.",
+  "fillers": ["Hey,", "Okay,", "Hi,", "Alright,", "Um,", "So,", "Right,", "Hello,"],
+  "connectors": ["Also,", "And", "Then", "After that,", "While you're at it,", "Oh, and", "On top of that,", "And then"],
+  "answers": ["{v}", "It's {v}"],
+  "acks": ["Got it.", "Noted.", "Okay, what would you like me to do?", "Sure, I have that.", "Understood."],
+  "confirm_asks": ["Do you want me to go ahead with that?", "Should I go ahead?", "Before I do that, shall I proceed?"],
+  "spoken_words": {"PIN": "pin", "SIM": "sim"},
+  "pools": {
+    "yes": [
+      "Yep, do it.", "That's right, go ahead.", "Yes, that's correct.",
+      "Sure, go for it.", "Yes please.", "Correct, do it.", "Yeah, that's fine.", "Yes, confirm it.",
+      "That's all correct, yes.", "Yes, do that.", "Yeah, go on.", "Yes, I'm sure.",
+      "Okay, yes.", "Do it, please.", "Absolutely, go ahead.", "Yes, that's what I want.",
+      "Right, go ahead with it.", "Yep, that's right.", "Sure, yes.", "Yes, that all looks right.",
+      "Go for it.", "Yes, carry on.", "That's fine, do it.", "Mm-hm, go ahead.", "Yes, you can do that now."
+    ],
+    "first_names": [
+      "Lena", "Tomas", "Bram", "Ingrid", "Ilya", "Odile", "Callum", "Mei", "Rafael", "Nadia", "Oscar", "Zainab",
+      "Felix", "Chloe", "Hassan", "Greta", "Julian", "Amara", "Viktor", "Signe", "Darius", "Sofia", "Kenji", "Freya",
+      "Mateo", "Leila", "Anders", "Naomi", "Ravi", "Clara", "Emeka", "Hana", "Lucas", "Yara", "Stefan", "Imani",
+      "Hugo", "Mira", "Tariq", "Esme", "Paolo", "Anya", "Dev", "Lottie", "Teodor", "Wren", "Idris", "Solveig",
+      "Caspian", "Bianca", "Otto", "Farah", "Jonas", "Thea", "Kwame", "Sana", "Milo", "Rosalind", "Arjun", "Ines"
+    ],
+    "surnames": [
+      "Okafor", "Kowalski", "Olawale", "Haddad", "Lindqvist", "Petrovic", "Yamamoto", "Fitzgerald", "Oyelaran",
+      "Schneider", "Castellanos", "Abernathy", "Mwangi", "Thibault", "Zielinski", "Macalister", "Brennan",
+      "Delacroix", "Varga", "Iyer", "Rahimi", "Sorensen", "Achebe", "Whitlock", "Pemberton", "Quintero", "Novak",
+      "Hargreaves", "Tanaka", "Leclerc", "Odhiambo", "Ferreira", "Stavros", "Kimura", "Bakshi", "Montague",
+      "Ellery", "Drummond", "Brankovic", "Antonelli", "Ostrowski", "Halloran", "Nakamura", "Greaves", "Calloway",
+      "Babatunde", "Lindholm", "Marchetti", "Radcliffe", "Tavares", "Underhill", "Jablonski", "Esposito",
+      "Thackeray", "Mbeki", "Vandermeer", "Szabo", "Winterbourne", "Kaplan", "Dziedzic"
+    ],
+    "email_domains": [
+      "mail.example", "post.example", "inbox.example", "netmail.example", "webpost.example", "quickmail.example",
+      "letterbox.example", "mailhub.example", "postbox.example", "airmail.example", "homemail.example",
+      "openpost.example", "daymail.example", "bluemail.example", "mailroom.example", "northmail.example",
+      "sendbox.example", "paperplane.example", "fieldpost.example", "lakemail.example"
+    ],
+    "countries": [
+      "Portugal", "Japan", "Bolivia", "Morocco", "Iceland", "Vietnam", "Chile", "Kenya", "Greece", "Norway",
+      "Thailand", "Peru", "Croatia", "Egypt", "Ireland", "Senegal", "Finland", "Turkey", "Austria", "India",
+      "Denmark", "Lithuania", "Poland", "Singapore", "Argentina", "Hungary", "Malta", "Colombia", "Sweden",
+      "Indonesia", "Belgium", "Tunisia", "Estonia", "Uruguay", "Nepal", "Cyprus", "Ghana", "Latvia", "Fiji",
+      "Slovenia"
+    ],
+    "reminder_notes": {"train": ["check the meter first", "use the joint account", "ask about the discount", "it went up last month", "split it with the flatmates", "pay before the weekend", "check the direct debit", "compare with last year"]},
+    "payee_nicknames": {"train": ["Landlord", "Piano Teacher", "Dog Walker", "Window Cleaner", "Football Club", "Gardener", "Babysitter", "Old Flatmate", "Language Tutor", "Car Share", "Allotment Society", "Choir Fees"]},
+    "transfer_notes": {"train": ["rent share", "concert tickets", "birthday gift", "dinner last night", "petrol money", "thanks for the loan", "holiday deposit", "groceries", "football kit", "taxi home"]},
+    "alarm_labels": {"train": ["gym", "school run", "take the bins out", "morning shift", "call the dentist", "feed the cat", "airport", "bread out of the oven", "night shift", "piano lesson", "water the plants", "team meeting"]},
+    "timer_labels": {"train": ["pasta", "laundry", "tea", "bread", "parking meter", "eggs", "rice", "face mask", "nap", "stretching"]},
+    "alarm_sounds": {"train": ["birdsong", "chimes", "ocean waves", "a rooster", "soft piano"]},
+    "medications": {"train": ["allergy tablets", "blood pressure pills", "inhaler", "vitamin D drops", "iron tablets", "antibiotics", "eye drops", "thyroid tablets", "cholesterol tablets", "migraine tablets"]},
+    "pharmacies": {"train": ["Greenleaf Pharmacy", "Harlow Chemist", "Riverbend Drugstore", "Saint Anne's Pharmacy", "Millgate Chemist", "Oakwood Pharmacy", "Beacon Street Drugs", "Wellspring Pharmacy"]},
+    "wifi_names": {"train": ["Maple Cafe Guest", "Harbor Hotel", "Riverside Library", "Blue Door Bakery", "Northgate Airport Free", "Cedar Lodge", "Sunset Hostel", "Orchard Coworking", "Pine Street Gym", "Lantern Bookshop"]},
+    "password_words": {"train": ["maple", "copper", "window", "planet", "silver", "garden", "rocket", "pillow", "timber", "walnut", "candle", "meadow"]},
+    "device_names": {"train": ["Leo's tablet", "kitchen speaker", "office printer", "guest laptop", "Mia's phone", "game console", "living room television", "garage camera", "work laptop", "baby monitor"]},
+    "stores": {"train": ["Fernwood Books", "Kettle and Loaf", "Bright Sparrow Toys", "Northline Sports", "Clay and Thread", "Harvest Pantry", "Lumen Electronics", "Tidewater Outfitters", "Poppy Lane Flowers", "Copper Kettle Coffee"]},
+    "neighborhoods": {"train": ["Elm Park", "Harbor Point", "Thornfield", "Westfield Green", "Old Mill Quarter", "Lakeshore", "Kingsmead", "Ashgrove", "Marlow Heights", "Pinecrest"]},
+    "merchants": {"train": ["Alder and Finch", "Brightway Fuel", "Corner Harvest Market", "Dune Street Cafe", "Evergreen Hardware", "Foxglove Cinema", "Granite Gym", "Honeycomb Bakery", "Ironbridge Taxis", "Juniper Dental"]},
+    "pot_names": {"train": ["holiday", "new bike", "rainy day", "wedding", "house deposit", "emergency fund", "new laptop", "car repairs", "birthday presents", "summer trip"]},
+    "line_nicknames": {"dev": ["Mum's phone", "kids' tablet", "work mobile", "Grandpa's phone", "spare handset", "travel phone", "Dad's phone", "shop line", "office line", "Nana's phone"]},
+    "book_titles": {"dev": ["The Lantern Keeper", "Salt and Cedar", "A Map of Small Rivers", "Winter at Hollow Farm", "The Glass Orchard", "Nine Quiet Harbors", "Letters to the Tide", "The Baker of Marrow Lane", "Under a Copper Sky", "The Last Ferry North", "Songs for a Stone House", "The Paper Lighthouse"]},
+    "library_branches": {"dev": ["Millbrook", "Canal Street", "Hawthorn", "Eastgate", "Quarry Hill", "Fernside", "Orchard Road", "Bellhaven"]},
+    "pet_names": {"dev": ["Pickle", "Tansy", "Otis", "Pepper", "Juno", "Mochi", "Ziggy", "Clover", "Banjo", "Nutmeg"]},
+    "pet_medications": {"dev": ["flea treatment", "worming tablet", "ear drops", "joint supplement", "antibiotic", "eye ointment"]},
+    "card_nicknames": {"fresh": ["travel", "groceries", "business", "backup", "online shopping", "household", "weekend", "fuel"]}
+  }
+}

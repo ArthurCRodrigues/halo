@@ -1,0 +1,109 @@
+{
+  "domain": "pets",
+  "tools": {
+    "book_vet_appointment": {
+      "openers": ["Book a vet appointment for {pet_name}", "I need to take {pet_name} to the vet", "Book a vet visit", "Make an appointment at the vet", "Get {pet_name} in to see the vet"],
+      "params": {
+        "pet_name": {
+          "value": {"type": "pool", "pool": "pet_names"},
+          "state": ["My pet {v} needs to see the vet."],
+          "say": ["for {v}", ", it's for {v}", "It's for {v}."],
+          "ask": ["Which pet is it for?"]
+        },
+        "reason": {
+          "value": {"type": "enum", "forms": {"checkup": ["a checkup", "a routine checkup"], "vaccination": ["a vaccination", "booster shots"], "limping": ["a limp", "limping"], "not_eating": ["not eating", "a loss of appetite"], "dental": ["a dental check", "a teeth cleaning"]}},
+          "say": ["about {v}", ", it's for {v}", "The reason is {v}."],
+          "ask": ["What's the visit for?"]
+        },
+        "date": {
+          "value": {"type": "date", "days": [0, 21]},
+          "say": ["{on_v}", ", {on_v}", "Make it {on_v}."],
+          "ask": ["Which day?"]
+        },
+        "time": {
+          "value": {"type": "time", "hours": [8, 18]},
+          "say": ["at {v}", ", at {v}", "The time should be {v}."],
+          "ask": ["What time?"]
+        }
+      }
+    },
+    "order_pet_food_refill": {
+      "openers": ["Reorder pet food {product_code}", "Order more of pet food {product_code}", "I need to reorder pet food", "Order a pet food refill", "We're out of pet food, order more"],
+      "confirm_ask": ["Should I place that order?"],
+      "params": {
+        "product_code": {
+          "value": {"type": "code", "format": "PF-####"},
+          "state": ["The pet food I buy has the code {v}."],
+          "say": [", product code {v}", ", the product code is {v}", "The code on the bag is {v}."],
+          "ask": ["What's the product code on the bag?"]
+        },
+        "bags": {
+          "value": {"type": "int", "choices": [2, 3, 4]},
+          "say": [", {v} bags", ", {v} bags this time", "I want {v} bags."],
+          "ask": ["How many bags?"]
+        }
+      }
+    },
+    "register_pet_microchip": {
+      "openers": ["Register a microchip for {pet_name}", "Register my {species}'s microchip", "I need to register a pet microchip", "Add a microchip to the pet registry", "Register a new microchip"],
+      "params": {
+        "microchip_number": {
+          "value": {"type": "digits", "length": 15, "group": 5},
+          "state": ["My pet's new microchip number is {v}."],
+          "say": [", chip number {v}", ", the microchip number is {v}", "The chip number is {v}."],
+          "ask": ["What's the microchip number?"]
+        },
+        "pet_name": {"like": "book_vet_appointment.pet_name", "ask": ["What's the pet's name?"], "state": ["My new pet is called {v}."]},
+        "species": {
+          "value": {"type": "enum", "forms": {"dog": ["dog"], "cat": ["cat"], "rabbit": ["rabbit"]}},
+          "say": [", a {v}", ", it's a {v}", "It's a {v}."],
+          "ask": ["Is it a dog, a cat or a rabbit?"]
+        }
+      }
+    },
+    "find_pet_record": {
+      "openers": ["Find {pet_name}'s record", "Look up the record for {pet_name}", "Find one of my pets' records", "Pull up a pet record", "Look up my pet's file"],
+      "returns": {"pet_id": {"type": "code", "format": "PT-####"}},
+      "params": {
+        "pet_name": {
+          "value": {"type": "pool", "pool": "pet_names"},
+          "state": ["I have a pet called {v}."],
+          "say": ["for {v}", ", the pet is {v}", "The pet's name is {v}."],
+          "ask": ["What's the pet's name?"]
+        }
+      }
+    },
+    "log_pet_medication": {
+      "openers": ["Log a dose of {medication} for pet {pet_id}", "Record that pet {pet_id} had its {medication}", "Log a medication dose for my pet", "I need to record a pet's medication", "Note down a dose I just gave"],
+      "params": {
+        "pet_id": {
+          "value": {"type": "code", "format": "PT-####"},
+          "say": [", pet ID {v}", ", the pet's ID is {v}", "The pet ID is {v}."],
+          "ask": ["What's the pet ID?"]
+        },
+        "medication": {
+          "value": {"type": "pool", "pool": "pet_medications"},
+          "state": ["I've just given my pet the {v}."],
+          "say": [", the medication was {v}", ", it was the {v}", "It was the {v}."],
+          "ask": ["Which medication?"]
+        },
+        "given_at": {
+          "value": {"type": "time"},
+          "say": ["at {v}", ", given at {v}", "I gave it at {v}."],
+          "ask": ["What time did you give it?"]
+        }
+      }
+    }
+  },
+  "chains": [
+    {"first": "find_pet_record", "then": "log_pet_medication", "pass": {"pet_id": "pet_id"},
+     "link": ["and log a dose of {medication} at {given_at}", ", then record that I gave the {medication} at {given_at}", "and note the {medication} I gave at {given_at}"]}
+  ],
+  "absent": [
+    {"openers": ["Find a dog walker for {date}", "I need someone to walk the dog {on_date}"], "params": {"date": {"like": "book_vet_appointment.date"}}},
+    {"openers": ["How much should {pet_name} weigh", "Is {pet_name} overweight"], "params": {"pet_name": {"like": "book_vet_appointment.pet_name"}}},
+    {"openers": ["Cancel the vet appointment for {pet_name}", "Call off the vet visit for {pet_name}"], "params": {"pet_name": {"like": "book_vet_appointment.pet_name"}}},
+    {"openers": ["Renew my pet insurance", "My pet insurance runs out soon, extend it"]},
+    {"openers": ["Book a grooming session for {pet_name}", "Get {pet_name} booked in at the groomer"], "params": {"pet_name": {"like": "book_vet_appointment.pet_name"}}}
+  ]
+}

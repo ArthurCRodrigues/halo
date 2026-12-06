@@ -9,10 +9,11 @@
         --audiofc ../data/audiofc/v1.0.parquet
 
 Exits 1 and lists every problem found. --audiofc is optional; without it the
-near-copy check against AudioFC's function registry is skipped.
+near-copy checks against AudioFC's functions and transcripts are skipped.
 """
 
 import argparse
+import collections
 import difflib
 import json
 import re
@@ -20,6 +21,7 @@ import sys
 
 import pyarrow.parquet as pq
 from jsonschema import Draft202012Validator
+from request_values import spoken_stream
 
 SPLITS = {"train", "dev", "fresh"}
 # AudioFC's eight task names, so a score by category lines up with the benchmark's.
@@ -35,6 +37,10 @@ CATEGORY_DECISION = {
 }
 HARD_VALUE_KINDS = {"amount", "code", "date", "digits", "email", "phone", "spelled_name", "time"}
 NEAR_COPY_RATIO = 0.8
+# Kinds whose characters are said one by one, so the spoken turns can be read back and compared with the argument.
+READ_BACK_KINDS = {"code", "digits", "email", "phone", "spelled_name"}
+# A generated row's id is its batch and number. Hand-written rows say values in ways the read-back does not parse.
+GENERATED_ID = re.compile(r"^[a-z]\d{3}-\d{6}$")
 SPOKEN_FORBIDDEN = re.compile(r"[0-9@+$€£#%&/=_]")
 
 
@@ -70,6 +76,28 @@ def check_against_audiofc(tools, parquet_path, problems):
                     f"tools: {name} is close to AudioFC's {afc_name} (name {name_ratio:.2f}, description {desc_ratio:.2f})"
                 )
     return len(registry)
+
+
+def check_against_audiofc_turns(rows, parquet_path, problems):
+    """Refuse a user turn that shares 80% or more of its words with an AudioFC user turn, counted both ways."""
+    theirs = []
+    for turns in pq.read_table(parquet_path, columns=["turns"]).column("turns").to_pylist():
+        theirs += [set(re.findall(r"[a-z0-9']+", t["content"].lower())) for t in turns if t["role"] == "user"]
+    holders = collections.defaultdict(list)
+    for i, words in enumerate(theirs):
+        for word in words:
+            holders[word].append(i)
+    for r in rows:
+        for t in r["turns"]:
+            if t["role"] != "user":
+                continue
+            ours = set(re.findall(r"[a-z0-9']+", t["written"].lower()))
+            shared = collections.Counter(i for word in ours for i in holders.get(word, ()))
+            for i, n in shared.items():
+                if n / (len(ours) + len(theirs[i]) - n) >= NEAR_COPY_RATIO:
+                    problems.append(f"{r['id']}: {t['written']!r} is close to an AudioFC turn")
+                    break
+    return len(theirs)
 
 
 def check_call(rid, call, offered, tools, problems):
@@ -109,6 +137,8 @@ def check_category(r, calls, problems):
 def check_request(r, tools, problems):
     rid = r["id"]
     offered = r["tools"]
+    if len(set(offered)) != len(offered):
+        problems.append(f"{rid}: a tool is offered twice")
     for name in offered:
         if name not in tools:
             problems.append(f"{rid}: offers unknown tool {name}")
@@ -118,6 +148,7 @@ def check_request(r, tools, problems):
     if turns[-1]["role"] not in ("user", "tool"):
         problems.append(f"{rid}: the last turn must be the user's or a tool result")
     user_written = " ".join(t["written"] for t in turns if t["role"] == "user")
+    said_aloud = spoken_stream(" ".join(t["spoken"] for t in turns if t["role"] == "user"))
     for t in turns:
         if t["role"] == "user" and SPOKEN_FORBIDDEN.search(t["spoken"]):
             problems.append(
@@ -156,6 +187,10 @@ def check_request(r, tools, problems):
             problems.append(
                 f"{rid}: hard value points at call {h['call']} argument {h['arg']}, which the known answer lacks"
             )
+        elif GENERATED_ID.match(rid) and h["kind"] in READ_BACK_KINDS and not h.get("corrected"):
+            wanted = re.sub(r"[^A-Z0-9]", "", str(calls[h["call"]]["arguments"][h["arg"]]).upper())
+            if wanted not in said_aloud:
+                problems.append(f"{rid}: the spoken turns do not carry {h['arg']} = {wanted}")
 
 
 def main():
@@ -185,6 +220,9 @@ def main():
         for r in rows:
             counts[(r["split"], r["category"])] = counts.get((r["split"], r["category"]), 0) + 1
         report.append(f"requests: {len(rows)}, hard values: {sum(len(r['hard_values']) for r in rows)}")
+        if args.audiofc:
+            turns = check_against_audiofc_turns(rows, args.audiofc, problems)
+            report.append(f"compared with {turns} AudioFC user turns")
         for (split, category), n in sorted(counts.items()):
             report.append(f"  {split:5} {category:26} {n}")
 

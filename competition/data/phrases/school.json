@@ -1,0 +1,96 @@
+{
+  "domain": "school",
+  "tools": {
+    "report_child_absence": {
+      "openers": ["Report an absence for student {student_id}", "My child won't be at school {on_date}", "I need to report my child absent", "Tell the school about an absence", "Report a school absence"],
+      "params": {
+        "student_id": {
+          "value": {"type": "digits", "length": 6},
+          "state": ["My child's student ID is {v}."],
+          "say": [", student ID {v}", ", the student number is {v}", "The student ID is {v}."],
+          "ask": ["What's the student ID?"]
+        },
+        "date": {
+          "value": {"type": "date", "days": [0, 5]},
+          "say": ["{on_v}", ", {on_v}", "It's for {v}."],
+          "ask": ["Which day will they be absent?"]
+        },
+        "reason": {
+          "value": {"type": "enum", "forms": {"illness": ["illness", "a stomach bug", "a bad cold"], "medical_appointment": ["a doctor's appointment", "a dental appointment"], "family_matter": ["a family matter", "a family event"]}},
+          "say": ["because of {v}", ", due to {v}", "The reason is {v}."],
+          "ask": ["What's the reason for the absence?"]
+        }
+      }
+    },
+    "top_up_lunch_account": {
+      "openers": ["Top up the lunch account for student {student_id}", "Add {amount} to my child's lunch account", "I need to top up a school lunch account", "Put money on the lunch account", "Add lunch money for my child"],
+      "confirm_ask": ["Should I add that to the lunch account?"],
+      "params": {
+        "student_id": {"like": "report_child_absence.student_id"},
+        "amount": {
+          "value": {"type": "amount", "min": 5, "max": 60, "whole": 0.8},
+          "say": [", {v}", ", the amount is {v}", "Add {v}."],
+          "ask": ["How much should I add?"]
+        }
+      }
+    },
+    "book_parent_meeting": {
+      "openers": ["Book a parent meeting", "Set up a meeting with my child's teacher", "I need to see one of the teachers", "Book a parent-teacher meeting", "Arrange a meeting at the school"],
+      "params": {
+        "teacher_name": {
+          "value": {"type": "pool", "pool": "surnames", "spelled": 0.6},
+          "state": ["My child's teacher is called {v}."],
+          "say": ["with the teacher named {v}", ", the teacher's surname is {v}", "The teacher's surname is {v}."],
+          "ask": ["What's the teacher's surname?"]
+        },
+        "date": {
+          "value": {"type": "date", "days": [2, 30]},
+          "say": ["{on_v}", ", {on_v}", "I can come {on_v}."],
+          "ask": ["Which day?"]
+        },
+        "time": {
+          "value": {"type": "time", "hours": [15, 19]},
+          "say": ["at {v}", ", at {v}", "The time should be {v}."],
+          "ask": ["What time?"]
+        }
+      }
+    },
+    "sign_permission_slip": {
+      "openers": ["Sign permission slip {slip_code}", "Sign the permission slip for the school trip", "I need to sign a permission slip", "Approve a school permission slip", "Give my permission on slip {slip_code}"],
+      "params": {
+        "slip_code": {
+          "value": {"type": "code", "format": "PS-####"},
+          "state": ["I got a permission slip with the code {v}."],
+          "say": [", slip code {v}", ", the code on the slip is {v}", "The slip code is {v}."],
+          "ask": ["What's the code on the slip?"]
+        },
+        "student_id": {"like": "report_child_absence.student_id"}
+      }
+    },
+    "find_student_record": {
+      "openers": ["Find the student record for {child_name}", "Look up the student ID for {child_name}", "Find my child's school record", "Look up a student record", "Pull up one of my children's records"],
+      "returns": {"student_id": {"type": "digits", "length": 6}},
+      "params": {
+        "child_name": {
+          "value": {"type": "pool", "pool": "first_names"},
+          "state": ["My child's first name is {v}."],
+          "say": ["for {v}", ", the child's name is {v}", "My child's name is {v}."],
+          "ask": ["What's your child's first name?"]
+        }
+      }
+    }
+  },
+  "chains": [
+    {"first": "find_student_record", "then": "report_child_absence", "pass": {"student_id": "student_id"},
+     "link": ["and report an absence {on_date} because of {reason}", ", then report them absent {on_date} due to {reason}", "and tell the school they're off {on_date} because of {reason}"]},
+    {"first": "find_student_record", "then": "sign_permission_slip", "pass": {"student_id": "student_id"},
+     "link": ["and sign permission slip {slip_code} for them", ", then sign slip {slip_code}", "and give my permission on slip {slip_code}"]}
+  ],
+  "absent": [
+    {"openers": ["What's for lunch at school {on_date}", "Read me the school lunch menu for {date}"], "params": {"date": {"like": "report_child_absence.date"}}},
+    {"openers": ["When does the school term end", "What's the last day of term"]},
+    {"openers": ["Show me the latest grades for {child_name}", "How did {child_name} do on the last report card"], "params": {"child_name": {"like": "find_student_record.child_name"}}},
+    {"openers": ["Order a new school uniform", "Buy a school jumper in the next size up"]},
+    {"openers": ["Sign {child_name} up for the after-school club", "Enrol {child_name} in the school football team"], "params": {"child_name": {"like": "find_student_record.child_name"}}}
+  ]
+}
