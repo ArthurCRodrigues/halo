@@ -43,7 +43,7 @@ that depends on it.
 |---|---|
 | All code, configs and these pages live in the private fork and are pushed often. | The competition's app records each pushed commit, and that record shows who had a method first. |
 | Datasets and checkpoints go to private Hugging Face repositories on the team lead's account and become public at submission. | The fork has a 10 MB limit per file. The account was already logged in and tested, so nothing new had to be set up. |
-| Each person's Modal credits stay in that person's own workspace, and files pass between workspaces through the Hugging Face repositories. | We chose to pool the credits into one workspace, and Modal's redemption form refused a second person's credits there. |
+| Each person's Modal credits stay in that person's own workspace. One workspace runs the benchmark, the scoring and the teachers, one runs training, and one runs speech synthesis; files pass between them through the Hugging Face repositories. | We chose to pool the credits into one workspace, and Modal's redemption form refused a second person's credits there. |
 | The team meets once a day, at no fixed hour, and decides there whether the day's gate is passed. | A gate needs all three to agree. Progress and blockers are written on each task as it moves, so the meeting has only the gate to settle. |
 | The audio support from [whitecircle/halo#345](https://github.com/whitecircle/halo/pull/345) is credited in the manifest's `builds_on`. | The rules require naming reused work, and we get credit only for what we add. |
 | The judge budget is $54: one mid-project grading, two final ones and a reserve, after the two already spent. | A grading costs about $0.014 per distinct judge question. |
