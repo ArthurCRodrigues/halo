@@ -249,6 +249,37 @@ Run A now trains on the known answers. Run B trains on E2B's matching reading an
 test of where the gain comes from. The larger teacher is dropped for now. The decision is on
 [Decisions](03-decisions.md#how-we-train-and-compare).
 
+## How well E2B reads our development set
+
+Measured on 6 December 2026, to give every trained model a line to compare with. Base E2B, at the revision
+AudioFC pins, read each of the 500 requests of the development set as text, with its 20 offered tools, served
+and sampled as for the AudioFC baseline. Each request was answered 3 times with its own seed, and each answer
+was scored against the stored answer for free, by
+[devset_score.py](../tools/devset_score.py). The results are in
+[results/devset](results/devset/e2b-reading-e001-score.json).
+
+| Group | Requests | Passed | 95% interval |
+|---|---|---|---|
+| All | 500 | 70.5% | 66.7 to 74.3% |
+| One call, single turn | 160 | 66.5% | 59.4 to 73.5% |
+| Several calls, single turn | 70 | 67.1% | 56.7 to 76.7% |
+| One call, with history | 100 | 72.7% | 64.0 to 80.7% |
+| Several calls, with history | 50 | 66.0% | 53.3 to 78.0% |
+| Calls that depend on earlier results | 50 | 94.0% | 86.0 to 100% |
+| Should ask for missing information | 30 | 85.6% | 73.3 to 95.6% |
+| Should ask for confirmation first | 20 | 5.0% | 0 to 15.0% |
+| Should say no tool applies | 20 | 100% | 100% |
+
+E2B reading passes about as often here as on AudioFC, where it passes 67.9%. It fails in the same places. Of
+1,500 answers, 231 asked a question where they should have called, 74 of them asking for the year. Of 81 wrong
+dates, 48 had the wrong year. And in 57 of the 60 answers to confirmation requests it called the tool at once,
+though each such tool's description says to ask first. No answer took a decoy, and codes, phone numbers, emails, times
+and amounts were exact whenever the right tools were called.
+
+Three requests of the development set have a title that ends like a place, such as "Small Hours in Marlow",
+which a careful reader can take as a title and a place. They cost 8 of the 1,500 answers. The set is frozen,
+so they stay, and the score lists them.
+
 ## What the measurements cost
 
 | Item | Cost |
