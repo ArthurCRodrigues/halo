@@ -72,7 +72,7 @@ class Kokoro:
         accent = voice[0]
         if accent not in self.pipelines:
             self.pipelines[accent] = self.build(accent)
-        spoken = self.pipelines[accent](text, voice=voice, speed=1 + 0.1 * attempt)
+        spoken = self.pipelines[accent](text, voice=voice, speed=self.speed * (1 + 0.1 * attempt))
         return np.concatenate([np.asarray(chunk.audio) for chunk in spoken]), 24000
 
 
@@ -148,6 +148,7 @@ def main():
     parser.add_argument("--voices", help="reference clips to copy, for a synthesizer that copies voices")
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--seed", type=int, default=0, help="changes which voice each request gets")
+    parser.add_argument("--speed", type=float, default=1.0, help="Kokoro's speaking speed, for clips made again")
     parser.add_argument("--ids", help="a file of request ids, one per line; other requests are skipped")
     args = parser.parse_args()
 
@@ -163,6 +164,7 @@ def main():
         done = {json.loads(line)["path"] for line in listing.read_text().splitlines() if line.strip()}
 
     synthesizer = SYNTHESIZERS[args.synthesizer](args.model, args.device, load_references(args.voices))
+    synthesizer.speed = args.speed
     spoken_seconds, started, too_long = 0.0, time.time(), []
     with listing.open("a") as manifest:
         for row in rows:
@@ -184,6 +186,8 @@ def main():
                 line = {"id": row["id"], "turn": f"u{n}", "path": path, "voice": voice, "seconds": seconds}
                 if attempt:
                     line["attempt"] = attempt + 1
+                if args.speed != 1.0:
+                    line["speed"] = args.speed
                 manifest.write(json.dumps({**line, "synthesizer": f"{synthesizer.name}:{synthesizer.model}"}) + "\n")
                 manifest.flush()
                 spoken_seconds += seconds

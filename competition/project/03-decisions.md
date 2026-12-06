@@ -31,6 +31,8 @@ that depends on it.
 | The development set is [e001.jsonl](../data/README.md#the-development-set): 500 requests on the 20 dev tools, generated once on 6 December 2026 and frozen. A later change to the generator applies to training and fresh requests only. | A score means something only beside earlier scores on the same set. A set that moves makes them incomparable, and the teacher measurement would have to be paid for again. |
 | About 15% of examples have a text reply as the right answer: a missing detail, a needed confirmation, or no fitting tool. In run A the reply is written from the phrase bank: the tool's question for the missing detail, its confirmation question, or a refusal. | AudioFC has 140 such scenarios. A model trained only on calls would learn to always call. |
 | A tool that must ask before acting says so in its description, in one sentence worded once per split. Decided on 6 December 2026. | The model sees only the schema, so without the sentence 20 development requests had a right answer it could not work out. AudioFC writes the same fact into its descriptions, in its own words. The development requests themselves do not change. |
+| The speech is Kokoro-82M, open under Apache 2.0. Its 28 English voices are divided by a hash of the name: 13 speak training requests, 7 the development set, 8 are held back. Decided by Arthur on 6 December 2026. | A recognizer heard about as many codes, numbers and names from it as from Qwen3-TTS, which copies real voices, on the same 259 turns: 198 of 218 against 200 and 202. Qwen3-TTS alone dropped one of two repeated digits in 6 requests, which puts a different number in the clip than in the stored answer. Kokoro runs free on the team lead's desktop at about 22 times real time. Qwen3-TTS stays the candidate for more voices. |
+| The generator must not let a model answer without listening. Version 3 moves the unwanted value of a decoy, keeps search pauses to values one reads, points a request back to a detail given earlier and spells every name of a spelled email. Decided on 6 December 2026. | A review of 5,000 training requests found no wrong answer but found the unwanted value last in its turn 508 times in 510. A model could learn to drop the last sentence and score on our development set, where the same holds, without listening better. The details are on [the data page](../data/README.md#the-generator). |
 
 ## How we train and compare
 
@@ -81,7 +83,6 @@ lines, so we add to Halo only what a run cannot do without.
 | Question | Who or what answers it | When |
 |---|---|---|
 | How well does E2B read our development set, and which requests does a 31B Gemma, reading, still get wrong? | The reading line: one reading run of each on the development set, scored with the free checks, and every 31B miss read by hand | 6 and 7 December |
-| Which speech synthesizer: open licence, many voices, digits read clearly? | A bake-off on 50 requests | 6 December |
 | Does training on synthesized speech carry over to AudioFC's voices? | The first run A | 7 December |
 | Can Halo train only the audio side of E2B? | A short test after run A | 7 or 8 December |
 | Who records the real-speech test set, and how many clips? | The team | 6 December |
