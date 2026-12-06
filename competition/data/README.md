@@ -137,7 +137,7 @@ The generator adds what people do when they speak. Each row lists what it got in
 | `filler` | Starts with a word | "Well, renew a loan for me" | 20% of first turns |
 | `lead_in` | Starts with a sentence | "Got a minute? Renew a loan for me." | 8% of first turns |
 | `hesitation` | Pauses before a number, a code, a date or a name | "my card number is, er, 8398734339" | 15% of requests and of replies that hold one |
-| `refer_back` | After giving a detail in an earlier turn, points back to it | "Find one of my prescriptions. Use what I just told you." | 75% of requests that follow such a turn |
+| `refer_back` | After giving a detail in an earlier turn, points back to it | "About what I just said. Find one of my prescriptions." | 75% of requests that use such a detail |
 | `restart` | Begins the request twice | "Place a, hold on, place a hold on" | 7% of requests |
 | `aside` | Adds a sentence that carries no detail | "I'm only halfway through it." | 20% of requests that ask for one call |
 | `decoy` | Names a value they do not want | "Not 1662007972, that's my daughter's card." | 20% of requests that ask for one call |
@@ -175,6 +175,14 @@ earlier turn were requests in disguise, such as "I want my mobile data capped at
 assistant then only acknowledged; they now state a fact. One statement pointed back to nothing ("The alarm I
 mean has the ID"), a decoy sentence read unnaturally ("I nearly said"), a rename read "renamed to", one turn
 asked to hold the mail twice for overlapping days, and "Georgia" could be the country or the US state.
+
+Version 5, the same evening, answers a third reader of 91 requests, who found no wrong value but one more
+shortcut: every detail stated in an earlier turn was used by the request after it, so a model could learn to
+copy it. A quarter of those first turns now state an unrelated fact from another domain, and the request gives
+all its own details. The pointer to an earlier detail now opens the request ("About what I just said."), where
+at its end it read as pointing at the last value said. Two calls of one turn no longer share a name or, for
+the same tool, a required value. An amount with cents always names its unit, since "nineteen ninety-four"
+could be 1994. Four phrases were reworded.
 
 No user turn is longer than 60 spoken words. A clip may last 30 seconds, and a slow voice says
 about two words a second. A row whose turn comes out longer is worded again with the same tools, 25 times

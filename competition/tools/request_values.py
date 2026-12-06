@@ -270,9 +270,8 @@ def sample_amount(spec, rng, scene, near=None):
     full = f"{said_units} and {cardinal(cents)} {minor}" if cents else said_units
     styles = [(f"{symbol}{figure}", full), (f"{figure} {major}", full)]
     if cents >= 10:
+        # "Nineteen ninety-four" with no currency word could as well be 1994, so the major unit is always said.
         styles.append((f"{symbol}{figure}", f"{said_units} {cardinal(cents)}"))
-        if units < 100 and not spec.get("name_currency"):
-            styles.append((f"{symbol}{figure}", f"{cardinal(units)} {cardinal(cents)}"))
     written, spoken = rng.choice(styles)
     arg = round(units + cents / 100, 2) if cents else units
     return Value(arg, written, spoken, "amount")

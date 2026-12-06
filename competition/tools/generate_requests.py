@@ -25,7 +25,7 @@ import sys
 
 from request_values import Scene, pool_names, sample_slip, sample_value, split_of
 
-GENERATOR_VERSION = 4
+GENERATOR_VERSION = 5
 SPLITS = ("train", "dev", "fresh")
 # AudioFC's shares of its eight task types.
 CATEGORY_MIX = {
@@ -61,6 +61,9 @@ CLOSER_RATE = 0.5
 # How often a request after a detail given in an earlier turn points back to it, so that it cannot read as a request
 # that leaves the detail out.
 REFER_BACK_RATE = 0.75
+# How often the detail given in an earlier turn belongs to another domain, and the request after it gives all its own
+# details. Without these rows every stated detail was used, so a model could learn to copy it without listening.
+UNRELATED_FACT_RATE = 0.25
 # A pause that searches for a value ("now where did I put it") fits only a value one reads or remembers.
 LOOKUP_KINDS = {"code", "digits", "phone", "email"}
 LOOKUP_RATE = 0.4
@@ -707,6 +710,43 @@ def pick_tools(bank, split, count, rng):
     return chosen
 
 
+def clashes(call, earlier):
+    """Whether the call repeats a name another call of the turn holds, or a required value of the same tool.
+
+    "Find the payee Landlord, and rename payee PY-60620 to Landlord" leaves it open which is which, and two
+    reminders for the same bill read as a correction.
+    """
+
+    def free(c, name):
+        return c.tool.params[name]["value"]["type"] != "context" and not c.tool.params[name].get("one_per_user")
+
+    def is_name(value):
+        return value.exact_case and value.kind in (None, "spelled_name")
+
+    taken = {v.arg for c in earlier for n, v in c.values.items() if free(c, n) and is_name(v)}
+    if any(free(call, n) and is_name(v) and v.arg in taken for n, v in call.values.items()):
+        return True
+    same = [c for c in earlier if c.tool is call.tool]
+    return any(
+        n in c.values and n in call.values and c.values[n].arg == call.values[n].arg
+        for c in same
+        for n in call.tool.required
+        if free(call, n)
+    )
+
+
+def distinct_calls(tools, rng, scene):
+    """One call per tool, each drawn again while it clashes with an earlier one."""
+    calls = []
+    for tool in tools:
+        for _ in range(20):
+            call = sample_call(tool, rng, scene)
+            if not clashes(call, calls):
+                break
+        calls.append(call)
+    return calls
+
+
 def as_one_user(calls):
     """The calls of one conversation, with a detail that is the user's own, such as a library card, drawn once.
 
@@ -737,9 +777,7 @@ def build_single(bank, split, rng, scene, picker):
 
 
 def build_parallel(bank, split, rng, scene, picker):
-    calls = as_one_user(
-        [sample_call(t, rng, scene) for t in pick_tools(bank, split, 2 if picker.random() < 0.8 else 3, picker)]
-    )
+    calls = as_one_user(distinct_calls(pick_tools(bank, split, 2 if picker.random() < 0.8 else 3, picker), rng, scene))
     texts = [request(c, said_details(c.tool.params, c.values), rng, bank, scene) for c in calls]
     turns = [user(opened(joined(texts, rng, scene), rng, scene))]
     return [c.tool for c in calls], turns, tool_call_answer(calls), hard_values(calls, all_said(calls))
@@ -755,23 +793,41 @@ def asked_then_answered(call, rng, bank, scene, rounds, alone):
     return turns
 
 
+def unrelated_fact(calls, bank, rng, scene):
+    """A detail of a tool from a domain none of the calls belongs to, said as a fact; None if there is none."""
+    domains = {c.tool.domain for c in calls}
+    tools = [
+        t for t in bank.of_split(calls[0].tool.split) if t.domain not in domains and any(d.get("state") for d in t.params.values())
+    ]  # fmt: skip
+    if not tools:
+        return None
+    fact = sample_call(rng.choice(tools), rng, scene)
+    names = [n for n in said_details(fact.tool.params, fact.values) if fact.tool.params[n].get("state")]
+    return stated(fact, rng.choice(names), rng, bank) if names else None
+
+
 def stated_then_requested(call, others, rng, bank, scene):
-    """Turns in which the user gives one detail first and asks afterwards; None if no detail can stand alone."""
+    """Turns in which the user gives one detail first and asks afterwards; None if no detail can stand alone.
+
+    At the unrelated-fact rate the first turn is about something else, and the request gives all its details.
+    """
     mention = said_details(call.tool.params, call.values)
     alone = [n for n in mention if call.tool.params[n].get("state")]
     if not alone:
         return None
-    name = rng.choice(alone)
-    texts = [request(call, [n for n in mention if n != name], rng, bank, scene, alone=not others)]
-    if rng.random() < REFER_BACK_RATE:
-        scene.wording.append("refer_back")
-        texts[0] = texts[0] + " " + fill(scene.pick("refer_backs", rng), {}, bank.common["spoken_words"])
+    fact = unrelated_fact([call, *others], bank, rng, scene) if rng.random() < UNRELATED_FACT_RATE else None
+    if fact:
+        texts = [request(call, mention, rng, bank, scene, alone=not others)]
+    else:
+        name = rng.choice(alone)
+        fact = stated(call, name, rng, bank)
+        texts = [request(call, [n for n in mention if n != name], rng, bank, scene, alone=not others)]
+        if rng.random() < REFER_BACK_RATE:
+            scene.wording.append("refer_back")
+            # The pointer opens the turn: put after the request, "that" would point at its last value.
+            texts[0] = fill(scene.pick("refer_backs", rng), {}, bank.common["spoken_words"]) + " " + texts[0]
     texts += [request(c, said_details(c.tool.params, c.values), rng, bank, scene) for c in others]
-    return [
-        user(stated(call, name, rng, bank)),
-        assistant(scene.pick("acks", rng)),
-        user(joined(texts, rng, scene)),
-    ]
+    return [user(fact), assistant(scene.pick("acks", rng)), user(joined(texts, rng, scene))]
 
 
 def build_multi_single(bank, split, rng, scene, picker):
@@ -795,7 +851,7 @@ def build_multi_single(bank, split, rng, scene, picker):
 
 
 def build_multi_parallel(bank, split, rng, scene, picker):
-    calls = as_one_user([sample_call(t, rng, scene) for t in pick_tools(bank, split, 2, picker)])
+    calls = as_one_user(distinct_calls(pick_tools(bank, split, 2, picker), rng, scene))
     first, second = calls
     turns = stated_then_requested(first, [second], rng, bank, scene) if rng.random() < 0.5 else None
     if turns is None:

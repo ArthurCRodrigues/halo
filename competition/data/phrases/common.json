@@ -1,5 +1,5 @@
 {
-  "about": "Wording every domain shares. `pools` holds names: a pool written as a list is divided among train, dev and fresh by a hash of each entry, and a pool written per split belongs to that split alone. `wording` holds the stock phrases of speech, each written per split: `hesitations` fit before any value, `lookups` only before a value the user reads or remembers (a code, a number, a phone number, an email), `decoy_frames` name a value the user does not want, `refer_backs` point back to a detail given in an earlier turn, `joined_names` say that an email's names are written as one word, and `refusals` are the assistant's reply when no offered tool can serve a request. No entry of any pool is in two splits. `spoken_words` gives the said form of a word that a synthesizer would otherwise spell out.",
+  "about": "Wording every domain shares. `pools` holds names: a pool written as a list is divided among train, dev and fresh by a hash of each entry, and a pool written per split belongs to that split alone. `wording` holds the stock phrases of speech, each written per split: `hesitations` fit before any value, `lookups` only before a value the user reads or remembers (a code, a number, a phone number, an email), `decoy_frames` name a value the user does not want, `refer_backs` open a request that uses a detail given in an earlier turn, `joined_names` say that an email's names are written as one word, and `refusals` are the assistant's reply when no offered tool can serve a request. No entry of any pool is in two splits. `spoken_words` gives the said form of a word that a synthesizer would otherwise spell out.",
   "spoken_words": {"PIN": "pin", "SIM": "sim"},
   "wording": {
     "fillers": {
@@ -75,7 +75,7 @@
       ]
     },
     "confirm_asks": {
-      "train": ["Do you want me to go ahead with that?", "Should I go ahead?", "Before I do that, shall I proceed?"],
+      "train": ["Do you want me to go ahead with that?", "Should I go ahead?", "Happy for me to go ahead?"],
       "dev": [
         "Just to check, is it okay to do that now?", "Can you confirm you want this done?",
         "Are you happy for me to continue?", "Shall I carry this out?"
@@ -119,14 +119,14 @@
       "fresh": ["I do have it somewhere", "it's gone out of my head", "wait, I do know this", "now, how does it go"]
     },
     "decoy_frames": {
-      "train": ["Don't use {w}.", "Ignore {w}, that's the wrong one.", "Leave {w} out of it."],
+      "train": ["Don't use {w}.", "Ignore {w}, that's the wrong one.", "It's not {w}, by the way."],
       "dev": ["Leave out {w}.", "Forget {w}, that one's old.", "Earlier I'd have said {w}, but no."],
       "fresh": ["Skip {w} altogether.", "Disregard {w}, it's wrong.", "Don't go with {w}."]
     },
     "refer_backs": {
-      "train": ["Use what I just told you.", "Go by what I said a moment ago.", "Keep that in mind for this one."],
-      "dev": ["Take it from what I said earlier.", "It's what I told you just now.", "Same as I said before."],
-      "fresh": ["Use the detail I gave you.", "Go with what I mentioned.", "Base it on what I just said."]
+      "train": ["About what I just said.", "Following on from that.", "Right, about that."],
+      "dev": ["On that subject.", "Picking up from there.", "With that in mind."],
+      "fresh": ["Now, regarding that.", "Building on what I said.", "Going back to that."]
     },
     "joined_names": {
       "train": ["the first part is all one word", "no dot in the first part", "the names run together"],

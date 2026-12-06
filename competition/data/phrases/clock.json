@@ -12,7 +12,7 @@
       "params": {
         "time": {
           "value": {"type": "time"},
-          "state": ["I usually wake up at {v}.", "I have to be up at {v}."],
+          "state": ["The time I have in mind is {v}.", "I have to be up at {v}."],
           "say": [
             "for {v}", "at {v}", ", make it {v}", "Set it for {v}.", ", ringing at {v}", ", to go off at {v}",
             "It should ring at {v}.", "The time I want is {v}."
@@ -50,7 +50,7 @@
       "params": {
         "minutes": {
           "value": {"type": "int", "min": 2, "max": 120},
-          "state": ["The recipe says it needs {v} minutes.", "This needs {v} minutes."],
+          "state": ["The recipe says it needs {v} minutes.", "I've got {v} minutes to kill."],
           "say": [
             "for {v} minutes", ", {v} minutes", "Make it {v} minutes.", ", {v} minutes on the clock",
             ", counting down from {v} minutes", "It needs {v} minutes.", "Give it {v} minutes."
