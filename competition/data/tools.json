@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "about": "Invented tools for a phone assistant. Each tool belongs to one split: train tools appear only in training data, dev tools only in our development set, fresh tools are held back for the organizers' fresh items. `tool` is the schema the model sees. `confirm_first` means the assistant asks the user to confirm before it calls the tool.",
+  "tools": [
+    {
+      "split": "train",
+      "domain": "finance",
+      "confirm_first": true,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "pay_bill",
+          "description": "Pay a household bill from the user's checking account.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "biller": {"type": "string", "enum": ["electricity", "water", "gas", "internet", "phone"], "description": "Kind of bill."},
+              "account_number": {"type": "string", "pattern": "^[0-9]{6,14}$", "description": "The customer account number printed on the bill, digits only."},
+              "amount": {"type": "number", "exclusiveMinimum": 0, "description": "Amount to pay in the user's currency."},
+              "pay_on": {"type": "string", "format": "date", "description": "Payment date, YYYY-MM-DD. Defaults to today."}
+            },
+            "required": ["biller", "account_number", "amount"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "finance",
+      "confirm_first": true,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "send_money",
+          "description": "Send money to a person identified by email address or phone number.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "recipient": {"type": "string", "description": "The recipient's email address, or phone number in international format such as +5511987654321."},
+              "amount": {"type": "number", "exclusiveMinimum": 0},
+              "currency": {"type": "string", "enum": ["USD", "EUR", "GBP", "BRL"]},
+              "note": {"type": "string", "description": "Short message shown to the recipient."}
+            },
+            "required": ["recipient", "amount", "currency"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "clock",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "set_alarm",
+          "description": "Set an alarm on the phone.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "time": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$", "description": "24-hour time, HH:MM."},
+              "label": {"type": "string"},
+              "repeat_days": {"type": "array", "items": {"type": "string", "enum": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]}, "uniqueItems": true, "description": "Days the alarm repeats. Empty or absent means once."}
+            },
+            "required": ["time"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "health",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "refill_prescription",
+          "description": "Ask the user's pharmacy to refill a prescription for pickup.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "prescription_number": {"type": "string", "pattern": "^RX-[0-9]{7}$", "description": "Prescription number from the bottle label, such as RX-4471902."},
+              "supply_days": {"type": "integer", "enum": [30, 60, 90]},
+              "pickup_date": {"type": "string", "format": "date"}
+            },
+            "required": ["prescription_number"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "connectivity",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "join_wifi_network",
+          "description": "Connect the phone to a wireless network.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "network_name": {"type": "string", "description": "The network's name exactly as broadcast, case-sensitive."},
+              "password": {"type": "string", "description": "Case-sensitive password. Omit for an open network."},
+              "remember": {"type": "boolean", "default": true, "description": "Join again automatically next time."}
+            },
+            "required": ["network_name"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "retail",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "check_gift_card_balance",
+          "description": "Look up the remaining balance on a store gift card.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "card_number": {"type": "string", "pattern": "^[0-9]{16}$", "description": "The 16-digit card number, digits only."},
+              "pin": {"type": "string", "pattern": "^[0-9]{4}$", "description": "The 4-digit PIN under the scratch strip."}
+            },
+            "required": ["card_number", "pin"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "domain": "telecom",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "top_up_mobile_credit",
+          "description": "Add prepaid credit to a mobile phone line.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "phone_number": {"type": "string", "pattern": "^\\+[0-9]{8,15}$", "description": "The line to top up, in international format such as +447700900123."},
+              "amount": {"type": "number", "enum": [5, 10, 20, 50]},
+              "currency": {"type": "string", "enum": ["USD", "EUR", "GBP", "BRL"]}
+            },
+            "required": ["phone_number", "amount", "currency"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "domain": "library",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "renew_library_loan",
+          "description": "Renew a borrowed library item for another loan period.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "library_card": {"type": "string", "pattern": "^[0-9]{10}$", "description": "The 10-digit library card number."},
+              "item_barcode": {"type": "string", "pattern": "^[A-Z]{2}[0-9]{6}$", "description": "Barcode on the item, two letters then six digits, such as LB204117."}
+            },
+            "required": ["library_card", "item_barcode"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "fresh",
+      "domain": "utilities",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "submit_meter_reading",
+          "description": "Send a utility meter reading to the supplier.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "utility": {"type": "string", "enum": ["electricity", "gas", "water"]},
+              "meter_serial": {"type": "string", "description": "Serial printed on the meter, letters and digits, such as E10K48213."},
+              "reading": {"type": "integer", "minimum": 0, "description": "The number on the meter's display, whole units."},
+              "read_on": {"type": "string", "format": "date"}
+            },
+            "required": ["utility", "meter_serial", "reading"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "fresh",
+      "domain": "finance",
+      "confirm_first": true,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "freeze_card",
+          "description": "Temporarily block a payment card so it cannot be used.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "card_last_four": {"type": "string", "pattern": "^[0-9]{4}$", "description": "Last four digits of the card."},
+              "reason": {"type": "string", "enum": ["lost", "stolen", "suspicious_activity", "other"]}
+            },
+            "required": ["card_last_four", "reason"],
+            "additionalProperties": false
+          }
+        }
+      }
+    }
+  ]
+}

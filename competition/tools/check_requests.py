@@ -1,0 +1,162 @@
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["jsonschema>=4.23", "pyarrow>=17"]
+# ///
+"""Check the tool library and a file of requests built from it.
+
+    uv run competition/tools/check_requests.py \
+        --tools competition/data/tools.json --requests competition/data/fifty.jsonl \
+        --audiofc ../data/audiofc/v1.0.parquet
+
+Exits 1 and lists every problem found. --audiofc is optional; without it the
+near-copy check against AudioFC's function registry is skipped.
+"""
+
+import argparse
+import difflib
+import json
+import re
+import sys
+
+import pyarrow.parquet as pq
+from jsonschema import Draft202012Validator
+
+SPLITS = {"train", "dev", "fresh"}
+CATEGORIES = {"single_call", "parallel_calls", "multi_turn", "sequential_calls", "clarify", "confirm", "no_tool"}
+NEAR_COPY_RATIO = 0.8
+SPOKEN_FORBIDDEN = re.compile(r"[0-9@+$€£#%&/=_]")
+
+
+def load_tools(path, problems):
+    with open(path) as f:
+        library = json.load(f)
+    tools = {}
+    for entry in library["tools"]:
+        fn = entry["tool"]["function"]
+        name = fn["name"]
+        if name in tools:
+            problems.append(f"tools: {name} appears twice, so it cannot belong to one split only")
+        if entry["split"] not in SPLITS:
+            problems.append(f"tools: {name} has split {entry['split']!r}, expected one of {sorted(SPLITS)}")
+        Draft202012Validator.check_schema(fn["parameters"])
+        tools[name] = entry
+    return tools
+
+
+def check_against_audiofc(tools, parquet_path, problems):
+    registry = {}
+    for cell in pq.read_table(parquet_path, columns=["tools"]).column("tools").to_pylist():
+        for raw in cell:
+            fn = json.loads(raw)["function"]
+            registry[fn["name"]] = fn["description"]
+    for name, entry in tools.items():
+        desc = entry["tool"]["function"]["description"]
+        for afc_name, afc_desc in registry.items():
+            name_ratio = difflib.SequenceMatcher(None, name, afc_name).ratio()
+            desc_ratio = difflib.SequenceMatcher(None, desc.lower(), afc_desc.lower()).ratio()
+            if name_ratio >= NEAR_COPY_RATIO or desc_ratio >= NEAR_COPY_RATIO:
+                problems.append(
+                    f"tools: {name} is close to AudioFC's {afc_name} (name {name_ratio:.2f}, description {desc_ratio:.2f})"
+                )
+    return len(registry)
+
+
+def check_call(rid, call, offered, tools, problems):
+    name = call["name"]
+    if name not in offered:
+        problems.append(f"{rid}: calls {name}, which is not among the offered tools")
+        return
+    validator = Draft202012Validator(
+        tools[name]["tool"]["function"]["parameters"], format_checker=Draft202012Validator.FORMAT_CHECKER
+    )
+    for error in validator.iter_errors(call["arguments"]):
+        problems.append(f"{rid}: {name} arguments do not fit the schema: {error.message}")
+
+
+def check_request(r, tools, problems):
+    rid = r["id"]
+    offered = r["tools"]
+    if r["category"] not in CATEGORIES:
+        problems.append(f"{rid}: unknown category {r['category']!r}")
+    for name in offered:
+        if name not in tools:
+            problems.append(f"{rid}: offers unknown tool {name}")
+        elif tools[name]["split"] != r["split"]:
+            problems.append(f"{rid}: a {r['split']} request offers {name}, a {tools[name]['split']} tool")
+    turns = r["turns"]
+    if turns[-1]["role"] not in ("user", "tool"):
+        problems.append(f"{rid}: the last turn must be the user's or a tool result")
+    user_written = " ".join(t["written"] for t in turns if t["role"] == "user")
+    for t in turns:
+        if t["role"] == "user" and SPOKEN_FORBIDDEN.search(t["spoken"]):
+            problems.append(
+                f"{rid}: spoken form holds a symbol or digit a synthesizer would read its own way: {t['spoken']!r}"
+            )
+        for call in t.get("tool_calls", []):
+            check_call(rid, call, offered, tools, problems)
+
+    known = r["known_answer"]
+    calls = known.get("tool_calls") or known.get("pending_calls") or []
+    for call in calls:
+        check_call(rid, call, offered, tools, problems)
+    decision = known["decision"]
+    asked_before = any(t["role"] == "assistant" and "text" in t for t in turns[:-1])
+    for call in calls:
+        needs_confirm = tools.get(call["name"], {}).get("confirm_first", False)
+        if decision == "tool_call" and needs_confirm and not asked_before:
+            problems.append(f"{rid}: calls {call['name']}, which needs a confirmation turn first")
+        if decision == "confirm" and not needs_confirm:
+            problems.append(f"{rid}: asks to confirm {call['name']}, which acts without confirmation")
+    if decision == "clarify":
+        props = tools[known["tool"]]["tool"]["function"]["parameters"]["properties"]
+        for missing in known["missing"]:
+            if missing not in props:
+                problems.append(f"{rid}: missing detail {missing} is not a parameter of {known['tool']}")
+
+    for h in r["hard_values"]:
+        if h["said"] not in user_written:
+            problems.append(f"{rid}: hard value {h['said']!r} does not appear in the written user turns")
+        if h["call"] >= len(calls) or h["arg"] not in calls[h["call"]]["arguments"]:
+            problems.append(
+                f"{rid}: hard value points at call {h['call']} argument {h['arg']}, which the known answer lacks"
+            )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--tools", required=True)
+    parser.add_argument("--requests")
+    parser.add_argument("--audiofc")
+    args = parser.parse_args()
+
+    problems = []
+    report = []
+    tools = load_tools(args.tools, problems)
+    splits = {s: sum(e["split"] == s for e in tools.values()) for s in sorted(SPLITS)}
+    report.append(f"tools: {len(tools)} ({', '.join(f'{n} {s}' for s, n in splits.items())})")
+    if args.audiofc:
+        report.append(f"compared with {check_against_audiofc(tools, args.audiofc, problems)} AudioFC functions")
+
+    if args.requests:
+        with open(args.requests) as f:
+            rows = [json.loads(line) for line in f if line.strip()]
+        ids = [r["id"] for r in rows]
+        for rid in {i for i in ids if ids.count(i) > 1}:
+            problems.append(f"{rid}: id used more than once")
+        for r in rows:
+            check_request(r, tools, problems)
+        counts = {}
+        for r in rows:
+            counts[(r["split"], r["category"])] = counts.get((r["split"], r["category"]), 0) + 1
+        report.append(f"requests: {len(rows)}, hard values: {sum(len(r['hard_values']) for r in rows)}")
+        for (split, category), n in sorted(counts.items()):
+            report.append(f"  {split:5} {category:16} {n}")
+
+    report += [f"PROBLEM {p}" for p in problems]
+    report.append(f"{len(problems)} problems" if problems else "all checks passed")
+    sys.stdout.write("\n".join(report) + "\n")
+    sys.exit(1 if problems else 0)
+
+
+if __name__ == "__main__":
+    main()
