@@ -1,0 +1,42 @@
+# First tool-calling audio pilot for Gemma 4 E2B.
+# `splits` is a DatasetDict written with save_to_disk, containing `train` and `test` (development) splits.
+# Each row has `messages`, `tools`, and `audios`; audio parts in messages pair by order with `audios`.
+
+model_name_or_path: google/gemma-4-E2B-it
+model_revision: 3e22461f
+attn_implementation: sdpa
+
+dataset:
+- /mnt/halo/tool-calling/splits
+conversation_field: messages
+tools_field: tools
+
+train_on_completions_only: true
+assistant_message_template: "<|turn>model\n"
+pad_token: <pad>
+max_length: 8192
+
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 4
+max_steps: 80
+learning_rate: 1.0e-4
+lr_scheduler_type: cosine
+warmup_steps: 5
+
+use_peft: true
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+
+eval_strategy: steps
+eval_steps: 20
+save_strategy: "no"
+logging_steps: 5
+logging_first_step: true
+output_dir: /mnt/halo/checkpoints/e2b-tool-calling-audio-pilot
+report_to: none
+dataloader_num_workers: 2
+remove_unused_columns: false
