@@ -15,7 +15,8 @@ a dev or fresh request is spoken by a voice no training request has.
 The synthesizer's own package comes with ``--with``: ``kokoro`` (and spaCy's ``en_core_web_sm`` wheel, here
 ``$SPACY_EN``) for ``kokoro``, ``qwen-tts`` for ``qwen3``. ``qwen3`` copies the voices of ``--voices``, a
 JSON-lines file of reference clips: voice, audio (a path beside the file), text (what the clip says). A run
-that stops can be started again: clips already listed in ``clips.jsonl`` are kept.
+that stops can be started again: clips already listed in ``clips.jsonl`` are kept. A clip that comes out over
+30 seconds is made again, up to twice: Kokoro speaks it 10% and then 20% faster, Qwen3 draws it again.
 """
 
 import argparse
@@ -52,12 +53,12 @@ class Kokoro:
         self.pipelines = {}
         self.build = lambda accent: KPipeline(lang_code=accent, repo_id=self.model, device=device)
 
-    def say(self, text, voice, seed):
+    def say(self, text, voice, seed, attempt):
         accent = voice[0]
         if accent not in self.pipelines:
             self.pipelines[accent] = self.build(accent)
-        chunks = [np.asarray(chunk.audio) for chunk in self.pipelines[accent](text, voice=voice)]
-        return np.concatenate(chunks), 24000
+        spoken = self.pipelines[accent](text, voice=voice, speed=1 + 0.1 * attempt)
+        return np.concatenate([np.asarray(chunk.audio) for chunk in spoken]), 24000
 
 
 class Qwen3:
@@ -78,13 +79,13 @@ class Qwen3:
         self.voices = sorted(references)
         self.prompts = {}
 
-    def say(self, text, voice, seed):
+    def say(self, text, voice, seed, attempt):
         if voice not in self.prompts:
             reference = self.references[voice]
             self.prompts[voice] = self.tts.create_voice_clone_prompt(
                 ref_audio=reference["audio"], ref_text=reference["text"], x_vector_only_mode=False
             )
-        self.torch.manual_seed(seed)
+        self.torch.manual_seed(seed + attempt)
         waves, rate = self.tts.generate_voice_clone(
             text=text, language="English", voice_clone_prompt=self.prompts[voice]
         )
@@ -157,12 +158,17 @@ def main():
                 if path in done:
                     continue
                 seed = number_from("clip", args.seed, path) % 2**31
-                wave = to_clip(*synthesizer.say(turn["spoken"], voice, seed))
-                seconds = round(len(wave) / CLIP_RATE, 2)
-                if seconds > MAX_SECONDS:
+                for attempt in range(3):
+                    wave = to_clip(*synthesizer.say(turn["spoken"], voice, seed, attempt))
+                    seconds = round(len(wave) / CLIP_RATE, 2)
+                    if seconds <= MAX_SECONDS:
+                        break
+                else:
                     too_long.append(path)
                 soundfile.write(out / path, wave, CLIP_RATE, subtype="PCM_16")
                 line = {"id": row["id"], "turn": f"u{n}", "path": path, "voice": voice, "seconds": seconds}
+                if attempt:
+                    line["attempt"] = attempt + 1
                 manifest.write(json.dumps({**line, "synthesizer": f"{synthesizer.name}:{synthesizer.model}"}) + "\n")
                 manifest.flush()
                 spoken_seconds += seconds

@@ -56,10 +56,9 @@ def synthesize(run: str, synthesizer: str, model: str, has_voices: bool, seed: i
         command += ["--voices", f"{folder}/voices/voices.jsonl"]
     done = subprocess.run(command, capture_output=True, text=True)
     volume.commit()
-    tail = "\n".join((done.stdout + done.stderr).splitlines()[-12:])
     if done.returncode != 0:
-        raise RuntimeError(tail)
-    return tail
+        raise RuntimeError("\n".join((done.stdout + done.stderr).splitlines()[-12:]))
+    return done.stdout.strip().splitlines()[-1]
 
 
 @app.local_entrypoint()
