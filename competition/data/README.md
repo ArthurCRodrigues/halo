@@ -13,6 +13,7 @@ against the development set with [check_overlap.py](../tools/check_overlap.py).
 | `e001.jsonl` | The first development set: 500 dev requests from generator version 2, kept as a record |
 | `e002.jsonl` | [The development set](#the-development-set): 1,000 dev requests from generator version 6 |
 | `e002-excluded.json` | The 15 requests of `e002.jsonl` left out of every score, each with its reason |
+| `real-voice-script.jsonl` | [The real-voice script](#the-real-voice-script): 300 development requests, in the order people read them aloud |
 | `b002.jsonl` | [The first training batch](#the-first-training-batch): 5,000 train requests from generator version 6 |
 | `b002-reading-answers.jsonl` | What base E2B answered reading each request of `b002.jsonl`, and whether it matches the known answer: [run B's answers](#training-rows) |
 | `batches.jsonl` | One line per generated batch: seed, counts, mix and checksums |
@@ -445,6 +446,60 @@ uv run competition/tools/check_overlap.py --tools competition/data/tools.json \
 ```
 
 Run it on every new training batch. When it finds a sentence on both sides, the training phrase changes.
+
+## The real-voice script
+
+Every clip we train and score on is synthesized. To see whether a result holds for human voices, people read
+development requests aloud, and each recording is scored beside the synthesized clip of the same words.
+`real-voice-script.jsonl` says which requests are read and in which order: 300 of the 985 scored requests of
+`e002.jsonl`, which make 396 clips. [real_voice_script.py](../tools/real_voice_script.py) wrote it with seed
+20261207. The tool reads the requests and the list of excluded ones. It reads no score and no model answer.
+The recordings are a test set and are never trained on.
+
+Each person records as many requests as they like, so three rules keep the test fair:
+
+- The first 20 requests are read by every speaker, in the same order. On them a speaker who is harder to
+  understand can be told apart from a request that is harder.
+- The script holds each of the eight categories in its share of the scored set. Within a category the
+  requests are drawn at even steps across the kinds of value they carry.
+- The order spreads each category, and within it each class of value, evenly along the script. A person who
+  stops early then leaves a balanced sample. After the shared start, a speaker is given the requests that the
+  fewest other speakers have recorded.
+
+| What it holds | Scored set | Script | Shared start |
+|---|---|---|---|
+| Requests | 985 | 300 | 20 |
+| Spoken user turns, each one clip | 1,297 | 396 | 27 |
+| Spoken words | 34,589 | 10,657 | 692 |
+| Single turn, single call | 319 | 97 | 6 |
+| Multi turn, single call | 196 | 60 | 4 |
+| Single turn, parallel calls | 138 | 42 | 3 |
+| Sequential dependent calls | 100 | 30 | 2 |
+| Multi turn, parallel calls | 94 | 29 | 2 |
+| Clarification required | 60 | 18 | 1 |
+| Confirmation required | 40 | 12 | 1 |
+| No applicable tool | 38 | 12 | 1 |
+| Requests with a code, digit string, phone number, email or spelled name | 561 | 172 | 11 |
+| Requests with dates, times or amounts only | 201 | 60 | 5 |
+| Requests with no hard value | 223 | 68 | 4 |
+
+What was measured on the order:
+
+- In the first 10, 20, 30, 50, 100, 150, 200 and 250 requests, no category is more than 0.6 of a request away
+  from its share, and no class of value more than 1.33.
+- In any run of 20 requests anywhere in the script, no category is more than 1.53 away from its share.
+- The shared start has 2 emails and no spelled name. The whole script has 23 emails and 9 spelled names.
+- The longest turn of the script has 60 spoken words, the longest of the development set. Half the turns have
+  25 words or more, and one in ten has 53 or more. A clip may last 30 seconds at most, so a slow reader can
+  run out of time on the longest turns.
+
+```bash
+uv run competition/tools/real_voice_script.py \
+    --exam competition/data/e002.jsonl --excluded competition/data/e002-excluded.json \
+    --out competition/data/real-voice-script.jsonl
+```
+
+The same command writes the same bytes.
 
 ## Scoring the development set
 
