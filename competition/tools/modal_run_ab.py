@@ -60,7 +60,7 @@ def prepare_data():
     return results
 
 
-def train_remote(name, epochs, smoke, gpu):
+def train_remote(name, epochs, smoke, gpu, resume):
     import hashlib  # noqa: PLC0415
     import os  # noqa: PLC0415
     import runpy  # noqa: PLC0415
@@ -71,12 +71,15 @@ def train_remote(name, epochs, smoke, gpu):
 
     import torch  # noqa: PLC0415
     import yaml  # noqa: PLC0415
+    from transformers import TrainerCallback  # noqa: PLC0415
 
     sys.path.insert(0, "/work")
     from halo.trainers.sft import DistributedSFTTrainer  # noqa: PLC0415
 
     if name not in COUNTS or epochs < 1:
         raise ValueError("Choose run a or b and at least one whole epoch")
+    if smoke and resume:
+        raise ValueError("The smoke check must start fresh")
     code_hash = hashlib.sha256(Path("/work/competition/tools/modal_run_ab.py").read_bytes()).hexdigest()
     proof = ROOT / "final/b002" / f"projector-smoke-{gpu.lower()}.json"
     if not smoke:
@@ -90,7 +93,18 @@ def train_remote(name, epochs, smoke, gpu):
         raise FileNotFoundError(f"Missing {data}; run the prepare entrypoint first")
     os.chdir("/work")
     run_id = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:8]
-    output = ROOT / "checkpoints" / f"run-{name}-{'smoke-' if smoke else ''}{run_id}"
+    if resume:
+        checkpoint = Path(resume).resolve()
+        root = (ROOT / "checkpoints").resolve()
+        if (not checkpoint.is_relative_to(root) or not checkpoint.name.startswith("checkpoint-")
+                or not checkpoint.parent.name.startswith(f"run-{name}-")
+                or not (checkpoint / "trainer_state.json").is_file()
+                or not (checkpoint / "adapter_model.safetensors").is_file()):
+            raise ValueError("Resume requires a complete checkpoint for the same run under /mnt/halo/checkpoints")
+        output = checkpoint.parent
+    else:
+        checkpoint = None
+        output = ROOT / "checkpoints" / f"run-{name}-{'smoke-' if smoke else ''}{run_id}"
     work_dir = ROOT / "tmp" / f"run-{name}-{run_id}"
     work_dir.mkdir(parents=True)
     config = yaml.safe_load(Path("competition/project/configs/e2b-tool-calling-audio-pilot.yaml").read_text())
@@ -98,14 +112,25 @@ def train_remote(name, epochs, smoke, gpu):
         "dataset": [str(data)], "model_revision": BASE_REVISION, "output_dir": str(output),
         "lora_modules_to_save": ["embed_audio"], "num_train_epochs": epochs,
         "max_steps": 1 if smoke else -1, "warmup_steps": 0 if smoke else 5,
-        "save_strategy": "steps" if smoke else "epoch", "save_steps": 1,
+        "save_strategy": "steps", "save_steps": 1 if smoke else 100, "save_total_limit": 3,
         "eval_strategy": "no", "logging_steps": 1 if smoke else 10,
         "dataloader_num_workers": 0, "report_to": "none",
     })
+    if checkpoint:
+        previous = yaml.safe_load((output / "config.yaml").read_text())
+        for key in ("dataset", "model_revision", "num_train_epochs", "gradient_accumulation_steps"):
+            if previous.get(key) != config.get(key):
+                raise ValueError(f"Cannot resume: {key} differs from the original run")
+        config["resume_from_checkpoint"] = str(checkpoint)
     config_path = work_dir / "config.yaml"
     config_path.write_text(yaml.safe_dump(config, sort_keys=False))
     original = DistributedSFTTrainer.train
     audit = {}
+
+    class SaveAtEpochEnd(TrainerCallback):
+        def on_epoch_end(self, args, state, control, **kwargs):
+            control.should_save = True
+            return control
 
     def checked_train(trainer, *args, **kwargs):
         names = [key for key, parameter in trainer.model.named_parameters() if parameter.requires_grad]
@@ -124,6 +149,8 @@ def train_remote(name, epochs, smoke, gpu):
         print(json.dumps(audit, indent=2), flush=True)  # noqa: T201
         before = {key: parameter.detach().cpu().clone() for key, parameter in trainer.model.named_parameters()
                   if smoke and key in projector}
+        if not smoke:
+            trainer.add_callback(SaveAtEpochEnd())
         result = original(trainer, *args, **kwargs)
         if smoke:
             after = dict(trainer.model.named_parameters())
@@ -174,13 +201,13 @@ def train_remote(name, epochs, smoke, gpu):
 
 
 @app.function(image=hopper, gpu="H100", volumes={ROOT: volume}, secrets=[secret], timeout=86400)
-def train_hopper(name, epochs, smoke, gpu):
-    return train_remote(name, epochs, smoke, gpu)
+def train_hopper(name, epochs, smoke, gpu, resume):
+    return train_remote(name, epochs, smoke, gpu, resume)
 
 
 @app.function(image=blackwell, gpu="B200", volumes={ROOT: volume}, secrets=[secret], timeout=86400)
-def train_blackwell(name, epochs, smoke, gpu):
-    return train_remote(name, epochs, smoke, gpu)
+def train_blackwell(name, epochs, smoke, gpu, resume):
+    return train_remote(name, epochs, smoke, gpu, resume)
 
 
 @app.function(image=hopper, volumes={ROOT: volume}, secrets=[secret], cpu=8, memory=32768, timeout=3600)
@@ -243,12 +270,12 @@ def prepare():
 
 
 @app.local_entrypoint()
-def train(run: str, gpu: str, epochs: int = 1, smoke: bool = False):
+def train(run: str, gpu: str, epochs: int = 1, smoke: bool = False, resume: str = ""):
     choices = {"H100": train_hopper, "H200": train_hopper, "B200": train_blackwell}
     gpu = gpu.upper()
     if gpu not in choices:
         raise ValueError(f"Choose one of {', '.join(choices)}")
-    result = choices[gpu].with_options(gpu=gpu).remote(run.lower(), epochs, smoke, gpu)
+    result = choices[gpu].with_options(gpu=gpu).remote(run.lower(), epochs, smoke, gpu, resume)
     print(json.dumps(result, indent=2))  # noqa: T201
 
 

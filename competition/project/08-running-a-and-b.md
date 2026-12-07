@@ -56,7 +56,8 @@ no saved checkpoint. The log does not identify why the signal was sent.
 
 4. After the check succeeds, start Run A. One epoch is an explicit first-run
    choice, not a measured optimal setting; change `--epochs` if the team sets
-   another training duration. The launcher saves an adapter each epoch.
+   another training duration. The launcher saves training checkpoints every
+   100 steps and at each epoch end, keeping the three most recent.
 
    ```bash
    modal run --detach --profile gnvr29 competition/tools/modal_run_ab.py::train --run a --gpu "$GPU" --epochs 1
@@ -66,6 +67,11 @@ no saved checkpoint. The log does not identify why the signal was sent.
    run's app page shows the same output and the training log. If you disconnect,
    find the app with `modal app list --profile gnvr29`, then follow it with
    `modal app logs --profile gnvr29 -f <app-id>`.
+
+   If interrupted after a checkpoint has been saved, resume with the same run,
+   GPU, and epoch count, adding `--resume "<checkpoint-path>"` to the command.
+   The original interrupted Run B has no checkpoint and must start again. The
+   periodic save and resume paths have not yet been verified with a GPU run.
 
 5. Copy the checkpoint path from the output and merge it:
 
