@@ -22,6 +22,7 @@ matching reading answers. We aim to move listening toward E2B's reading score.
 | [Serving E2B](06-serving-e2b.md) | How a saved LoRA adapter becomes a benchmark-compatible model and five-scenario smoke test | 7 minutes |
 | [GQM measurement plan](07-gqm-measurement-plan.md) | The research questions, hypotheses, metrics, and decision rules for the project | 8 minutes |
 | [Running A and B](08-running-a-and-b.md) | How to prepare the datasets, check the projector, train, and share checkpoints on Modal | 5 minutes |
+| [What runs A and B get wrong](09-what-runs-a-and-b-get-wrong.md) | Where the two trained models fail on the development set, how much of the gain is hearing, and what the next training batch needs | 10 minutes |
 | [References](references.md) | Papers, documentation and posts the motivation rests on | Lookup |
 
 Start with the first page. Read the second one before you question a decision, because the answer is probably a

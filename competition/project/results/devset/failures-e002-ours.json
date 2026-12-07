@@ -1,0 +1,1233 @@
+{
+ "requests": 985,
+ "runs": {
+  "base-listening": {
+   "score": 0.5019,
+   "answers": 2955,
+   "faults_by_category": {
+    "confirmation_required": {
+     "called when it should have asked or declined": 115,
+     "a reply, judged incorrect": 5
+    },
+    "single_turn_single_call": {
+     "passed": 520,
+     "right tool, wrong argument": 150,
+     "asked or declined when it should have called": 112,
+     "schema_invalid": 110,
+     "free wording or an optional argument differs, judged incorrect": 50,
+     "right tools, wrong number of calls": 9,
+     "wrong tool": 6
+    },
+    "clarification_required": {
+     "passed": 122,
+     "called when it should have asked or declined": 47,
+     "a reply, judged incorrect": 11
+    },
+    "multi_turn_parallel_calls": {
+     "passed": 109,
+     "right tool, wrong argument": 96,
+     "schema_invalid": 44,
+     "right tools, wrong number of calls": 9,
+     "free wording or an optional argument differs, judged incorrect": 8,
+     "asked or declined when it should have called": 7,
+     "wrong tool": 6,
+     "left a requested call out": 3
+    },
+    "multi_turn_single_call": {
+     "passed": 322,
+     "asked or declined when it should have called": 97,
+     "right tool, wrong argument": 80,
+     "schema_invalid": 51,
+     "free wording or an optional argument differs, judged incorrect": 23,
+     "wrong tool": 12,
+     "right tools, wrong number of calls": 3
+    },
+    "no_applicable_tool": {
+     "passed": 61,
+     "a reply, judged incorrect": 40,
+     "called when it should have asked or declined": 13
+    },
+    "sequential_dependent_calls": {
+     "passed": 181,
+     "wrong lookup": 53,
+     "right tool, wrong argument": 30,
+     "schema_invalid": 17,
+     "answered before the lookup's result": 7,
+     "free wording or an optional argument differs, judged incorrect": 6,
+     "stopped after the lookup": 4,
+     "asked or declined when it should have called": 2
+    },
+    "single_turn_parallel_calls": {
+     "passed": 168,
+     "schema_invalid": 110,
+     "right tool, wrong argument": 92,
+     "free wording or an optional argument differs, judged incorrect": 15,
+     "right tools, wrong number of calls": 12,
+     "left a requested call out": 11,
+     "asked or declined when it should have called": 6
+    }
+   },
+   "score_if_values_of_a_kind_were_right": {
+    "email": 0.5408,
+    "name": 0.5337,
+    "email + name + spelled_name": 0.577,
+    "phone + code + digits": 0.6071,
+    "date + time": 0.5418,
+    "email + phone + code + digits + spelled_name + date + time + amount + name": 0.7668
+   },
+   "values_right_when_the_stored_tools_were_called": {
+    "amount": {
+     "values": 257,
+     "right": 251,
+     "rate": 0.9767
+    },
+    "choice or number": {
+     "values": 2873,
+     "right": 2835,
+     "rate": 0.9868
+    },
+    "code": {
+     "values": 599,
+     "right": 456,
+     "rate": 0.7613
+    },
+    "date": {
+     "values": 952,
+     "right": 819,
+     "rate": 0.8603
+    },
+    "digits": {
+     "values": 670,
+     "right": 459,
+     "rate": 0.6851
+    },
+    "email": {
+     "values": 215,
+     "right": 37,
+     "rate": 0.1721
+    },
+    "name": {
+     "values": 1346,
+     "right": 1160,
+     "rate": 0.8618
+    },
+    "phone": {
+     "values": 481,
+     "right": 324,
+     "rate": 0.6736
+    },
+    "spelled_name": {
+     "values": 82,
+     "right": 70,
+     "rate": 0.8537
+    },
+    "time": {
+     "values": 419,
+     "right": 366,
+     "rate": 0.8735
+    }
+   },
+   "dates_by_how_they_were_said": {
+    "a weekday name": {
+     "values": 122,
+     "right": 28
+    },
+    "a month and a day": {
+     "values": 581,
+     "right": 564
+    },
+    "another form (the 14th, tomorrow, yesterday)": {
+     "values": 249,
+     "right": 227
+    }
+   },
+   "wrong_dates_by_days_off": {
+    "-1": 28,
+    "-3": 13,
+    "-4": 10,
+    "-7": 9,
+    "-365": 9,
+    "1": 7,
+    "-6": 7,
+    "3": 6
+   },
+   "emails_by_how_they_were_said": {
+    "said as words only": {
+     "values": 167,
+     "exact": 25
+    },
+    "its name spelled letter by letter": {
+     "values": 48,
+     "exact": 12
+    }
+   },
+   "answers_that_copy_an_example_from_the_schema": {
+    "phone_number: +447700900123": 20,
+    "item_barcode: LB204117": 1,
+    "booking_reference: SV-204117": 1
+   },
+   "score_by_seconds_of_audio": {
+    "6 to 10 s": {
+     "requests": 264,
+     "score": 0.6035
+    },
+    "10 to 15 s": {
+     "requests": 317,
+     "score": 0.49
+    },
+    "15 to 20 s": {
+     "requests": 180,
+     "score": 0.3796
+    },
+    "under 6 s": {
+     "requests": 119,
+     "score": 0.7031
+    },
+    "20 s or more": {
+     "requests": 105,
+     "score": 0.2635
+    }
+   },
+   "score_by_number_of_dictated_values": {
+    "0": {
+     "requests": 223,
+     "score": 0.7265
+    },
+    "1": {
+     "requests": 300,
+     "score": 0.5578
+    },
+    "2": {
+     "requests": 303,
+     "score": 0.4147
+    },
+    "3 or more": {
+     "requests": 159,
+     "score": 0.2474
+    }
+   }
+  },
+  "base-reading": {
+   "score": 0.7364,
+   "answers": 2955,
+   "faults_by_category": {
+    "confirmation_required": {
+     "called when it should have asked or declined": 119,
+     "a reply, judged incorrect": 1
+    },
+    "single_turn_single_call": {
+     "passed": 708,
+     "asked or declined when it should have called": 225,
+     "right tool, wrong argument": 11,
+     "schema_invalid": 6,
+     "wrong tool": 4,
+     "free wording or an optional argument differs, judged incorrect": 3
+    },
+    "clarification_required": {
+     "passed": 151,
+     "called when it should have asked or declined": 24,
+     "a reply, judged incorrect": 5
+    },
+    "multi_turn_parallel_calls": {
+     "passed": 200,
+     "right tool, wrong argument": 38,
+     "asked or declined when it should have called": 14,
+     "right tools, wrong number of calls": 13,
+     "left a requested call out": 9,
+     "schema_invalid": 5,
+     "free wording or an optional argument differs, judged incorrect": 3
+    },
+    "multi_turn_single_call": {
+     "passed": 471,
+     "asked or declined when it should have called": 92,
+     "schema_invalid": 10,
+     "right tool, wrong argument": 9,
+     "wrong tool": 6
+    },
+    "no_applicable_tool": {
+     "a reply, judged incorrect": 64,
+     "passed": 45,
+     "called when it should have asked or declined": 5
+    },
+    "sequential_dependent_calls": {
+     "passed": 277,
+     "asked or declined when it should have called": 10,
+     "schema_invalid": 7,
+     "wrong lookup": 3,
+     "answered before the lookup's result": 2,
+     "stopped after the lookup": 1
+    },
+    "single_turn_parallel_calls": {
+     "passed": 324,
+     "right tool, wrong argument": 38,
+     "asked or declined when it should have called": 26,
+     "left a requested call out": 18,
+     "free wording or an optional argument differs, judged incorrect": 5,
+     "wrong tool": 2,
+     "right tools, wrong number of calls": 1
+    }
+   },
+   "score_if_values_of_a_kind_were_right": {
+    "email": 0.7374,
+    "name": 0.7391,
+    "email + name + spelled_name": 0.7401,
+    "phone + code + digits": 0.7381,
+    "date + time": 0.7631,
+    "email + phone + code + digits + spelled_name + date + time + amount + name": 0.7695
+   },
+   "values_right_when_the_stored_tools_were_called": {
+    "amount": {
+     "values": 279,
+     "right": 276,
+     "rate": 0.9892
+    },
+    "choice or number": {
+     "values": 2737,
+     "right": 2716,
+     "rate": 0.9923
+    },
+    "code": {
+     "values": 552,
+     "right": 551,
+     "rate": 0.9982
+    },
+    "date": {
+     "values": 828,
+     "right": 748,
+     "rate": 0.9034
+    },
+    "digits": {
+     "values": 681,
+     "right": 680,
+     "rate": 0.9985
+    },
+    "email": {
+     "values": 214,
+     "right": 211,
+     "rate": 0.986
+    },
+    "name": {
+     "values": 1342,
+     "right": 1334,
+     "rate": 0.994
+    },
+    "phone": {
+     "values": 482,
+     "right": 479,
+     "rate": 0.9938
+    },
+    "spelled_name": {
+     "values": 56,
+     "right": 56,
+     "rate": 1.0
+    },
+    "time": {
+     "values": 389,
+     "right": 387,
+     "rate": 0.9949
+    }
+   },
+   "dates_by_how_they_were_said": {
+    "a month and a day": {
+     "values": 570,
+     "right": 568
+    },
+    "another form (the 14th, tomorrow, yesterday)": {
+     "values": 183,
+     "right": 170
+    },
+    "a weekday name": {
+     "values": 75,
+     "right": 10
+    }
+   },
+   "wrong_dates_by_days_off": {
+    "-1": 16,
+    "-3": 15,
+    "-4": 11,
+    "31": 7,
+    "1": 6,
+    "3": 6,
+    "-2": 5,
+    "2": 3
+   },
+   "emails_by_how_they_were_said": {
+    "said as words only": {
+     "values": 169,
+     "exact": 166
+    },
+    "its name spelled letter by letter": {
+     "values": 45,
+     "exact": 45
+    }
+   },
+   "answers_that_copy_an_example_from_the_schema": {},
+   "score_by_seconds_of_audio": {
+    "6 to 10 s": {
+     "requests": 264,
+     "score": 0.7096
+    },
+    "10 to 15 s": {
+     "requests": 317,
+     "score": 0.7234
+    },
+    "15 to 20 s": {
+     "requests": 180,
+     "score": 0.7389
+    },
+    "under 6 s": {
+     "requests": 119,
+     "score": 0.7983
+    },
+    "20 s or more": {
+     "requests": 105,
+     "score": 0.7683
+    }
+   },
+   "score_by_number_of_dictated_values": {
+    "0": {
+     "requests": 223,
+     "score": 0.8251
+    },
+    "1": {
+     "requests": 300,
+     "score": 0.7489
+    },
+    "2": {
+     "requests": 303,
+     "score": 0.637
+    },
+    "3 or more": {
+     "requests": 159,
+     "score": 0.7778
+    }
+   }
+  },
+  "run-a": {
+   "score": 0.6978,
+   "answers": 2955,
+   "faults_by_category": {
+    "confirmation_required": {
+     "passed": 70,
+     "called when it should have asked or declined": 43,
+     "a reply, judged incorrect": 7
+    },
+    "single_turn_single_call": {
+     "passed": 702,
+     "right tool, wrong argument": 123,
+     "asked or declined when it should have called": 51,
+     "free wording or an optional argument differs, judged incorrect": 48,
+     "schema_invalid": 30,
+     "right tools, wrong number of calls": 3
+    },
+    "clarification_required": {
+     "passed": 121,
+     "a reply, judged incorrect": 38,
+     "called when it should have asked or declined": 21
+    },
+    "multi_turn_parallel_calls": {
+     "passed": 147,
+     "right tool, wrong argument": 78,
+     "free wording or an optional argument differs, judged incorrect": 36,
+     "schema_invalid": 17,
+     "wrong tool": 3,
+     "left a requested call out": 1
+    },
+    "multi_turn_single_call": {
+     "passed": 466,
+     "right tool, wrong argument": 69,
+     "free wording or an optional argument differs, judged incorrect": 24,
+     "schema_invalid": 16,
+     "wrong tool": 8,
+     "asked or declined when it should have called": 3,
+     "right tools, wrong number of calls": 2
+    },
+    "no_applicable_tool": {
+     "passed": 95,
+     "a reply, judged incorrect": 16,
+     "called when it should have asked or declined": 3
+    },
+    "sequential_dependent_calls": {
+     "passed": 204,
+     "wrong lookup": 40,
+     "right tool, wrong argument": 30,
+     "answered before the lookup's result": 12,
+     "free wording or an optional argument differs, judged incorrect": 10,
+     "schema_invalid": 4
+    },
+    "single_turn_parallel_calls": {
+     "passed": 257,
+     "right tool, wrong argument": 69,
+     "schema_invalid": 43,
+     "free wording or an optional argument differs, judged incorrect": 38,
+     "left a requested call out": 4,
+     "wrong tool": 3
+    }
+   },
+   "score_if_values_of_a_kind_were_right": {
+    "email": 0.7472,
+    "name": 0.7465,
+    "email + name + spelled_name": 0.8058,
+    "phone + code + digits": 0.7425,
+    "date + time": 0.7276,
+    "email + phone + code + digits + spelled_name + date + time + amount + name": 0.8917
+   },
+   "values_right_when_the_stored_tools_were_called": {
+    "amount": {
+     "values": 281,
+     "right": 279,
+     "rate": 0.9929
+    },
+    "choice or number": {
+     "values": 3149,
+     "right": 3102,
+     "rate": 0.9851
+    },
+    "code": {
+     "values": 647,
+     "right": 565,
+     "rate": 0.8733
+    },
+    "date": {
+     "values": 1112,
+     "right": 1014,
+     "rate": 0.9119
+    },
+    "digits": {
+     "values": 736,
+     "right": 703,
+     "rate": 0.9552
+    },
+    "email": {
+     "values": 219,
+     "right": 28,
+     "rate": 0.1279
+    },
+    "name": {
+     "values": 1504,
+     "right": 1317,
+     "rate": 0.8757
+    },
+    "phone": {
+     "values": 518,
+     "right": 460,
+     "rate": 0.888
+    },
+    "spelled_name": {
+     "values": 87,
+     "right": 71,
+     "rate": 0.8161
+    },
+    "time": {
+     "values": 499,
+     "right": 481,
+     "rate": 0.9639
+    }
+   },
+   "dates_by_how_they_were_said": {
+    "a weekday name": {
+     "values": 182,
+     "right": 114
+    },
+    "a month and a day": {
+     "values": 628,
+     "right": 617
+    },
+    "another form (the 14th, tomorrow, yesterday)": {
+     "values": 302,
+     "right": 283
+    }
+   },
+   "wrong_dates_by_days_off": {
+    "1": 23,
+    "-7": 17,
+    "-1": 14,
+    "7": 10,
+    "-2": 7,
+    "-8": 4,
+    "6": 4,
+    "-6": 3
+   },
+   "emails_by_how_they_were_said": {
+    "said as words only": {
+     "values": 169,
+     "exact": 18
+    },
+    "its name spelled letter by letter": {
+     "values": 50,
+     "exact": 10
+    }
+   },
+   "answers_that_copy_an_example_from_the_schema": {
+    "phone_number: +447700900123": 27,
+    "pet_id: PT-0417": 8
+   },
+   "score_by_seconds_of_audio": {
+    "6 to 10 s": {
+     "requests": 264,
+     "score": 0.7929
+    },
+    "10 to 15 s": {
+     "requests": 317,
+     "score": 0.7035
+    },
+    "15 to 20 s": {
+     "requests": 180,
+     "score": 0.5926
+    },
+    "under 6 s": {
+     "requests": 119,
+     "score": 0.8347
+    },
+    "20 s or more": {
+     "requests": 105,
+     "score": 0.4667
+    }
+   },
+   "score_by_number_of_dictated_values": {
+    "0": {
+     "requests": 223,
+     "score": 0.8012
+    },
+    "1": {
+     "requests": 300,
+     "score": 0.7722
+    },
+    "2": {
+     "requests": 303,
+     "score": 0.67
+    },
+    "3 or more": {
+     "requests": 159,
+     "score": 0.4654
+    }
+   }
+  },
+  "run-b": {
+   "score": 0.6342,
+   "answers": 2955,
+   "faults_by_category": {
+    "confirmation_required": {
+     "called when it should have asked or declined": 108,
+     "passed": 10,
+     "a reply, judged incorrect": 2
+    },
+    "single_turn_single_call": {
+     "passed": 652,
+     "right tool, wrong argument": 127,
+     "asked or declined when it should have called": 100,
+     "free wording or an optional argument differs, judged incorrect": 50,
+     "schema_invalid": 24,
+     "right tools, wrong number of calls": 4
+    },
+    "clarification_required": {
+     "passed": 154,
+     "called when it should have asked or declined": 15,
+     "a reply, judged incorrect": 11
+    },
+    "multi_turn_parallel_calls": {
+     "passed": 137,
+     "right tool, wrong argument": 89,
+     "free wording or an optional argument differs, judged incorrect": 30,
+     "schema_invalid": 11,
+     "left a requested call out": 8,
+     "wrong tool": 4,
+     "right tools, wrong number of calls": 3
+    },
+    "multi_turn_single_call": {
+     "passed": 452,
+     "right tool, wrong argument": 73,
+     "free wording or an optional argument differs, judged incorrect": 29,
+     "schema_invalid": 12,
+     "asked or declined when it should have called": 12,
+     "wrong tool": 7,
+     "right tools, wrong number of calls": 3
+    },
+    "no_applicable_tool": {
+     "a reply, judged incorrect": 57,
+     "passed": 55,
+     "called when it should have asked or declined": 2
+    },
+    "sequential_dependent_calls": {
+     "passed": 181,
+     "wrong lookup": 52,
+     "right tool, wrong argument": 29,
+     "answered before the lookup's result": 18,
+     "free wording or an optional argument differs, judged incorrect": 9,
+     "schema_invalid": 7,
+     "asked or declined when it should have called": 4
+    },
+    "single_turn_parallel_calls": {
+     "passed": 233,
+     "right tool, wrong argument": 82,
+     "free wording or an optional argument differs, judged incorrect": 44,
+     "schema_invalid": 39,
+     "right tools, wrong number of calls": 7,
+     "left a requested call out": 6,
+     "wrong tool": 2,
+     "asked or declined when it should have called": 1
+    }
+   },
+   "score_if_values_of_a_kind_were_right": {
+    "email": 0.6822,
+    "name": 0.6876,
+    "email + name + spelled_name": 0.7482,
+    "phone + code + digits": 0.6734,
+    "date + time": 0.6667,
+    "email + phone + code + digits + spelled_name + date + time + amount + name": 0.8376
+   },
+   "values_right_when_the_stored_tools_were_called": {
+    "amount": {
+     "values": 285,
+     "right": 280,
+     "rate": 0.9825
+    },
+    "choice or number": {
+     "values": 3034,
+     "right": 2984,
+     "rate": 0.9835
+    },
+    "code": {
+     "values": 632,
+     "right": 560,
+     "rate": 0.8861
+    },
+    "date": {
+     "values": 1040,
+     "right": 929,
+     "rate": 0.8933
+    },
+    "digits": {
+     "values": 708,
+     "right": 679,
+     "rate": 0.959
+    },
+    "email": {
+     "values": 224,
+     "right": 24,
+     "rate": 0.1071
+    },
+    "name": {
+     "values": 1449,
+     "right": 1226,
+     "rate": 0.8461
+    },
+    "phone": {
+     "values": 518,
+     "right": 460,
+     "rate": 0.888
+    },
+    "spelled_name": {
+     "values": 86,
+     "right": 71,
+     "rate": 0.8256
+    },
+    "time": {
+     "values": 471,
+     "right": 445,
+     "rate": 0.9448
+    }
+   },
+   "dates_by_how_they_were_said": {
+    "a weekday name": {
+     "values": 133,
+     "right": 53
+    },
+    "a month and a day": {
+     "values": 623,
+     "right": 616
+    },
+    "another form (the 14th, tomorrow, yesterday)": {
+     "values": 284,
+     "right": 260
+    }
+   },
+   "wrong_dates_by_days_off": {
+    "-1": 22,
+    "-7": 14,
+    "-3": 12,
+    "1": 11,
+    "-2": 8,
+    "-6": 6,
+    "31": 6,
+    "-4": 5
+   },
+   "emails_by_how_they_were_said": {
+    "said as words only": {
+     "values": 173,
+     "exact": 13
+    },
+    "its name spelled letter by letter": {
+     "values": 51,
+     "exact": 11
+    }
+   },
+   "answers_that_copy_an_example_from_the_schema": {
+    "phone_number: +447700900123": 17,
+    "pet_id: PT-0417": 2,
+    "item_barcode: LB204117": 1
+   },
+   "score_by_seconds_of_audio": {
+    "6 to 10 s": {
+     "requests": 264,
+     "score": 0.7109
+    },
+    "10 to 15 s": {
+     "requests": 317,
+     "score": 0.6688
+    },
+    "15 to 20 s": {
+     "requests": 180,
+     "score": 0.5241
+    },
+    "under 6 s": {
+     "requests": 119,
+     "score": 0.7227
+    },
+    "20 s or more": {
+     "requests": 105,
+     "score": 0.4254
+    }
+   },
+   "score_by_number_of_dictated_values": {
+    "0": {
+     "requests": 223,
+     "score": 0.7668
+    },
+    "1": {
+     "requests": 300,
+     "score": 0.6689
+    },
+    "2": {
+     "requests": 303,
+     "score": 0.6249
+    },
+    "3 or more": {
+     "requests": 159,
+     "score": 0.4004
+    }
+   }
+  }
+ },
+ "against_the_first_run": {
+  "base-reading": {
+   "score_difference": 0.2345,
+   "ci95": [
+    0.202,
+    0.267
+   ],
+   "values_both_wrote": {
+    "email": {
+     "values": 70,
+     "base": 0.1762,
+     "other": 0.9857,
+     "difference": 0.8095,
+     "ci95": [
+      0.719,
+      0.8905
+     ]
+    },
+    "phone": {
+     "values": 156,
+     "base": 0.6667,
+     "other": 0.9936,
+     "difference": 0.3269,
+     "ci95": [
+      0.2564,
+      0.3974
+     ]
+    },
+    "code": {
+     "values": 185,
+     "base": 0.7658,
+     "other": 1.0,
+     "difference": 0.2342,
+     "ci95": [
+      0.1766,
+      0.2973
+     ]
+    },
+    "digits": {
+     "values": 219,
+     "base": 0.6804,
+     "other": 0.9985,
+     "difference": 0.3181,
+     "ci95": [
+      0.2588,
+      0.3805
+     ]
+    },
+    "spelled_name": {
+     "values": 23,
+     "base": 0.8841,
+     "other": 1.0,
+     "difference": 0.1159,
+     "ci95": [
+      0.0145,
+      0.2609
+     ]
+    },
+    "date": {
+     "values": 271,
+     "base": 0.8758,
+     "other": 0.9016,
+     "difference": 0.0258,
+     "ci95": [
+      0.0025,
+      0.0529
+     ]
+    },
+    "time": {
+     "values": 123,
+     "base": 0.8808,
+     "other": 0.9837,
+     "difference": 0.103,
+     "ci95": [
+      0.0542,
+      0.1572
+     ]
+    },
+    "amount": {
+     "values": 86,
+     "base": 0.9767,
+     "other": 0.9884,
+     "difference": 0.0116,
+     "ci95": [
+      -0.0233,
+      0.0581
+     ]
+    },
+    "name": {
+     "values": 424,
+     "base": 0.8593,
+     "other": 0.9929,
+     "difference": 0.1336,
+     "ci95": [
+      0.103,
+      0.1659
+     ]
+    },
+    "choice or number": {
+     "values": 882,
+     "base": 0.9864,
+     "other": 0.9921,
+     "difference": 0.0057,
+     "ci95": [
+      -0.0011,
+      0.0128
+     ]
+    }
+   },
+   "requests_the_base_always_passes_and_the_other_never": [
+    "e002-000005",
+    "e002-000019",
+    "e002-000020",
+    "e002-000129",
+    "e002-000141",
+    "e002-000146",
+    "e002-000165",
+    "e002-000192",
+    "e002-000195",
+    "e002-000252",
+    "e002-000260",
+    "e002-000264",
+    "e002-000270",
+    "e002-000271",
+    "e002-000274",
+    "e002-000324",
+    "e002-000353",
+    "e002-000364",
+    "e002-000381",
+    "e002-000383",
+    "e002-000384",
+    "e002-000401",
+    "e002-000410",
+    "e002-000444",
+    "e002-000474",
+    "e002-000483",
+    "e002-000490",
+    "e002-000502",
+    "e002-000550",
+    "e002-000564",
+    "e002-000583",
+    "e002-000590",
+    "e002-000662",
+    "e002-000748",
+    "e002-000753",
+    "e002-000784",
+    "e002-000787",
+    "e002-000803",
+    "e002-000839",
+    "e002-000854",
+    "e002-000867",
+    "e002-000917",
+    "e002-000979",
+    "e002-000995"
+   ]
+  },
+  "run-a": {
+   "score_difference": 0.1959,
+   "ci95": [
+    0.1672,
+    0.2247
+   ],
+   "values_both_wrote": {
+    "email": {
+     "values": 70,
+     "base": 0.1762,
+     "other": 0.1333,
+     "difference": -0.0429,
+     "ci95": [
+      -0.1286,
+      0.0333
+     ]
+    },
+    "phone": {
+     "values": 165,
+     "base": 0.6707,
+     "other": 0.8808,
+     "difference": 0.2101,
+     "ci95": [
+      0.1495,
+      0.2747
+     ]
+    },
+    "code": {
+     "values": 203,
+     "base": 0.7537,
+     "other": 0.8826,
+     "difference": 0.1289,
+     "ci95": [
+      0.0796,
+      0.1806
+     ]
+    },
+    "digits": {
+     "values": 226,
+     "base": 0.677,
+     "other": 0.9528,
+     "difference": 0.2758,
+     "ci95": [
+      0.2168,
+      0.3378
+     ]
+    },
+    "spelled_name": {
+     "values": 29,
+     "base": 0.8391,
+     "other": 0.8161,
+     "difference": -0.023,
+     "ci95": [
+      -0.1609,
+      0.1149
+     ]
+    },
+    "date": {
+     "values": 326,
+     "base": 0.8569,
+     "other": 0.9248,
+     "difference": 0.068,
+     "ci95": [
+      0.0368,
+      0.1017
+     ]
+    },
+    "time": {
+     "values": 143,
+     "base": 0.8834,
+     "other": 0.9604,
+     "difference": 0.0769,
+     "ci95": [
+      0.035,
+      0.1259
+     ]
+    },
+    "amount": {
+     "values": 88,
+     "base": 0.9773,
+     "other": 0.9924,
+     "difference": 0.0152,
+     "ci95": [
+      -0.0152,
+      0.053
+     ]
+    },
+    "name": {
+     "values": 452,
+     "base": 0.8724,
+     "other": 0.8794,
+     "difference": 0.007,
+     "ci95": [
+      -0.0203,
+      0.0347
+     ]
+    },
+    "choice or number": {
+     "values": 973,
+     "base": 0.9877,
+     "other": 0.9872,
+     "difference": -0.0005,
+     "ci95": [
+      -0.0072,
+      0.0065
+     ]
+    }
+   },
+   "requests_the_base_always_passes_and_the_other_never": [
+    "e002-000026",
+    "e002-000031",
+    "e002-000172",
+    "e002-000188",
+    "e002-000254",
+    "e002-000260",
+    "e002-000274",
+    "e002-000396",
+    "e002-000402",
+    "e002-000525",
+    "e002-000535",
+    "e002-000542",
+    "e002-000648",
+    "e002-000765",
+    "e002-000803",
+    "e002-000835",
+    "e002-000871",
+    "e002-000913",
+    "e002-000949",
+    "e002-000977",
+    "e002-000998"
+   ]
+  },
+  "run-b": {
+   "score_difference": 0.1323,
+   "ci95": [
+    0.1063,
+    0.158
+   ],
+   "values_both_wrote": {
+    "email": {
+     "values": 71,
+     "base": 0.1737,
+     "other": 0.1033,
+     "difference": -0.0704,
+     "ci95": [
+      -0.1502,
+      0.0094
+     ]
+    },
+    "phone": {
+     "values": 164,
+     "base": 0.6687,
+     "other": 0.8841,
+     "difference": 0.2154,
+     "ci95": [
+      0.1524,
+      0.2805
+     ]
+    },
+    "code": {
+     "values": 202,
+     "base": 0.7574,
+     "other": 0.8911,
+     "difference": 0.1337,
+     "ci95": [
+      0.0891,
+      0.1799
+     ]
+    },
+    "digits": {
+     "values": 225,
+     "base": 0.6844,
+     "other": 0.9585,
+     "difference": 0.2741,
+     "ci95": [
+      0.2148,
+      0.3348
+     ]
+    },
+    "spelled_name": {
+     "values": 29,
+     "base": 0.8391,
+     "other": 0.8276,
+     "difference": -0.0115,
+     "ci95": [
+      -0.1264,
+      0.1149
+     ]
+    },
+    "date": {
+     "values": 321,
+     "base": 0.864,
+     "other": 0.8915,
+     "difference": 0.0275,
+     "ci95": [
+      0.0062,
+      0.0509
+     ]
+    },
+    "time": {
+     "values": 142,
+     "base": 0.8756,
+     "other": 0.939,
+     "difference": 0.0634,
+     "ci95": [
+      0.0188,
+      0.1103
+     ]
+    },
+    "amount": {
+     "values": 88,
+     "base": 0.9773,
+     "other": 0.9811,
+     "difference": 0.0038,
+     "ci95": [
+      -0.0114,
+      0.0227
+     ]
+    },
+    "name": {
+     "values": 449,
+     "base": 0.8649,
+     "other": 0.8467,
+     "difference": -0.0182,
+     "ci95": [
+      -0.0449,
+      0.0089
+     ]
+    },
+    "choice or number": {
+     "values": 964,
+     "base": 0.9865,
+     "other": 0.9857,
+     "difference": -0.0009,
+     "ci95": [
+      -0.0066,
+      0.0045
+     ]
+    }
+   },
+   "requests_the_base_always_passes_and_the_other_never": [
+    "e002-000141",
+    "e002-000146",
+    "e002-000188",
+    "e002-000252",
+    "e002-000260",
+    "e002-000264",
+    "e002-000284",
+    "e002-000384",
+    "e002-000396",
+    "e002-000401",
+    "e002-000402",
+    "e002-000422",
+    "e002-000423",
+    "e002-000542",
+    "e002-000628",
+    "e002-000765",
+    "e002-000835",
+    "e002-000871",
+    "e002-000913",
+    "e002-000977",
+    "e002-000998"
+   ]
+  }
+ }
+}
