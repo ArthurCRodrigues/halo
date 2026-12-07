@@ -31,6 +31,16 @@ Run B was interrupted on 7 December at step 904 of 924 after Modal reported a
 cancellation signal. Its output directory contains logs and configuration but
 no saved checkpoint. The log does not identify why the signal was sent.
 
+A subsequent one-epoch Run B completed all 924 steps on H100 in about 23 minutes
+37 seconds. Periodic checkpoints were saved and the projector was trainable.
+The final adapter and merged model are on Gabigol's `halo-runs-v2` volume:
+
+- Adapter: `/mnt/halo/checkpoints/run-b-20261207T190020Z-16c22ecf/checkpoint-924`
+- Merged: `/mnt/halo/models/run-b-20261207T190020Z-16c22ecf-checkpoint-924-merged-c11ee4ad`
+
+The merged model still needs to be shared for development-set scoring. Its
+training loss is not a development-set score.
+
 ## Commands for subsequent runs
 
 1. From the repository root, prepare the data on the CPU:
