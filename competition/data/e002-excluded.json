@@ -1,5 +1,5 @@
 {
- "what": "Requests of e002.jsonl that are left out of every score, reading and listening alike. Ten were found open to a second reasonable reading by an independent read of the stored answers, made on 7 December 2026 before any score on the set was looked at and without any model's answers. Three have a clip in which a speech recognizer lost a code or a number twice, at normal speed and in a slower remake, the rule by which a training request is dropped. The rows stay in e002.jsonl unchanged.",
+ "what": "Requests of e002.jsonl that are left out of every score, reading and listening alike. Ten were found open to a second reasonable reading by an independent read of the stored answers, made on 7 December 2026 before any score on the set was looked at and without any model's answers. Three have a clip in which a speech recognizer lost a code or a number twice, at normal speed and in a slower remake, the rule by which a training request is dropped. Two have four spoken turns, and AudioFC's server takes at most three clips in one prompt. The rows stay in e002.jsonl unchanged.",
  "excluded": [
   {
    "id": "e002-000130",
@@ -38,6 +38,10 @@
    "reason": "A second top-up says only 'a phone', after the first named another number than 'the phone I'm calling about'."
   },
   {
+   "id": "e002-000815",
+   "reason": "Four spoken turns: the benchmark's server takes at most three clips in one prompt, so the request cannot be heard whole."
+  },
+  {
    "id": "e002-000869",
    "reason": "The amount is given twice with different values and no correction: 10 euros stated first, then 50 in the request."
   },
@@ -48,6 +52,10 @@
   {
    "id": "e002-000918",
    "reason": "As e002-000800."
+  },
+  {
+   "id": "e002-000960",
+   "reason": "Four spoken turns: the benchmark's server takes at most three clips in one prompt, so the request cannot be heard whole."
   },
   {
    "id": "e002-000993",

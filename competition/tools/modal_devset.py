@@ -157,6 +157,16 @@ def judge(cases: str, verdicts: str) -> None:
         return
     print(f"{len(waiting)} cases go to the judge")  # noqa: T201
     rulings = judge_remote.remote("".join(json.dumps(case, ensure_ascii=False) + "\n" for case in waiting.values()))
+    # One file holds the rulings of one judge under one set of rules, or a score would mix two judges.
+    kept = (
+        {json.loads(line)["judge_prompt_sha256"] for line in target.read_text().splitlines()}
+        if target.exists()
+        else set()
+    )
+    new = {json.loads(line)["judge_prompt_sha256"] for line in rulings.splitlines()}
+    if kept and kept != new:
+        target = target.with_name(target.stem + "-other-rules.jsonl")
+        print(f"the rules differ from the kept rulings': these go to {target}, to be judged whole again")  # noqa: T201
     with target.open("a") as handle:
         handle.write(rulings)
     print(f"{len(rulings.splitlines())} rulings appended to {target}")  # noqa: T201

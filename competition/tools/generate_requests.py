@@ -25,7 +25,7 @@ import sys
 
 from request_values import Scene, pool_names, sample_slip, sample_value, split_of
 
-GENERATOR_VERSION = 7
+GENERATOR_VERSION = 8
 SPLITS = ("train", "dev", "fresh")
 # AudioFC's shares of its eight task types.
 CATEGORY_MIX = {
@@ -44,6 +44,8 @@ OPTIONAL_RATE = 0.35
 SLIP_RATE = 0.12
 # A clip may last 30 seconds. A slow voice says about two words a second, so a turn holds this many words at most.
 MAX_TURN_WORDS = 60
+# AudioFC's server takes at most three clips in one prompt, so a request has at most three spoken turns.
+MAX_USER_TURNS = 3
 # How often a row is worded again before its tools are drawn again, and how many draws of tools it gets.
 TRIES_PER_TOOLS = 25
 DRAWS_OF_TOOLS = 8
@@ -1062,12 +1064,15 @@ def generate(bank, batch, seed, counts, mix):
                 # worded again, where a new draw of tools would leave the long requests out of the data.
                 picker = random.Random(f"{seed}:{split}:{index}:tools:{attempt // TRIES_PER_TOOLS}")
                 row = make_row(bank, f"{batch}-{number:06d}", split, category, rng, picker)
-                key = " ".join(t["written"] for t in row["turns"] if t["role"] == "user")
-                longest = max(len(t["spoken"].split()) for t in row["turns"] if t["role"] == "user")
-                if key not in seen and longest <= MAX_TURN_WORDS:
+                said = [t for t in row["turns"] if t["role"] == "user"]
+                key = " ".join(t["written"] for t in said)
+                longest = max(len(t["spoken"].split()) for t in said)
+                if key not in seen and longest <= MAX_TURN_WORDS and len(said) <= MAX_USER_TURNS:
                     break
             else:
-                sys.exit(f"{split} row {index}: every try gave a request already made or a turn too long to say")
+                sys.exit(
+                    f"{split} row {index}: every try gave a request already made, too long to say or of too many turns"
+                )
             seen.add(key)
             rows.append(row)
     return rows

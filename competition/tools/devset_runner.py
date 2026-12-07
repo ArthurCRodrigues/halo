@@ -32,7 +32,7 @@ import soundfile
 from audio_fc.data import audio_bytes
 from audio_fc.interaction import ACKNOWLEDGEMENT, CALL_LIMIT, CONTEXT_PROMPT, SEQUENTIAL_PROMPT, SUBMISSION_PROMPT
 from devset_score import Tools, stored_chain, unusable, utc_context
-from openai import AsyncOpenAI
+from openai import AsyncOpenAI, BadRequestError
 from openai.types.chat import ChatCompletion
 from request_prompt import offered_tools, system_message
 
@@ -205,7 +205,11 @@ async def interact(row: dict, tools: Tools, clips: Path | None, harness: str, as
     acknowledged = ACKNOWLEDGED if harness == "ours" else ACKNOWLEDGEMENT
     events, made, stop = [], 0, "response limit"
     for index in range(MAX_RESPONSES):
-        response = await ask(messages, offered, index)
+        try:
+            response = await ask(messages, offered, index)
+        except BadRequestError as refusal:
+            # A request the server will not take, such as more clips than it allows, is one answer lost, not a run.
+            response = {"generation_meta": {"input_error": str(refusal)[:300]}}
         event = {**response, "results": []}
         events.append(event)
         calls = response.get("calls") or []
@@ -327,6 +331,12 @@ async def run_predict(rows: list[dict], tools: Tools, out: Path, key: str, setti
             async with asyncio.TaskGroup() as tasks:
                 for row, sample in todo:
                     tasks.create_task(answer(row, sample))
+    refused = [
+        r["id"] for r in map(json.loads, out.read_text().splitlines()) if r["generation_meta"].get("input_error")
+    ]
+    print(f"{len(refused)} answers lost to a request the server refused: {sorted(set(refused))[:10]}", flush=True)  # noqa: T201
+    if len(refused) > 0.01 * len(rows) * settings["samples"]:
+        raise SystemExit("more than 1% of the answers were refused by the server: the run is not a measurement")
 
 
 def main() -> None:
