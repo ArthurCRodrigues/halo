@@ -40,11 +40,11 @@ KOKORO_VOICES = (
     "bf_alice bf_emma bf_isabella bf_lily bm_daniel bm_fable bm_george bm_lewis"
 ).split()
 
-# Two things a synthesizer reads unlike a person, found in the voice bake-off. The letter A at the start of a
-# spelled code comes out as the article, and an invented mail domain written as one word, such as larkmail,
+# Two things a synthesizer reads unlike a person, found in the voice bake-off. The letter A in a spelled code
+# comes out as the article or is swallowed ("W Y A F" was heard as WYF), and an invented mail domain written as one word, such as larkmail,
 # loses its second half and is heard as "larkmill".
 DIGIT_WORDS = "zero|oh|one|two|three|four|five|six|seven|eight|nine|double|triple"
-SPELLED_A = re.compile(rf"(?<![A-Z] )\bA(?= (?:[A-Z]\b|as in\b|dot\b|(?:{DIGIT_WORDS})\b))")
+SPELLED_A = re.compile(rf"\bA(?= (?:[A-Z]\b|as in\b|dot\b|(?:{DIGIT_WORDS})\b))")
 MAIL_WORDS = "inbox|mail|post|box|quill|letter|plane|room"
 MAIL_DOMAIN = re.compile(rf"(?<=\bat )(?:([a-z]+?)({MAIL_WORDS})|(mail|post)([a-z]+))(?= dot\b)")
 

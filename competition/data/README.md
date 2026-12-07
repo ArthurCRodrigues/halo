@@ -329,8 +329,9 @@ clip: `id`, `turn`, `path`, `voice`, `seconds` and `synthesizer`. Every clip is 
 - Voices are divided among train, dev and fresh by a hash of the voice's name, as names are. A dev or fresh
   request is spoken by a voice that no training request has.
 - A clip that comes out over 30 seconds is made again, up to twice. Its line then carries `attempt`.
-- The synthesizer is given the spoken turn with two reading aids, which change no word. The letter A at the
-  start of a spelled code gets a comma, because a synthesizer says "A L nine two" with the article "a". An
+- The synthesizer is given the spoken turn with two reading aids, which change no word. The letter A of a
+  spelled code gets a comma, because a synthesizer says "A L nine two" with the article "a" and swallows the A
+  of "W Y A F". The clips of `b002` were made while the comma went only on an A that starts a code. An
   invented mail domain written as one word is read as two, "lark mail" for `larkmail`, because the one-word
   form was heard as "larkmill".
 
@@ -338,6 +339,13 @@ clip: `id`, `turn`, `path`, `voice`, `seconds` and `synthesizer`. Every clip is 
 listen to each clip. It writes `check.json`: files Halo would refuse, clips that are missing, and every code,
 digit string, phone number, email and spelled name that the recognizer did not write down. A value in that
 list is the synthesizer's mistake or the recognizer's, and a person listens to tell.
+
+A request whose code, digit string or phone number the recognizer lost is made again at 85% speed
+(`--speed 0.85`) and checked again. Clips that pass replace the first ones. A request that fails twice is
+dropped and listed in `dropped.jsonl` beside the clips, so no training clip may say another number than its
+answer. Of the 5,000 requests of `b002`, 23 were made again, 13 passed and 10 were dropped. Of the 10, six hold
+a sound a listener can mishear (Z heard as C, N as "in", "four" as "for", an A swallowed inside a code), and in
+four the recognizer wrote a sound its own way ("are X" for R X).
 `competition/tools/modal_synthesize.py` runs both tools on a Modal GPU.
 
 ## The development set

@@ -26,7 +26,7 @@ import sys
 from pathlib import Path
 
 import soundfile
-from request_values import spoken_stream
+from request_values import ONES, spoken_stream
 
 CLIP_RATE = 16000
 MAX_SECONDS = 30.0
@@ -39,10 +39,13 @@ TENS_AND_UNIT = re.compile(
 
 
 def heard_stream(text):
-    """A text as the characters said: written digits kept, number words read, O and "oh" counted as one sound."""
+    """A text as the characters said, O and "oh" counted as one sound.
+
+    Written digits are read as their words first, so "2-6-double-5" reads as 26 and 55, as said.
+    """
     text = TENS_AND_UNIT.sub(r"\1-\2", text.replace("-", " "))
-    parts = re.findall(r"[0-9]+|[^0-9]+", text)
-    return "".join(part if part.isdigit() else spoken_stream(part) for part in parts).replace("O", "0")
+    text = re.sub(r"[0-9]", lambda digit: f" {ONES[int(digit.group())]} ", text)
+    return spoken_stream(text).replace("O", "0")
 
 
 def edits(a, b):
