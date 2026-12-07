@@ -1,31 +1,48 @@
-"""Score saved answers against the known answers of our development set. Free: no judge, no network.
+"""Score saved answers against the known answers of our development set, the way AudioFC scores its own.
 
-Each answer is one sample. A request scores the share of its samples that pass; a score over requests is the mean
-of those shares, with a bootstrap 95% interval over requests. A ``tool_call`` request passes when every call is
-valid for the offered tool's schema and the calls equal the stored calls, call and argument order ignored and
-numbers compared as numbers. ``confirm``, ``clarify`` and ``no_tool`` requests pass on a text reply with no call.
-An answer the client could not use (cut off, or a call it could not parse) fails everywhere.
+An answer is one sample: the model's first response and, where it called a tool, the responses that followed each
+result (devset_runner.py). A request scores the share of its samples that pass; a score over requests is the mean
+of those shares, with a bootstrap 95% interval over requests.
 
-``strict`` compares every string exactly. ``normalized`` compares a string the schema leaves free (no enum, pattern
-or const) after casefold, accent and punctuation removal and whitespace collapse, and an email after casefold.
+What is checked here, for free:
+- an output the client could not use (cut off, or a call it could not parse) fails;
+- a call must be to an offered tool and valid for its schema;
+- the calls must be the stored calls, in any order: a number, date, time, code, phone, e-mail or choice that
+  differs fails; a string the schema leaves free is equal when it reads the same without case, accents,
+  punctuation and spacing;
+- a ``sequential_dependent_calls`` request starts from the user's words alone: the model has to make the stored
+  lookup, wait for its result, make the stored call with it and stop. A lookup that finds nothing is ignored, as
+  AudioFC ignores extra reads; any other extra call fails.
+
+What is left to a judge (devset_judge.py, AudioFC's own judging rules): a reply where the answer is a question
+or a refusal, and calls that differ only in a free string or in an optional argument one side lacks. Verdicts are
+kept in a file, so a score is reproduced without the judge. ``judged`` is the score: the first response, as in
+AudioFC's headline, and the whole chain for a request that stores a lookup. ``local`` is the same with every answer
+still waiting for the judge counted as failed. ``continued`` scores all the calls of the interaction for every
+request, as AudioFC's mode of that name does: calls spread over two responses pass, a call repeated after its
+acknowledgement fails.
 
     uv run --no-project --with jsonschema python competition/tools/devset_score.py \
-        --rows competition/data/e001.jsonl --tools competition/data/tools.json \
-        --predictions <predictions.jsonl> --out <score.json>
+        --rows competition/data/e002.jsonl --tools competition/data/tools.json \
+        --exclude competition/data/e002-excluded.json \
+        --predictions <predictions.jsonl> --verdicts <judge-verdicts.jsonl> --out <score.json>
 """
 
 import argparse
 import collections
+import hashlib
 import json
 import random
 import re
 import statistics
 import unicodedata
+from datetime import UTC, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from jsonschema import Draft202012Validator, FormatChecker
 
-MODES = ("strict", "normalized")
+MODES = ("judged", "local", "continued")
 CATEGORIES = (
     "single_turn_single_call",
     "single_turn_parallel_calls",
@@ -37,28 +54,40 @@ CATEGORIES = (
     "no_applicable_tool",
 )
 BOOTSTRAP_DRAWS = 10_000
+# Hard values whose every character the user dictated: a judge may not wave a difference through.
+DICTATED = {"spelled_name", "code", "digits", "phone", "email"}
 
 
 def free_text(text: str) -> str:
+    """A free string without case, accents, punctuation and spacing: by ear "on-call phone" and "on call phone"
+    are one name."""
     text = "".join(ch for ch in unicodedata.normalize("NFKD", text.casefold()) if not unicodedata.combining(ch))
-    return " ".join(re.sub(r"[^\w\s]|_", "", text).split())
+    return re.sub(r"[\W_]+", "", text)
 
 
-def canonical(value, field: dict, normalized: bool):
-    """A hashable form of an argument value, compared as ``field`` (its schema) and the mode say."""
+def is_free(field: dict) -> bool:
+    """Whether the schema leaves a value's wording open: a string, or a list of them, with no enum, pattern,
+    const or format."""
+    if field.get("type") == "array":
+        return is_free(field.get("items", {}))
+    return field.get("type") == "string" and not field.keys() & {"enum", "pattern", "const", "format"}
+
+
+def canonical(value, field: dict):
+    """A hashable form of an argument value, compared as ``field`` (its schema) allows."""
     if isinstance(value, bool) or value is None:
         return value
     if isinstance(value, (int, float)):
         return float(value)
     if isinstance(value, str):
-        if not normalized or field.keys() & {"enum", "pattern", "const"}:
-            return value
-        return value.casefold() if field.get("format") == "email" else free_text(value)
+        if field.get("format") == "email":
+            return value.casefold()
+        return free_text(value) if is_free(field) else value
     if isinstance(value, list):
-        return tuple(canonical(item, field.get("items", {}), normalized) for item in value)
+        return tuple(canonical(item, field.get("items", {})) for item in value)
     if isinstance(value, dict):
         fields = field.get("properties", {})
-        return tuple(sorted((key, canonical(item, fields.get(key, {}), normalized)) for key, item in value.items()))
+        return tuple(sorted((key, canonical(item, fields.get(key, {}))) for key, item in value.items()))
     raise TypeError(f"unexpected argument value {value!r}")
 
 
@@ -73,11 +102,14 @@ class Tools:
             for name, function in self.functions.items()
         }
 
-    def key(self, call: dict, normalized: bool) -> tuple:
-        fields = self.functions[call["name"]]["parameters"]["properties"]
+    def fields(self, name: str) -> dict:
+        return self.functions[name]["parameters"]["properties"]
+
+    def key(self, call: dict) -> tuple:
+        fields = self.fields(call["name"])
         arguments = call.get("arguments") or {}
         return call["name"], tuple(
-            sorted((key, canonical(value, fields.get(key, {}), normalized)) for key, value in arguments.items())
+            sorted((key, canonical(value, fields.get(key, {}))) for key, value in arguments.items())
         )
 
     def schema_error(self, call: dict, offered: list) -> str | None:
@@ -88,9 +120,24 @@ class Tools:
         return None if error is None else error.validator
 
 
-def unusable(answer: dict) -> str | None:
+def stored_chain(row: dict) -> list:
+    """(call, result) for each lookup a request stores after its last user turn: the steps the model has to take
+    itself before its answer."""
+    last_user = max(index for index, turn in enumerate(row["turns"]) if turn["role"] == "user")
+    tail = row["turns"][last_user + 1 :]
+    calls = [call for turn in tail if turn.get("tool_calls") for call in turn["tool_calls"]]
+    results = [turn["result"] for turn in tail if turn["role"] == "tool"]
+    return list(zip(calls, results, strict=True))
+
+
+def lookup_tools(rows: list) -> set:
+    """The tools that return something to use: every tool one of the rows stores a result of."""
+    return {turn["name"] for row in rows for turn in row["turns"] if turn["role"] == "tool"}
+
+
+def unusable(response: dict) -> str | None:
     """The reason AudioFC's harness would refuse this output (``audio_fc.interaction.output_error``)."""
-    meta = answer.get("generation_meta", {})
+    meta = response.get("generation_meta", {})
     if meta.get("input_error"):
         return "input error"
     if meta.get("finish_reason") == "length":
@@ -100,45 +147,183 @@ def unusable(answer: dict) -> str | None:
     return None
 
 
-def judge(row: dict, answer: dict, tools: Tools, normalized: bool) -> tuple[bool, str]:
-    """(passed, fault) for one answer; the fault is empty when it passed."""
-    if reason := unusable(answer):
-        return False, f"unusable output ({reason})"
-    known, calls = row["known_answer"], answer.get("calls") or []
-    replied = bool((answer.get("response_text") or "").strip())
-    if known["decision"] != "tool_call":
-        if calls:
-            return False, "called when it should have asked or declined"
-        return (True, "") if replied else (False, "no text reply")
-    if not calls:
-        return False, "asked or declined when it should have called" if replied else "no call and no text"
-    if any(tools.schema_error(call, row["tools"]) for call in calls):
-        return False, "schema_invalid"
-    expected = known["tool_calls"]
-    if collections.Counter(tools.key(c, normalized) for c in calls) == collections.Counter(
-        tools.key(c, normalized) for c in expected
-    ):
-        return True, ""
-    names, wanted = collections.Counter(c["name"] for c in calls), collections.Counter(c["name"] for c in expected)
-    if set(names) - set(wanted):
-        return False, "wrong tool"
-    if set(wanted) - set(names):
-        return False, "left a requested call out"
-    if names != wanted:
-        return False, "right tools, wrong number of calls"
-    return False, "right tool, wrong argument"
+def bare(call: dict) -> dict:
+    return {"name": call["name"], "arguments": call.get("arguments") or {}}
 
 
 def pair_calls(expected: list, calls: list, tools: Tools) -> list:
-    """For each stored call, the answer's call of the same tool sharing most strict arguments with it."""
+    """For each stored call, the answer's call of the same tool sharing most arguments with it."""
     pool, paired = list(calls), []
     for want in expected:
-        target = set(tools.key(want, False)[1])
+        target = set(tools.key(want)[1])
         same = [call for call in pool if call["name"] == want["name"]]
-        got = max(same, key=lambda call: len(target & set(tools.key(call, False)[1])))
+        got = max(same, key=lambda call: len(target & set(tools.key(call)[1])))
         pool.remove(got)
         paired.append(got)
     return paired
+
+
+def differences(row: dict, index: int, want: dict, got: dict, tools: Tools) -> tuple[list, list]:
+    """(hard, soft) differences between stored call ``index`` and the answer's call to the same tool. A soft one
+    is a judge's to rule on: a free string that reads differently, or an optional argument only one side has."""
+    fields = tools.fields(want["name"])
+    kinds = {value["arg"]: value["kind"] for value in row.get("hard_values") or [] if value["call"] == index}
+    have, need = got.get("arguments") or {}, want["arguments"]
+    hard, soft = [], []
+    for key in sorted(need.keys() | have.keys()):
+        field, label = fields.get(key, {}), kinds.get(key, key)
+        if key not in have:
+            soft.append(f"missing {label}")
+        elif key not in need:
+            soft.append(f"extra {key}")
+        elif canonical(have[key], field) != canonical(need[key], field):
+            open_wording = is_free(field) and kinds.get(key) not in DICTATED
+            (soft if open_wording else hard).append(f"different {label}")
+    return hard, soft
+
+
+def compare(row: dict, expected: list, calls: list, tools: Tools) -> dict:
+    """Schema-valid calls against the stored ones: passed, failed, or left to the judge with what differs."""
+    names = collections.Counter(call["name"] for call in calls)
+    wanted = collections.Counter(call["name"] for call in expected)
+    if set(names) - set(wanted):
+        return {"status": "fail", "fault": "wrong tool"}
+    if set(wanted) - set(names):
+        return {"status": "fail", "fault": "left a requested call out"}
+    if names != wanted:
+        return {"status": "fail", "fault": "right tools, wrong number of calls"}
+    paired = pair_calls(expected, calls, tools)
+    hard, soft = [], []
+    for index, (want, got) in enumerate(zip(expected, paired, strict=True)):
+        call_hard, call_soft = differences(row, index, want, got, tools)
+        hard += call_hard
+        soft += call_soft
+    if hard:
+        return {"status": "fail", "fault": "right tool, wrong argument", "differences": hard + soft}
+    if soft:
+        targets = [
+            {**want, "candidate_indices": [calls.index(got)]} for want, got in zip(expected, paired, strict=True)
+        ]
+        return {"status": "judge", "fault": "free wording or an optional argument differs", "differences": soft, "targets": targets}  # fmt: skip
+    return {"status": "pass", "fault": ""}
+
+
+def reply_targets(known: dict) -> dict:
+    """What a reply has to do, in the fields AudioFC's judge is given for its own reply targets."""
+    functions = [known["tool"]] if known.get("tool") else [call["name"] for call in known.get("pending_calls", [])]
+    return {
+        "required_information": known.get("missing", []),
+        "target_functions": functions,
+        "decision": known["decision"],
+    }
+
+
+def assess(row: dict, answer: dict, tools: Tools, lookups: set, whole: bool = False) -> dict:
+    """One answer's verdict before any judge: status ``pass``, ``fail`` or ``judge``, the fault, and for a judge
+    the calls and targets it rules on. A request that stores a lookup is scored on all its responses. Any other
+    is scored on its first response, or with ``whole`` on all of them."""
+    events = answer.get("events")
+    if events is None:
+        raise SystemExit(f"{answer['id']}: an answer without its responses; it was made by the first runner")
+    known, first, offered = row["known_answer"], events[0], row["tools"]
+    chain = stored_chain(row)
+    scored = events if chain or whole else events[:1]
+    if reason := next(filter(None, map(unusable, scored)), None):
+        return {"status": "fail", "fault": f"unusable output ({reason})"}
+    made = [bare(call) for event in scored for call in event.get("calls") or []]
+    opening = [bare(call) for call in first.get("calls") or []]
+    replied = bool((first.get("response_text") or "").strip())
+    if known["decision"] != "tool_call":
+        if opening:
+            return {"status": "fail", "fault": "called when it should have asked or declined"}
+        if not replied:
+            return {"status": "fail", "fault": "no text reply"}
+        return {"status": "judge", "fault": "a reply", "calls": [], "targets": reply_targets(known), "reply": first["response_text"]}  # fmt: skip
+    if not opening:
+        return {"status": "fail", "fault": "asked or declined when it should have called" if replied else "no call and no text"}  # fmt: skip
+    if any(tools.schema_error(call, offered) for call in made):
+        return {"status": "fail", "fault": "schema_invalid", "calls": made}
+    if len(scored) > 1 and answer.get("stop_reason") == "call limit":
+        return {"status": "fail", "fault": "more calls than the limit"}
+    if not chain:
+        return {**compare(row, known["tool_calls"], made, tools), "calls": made}
+    wanted = [tools.key(call) for call, _ in chain]
+    found, actions, early, missed = set(), [], False, False
+    for event in events:
+        returned = set()
+        for call in map(bare, event.get("calls") or []):
+            if tools.key(call) in wanted:
+                returned.add(tools.key(call))
+            elif call["name"] in lookups:
+                missed = True
+            else:
+                actions.append(call)
+                early = early or len(found) < len(wanted)
+        found |= returned
+    if not actions:
+        fault = "stopped after the lookup" if found else "wrong lookup" if missed else "left a requested call out"
+        return {"status": "fail", "fault": fault}
+    if early:
+        return {"status": "fail", "fault": "answered before the lookup's result"}
+    observations = [{"call": call, "result": result} for call, result in chain]
+    return {**compare(row, known["tool_calls"], actions, tools), "calls": actions, "observations": observations}
+
+
+def utc_context(context: dict) -> dict:
+    """A request's context as AudioFC's judge reads its own: the instant in UTC, the time zone beside it."""
+    local = datetime.fromisoformat(context["datetime"]).replace(tzinfo=ZoneInfo(context["timezone"]))
+    return {
+        "reference_datetime": local.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "user_timezone": context["timezone"],
+        "locale": context["locale"],
+        "default_currency": context["currency"],
+    }
+
+
+def judge_case(row: dict, verdict: dict, tools: Tools) -> dict:
+    """What the judge is given, in the fields of ``audio_fc.scoring.judge_input``."""
+    last_user = max(index for index, turn in enumerate(row["turns"]) if turn["role"] == "user")
+    history = [
+        {"role": turn["role"], "content": turn["written"] if turn["role"] == "user" else turn["text"]}
+        for turn in row["turns"][: last_user + 1]
+    ]
+    return {
+        "task": row["category"],
+        "track": "sequential_completion" if verdict.get("observations") else "static_decision",
+        "initial_discovery": False,
+        "user_input_modes": ["audio" for turn in history if turn["role"] == "user"],
+        "history": history,
+        "context": utc_context(row["context"]),
+        "tools": [tools.functions[name] for name in row["tools"]],
+        "targets": verdict["targets"],
+        "candidate_calls": verdict["calls"],
+        "candidate_response": verdict.get("reply"),
+        "tool_observations": verdict.get("observations", []),
+    }
+
+
+def case_key(case: dict) -> str:
+    return hashlib.sha256(json.dumps(case, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:24]
+
+
+def load_verdicts(path: Path | None) -> dict:
+    """The judge's rulings by case key; a case ruled twice keeps the last ruling."""
+    if not path or not path.exists():
+        return {}
+    return {line["key"]: line for line in map(json.loads, path.read_text().splitlines()) if line}
+
+
+def settle(verdict: dict, rulings: dict) -> dict:
+    """Whether one assessed answer passes, with the judge's rulings so far and without them."""
+    status, ruling = verdict["status"], None
+    if status == "judge":
+        ruling = rulings.get(verdict["key"], {}).get("verdict")
+    return {
+        "passed": status == "pass" or ruling == "correct",
+        "local": status == "pass",
+        "waiting": status == "judge" and ruling is None,
+        "ruling": ruling,
+    }
 
 
 def bootstrap(values: list, rng: random.Random) -> list:
@@ -154,14 +339,14 @@ def load_answers(path: Path, rows: list) -> tuple[dict, dict]:
         if record.get("sample", 0) in answers[record["id"]]:
             raise SystemExit(f"{record['id']} sample {record.get('sample', 0)} is answered twice")
         answers[record["id"]][record.get("sample", 0)] = record
-        runs.add((record.get("run"), record.get("base_seed"), record.get("samples", 1)))
+        runs.add((record.get("run"), record.get("base_seed"), record.get("samples", 1), record.get("harness")))
     if len(runs) != 1:
         raise SystemExit(f"the file mixes runs: {sorted(runs, key=str)}")
-    (run, base_seed, samples) = runs.pop()
+    (run, base_seed, samples, harness) = runs.pop()
     gaps = [row["id"] for row in rows if sorted(answers[row["id"]]) != list(range(samples))]
     if gaps:
         raise SystemExit(f"{len(gaps)} requests lack some of their {samples} samples, first {gaps[:5]}")
-    return answers, {"run": run, "base_seed": base_seed, "samples_per_request": samples}
+    return answers, {"run": run, "base_seed": base_seed, "samples_per_request": samples, "harness": harness}
 
 
 def took_decoy(row: dict, calls: list, tools: Tools) -> bool | None:
@@ -169,11 +354,11 @@ def took_decoy(row: dict, calls: list, tools: Tools) -> bool | None:
     if not row.get("decoys"):
         return None
     for trap in row["decoys"]:
-        field = tools.functions[trap["tool"]]["parameters"]["properties"][trap["arg"]]
-        unwanted = canonical(trap["value"], field, False)
+        field = tools.fields(trap["tool"])[trap["arg"]]
+        unwanted = canonical(trap["value"], field)
         for call in calls:
             given = (call.get("arguments") or {}).get(trap["arg"])
-            if call["name"] == trap["tool"] and given is not None and canonical(given, field, False) == unwanted:
+            if call["name"] == trap["tool"] and given is not None and canonical(given, field) == unwanted:
                 return True
     return False
 
@@ -188,73 +373,83 @@ def hard_value_hits(row: dict, calls: list, tools: Tools) -> list:
     hits = []
     for value in row.get("hard_values") or []:
         want, got = expected[value["call"]], paired[value["call"]]
-        field = tools.functions[want["name"]]["parameters"]["properties"][value["arg"]]
+        field = tools.fields(want["name"])[value["arg"]]
         given = (got.get("arguments") or {}).get(value["arg"])
-        hits.append(
-            (value["kind"], canonical(given, field, False) == canonical(want["arguments"][value["arg"]], field, False))
-        )
+        hits.append((value["kind"], canonical(given, field) == canonical(want["arguments"][value["arg"]], field)))
     return hits
 
 
-def argument_faults(row: dict, calls: list, tools: Tools) -> list:
-    """Each argument that differs, strictly, between paired calls to the right tools: "missing", "extra" or
-    "different", then the hard value's kind or else the argument's name."""
-    expected = row["known_answer"]["tool_calls"]
-    faults = []
-    for index, (want, got) in enumerate(zip(expected, pair_calls(expected, calls, tools), strict=True)):
-        kinds = {value["arg"]: value["kind"] for value in row.get("hard_values") or [] if value["call"] == index}
-        fields = tools.functions[want["name"]]["parameters"]["properties"]
-        have, need = got.get("arguments") or {}, want["arguments"]
-        for key in sorted(need.keys() | have.keys()):
-            if key not in have:
-                faults.append(f"missing {kinds.get(key, key)}")
-            elif key not in need:
-                faults.append(f"extra {key}")
-            elif canonical(have[key], fields.get(key, {}), False) != canonical(need[key], fields.get(key, {}), False):
-                faults.append(f"different {kinds.get(key, key)}")
-    return faults
-
-
-def score(rows: list, answers: dict, tools: Tools) -> dict:
+def score(rows: list, answers: dict, tools: Tools, rulings: dict) -> tuple[dict, list]:
+    """The report, and the cases still waiting for the judge."""
+    lookups = lookup_tools(rows)
     shares = {mode: collections.defaultdict(list) for mode in MODES}
-    outcomes, schema_keywords, wrong_arguments = collections.Counter(), collections.Counter(), collections.Counter()
+    outcomes, schema_keywords, differing = collections.Counter(), collections.Counter(), collections.Counter()
     decoys, hard = collections.Counter(), collections.defaultdict(collections.Counter)
-    verdicts = []
+    rulings_used, beyond, waiting, verdicts = collections.Counter(), collections.Counter(), {}, []
+
+    def ruled(row: dict, answer: dict, whole: bool) -> tuple[dict, dict]:
+        verdict = assess(row, answer, tools, lookups, whole)
+        if verdict["status"] == "judge":
+            case = judge_case(row, verdict, tools)
+            verdict["key"] = case_key(case)
+        settled = settle(verdict, rulings)
+        if settled["waiting"]:
+            waiting[verdict["key"]] = {"key": verdict["key"], "id": row["id"], "case": case}
+        return verdict, settled
+
     for row in rows:
         samples = [answers[row["id"]][index] for index in sorted(answers[row["id"]])]
-        results = {mode: [judge(row, answer, tools, mode == "normalized") for answer in samples] for mode in MODES}
+        results = [(*ruled(row, answer, False), ruled(row, answer, True)[1]) for answer in samples]
+        passes = {
+            "judged": [settled["passed"] for _, settled, _ in results],
+            "local": [settled["local"] for _, settled, _ in results],
+            "continued": [whole["passed"] for _, _, whole in results],
+        }
         habits = [f"wording: {habit}" for habit in row.get("wording") or ["none"]]
         for mode in MODES:
-            share = statistics.fmean(passed for passed, _ in results[mode])
             for group in ("all", row["category"], *habits):
-                shares[mode][group].append(share)
-        for answer, (_, fault) in zip(samples, results["strict"], strict=True):
-            calls = answer.get("calls") or []
+                shares[mode][group].append(statistics.fmean(passes[mode]))
+        faults = []
+        for verdict, settled, whole in results:
+            calls = verdict.get("calls") or []
+            if verdict["status"] == "judge":
+                rulings_used[f"{verdict['fault']}: {settled['ruling'] or 'waiting'}"] += 1
+            fault = "" if settled["passed"] else verdict["fault"] if verdict["status"] != "judge" else (
+                f"{verdict['fault']}, {'judged ' + settled['ruling'] if settled['ruling'] else 'not judged yet'}"
+            )  # fmt: skip
+            faults.append(fault)
             outcomes[fault or "passed"] += 1
-            if fault == "schema_invalid":
+            if settled["passed"] != whole["passed"]:
+                beyond[
+                    "only the first response passes" if settled["passed"] else "only the whole interaction passes"
+                ] += 1
+            if verdict["fault"] == "schema_invalid":
                 schema_keywords.update(filter(None, (tools.schema_error(call, row["tools"]) for call in calls)))
             if (took := took_decoy(row, calls, tools)) is not None:
                 decoys["answers to a request with a decoy"] += 1
                 decoys["took the decoy"] += took
-            if unusable(answer) or any(call["name"] not in tools.functions for call in calls):
-                continue
-            for kind, exact in hard_value_hits(row, calls, tools):
-                hard[kind]["values"] += 1
-                hard[kind]["exact"] += exact
-            if fault == "right tool, wrong argument":
-                wrong_arguments.update(argument_faults(row, calls, tools))
+            if not settled["passed"]:
+                differing.update(verdict.get("differences", []))
+            if all(call["name"] in tools.functions for call in calls):
+                for kind, exact in hard_value_hits(row, calls, tools):
+                    hard[kind]["values"] += 1
+                    hard[kind]["exact"] += exact
         verdicts.append(
             {
                 "id": row["id"],
                 "category": row["category"],
-                **{mode: round(statistics.fmean(passed for passed, _ in results[mode]), 4) for mode in MODES},
-                "faults": [fault for _, fault in results["strict"]],
+                **{mode: round(statistics.fmean(passes[mode]), 4) for mode in MODES},
+                "faults": faults,
             }
         )
     rng = random.Random(0)
-    groups = [group for group in ("all", *CATEGORIES) if group in shares["strict"]]
-    habits = sorted(group for group in shares["strict"] if group.startswith("wording: "))
-    return {
+    groups = [group for group in ("all", *CATEGORIES) if group in shares["judged"]]
+    habits = sorted(group for group in shares["judged"] if group.startswith("wording: "))
+    report = {
+        "answers_waiting_for_the_judge": sum(
+            count for label, count in rulings_used.items() if label.endswith(": waiting")
+        ),
+        "cases_waiting_for_the_judge": len(waiting),
         "scores": {
             mode: {
                 group: {
@@ -268,14 +463,16 @@ def score(rows: list, answers: dict, tools: Tools) -> dict:
         },
         "pass_rate_by_wording": {
             group.removeprefix("wording: "): {
-                "requests": len(shares["strict"][group]),
-                **{mode: round(statistics.fmean(shares[mode][group]), 4) for mode in MODES},
+                "requests": len(shares["judged"][group]),
+                "judged": round(statistics.fmean(shares["judged"][group]), 4),
             }
             for group in habits
         },
         "answers_by_outcome": dict(outcomes.most_common()),
+        "judge_rulings": dict(sorted(rulings_used.items())),
+        "first_response_against_whole_interaction": dict(beyond),
         "schema_invalid_by_keyword": dict(schema_keywords.most_common()),
-        "wrong_arguments": dict(wrong_arguments.most_common()),
+        "differing_arguments_of_failed_answers": dict(differing.most_common()),
         "decoys": dict(decoys),
         "hard_values_exact_when_right_tools": {
             kind: {**counts, "rate": round(counts["exact"] / counts["values"], 4)}
@@ -283,11 +480,12 @@ def score(rows: list, answers: dict, tools: Tools) -> dict:
         },
         "verdicts": verdicts,
     }
+    return report, list(waiting.values())
 
 
 def paired_difference(verdicts: list, other_path: Path) -> dict:
     """Per request, the other run's pass share minus this run's, averaged over requests with a bootstrap 95%
-    interval, overall and per category, in both modes."""
+    interval, overall and per category, in each mode."""
     other = {verdict["id"]: verdict for verdict in json.loads(other_path.read_text())["verdicts"]}
     missing = [verdict["id"] for verdict in verdicts if verdict["id"] not in other]
     if missing:
@@ -317,35 +515,48 @@ def main() -> None:
     parser.add_argument("--rows", type=Path, required=True)
     parser.add_argument("--tools", type=Path, required=True)
     parser.add_argument("--predictions", type=Path, required=True)
+    parser.add_argument("--verdicts", type=Path, help="the judge's rulings so far (JSON lines)")
+    parser.add_argument("--cases-out", type=Path, help="write the cases still waiting for the judge here")
     parser.add_argument("--out", type=Path)
     parser.add_argument("--limit", type=int, default=0, help="score only the first N requests (a trial run)")
+    parser.add_argument("--exclude", type=Path, help="a JSON file of requests a review took out of the score")
     parser.add_argument("--compare-to", type=Path, help="another run's score file, compared request by request")
     args = parser.parse_args()
     rows = [json.loads(line) for line in args.rows.read_text().splitlines() if line.strip()]
     rows = rows[: args.limit] if args.limit else rows
     answers, run = load_answers(args.predictions, rows)
-    report = {
-        "predictions": args.predictions.name,
-        **run,
-        "requests": len(rows),
-        **score(rows, answers, Tools(args.tools)),
-    }
+    excluded = {entry["id"] for entry in json.loads(args.exclude.read_text())["excluded"]} if args.exclude else set()
+    rows = [row for row in rows if row["id"] not in excluded]
+    scored, waiting = score(rows, answers, Tools(args.tools), load_verdicts(args.verdicts))
+    report = {"predictions": args.predictions.name, **run, "requests": len(rows), "excluded": len(excluded), **scored}
     if args.compare_to:
         report["paired_difference"] = paired_difference(report["verdicts"], args.compare_to)
+    if args.cases_out:
+        args.cases_out.write_text("".join(json.dumps(case, ensure_ascii=False) + "\n" for case in waiting))
     if args.out:
         args.out.write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n")
-    print(f"{run['samples_per_request']} samples per request, base seed {run['base_seed']}, run {run['run']}")  # noqa: T201
-    print(f"{'group':<28}{'n':>5}{'strict':>8}{'95% interval':>16}{'normalized':>12}{'95% interval':>16}")  # noqa: T201
-    for group, strict in report["scores"]["strict"].items():
-        normal = report["scores"]["normalized"][group]
-        low, high = strict["ci95"]
-        n_low, n_high = normal["ci95"]
+    print(  # noqa: T201
+        f"{run['samples_per_request']} samples per request, base seed {run['base_seed']}, run {run['run']}, "
+        f"harness {run['harness']}, {len(rows)} requests scored"
+    )
+    if waiting:
         print(  # noqa: T201
-            f"{group:<28}{strict['requests']:>5}{strict['pass_rate']:>8.1%}{f'{low:.1%}-{high:.1%}':>16}"
-            f"{normal['pass_rate']:>12.1%}{f'{n_low:.1%}-{n_high:.1%}':>16}"
+            f"NOT FINAL: {report['answers_waiting_for_the_judge']} answers ({len(waiting)} distinct cases) wait for "
+            "the judge and count as failed under 'judged'"
         )
-    extra = ("pass_rate_by_wording", "answers_by_outcome", "schema_invalid_by_keyword", "wrong_arguments", "decoys")
-    print(json.dumps({key: report[key] for key in (*extra, "hard_values_exact_when_right_tools")}, indent=1))  # noqa: T201
+    print(f"{'group':<28}{'n':>5}{'judged':>8}{'95% interval':>16}{'local':>8}{'continued':>11}")  # noqa: T201
+    for group, judged in report["scores"]["judged"].items():
+        low, high = judged["ci95"]
+        print(  # noqa: T201
+            f"{group:<28}{judged['requests']:>5}{judged['pass_rate']:>8.1%}{f'{low:.1%}-{high:.1%}':>16}"
+            f"{report['scores']['local'][group]['pass_rate']:>8.1%}{report['scores']['continued'][group]['pass_rate']:>11.1%}"
+        )
+    extra = (
+        "pass_rate_by_wording", "answers_by_outcome", "judge_rulings", "first_response_against_whole_interaction",
+        "schema_invalid_by_keyword", "differing_arguments_of_failed_answers", "decoys",
+        "hard_values_exact_when_right_tools",
+    )  # fmt: skip
+    print(json.dumps({key: report[key] for key in extra}, indent=1))  # noqa: T201
     if args.compare_to:
         print(json.dumps(report["paired_difference"], indent=1))  # noqa: T201
 

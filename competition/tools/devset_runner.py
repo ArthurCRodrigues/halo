@@ -1,62 +1,73 @@
 """Gemma 4 on our development set, reading each request's written turns or listening to their clips, with a seed.
 
-Requests go through AudioFC's own Gemma 4 client (``examples/gemma4/model.py``) with AudioFC's system message and
-context, so a score sits beside the benchmark's own. With ``--clips`` every user turn carries its recording where it
-would carry its text, as in the benchmark's listening mode; nothing else changes. Each sample is one answer, as in
-the benchmark's "limited" score. Runs in the benchmark's ``examples/gemma4`` environment with its checkout on
-``PYTHONPATH``.
+An answer is an interaction, as in AudioFC's own loop: the model's first response and, after every call it makes,
+the tool's answer and its next response, until it replies without a call. A lookup the request stores gets its
+stored result when the model makes it; the same lookup with other arguments finds nothing; every other call is
+acknowledged. A ``sequential_dependent_calls`` request therefore starts from the user's words alone, and the
+model has to make the lookup itself.
 
-    python devset_runner.py build --rows e001.jsonl --tools tools.json --limit 5 [--clips <dir>]   # CPU
-    python devset_runner.py predict --rows e001.jsonl --tools tools.json --out-dir <dir> --samples 3 [--clips <dir>]
+``--harness ours`` (the default) gives the instructions and tool descriptions of request_prompt.py, the ones our
+training rows carry, so a model is scored under what it was trained under. ``--harness audiofc`` gives AudioFC's
+own: its system message, the opening sentence and constraint notes of its Gemma 4 client, and its
+acknowledgement. It shows what a model does under the exam's wording on requests that are not the exam's.
+
+With ``--clips`` every user turn carries its recording where it would carry its text. Requests go to the server
+with the settings of AudioFC's Gemma 4 client (``examples/gemma4/model.py``). Runs in the benchmark's
+``examples/gemma4`` environment with its checkout on ``PYTHONPATH``.
+
+    python devset_runner.py build --rows e002.jsonl --tools tools.json --limit 5 [--clips <dir>]   # CPU
+    python devset_runner.py predict --rows e002.jsonl --tools tools.json --out-dir <dir> --samples 3 [--clips <dir>]
 """
 
 import argparse
 import asyncio
+import base64
 import hashlib
 import json
 import time
-from datetime import UTC, datetime
+from io import BytesIO
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
 import soundfile
-from audio_fc.interaction import CONTEXT_PROMPT, SEQUENTIAL_PROMPT, SUBMISSION_PROMPT
+from audio_fc.data import audio_bytes
+from audio_fc.interaction import ACKNOWLEDGEMENT, CALL_LIMIT, CONTEXT_PROMPT, SEQUENTIAL_PROMPT, SUBMISSION_PROMPT
+from devset_score import Tools, stored_chain, unusable, utc_context
 from openai import AsyncOpenAI
 from openai.types.chat import ChatCompletion
+from request_prompt import offered_tools, system_message
 
-from examples._openai import select_served_model
-from examples.gemma4.model import MAX_AUDIO_SECONDS, call
+from examples._openai import encode_tool_calls, select_served_model
+from examples.gemma4.model import MAX_AUDIO_SECONDS, SETTINGS, call, parse_output
 from examples.gemma4.predict import MODELS
 
 SERVED = MODELS | {"google/gemma-4-31B-it"}
-
-
-def audiofc_context(context: dict) -> dict:
-    """Our row's context in the form AudioFC's rows carry it: the reference time in UTC, the timezone beside it."""
-    local = datetime.fromisoformat(context["datetime"]).replace(tzinfo=ZoneInfo(context["timezone"]))
-    return {
-        "reference_datetime": local.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "user_timezone": context["timezone"],
-        "locale": context["locale"],
-        "default_currency": context["currency"],
-    }
+HARNESSES = ("ours", "audiofc")
+# What an action's tool answers under our harness; the training rows use this and five more of its kind.
+ACKNOWLEDGED = '{"status": "ok"}'
+NOTHING_FOUND = '{"error": "No match found."}'
+# Responses asked of the model for one answer. AudioFC stops at its call limit; this bounds a model that keeps
+# making lookups that find nothing.
+MAX_RESPONSES = 6
 
 
 def clip_path(clips: Path, row: dict, turn: int) -> Path:
     return clips / f"{row['id']}-u{turn}.wav"
 
 
-def build_messages(row: dict, clips: Path | None = None) -> list[dict]:
-    """The conversation as AudioFC's ``predict`` hands it to the client: in reading mode without ``clips``, in
-    listening mode with them."""
-    system = CONTEXT_PROMPT + SUBMISSION_PROMPT
-    if row["category"] == "sequential_dependent_calls":
-        system += SEQUENTIAL_PROMPT
-    system += "Frozen conversation context: " + json.dumps(audiofc_context(row["context"]), ensure_ascii=False)
+def opening_messages(row: dict, clips: Path | None, harness: str) -> list[dict]:
+    """The conversation up to the user's last turn: in reading mode without ``clips``, in listening mode with
+    them. Calls and results stored after that turn are the model's own to make."""
+    if harness == "ours":
+        system = system_message(row["context"])
+    else:
+        system = CONTEXT_PROMPT + SUBMISSION_PROMPT
+        if row["category"] == "sequential_dependent_calls":
+            system += SEQUENTIAL_PROMPT
+        system += "Frozen conversation context: " + json.dumps(utc_context(row["context"]), ensure_ascii=False)
     messages = [{"role": "system", "content": system}]
-    pending: list[dict] = []
+    last_user = max(index for index, turn in enumerate(row["turns"]) if turn["role"] == "user")
     heard = 0
-    for turn in row["turns"]:
+    for turn in row["turns"][: last_user + 1]:
         if turn["role"] == "user":
             heard += 1
             if clips is None:
@@ -64,46 +75,54 @@ def build_messages(row: dict, clips: Path | None = None) -> list[dict]:
             else:
                 content = [{"type": "audio", "audio": {"path": str(clip_path(clips, row, heard))}}]
             messages.append({"role": "user", "content": content})
-        elif turn["role"] == "assistant" and turn.get("tool_calls"):
-            calls = [
-                {
-                    "id": f"afc{index:06d}",
-                    "type": "function",
-                    "function": {"name": c["name"], "arguments": c["arguments"]},
-                }
-                for index, c in enumerate(turn["tool_calls"])
-            ]
-            messages.append({"role": "assistant", "content": "", "tool_calls": calls})
-            pending = list(calls)
-        elif turn["role"] == "assistant":
+        elif turn["role"] == "assistant" and "text" in turn:
             messages.append({"role": "assistant", "content": turn["text"]})
-        elif turn["role"] == "tool":
-            answered = pending.pop(0)
-            if answered["function"]["name"] != turn["name"]:
-                raise ValueError(
-                    f"{row['id']}: result of {turn['name']} follows a call to {answered['function']['name']}"
-                )
-            content = json.dumps(turn["result"], ensure_ascii=False)
-            messages.append({"role": "tool", "tool_call_id": answered["id"], "content": content})
         else:
-            raise ValueError(f"{row['id']}: unknown turn role {turn['role']!r}")
+            raise ValueError(f"{row['id']}: a {turn['role']} turn without text before the user's last turn")
     return messages
 
 
-def build_tools(row: dict, schemas: dict) -> list[dict]:
-    return [schemas[name] for name in row["tools"]]
+async def send(messages: list[dict], tools: list[dict], *, client, model: str) -> dict:
+    """One request under our harness: ``examples.gemma4.model.call`` without the opening sentence it puts before
+    the system message and without its constraint notes, both of which request_prompt.py has already written."""
+    rendered = []
+    for source in messages:
+        message = source.copy()
+        if isinstance(message["content"], list):
+            content = []
+            for part in message["content"]:
+                if part["type"] != "audio":
+                    content.append(part)
+                    continue
+                audio = audio_bytes(part["audio"])
+                seconds = soundfile.info(BytesIO(audio)).duration
+                if seconds > MAX_AUDIO_SECONDS:
+                    return {
+                        "generation_meta": {"input_error": f"Audio exceeds {MAX_AUDIO_SECONDS}s ({seconds:.1f}s)."}
+                    }
+                encoded = {"data": base64.b64encode(audio).decode(), "format": "wav"}
+                content.append({"type": "input_audio", "input_audio": encoded})
+            message["content"] = content
+        if tool_calls := message.get("tool_calls"):
+            message["tool_calls"] = encode_tool_calls(tool_calls)
+            if message["content"]:
+                rendered.append({"role": "assistant", "content": message["content"]})
+            message["content"] = None
+        rendered.append(message)
+    response = await client.chat.completions.create(
+        model=model, messages=rendered, tools=tools, tool_choice="auto", **SETTINGS
+    )
+    return parse_output(response)
 
 
-def request_seed(base_seed: int, row_id: str, sample: int) -> int:
-    return int(hashlib.sha256(f"{base_seed}:{row_id}:{sample}".encode()).hexdigest()[:8], 16) % 2**31
+def request_seed(base_seed: int, row_id: str, sample: int, response: int = 0) -> int:
+    key = f"{base_seed}:{row_id}:{sample}" + (f":{response}" if response else "")
+    return int(hashlib.sha256(key.encode()).hexdigest()[:8], 16) % 2**31
 
 
-def load_inputs(rows_path: Path, tools_path: Path, limit: int | None) -> tuple[list[dict], dict]:
+def load_inputs(rows_path: Path, tools_path: Path, limit: int | None) -> tuple[list[dict], Tools]:
     rows = [json.loads(line) for line in rows_path.read_text().splitlines() if line.strip()]
-    schemas = {
-        entry["tool"]["function"]["name"]: entry["tool"] for entry in json.loads(tools_path.read_text())["tools"]
-    }
-    return rows[:limit] if limit else rows, schemas
+    return rows[:limit] if limit else rows, Tools(tools_path)
 
 
 def check_clips(clips: Path, rows: list[dict]) -> dict:
@@ -134,7 +153,7 @@ def check_clips(clips: Path, rows: list[dict]) -> dict:
 
 
 class SeededClient:
-    """Adds one request's sampling seed to the request AudioFC's client sends, which carries none of its own."""
+    """Adds one request's sampling seed to the request the client sends, which carries none of its own."""
 
     def __init__(self, client, seed: int):
         self.client, self.seed = client, seed
@@ -145,57 +164,128 @@ class SeededClient:
 
 
 class RecordingClient:
-    """Stands in for the server on CPU: keeps the request the client would send and answers with plain text."""
+    """Stands in for the server on CPU: keeps each request the client would send. It answers the first with the
+    request's stored step, so the tool's answer and a second request are built too, and the next with text."""
 
-    def __init__(self):
+    def __init__(self, steps: list):
         self.requests: list[dict] = []
+        self.steps = list(steps)
         self.chat = self.completions = self
 
     async def create(self, **request):
         self.requests.append(request)
+        message = {"role": "assistant", "content": "(no model)"}
+        if self.steps:
+            calls = [
+                {"id": f"cpu{n}", "type": "function", "function": {"name": c["name"], "arguments": json.dumps(c["arguments"])}}
+                for n, c in enumerate(self.steps.pop(0))
+            ]  # fmt: skip
+            message = {"role": "assistant", "content": None, "tool_calls": calls}
+        reason = "tool_calls" if message.get("tool_calls") else "stop"
         return ChatCompletion.model_validate(
             {
                 "id": "cpu-check",
                 "object": "chat.completion",
                 "created": 0,
                 "model": request["model"],
-                "choices": [
-                    {"index": 0, "finish_reason": "stop", "message": {"role": "assistant", "content": "(no model)"}}
-                ],
+                "choices": [{"index": 0, "finish_reason": reason, "message": message}],
             }
         )
 
 
-async def run_build(rows: list[dict], schemas: dict, show: str | None, clips: Path | None) -> None:
-    recorder = RecordingClient()
+async def interact(row: dict, tools: Tools, clips: Path | None, harness: str, ask) -> dict:
+    """One answer: every response of the model, with what each of its calls was answered. ``ask(messages, offered,
+    response_index)`` returns one response."""
+    messages = opening_messages(row, clips, harness)
+    schemas = [{"type": "function", "function": tools.functions[name]} for name in row["tools"]]
+    # AudioFC's client adds its own constraint notes to the schemas it is given; ours are added here.
+    offered = offered_tools(schemas) if harness == "ours" else schemas
+    lookups = {tools.key(lookup): result for lookup, result in stored_chain(row)}
+    lookup_names = {lookup["name"] for lookup, _ in stored_chain(row)}
+    acknowledged = ACKNOWLEDGED if harness == "ours" else ACKNOWLEDGEMENT
+    events, made, stop = [], 0, "response limit"
+    for index in range(MAX_RESPONSES):
+        response = await ask(messages, offered, index)
+        event = {**response, "results": []}
+        events.append(event)
+        calls = response.get("calls") or []
+        if unusable(response):
+            stop = "unusable output"
+            break
+        if not calls:
+            stop = "reply"
+            break
+        made += len(calls)
+        if made > CALL_LIMIT:
+            stop = "call limit"
+            break
+        if any(tools.schema_error(made_call, row["tools"]) for made_call in calls):
+            stop = "invalid call"
+            break
+        numbered = [
+            {
+                "id": made_call.get("id") or f"call{made - len(calls) + n}",
+                "type": "function",
+                "function": {"name": made_call["name"], "arguments": made_call["arguments"]},
+            }
+            for n, made_call in enumerate(calls)
+        ]
+        messages.append({"role": "assistant", "content": response.get("response_text") or "", "tool_calls": numbered})
+        for made_call, sent in zip(calls, numbered, strict=True):
+            if tools.key(made_call) in lookups:
+                content = json.dumps(lookups[tools.key(made_call)], ensure_ascii=False)
+            else:
+                content = NOTHING_FOUND if made_call["name"] in lookup_names else acknowledged
+            event["results"].append(content)
+            messages.append({"role": "tool", "tool_call_id": sent["id"], "content": content})
+    first = {key: events[0].get(key) for key in ("calls", "response_text", "generation_meta")}
+    return {**first, "events": events, "stop_reason": stop}
+
+
+def asker(client, model: str, harness: str, seeds):
+    """``ask`` for interact(): one seeded request through our client or AudioFC's."""
+    request = send if harness == "ours" else call
+
+    async def ask(messages: list[dict], offered: list[dict], index: int) -> dict:
+        return await request(list(messages), offered, client=SeededClient(client, seeds(index)), model=model)
+
+    return ask
+
+
+async def run_build(rows: list[dict], tools: Tools, show: str | None, clips: Path | None, harness: str) -> None:
+    shown = {}
     for row in rows:
-        client = SeededClient(recorder, request_seed(0, row["id"], 0))
-        await call(build_messages(row, clips), build_tools(row, schemas), client=client, model="cpu-check")
-    for request in recorder.requests:
-        for message in request["messages"]:
-            for part in message["content"] if isinstance(message["content"], list) else []:
-                if part["type"] == "input_audio":
-                    part["input_audio"]["data"] = f"<{len(part['input_audio']['data'])} base64 characters>"
-    for row, request in zip(rows, recorder.requests, strict=True):
-        roles = [message["role"] for message in request["messages"]]
-        print(f"{row['id']} {row['category']}: {len(request['tools'])} tools, roles {roles}")  # noqa: T201
-    requests = {row["id"]: request for row, request in zip(rows, recorder.requests, strict=True)}
-    print(json.dumps(requests[show or rows[0]["id"]], indent=1, ensure_ascii=False))  # noqa: T201
+        chain = stored_chain(row)
+        steps = [[lookup for lookup, _ in chain]] if chain else []
+        steps += [row["known_answer"]["tool_calls"]] if row["known_answer"]["decision"] == "tool_call" else []
+        recorder = RecordingClient(steps)
+        ask = asker(recorder, "cpu-check", harness, lambda index, row=row: request_seed(0, row["id"], 0, index))
+        answer = await interact(row, tools, clips, harness, ask)
+        for request in recorder.requests:
+            for message in request["messages"]:
+                for part in message["content"] if isinstance(message["content"], list) else []:
+                    if part["type"] == "input_audio":
+                        part["input_audio"]["data"] = f"<{len(part['input_audio']['data'])} base64 characters>"
+        roles = [message["role"] for message in recorder.requests[-1]["messages"]]
+        print(  # noqa: T201
+            f"{row['id']} {row['category']}: {len(recorder.requests)} requests, {len(recorder.requests[0]['tools'])} "
+            f"tools, last request's roles {roles}, stopped on {answer['stop_reason']}"
+        )
+        shown[row["id"]] = recorder.requests[-1]
+    print(json.dumps(shown[show or rows[0]["id"]], indent=1, ensure_ascii=False))  # noqa: T201
 
 
-def run_key(inputs: list[Path], base_seed: int, samples: int, mode: str) -> str:
+def run_key(inputs: list[Path], base_seed: int, samples: int, mode: str, harness: str) -> str:
     """Names the answers file after this runner's source, its inputs and its settings, so answers from another
     version of the runner never land in the same file."""
     digest = hashlib.sha256(Path(__file__).read_bytes())
-    for path in inputs:
+    for path in [*inputs, *(Path(__file__).with_name(name) for name in ("request_prompt.py", "devset_score.py"))]:
         digest.update(path.read_bytes())
-    digest.update(f"{base_seed}:{samples}:{mode}".encode())
+    digest.update(f"{base_seed}:{samples}:{mode}:{harness}".encode())
     return digest.hexdigest()[:12]
 
 
-async def run_predict(
-    rows: list[dict], schemas: dict, out: Path, key: str, settings: dict, clips: Path | None
-) -> None:
+async def run_predict(rows: list[dict], tools: Tools, out: Path, key: str, settings: dict, clips: Path | None) -> None:
     """Append one record per answer to ``out`` as it arrives; a rerun skips the answers already there."""
     synthesizers = check_clips(clips, rows) if clips else {}
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -209,16 +299,24 @@ async def run_predict(
 
             async def answer(row: dict, sample: int) -> None:
                 nonlocal answered
-                seed = request_seed(settings["base_seed"], row["id"], sample)
+
+                def seeds(index: int) -> int:
+                    return request_seed(settings["base_seed"], row["id"], sample, index)
+
                 async with gate:
-                    response = await call(
-                        build_messages(row, clips),
-                        build_tools(row, schemas),
-                        client=SeededClient(client, seed),
-                        model=model,
+                    result = await interact(
+                        row, tools, clips, settings["harness"], asker(client, model, settings["harness"], seeds)
                     )
                 heard = {"synthesizer": synthesizers[row["id"]]} if clips else {}
-                record = {"id": row["id"], "sample": sample, "seed": seed, "run": key, **settings, **heard, **response}
+                record = {
+                    "id": row["id"],
+                    "sample": sample,
+                    "seed": seeds(0),
+                    "run": key,
+                    **settings,
+                    **heard,
+                    **result,
+                }
                 handle.write(json.dumps(record, ensure_ascii=False, allow_nan=False) + "\n")
                 handle.flush()
                 answered += 1
@@ -236,6 +334,7 @@ def main() -> None:
     parser.add_argument("action", choices=["build", "predict"])
     parser.add_argument("--rows", type=Path, required=True)
     parser.add_argument("--tools", type=Path, required=True)
+    parser.add_argument("--harness", choices=HARNESSES, default="ours")
     parser.add_argument("--out-dir", type=Path, help="answers go to <out-dir>/predictions-<run key>.jsonl")
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--samples", type=int, default=3, help="answers per request, each with its own seed")
@@ -244,18 +343,24 @@ def main() -> None:
     parser.add_argument("--clips", type=Path, help="a folder of <id>-u<n>.wav clips and clips.jsonl: listening mode")
     parser.add_argument("--show", help="id of the request to print in full (build); the first one by default")
     args = parser.parse_args()
-    rows, schemas = load_inputs(args.rows, args.tools, args.limit or None)
+    rows, tools = load_inputs(args.rows, args.tools, args.limit or None)
     if args.action == "build":
-        asyncio.run(run_build(rows, schemas, args.show, args.clips))
+        asyncio.run(run_build(rows, tools, args.show, args.clips, args.harness))
         return
     mode = "listening" if args.clips else "reading"
     inputs = [args.rows, args.tools, *([args.clips / "clips.jsonl"] if args.clips else [])]
-    key = run_key(inputs, args.base_seed, args.samples, mode)
-    settings = {"base_seed": args.base_seed, "samples": args.samples, "concurrency": args.concurrency, "mode": mode}
+    key = run_key(inputs, args.base_seed, args.samples, mode, args.harness)
+    settings = {
+        "base_seed": args.base_seed,
+        "samples": args.samples,
+        "concurrency": args.concurrency,
+        "mode": mode,
+        "harness": args.harness,
+    }
     if args.clips:
         settings["clips"] = args.clips.name
     out = args.out_dir / f"predictions-{key}.jsonl"
-    asyncio.run(run_predict(rows, schemas, out, key, settings, args.clips))
+    asyncio.run(run_predict(rows, tools, out, key, settings, args.clips))
 
 
 if __name__ == "__main__":

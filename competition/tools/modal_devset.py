@@ -2,44 +2,51 @@
 
 Answers are appended to the volume as they arrive, in a file named for the runner version and its settings, so a
 rerun of the same version resumes and a changed runner starts a file of its own. The local entrypoint saves the
-answers; devset_score.py scores them on this machine, for free. Listening reads the clips from the volume, put there
-once with ``modal volume put halo-runs <clips folder> /clips/<folder name>``.
+answers; devset_score.py scores them on this machine, for free, and writes the cases it leaves to a judge.
+``judge`` serves Gemma 4 31B and has it rule on those cases by AudioFC's judging rules (devset_judge.py).
+Listening reads the clips from the volume, put there once with
+``modal volume put halo-runs <clips folder> /clips/<folder name>``.
 
     modal run competition/tools/modal_devset.py::check                                  # CPU: 5 requests built
     modal run competition/tools/modal_devset.py::prefetch --size e31b                   # CPU: weights to the volume
     modal run competition/tools/modal_devset.py::predict --mode listening --limit 20    # GPU trial, 20 requests
-    modal run competition/tools/modal_devset.py::predict --mode listening               # GPU: all 500, 3 samples
+    modal run competition/tools/modal_devset.py::predict --mode listening               # GPU: all of it, 3 samples
+    modal run competition/tools/modal_devset.py::predict --harness audiofc              # under AudioFC's own wording
     modal run competition/tools/modal_devset.py::predict --size e31b                    # H200: the 31B reading
     modal run competition/tools/modal_devset.py::predict --rows b002 --samples 1        # E2B reading a training batch
+    modal run competition/tools/modal_devset.py::judge --cases <cases.jsonl> --verdicts <judge-verdicts.jsonl>
 """
 
+import json
 import subprocess
 from pathlib import Path
 
 import modal
 from modal_audiofc import MODELS, READING_ONLY_MODELS, ROOT, SERVER_PYTHON, image, serving, volume
 
-DATA = Path(__file__).resolve().parents[1] / "data"
-RESULTS = Path(__file__).resolve().parents[1] / "project" / "results" / "devset"
-CLIENT = ["/bench/examples/gemma4/.venv/bin/python", "/ops/devset_runner.py"]
-# The development set, and the training batches whose reading answers run B learns from.
-ROWS = ("e001", "b002")
+TOOLS = Path(__file__).resolve().parent
+DATA = TOOLS.parent / "data"
+RESULTS = TOOLS.parent / "project" / "results" / "devset"
+PYTHON = "/bench/examples/gemma4/.venv/bin/python"
+CLIENT = [PYTHON, "/ops/devset_runner.py"]
+# The development set, the one it replaced, and the training batch whose reading answers run B learns from.
+ROWS = ("e002", "e001", "b002")
+HARNESSES = ("ours", "audiofc")
 BATCH = 16  # requests the server runs at once; serve.sh runs one
 GPUS = {"e2b": "L40S", "e4b": "L40S", "e31b": "H200"}
+JUDGE = "e31b"
 
-app = modal.App(
-    "devset-reading",
-    image=image.add_local_python_source("modal_audiofc")
-    .add_local_file(str(Path(__file__).with_name("devset_runner.py")), "/ops/devset_runner.py")
-    .add_local_file(str(DATA / "e001.jsonl"), "/data/e001.jsonl")
-    .add_local_file(str(DATA / "b002.jsonl"), "/data/b002.jsonl")
-    .add_local_file(str(DATA / "tools.json"), "/data/tools.json"),
-)
+mounted = image.add_local_python_source("modal_audiofc")
+for script in ("devset_runner.py", "devset_score.py", "devset_judge.py", "request_prompt.py"):
+    mounted = mounted.add_local_file(str(TOOLS / script), f"/ops/{script}")
+for rows_name in ROWS:
+    mounted = mounted.add_local_file(str(DATA / f"{rows_name}.jsonl"), f"/data/{rows_name}.jsonl")
+app = modal.App("devset-reading", image=mounted.add_local_file(str(DATA / "tools.json"), "/data/tools.json"))
 
 
 @app.function(cpu=1, timeout=600)
-def check_remote() -> None:
-    inputs = ["--rows", "/data/e001.jsonl", "--tools", "/data/tools.json"]
+def check_remote(rows: str, harness: str) -> None:
+    inputs = ["--rows", f"/data/{rows}.jsonl", "--tools", "/data/tools.json", "--harness", harness]
     subprocess.run([*CLIENT, "build", *inputs, "--limit", "5"], cwd="/bench", check=True, timeout=500)
 
 
@@ -54,10 +61,10 @@ def prefetch_remote(size: str) -> None:
 
 @app.function(gpu="L40S", volumes={ROOT: volume}, timeout=2400)
 def predict_remote(
-    size: str, mode: str, limit: int, samples: int, base_seed: int, clips: str, rows: str = "e001"
+    size: str, mode: str, limit: int, samples: int, base_seed: int, clips: str, rows: str, harness: str
 ) -> tuple[str, str]:
-    inputs = ["--rows", f"/data/{rows}.jsonl", "--tools", "/data/tools.json"]
-    out = Path(f"{ROOT}/devset/{size}-{mode}-{rows}" + (f"-first{limit}" if limit else ""))
+    inputs = ["--rows", f"/data/{rows}.jsonl", "--tools", "/data/tools.json", "--harness", harness]
+    out = Path(f"{ROOT}/devset/{size}-{mode}-{rows}-{harness}" + (f"-first{limit}" if limit else ""))
     settings = ["--limit", str(limit), "--samples", str(samples), "--base-seed", str(base_seed)]
     if mode == "listening":
         volume.reload()
@@ -71,9 +78,22 @@ def predict_remote(
     return written.name, written.read_text()
 
 
+@app.function(gpu=GPUS[JUDGE], volumes={ROOT: volume}, timeout=5400)
+def judge_remote(cases: str) -> str:
+    """The rulings of the judge on these cases, one JSON line each."""
+    work = Path("/tmp/judge")
+    work.mkdir(exist_ok=True)
+    (work / "cases.jsonl").write_text(cases)
+    repo, _ = READING_ONLY_MODELS[JUDGE]
+    with serving(JUDGE, max_num_seqs=BATCH, ready_within=1800):
+        command = [PYTHON, "/ops/devset_judge.py", "--cases", str(work / "cases.jsonl"), "--model", repo]
+        subprocess.run([*command, "--out", str(work / "verdicts.jsonl"), "--concurrency", str(BATCH)], cwd="/bench", check=True)  # fmt: skip
+    return (work / "verdicts.jsonl").read_text()
+
+
 @app.local_entrypoint()
-def check() -> None:
-    check_remote.remote()
+def check(rows: str = "e002", harness: str = "ours") -> None:
+    check_remote.remote(rows, harness)
 
 
 @app.local_entrypoint()
@@ -88,19 +108,43 @@ def predict(
     limit: int = 0,
     samples: int = 3,
     base_seed: int = 0,
-    clips: str = "e001-kokoro-v2",
-    rows: str = "e001",
+    clips: str = "e002-kokoro",
+    rows: str = "e002",
+    harness: str = "ours",
 ) -> None:
     if rows not in ROWS:
         raise SystemExit(f"unknown rows {rows!r}: one of {', '.join(ROWS)}")
+    if harness not in HARNESSES:
+        raise SystemExit(f"unknown harness {harness!r}: one of {', '.join(HARNESSES)}")
     if mode not in ("reading", "listening"):
         raise SystemExit(f"unknown mode {mode!r}: reading or listening")
     if mode == "listening" and size not in MODELS:
         raise SystemExit(f"{size} has no audio tower: it can only read")
-    timeout = (1200 if limit else 2400) if size in MODELS else (2400 if limit else 3600)
+    timeout = (1200 if limit else 5400) if size in MODELS else (2400 if limit else 5400)
     run = predict_remote.with_options(gpu=GPUS[size], timeout=timeout)
-    name, text = run.remote(size, mode, limit, samples, base_seed, clips, rows)
-    path = RESULTS / (f"{size}-{mode}-{rows}" + (f"-first{limit}" if limit else "") + "-predictions.jsonl")
+    name, text = run.remote(size, mode, limit, samples, base_seed, clips, rows, harness)
+    stem = f"{size}-{mode}-{rows}-{harness}" + (f"-first{limit}" if limit else "")
+    path = RESULTS / f"{stem}-predictions.jsonl"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text)
     print(f"{len(text.splitlines())} answers from {name} saved to {path}")  # noqa: T201
+
+
+@app.local_entrypoint()
+def judge(cases: str, verdicts: str) -> None:
+    """Rule on the cases of one or more files (separated by commas) and append the rulings to ``verdicts``."""
+    target = Path(verdicts)
+    ruled = {json.loads(line)["key"] for line in target.read_text().splitlines()} if target.exists() else set()
+    waiting = {}
+    for path in cases.split(","):
+        for case in map(json.loads, Path(path).read_text().splitlines()):
+            if case["key"] not in ruled:
+                waiting[case["key"]] = case
+    if not waiting:
+        print("every case already has a ruling")  # noqa: T201
+        return
+    print(f"{len(waiting)} cases go to the judge")  # noqa: T201
+    rulings = judge_remote.remote("".join(json.dumps(case, ensure_ascii=False) + "\n" for case in waiting.values()))
+    with target.open("a") as handle:
+        handle.write(rulings)
+    print(f"{len(rulings.splitlines())} rulings appended to {target}")  # noqa: T201

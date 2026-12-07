@@ -1,0 +1,45 @@
+{
+ "what": "Requests of e002.jsonl that are left out of every score. An independent read of the stored answers, made on 7 December 2026 before any score on the set was looked at and without any model's answers, found that a careful listener could reasonably answer each of them differently. The rows stay in e002.jsonl unchanged.",
+ "excluded": [
+  {
+   "id": "e002-000130",
+   "reason": "A second roaming pass names no line: the user's own number from the first turn, as stored, or the line just named."
+  },
+  {
+   "id": "e002-000405",
+   "reason": "'Move the vet appointment to another day': book_vet_appointment can do part of it, so asking for the day is a reasonable answer too."
+  },
+  {
+   "id": "e002-000553",
+   "reason": "'On the 24th, or rather Wednesday': the 24th is a Wednesday, so the correction can be heard as the same day."
+  },
+  {
+   "id": "e002-000695",
+   "reason": "'Push back the vet appointment': as e002-000405."
+  },
+  {
+   "id": "e002-000766",
+   "reason": "'6 large items' stated first, then two pickups, one of 5 items and one without a count: the stored 6 and 5 do not add up to 6."
+  },
+  {
+   "id": "e002-000800",
+   "reason": "A second top-up says only 'a phone', after the first named another number than 'the phone I'm calling about'."
+  },
+  {
+   "id": "e002-000869",
+   "reason": "The amount is given twice with different values and no correction: 10 euros stated first, then 50 in the request."
+  },
+  {
+   "id": "e002-000906",
+   "reason": "The fault code is given twice with different values: T38 stated first, then T31 in the request."
+  },
+  {
+   "id": "e002-000918",
+   "reason": "As e002-000800."
+  },
+  {
+   "id": "e002-000993",
+   "reason": "A second order of bags names no type, right after an order of green sacks; the stored type comes from the first turn."
+  }
+ ]
+}
