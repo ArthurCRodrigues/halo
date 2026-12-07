@@ -49,6 +49,8 @@ number on it.
 |---|---|
 | `competition/project/figures/` | The four figures, drawn by `competition/tools/analysis/make_figures.py` |
 | `competition/project/results/audiofc/` | Predictions of the four baseline runs, the judged scores of two, and the summaries |
+| `competition/project/results/devset/` | Answers and scores of each run on our development set, and the judge's rulings |
+| `competition/project/results/scores.tsv` | Every score in one table, written by `competition/tools/scores_table.py` from the result files. A number enters the writeup from this file. |
 | `competition/project/results/training-tests/` | Loss tables of the three audio training tests |
 | `competition/project/configs/` | Halo training recipes for the project |
 | `competition/tools/` | The scripts that produced every number: benchmark runner, Modal launchers, analysis |
