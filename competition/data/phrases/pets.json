@@ -303,7 +303,6 @@
     {"openers": ["What are the vet clinic's opening hours", "Is the vet open on Saturdays", "Find me a vet that opens on Sundays"]},
     {"openers": ["Find a kennel for {pet_name} while I'm away", "Book {pet_name} into boarding for next week", "I need a pet sitter for {pet_name}"], "params": {"pet_name": {"like": "book_vet_appointment.pet_name"}}},
     {"openers": ["Report {pet_name} as missing", "My pet {pet_name} has run off, put out an alert", "I can't find {pet_name} anywhere, report a lost pet"], "params": {"pet_name": {"like": "book_vet_appointment.pet_name"}}},
-    {"openers": ["Move the vet appointment for {pet_name} to another day", "Reschedule the vet visit for {pet_name}", "Push back the vet appointment for {pet_name}"], "params": {"pet_name": {"like": "book_vet_appointment.pet_name"}}},
     {"openers": ["Which pet food is best for an older dog", "Recommend a food for a kitten", "What should I feed a rabbit"]}
   ]
 }

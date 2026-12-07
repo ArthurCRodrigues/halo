@@ -25,7 +25,7 @@ import sys
 
 from request_values import Scene, pool_names, sample_slip, sample_value, split_of
 
-GENERATOR_VERSION = 6
+GENERATOR_VERSION = 7
 SPLITS = ("train", "dev", "fresh")
 # AudioFC's shares of its eight task types.
 CATEGORY_MIX = {
@@ -569,8 +569,9 @@ def decoy(call, mention, rng, bank, scene):
         return None
     scene.wording.append("decoy")
     scene.decoys.append({"tool": call.tool.name, "arg": name, "said": wrong.said or wrong.written, "value": wrong.arg})
-    # A stock frame suits a number, a code, a date or a name; "Don't use electricity" does not suit a kind of bill.
-    if (wrong.kind or wrong.exact_case) and rng.random() < DECOY_FRAME_RATE:
+    # A stock frame suits a number, a code, a date or a name; "Don't use electricity" does not suit a kind of bill,
+    # and "Leave out 10 reais" after an amount can be heard as a sum to take off.
+    if (wrong.kind not in (None, "amount") or wrong.exact_case) and rng.random() < DECOY_FRAME_RATE:
         template = scene.pick("decoy_frames", rng)
     else:
         template = named(rng.choice(detail["decoy"]), name)
@@ -798,17 +799,18 @@ def unrelated_fact(calls, bank, rng, scene):
     """A detail the request after it does not use, said as a fact; None if there is none.
 
     Half come from the domain of the request, so that a fact cannot be told unrelated by its subject alone. None
-    fills a detail a requested tool has and the request leaves empty, which a careful listener would fill with it.
+    is about a detail a requested tool has. Left empty by the request, a careful listener would fill the detail
+    with the fact. Given by the request, the user would have named two values for it and corrected neither.
     """
     domains = {c.tool.domain for c in calls}
-    empty = {name for c in calls for name in c.tool.params if name not in c.values}
+    requested = {name for c in calls for name in c.tool.params}
     near = rng.random() < 0.5
     options = [
         (tool, name)
         for tool in bank.of_split(calls[0].tool.split)
         if (tool.domain in domains) == near
         for name, detail in tool.params.items()
-        if detail.get("state") and name not in empty
+        if detail.get("state") and name not in requested
     ]
     if not options:
         return None
@@ -816,8 +818,6 @@ def unrelated_fact(calls, bank, rng, scene):
     fact = sample_call(tool, rng, scene)
     if name not in fact.values:
         fact = Call(tool, {**fact.values, name: sample_value(tool.params[name]["value"], rng, scene)})
-    if any(name in c.values and c.values[name].arg == fact.values[name].arg for c in calls):
-        return None
     return stated(fact, name, rng, bank)
 
 
@@ -826,10 +826,12 @@ def stated_then_requested(call, others, rng, bank, scene, stated_last=False):
 
     At the unrelated-fact rate the first turn is about something else, and the request gives all its details.
     With `stated_last` the request that uses the detail comes after the others, without a pointer, which would
-    then point at the wrong request.
+    then point at the wrong request. The detail is never one another requested tool has too: said ahead, it
+    could then belong to either request.
     """
     mention = said_details(call.tool.params, call.values)
-    alone = [n for n in mention if call.tool.params[n].get("state")]
+    shared = {name for other in others for name in other.tool.params}
+    alone = [n for n in mention if call.tool.params[n].get("state") and n not in shared]
     if not alone:
         return None
     fact = unrelated_fact([call, *others], bank, rng, scene) if rng.random() < UNRELATED_FACT_RATE else None

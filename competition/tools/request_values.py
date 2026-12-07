@@ -473,6 +473,11 @@ def sample_value(spec, rng, scene):
     return SAMPLERS[spec["type"]](spec, rng, scene)
 
 
+def same_weekday(one, other):
+    """Whether two ISO dates fall on the same day of the week."""
+    return datetime.date.fromisoformat(one[:10]).weekday() == datetime.date.fromisoformat(other[:10]).weekday()
+
+
 def sample_slip(spec, value, rng, scene):
     """The value as a user who first says it wrong and then fixes it, or None when no near miss exists."""
     if value.kind not in ("code", "digits", "amount", "time", "date") or spec["type"] not in SAMPLERS:
@@ -483,6 +488,9 @@ def sample_slip(spec, value, rng, scene):
             return None
         # "the 1st of June, no wait, the 31st" leaves the month of the 31st open, so both dates share a month.
         if value.kind == "date" and wrong.arg[:7] != value.arg[:7]:
+            continue
+        # "the 24th, or rather Wednesday" corrects nothing when the 24th is a Wednesday.
+        if value.kind == "date" and same_weekday(wrong.arg, value.arg):
             continue
         if wrong.arg != value.arg and wrong.written != value.written:
             fix = f", {scene.pick('corrections', rng)} "

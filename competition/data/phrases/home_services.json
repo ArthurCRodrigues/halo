@@ -310,7 +310,6 @@
     {"openers": ["Find me a plumber for a leaking tap", "I need a plumber, the kitchen tap is leaking", "Get a plumber out, there's water under the sink"]},
     {"openers": ["When is my next {bin} collection", "Which day do they collect the {bin} bin", "What's the collection day for the {bin} bin"], "params": {"bin": {"like": "report_missed_bin_collection.bin"}}},
     {"openers": ["Order a new {bin} bin", "My {bin} bin is broken, send a replacement", "The lid has come off my {bin} bin, I need a new one"], "params": {"bin": {"like": "report_missed_bin_collection.bin"}}},
-    {"openers": ["Move service visit {booking_reference} to another day", "Reschedule the visit with reference {booking_reference}", "Change the day of the visit booked under {booking_reference}"], "params": {"booking_reference": {"like": "cancel_service_visit.booking_reference"}}},
     {"openers": ["What time is my engineer coming", "Find out when the engineer is due to arrive", "Is the engineer still on the way"]},
     {"openers": ["Report a pothole on my street", "There's a broken street light outside my house, report it", "Tell the council the street light on my road is out"]},
     {"openers": ["My boiler has broken down, book someone to fix it", "Book a repair for my television", "The vacuum cleaner has stopped working, get it repaired"]},
