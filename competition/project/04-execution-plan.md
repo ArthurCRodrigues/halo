@@ -92,9 +92,10 @@ them.
 | Quantity | Estimate | Based on |
 |---|---|---|
 | Tokens per training example | about 2,500 | Twelve tool schemas at 150 to 200 tokens each, plus 25 audio tokens per second of speech |
-| One pass over 5,000 examples | 15 to 45 minutes on one H100 | An assumed 5,000 to 15,000 tokens per second. The 80-step test is too small to tell. |
-| One full run, 30,000 examples, three passes | 4 to 13 hours on one H100, about $16 to $50 | The same assumption, at about $4 per H100 hour on Modal |
-| One full run of A, and run B on 5,000 examples | about $20 to $60 | Run B is about a sixth of a full run |
+| One-hour E2B tool-calling audio trial | **14,000 steps in 71m 47s; 957.7 attended tokens/s; $5.13** | Measured 7 December on one Modal H100. Result: `results/training-tests/g1-trial-summary.json`. |
+| One pass over 5,000 examples | **At least 3.6 hours and $15.60** under a linear 2,500-token/example projection | The measured 957.7 attended tokens/s replaces the earlier 5,000 to 15,000 assumption. This is a lower-bound projection: the trial repeats a short fixture, and longer contexts can be slower. |
+| One full run, 30,000 examples, three passes | **At least 65.2 hours and $280** under the same projection | 225 million attended tokens divided by 957.7 tokens/s, at $4.29 per H100 hour. It is not yet a measurement on the full dataset. |
+| One full run of A, and run B on 5,000 examples | **At least $296** under the same projection | Full A lower bound plus one projected 5,000-example pass for B. |
 | Speech for 30,000 requests | about 65 hours of audio | 8 seconds per request. Synthesis speed is unknown until the bake-off. |
 | E2B reading answers for 5,000 requests | about one GPU hour or less | E2B answered an AudioFC scenario in 0.7 s one at a time, and batching is faster |
 | One development-set score | about 10 minutes | 500 scenarios at 0.7 s, plus 5 minutes to start the server |
