@@ -38,8 +38,13 @@ The final adapter and merged model are on Gabigol's `halo-runs-v2` volume:
 - Adapter: `/mnt/halo/checkpoints/run-b-20261207T190020Z-16c22ecf/checkpoint-924`
 - Merged: `/mnt/halo/models/run-b-20261207T190020Z-16c22ecf-checkpoint-924-merged-c11ee4ad`
 
-The merged model still needs to be shared for development-set scoring. Its
-training loss is not a development-set score.
+The merged model was uploaded to the private `ArthurCRodrigues/halo-spoken-tool-calls`
+dataset repository at revision `c0cb2ca9b024f0f3498b27badbcd680d212d1ef0`
+and restored to Julia's workspace `juliaborbafsouza`, volume `halo-clips`, at:
+
+`/mnt/halo/shared-models/checkpoints/run-b-20261207T190020Z-16c22ecf-checkpoint-924-merged-c11ee4ad`
+
+It is ready for development-set scoring. Its training loss is not a development-set score.
 
 ## Commands for subsequent runs
 
