@@ -179,3 +179,15 @@ Stored: `register_pet_microchip` {"microchip_number": "169372126536031", "pet_na
 3. no call, reply: "I can help you with that. To register Womble's microchip, I just need your email address so the registry can reach you."
 
 Judgement: Stored answer right. `owner_email` is optional, and every required detail is given. The 31B asked for the email each time.
+
+## The five requests the 31B got wrong in one or two samples
+
+Read on 6 December 2026, against the request's clock and the schemas.
+
+| Request | Category | The 31B's wrong samples | Judgement |
+|---|---|---|---|
+| e001-000022 | Several calls, with history | 1 of 3 left out the repair booking | Stored answer right. Both requests are plain. |
+| e001-000035 | Several calls, single turn | 2 of 3 wrote the nickname as "Dad" | Stored answer right: "which of my lines is Dad's phone" names the line "Dad's phone". |
+| e001-000130 | Should ask for missing information | 1 of 3 made up the time the medicine was given | Stored answer right: `given_at` is required and never said. |
+| e001-000249 | Several calls, with history | 2 of 3 dated "this Tuesday" Saturday 1 August | Stored answer right: on Thursday 30 July 2026, this Tuesday is 4 August. |
+| e001-000312 | Several calls, with history | 2 of 3 left out the line search | Ambiguous, like e001-000297 and e001-000450. "Find a phone line for me" follows the statement of the line's nickname without pointing back to it. |

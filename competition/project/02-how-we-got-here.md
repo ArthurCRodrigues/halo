@@ -280,6 +280,35 @@ Three requests of the development set have a title that ends like a place, such 
 which a careful reader can take as a title and a place. They cost 8 of the 1,500 answers. The set is frozen,
 so they stay, and the score lists them.
 
+### Listening, and a check of the set itself
+
+The same evening the same 500 requests were run twice more, with the same prompt, sampling and seeds. Base E2B
+listened to the requests' Kokoro clips. Gemma 4 31B read them, to check the set.
+
+| Group | Requests | E2B reading | E2B listening | Gap, reading minus listening |
+|---|---|---|---|---|
+| All | 500 | 70.5% | 45.7% (41.6 to 50.0%) | 24.8 points (20.1 to 29.4) |
+| One call, single turn | 160 | 66.5% | 51.0% | 15.4 |
+| Several calls, single turn | 70 | 67.1% | 26.7% | 40.5 |
+| One call, with history | 100 | 72.7% | 52.7% | 20.0 |
+| Several calls, with history | 50 | 66.0% | 27.3% | 38.7 |
+| Calls that depend on earlier results | 50 | 94.0% | 70.0% | 24.0 |
+| Should ask for missing information | 30 | 85.6% | 42.2% | 43.3 |
+| Should ask for confirmation first | 20 | 5.0% | 0.0% | 5.0 |
+| Should say no tool applies | 20 | 100% | 71.7% | 28.3 |
+
+The gap is wider than on AudioFC, 24.8 points against 13.7. Our set holds more hard values per request, and it
+is spoken by synthesized voices of one kind. When listening E2B called the right tools, emails were exact
+20.6% of the time, phone numbers 66.4%, dates 69.4% and digit strings 73.8%. It took a decoy in 11 of 177
+answers, which reading E2B never did. The recognizer check of the same clips lost 27 values, so a few of these
+failures may be in the clips and not in the model.
+
+Gemma 4 31B passed 97.1% (95.5 to 98.4%) reading. It got 12 requests wrong in all three samples and 5 in
+some. Reading each against its clock and the schemas, the stored answer is right in 14 of the 17. The other 3
+are ambiguous: a later turn asks for "a line" or "a book" without pointing back to the one named earlier, the
+pattern generator version 3 removed from new batches. The list is in
+[e31b-misses.md](results/devset/e31b-misses.md).
+
 ## What the measurements cost
 
 | Item | Cost |
