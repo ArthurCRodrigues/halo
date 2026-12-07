@@ -24,6 +24,8 @@ MODELS = {
     "e2b": ("google/gemma-4-E2B-it", "3e22461f65e89153144f8adb70e3b8c2cc9845a7"),
     "e4b": ("google/gemma-4-E4B-it", "ee0ef6023621cff504d758262d4e04895a5af4a2"),
 }
+# No audio tower: served for reading our development set only, never for AudioFC.
+READING_ONLY_MODELS = {"e31b": ("google/gemma-4-31B-it", "842da3794eaa0b77d5f08bae87a17459d91ff475")}
 MODES = ("listening", "reading")
 SERVER_PYTHON = "/opt/server/bin/python"
 CLIENT = ["/bench/examples/gemma4/.venv/bin/python", "/ops/afc_runner.py"]
@@ -86,16 +88,17 @@ def _server_failure(reason: str) -> RuntimeError:
 
 
 @contextlib.contextmanager
-def serving(size: str, max_num_seqs: int = 1):
+def serving(size: str, max_num_seqs: int = 1, ready_within: int = 900):
     """The model served on localhost:8000 from start to ready, the volume committed every two minutes; stopped on
-    exit. ``max_num_seqs`` 1 is serve.sh's own setting."""
+    exit. ``max_num_seqs`` 1 is serve.sh's own setting. A reading-only model is offered no audio."""
     log = open("/tmp/server.log", "w")  # noqa: SIM115 - held for the server's lifetime
-    repo, revision = MODELS[size]
+    repo, revision = {**MODELS, **READING_ONLY_MODELS}[size]
+    media = '{"image":16,"audio":3}' if size in MODELS else '{"image":16}'
     # examples/gemma4/serve.sh's arguments, run from the environment the image built with the same pins.
     serve = [
         "/opt/server/bin/vllm", "serve", repo, "--revision", revision, "--tokenizer-revision", revision,
         "--host", "127.0.0.1", "--dtype", "bfloat16", "--max-model-len", "32768", "--max-num-seqs", str(max_num_seqs),
-        "--limit-mm-per-prompt", '{"image":16,"audio":3}', "--enable-auto-tool-choice",
+        "--limit-mm-per-prompt", media, "--enable-auto-tool-choice",
         "--tool-call-parser", "gemma4", "--worker-cls", "examples.gemma4.vllm_worker.Gemma4Worker",
     ]  # fmt: skip
     # The compiled sampling kernel is kept on the volume, so only the first GPU start pays for compiling it.
@@ -115,7 +118,7 @@ def serving(size: str, max_num_seqs: int = 1):
 
     threading.Thread(target=keep_committing, daemon=True).start()
     try:
-        deadline = time.monotonic() + 900
+        deadline = time.monotonic() + ready_within
         while True:
             if server.poll() is not None:
                 raise _server_failure("vLLM exited before serving")
@@ -124,9 +127,9 @@ def serving(size: str, max_num_seqs: int = 1):
                 break
             except OSError:
                 if time.monotonic() > deadline:
-                    raise _server_failure("vLLM not ready after 15 minutes") from None
+                    raise _server_failure(f"vLLM not ready after {ready_within // 60} minutes") from None
                 time.sleep(5)
-        print(f"server ready after {900 - (deadline - time.monotonic()):.0f} s", flush=True)  # noqa: T201
+        print(f"server ready after {ready_within - (deadline - time.monotonic()):.0f} s", flush=True)  # noqa: T201
         yield
     finally:
         stop.set()

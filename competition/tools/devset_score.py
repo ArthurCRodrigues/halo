@@ -285,6 +285,33 @@ def score(rows: list, answers: dict, tools: Tools) -> dict:
     }
 
 
+def paired_difference(verdicts: list, other_path: Path) -> dict:
+    """Per request, the other run's pass share minus this run's, averaged over requests with a bootstrap 95%
+    interval, overall and per category, in both modes."""
+    other = {verdict["id"]: verdict for verdict in json.loads(other_path.read_text())["verdicts"]}
+    missing = [verdict["id"] for verdict in verdicts if verdict["id"] not in other]
+    if missing:
+        raise SystemExit(f"{other_path.name} has no verdict for {len(missing)} requests, first {missing[:5]}")
+    rng = random.Random(0)
+    result = {"other": other_path.name, "definition": "other run's pass share minus this run's, per request"}
+    for mode in MODES:
+        groups = collections.defaultdict(list)
+        for verdict in verdicts:
+            gap = other[verdict["id"]][mode] - verdict[mode]
+            for group in ("all", verdict["category"]):
+                groups[group].append(gap)
+        result[mode] = {
+            group: {
+                "requests": len(groups[group]),
+                "mean": round(statistics.fmean(groups[group]), 4),
+                "ci95": bootstrap(groups[group], rng),
+            }
+            for group in ("all", *CATEGORIES)
+            if group in groups
+        }
+    return result
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--rows", type=Path, required=True)
@@ -292,6 +319,7 @@ def main() -> None:
     parser.add_argument("--predictions", type=Path, required=True)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--limit", type=int, default=0, help="score only the first N requests (a trial run)")
+    parser.add_argument("--compare-to", type=Path, help="another run's score file, compared request by request")
     args = parser.parse_args()
     rows = [json.loads(line) for line in args.rows.read_text().splitlines() if line.strip()]
     rows = rows[: args.limit] if args.limit else rows
@@ -302,6 +330,8 @@ def main() -> None:
         "requests": len(rows),
         **score(rows, answers, Tools(args.tools)),
     }
+    if args.compare_to:
+        report["paired_difference"] = paired_difference(report["verdicts"], args.compare_to)
     if args.out:
         args.out.write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n")
     print(f"{run['samples_per_request']} samples per request, base seed {run['base_seed']}, run {run['run']}")  # noqa: T201
@@ -316,6 +346,8 @@ def main() -> None:
         )
     extra = ("pass_rate_by_wording", "answers_by_outcome", "schema_invalid_by_keyword", "wrong_arguments", "decoys")
     print(json.dumps({key: report[key] for key in (*extra, "hard_values_exact_when_right_tools")}, indent=1))  # noqa: T201
+    if args.compare_to:
+        print(json.dumps(report["paired_difference"], indent=1))  # noqa: T201
 
 
 if __name__ == "__main__":
