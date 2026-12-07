@@ -9,14 +9,16 @@ What is checked here, for free:
 - a call must be to an offered tool and valid for its schema;
 - the calls must be the stored calls, in any order: a number, date, time, code, phone, e-mail or choice that
   differs fails; a string the schema leaves free is equal when it reads the same without case, accents,
-  punctuation and spacing;
+  punctuation, spacing and a leading article;
 - a ``sequential_dependent_calls`` request starts from the user's words alone: the model has to make the stored
   lookup, wait for its result, make the stored call with it and stop. A lookup that finds nothing is ignored, as
   AudioFC ignores extra reads; any other extra call fails.
 
-What is left to a judge (devset_judge.py, AudioFC's own judging rules): a reply where the answer is a question
-or a refusal, and calls that differ only in a free string or in an optional argument one side lacks. Verdicts are
-kept in a file, so a score is reproduced without the judge. ``judged`` is the score: the first response, as in
+What is left to a judge (devset_judge.py): a reply where the answer is a question or a refusal, and calls that
+differ only in a free string or in an optional argument one side lacks. The judge answers questions of fact about
+each and a rule decides, so that a spelling that sounds the same passes, as AudioFC's judging rules have it. Two
+forms of a name are ruled on once, whatever the request they occur in. Rulings are kept in a file, so a score is
+reproduced without the judge. ``judged`` is the score: the first response, as in
 AudioFC's headline, and the whole chain for a request that stores a lookup. ``local`` is the same with every answer
 still waiting for the judge counted as failed. ``continued`` scores all the calls of the interaction for every
 request, as AudioFC's mode of that name does: calls spread over two responses pass, a call repeated after its
@@ -30,6 +32,7 @@ acknowledgement fails.
 
 import argparse
 import collections
+import gzip
 import hashlib
 import json
 import random
@@ -54,15 +57,17 @@ CATEGORIES = (
     "no_applicable_tool",
 )
 BOOTSTRAP_DRAWS = 10_000
+ARTICLE = re.compile(r"^(?:the|an|a)\s+", re.IGNORECASE)
 # Hard values whose every character the user dictated: a judge may not wave a difference through.
 DICTATED = {"spelled_name", "code", "digits", "phone", "email"}
 
 
 def free_text(text: str) -> str:
-    """A free string without case, accents, punctuation and spacing: by ear "on-call phone" and "on call phone"
-    are one name."""
+    """A free string without case, accents, punctuation, spacing and a leading article: by ear "on-call phone"
+    and "on call phone" are one name, and "Glass Orchard" names the book "The Glass Orchard"."""
     text = "".join(ch for ch in unicodedata.normalize("NFKD", text.casefold()) if not unicodedata.combining(ch))
-    return re.sub(r"[\W_]+", "", text)
+    words = re.sub(r"[\W_]+", " ", text).split()
+    return "".join(words[1:] if len(words) > 1 and words[0] in ("the", "a", "an") else words)
 
 
 def is_free(field: dict) -> bool:
@@ -164,21 +169,26 @@ def pair_calls(expected: list, calls: list, tools: Tools) -> list:
 
 
 def differences(row: dict, index: int, want: dict, got: dict, tools: Tools) -> tuple[list, list]:
-    """(hard, soft) differences between stored call ``index`` and the answer's call to the same tool. A soft one
-    is a judge's to rule on: a free string that reads differently, or an optional argument only one side has."""
+    """(hard, soft) differences between stored call ``index`` and the answer's call to the same tool. A hard one
+    is a label. A soft one is a judge's to rule on, and is given whole: a free string that reads differently,
+    or an optional argument only one side has."""
     fields = tools.fields(want["name"])
     kinds = {value["arg"]: value["kind"] for value in row.get("hard_values") or [] if value["call"] == index}
     have, need = got.get("arguments") or {}, want["arguments"]
     hard, soft = [], []
     for key in sorted(need.keys() | have.keys()):
         field, label = fields.get(key, {}), kinds.get(key, key)
+        item = {"call": want["name"], "argument": key, "stored": need.get(key), "candidate": have.get(key)}
+        item |= {"stored_call": need, "candidate_call": have}
         if key not in have:
-            soft.append(f"missing {label}")
+            soft.append({**item, "label": f"missing {label}"})
         elif key not in need:
-            soft.append(f"extra {key}")
+            soft.append({**item, "label": f"extra {key}"})
         elif canonical(have[key], field) != canonical(need[key], field):
-            open_wording = is_free(field) and kinds.get(key) not in DICTATED
-            (soft if open_wording else hard).append(f"different {label}")
+            if is_free(field) and kinds.get(key) not in DICTATED:
+                soft.append({**item, "label": f"different {label}"})
+            else:
+                hard.append(f"different {label}")
     return hard, soft
 
 
@@ -198,13 +208,15 @@ def compare(row: dict, expected: list, calls: list, tools: Tools) -> dict:
         call_hard, call_soft = differences(row, index, want, got, tools)
         hard += call_hard
         soft += call_soft
+    labels = [item["label"] for item in soft]
     if hard:
-        return {"status": "fail", "fault": "right tool, wrong argument", "differences": hard + soft}
+        return {"status": "fail", "fault": "right tool, wrong argument", "differences": hard + labels}
     if soft:
         targets = [
             {**want, "candidate_indices": [calls.index(got)]} for want, got in zip(expected, paired, strict=True)
         ]
-        return {"status": "judge", "fault": "free wording or an optional argument differs", "differences": soft, "targets": targets}  # fmt: skip
+        items = [{key: value for key, value in item.items() if key != "label"} for item in soft]
+        return {"status": "judge", "fault": "free wording or an optional argument differs", "differences": labels, "items": items, "targets": targets}  # fmt: skip
     return {"status": "pass", "fault": ""}
 
 
@@ -280,26 +292,45 @@ def utc_context(context: dict) -> dict:
     }
 
 
-def judge_case(row: dict, verdict: dict, tools: Tools) -> dict:
-    """What the judge is given, in the fields of ``audio_fc.scoring.judge_input``."""
+def judge_cases(row: dict, verdict: dict, tools: Tools) -> list:
+    """What the judge is asked about an answer left to it. A reply is one case, with the conversation, the offered
+    tools and what the reply had to do. A call is one case for each value that differs: the two forms alone where
+    both sides have one, so that a pair is ruled on once wherever it occurs, and the request with the tool's schema
+    where one side has none."""
     last_user = max(index for index, turn in enumerate(row["turns"]) if turn["role"] == "user")
     history = [
         {"role": turn["role"], "content": turn["written"] if turn["role"] == "user" else turn["text"]}
         for turn in row["turns"][: last_user + 1]
     ]
-    return {
-        "task": row["category"],
-        "track": "sequential_completion" if verdict.get("observations") else "static_decision",
-        "initial_discovery": False,
-        "user_input_modes": ["audio" for turn in history if turn["role"] == "user"],
-        "history": history,
-        "context": utc_context(row["context"]),
-        "tools": [tools.functions[name] for name in row["tools"]],
-        "targets": verdict["targets"],
-        "candidate_calls": verdict["calls"],
-        "candidate_response": verdict.get("reply"),
-        "tool_observations": verdict.get("observations", []),
-    }
+    if "reply" in verdict:
+        return [
+            {
+                "task": row["category"],
+                "history": history,
+                "context": utc_context(row["context"]),
+                "tools": [tools.functions[name] for name in row["tools"]],
+                "targets": verdict["targets"],
+                "candidate_response": verdict["reply"],
+            }
+        ]
+    cases = []
+    for item in verdict["items"]:
+        if item["stored"] is not None and item["candidate"] is not None:
+            # A leading article is not counted by canonical(), so the judge is not shown one either.
+            pair = {side: ARTICLE.sub("", item[side]) if isinstance(item[side], str) else item[side] for side in ("stored", "candidate")}  # fmt: skip
+            cases.append({"question": "sounds_same", **pair})
+            continue
+        cases.append(
+            {
+                "question": "added" if item["stored"] is None else "left_out",
+                **item,
+                "history": history,
+                "context": utc_context(row["context"]),
+                "tool": tools.functions[item["call"]],
+                "candidate_calls": verdict["calls"],
+            }
+        )
+    return cases
 
 
 def case_key(case: dict) -> str:
@@ -314,10 +345,13 @@ def load_verdicts(path: Path | None) -> dict:
 
 
 def settle(verdict: dict, rulings: dict) -> dict:
-    """Whether one assessed answer passes, with the judge's rulings so far and without them."""
+    """Whether one assessed answer passes, with the judge's rulings so far and without them. An answer left to
+    the judge passes when every one of its cases is ruled correct."""
     status, ruling = verdict["status"], None
     if status == "judge":
-        ruling = rulings.get(verdict["key"], {}).get("verdict")
+        given = [rulings.get(key, {}).get("verdict") for key in verdict["keys"]]
+        if None not in given:
+            ruling = "correct" if all(one == "correct" for one in given) else "incorrect"
     return {
         "passed": status == "pass" or ruling == "correct",
         "local": status == "pass",
@@ -331,11 +365,17 @@ def bootstrap(values: list, rng: random.Random) -> list:
     return [round(draws[int(0.025 * BOOTSTRAP_DRAWS)], 4), round(draws[int(0.975 * BOOTSTRAP_DRAWS) - 1], 4)]
 
 
+def read_lines(path: Path) -> list:
+    """The lines of a JSON-lines file, which may be gzipped: a file of answers is kept that way in the repository."""
+    text = gzip.decompress(path.read_bytes()).decode() if path.suffix == ".gz" else path.read_text()
+    return [line for line in text.splitlines() if line.strip()]
+
+
 def load_answers(path: Path, rows: list) -> tuple[dict, dict]:
     """Answers by request id, sample by sample, and the run's settings; refuses a file with a gap or two runs."""
     answers: dict = collections.defaultdict(dict)
     runs = set()
-    for record in map(json.loads, path.read_text().splitlines()):
+    for record in map(json.loads, read_lines(path)):
         if record.get("sample", 0) in answers[record["id"]]:
             raise SystemExit(f"{record['id']} sample {record.get('sample', 0)} is answered twice")
         answers[record["id"]][record.get("sample", 0)] = record
@@ -389,13 +429,12 @@ def score(rows: list, answers: dict, tools: Tools, rulings: dict) -> tuple[dict,
 
     def ruled(row: dict, answer: dict, whole: bool) -> tuple[dict, dict]:
         verdict = assess(row, answer, tools, lookups, whole)
-        if verdict["status"] == "judge":
-            case = judge_case(row, verdict, tools)
-            verdict["key"] = case_key(case)
-        settled = settle(verdict, rulings)
-        if settled["waiting"]:
-            waiting[verdict["key"]] = {"key": verdict["key"], "id": row["id"], "case": case}
-        return verdict, settled
+        cases = judge_cases(row, verdict, tools) if verdict["status"] == "judge" else []
+        verdict["keys"] = [case_key(case) for case in cases]
+        for key, case in zip(verdict["keys"], cases, strict=True):
+            if key not in rulings:
+                waiting[key] = {"key": key, "id": row["id"], "case": case}
+        return verdict, settle(verdict, rulings)
 
     for row in rows:
         samples = [answers[row["id"]][index] for index in sorted(answers[row["id"]])]

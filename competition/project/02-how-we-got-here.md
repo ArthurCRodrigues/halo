@@ -251,6 +251,10 @@ test of where the gain comes from. The larger teacher is dropped for now. The de
 
 ## How well E2B reads our development set
 
+The numbers of this section and the next are from the first development set and the first scorer. They are
+kept as measured. [A later section](#the-scoring-was-too-kind-and-everything-was-measured-again) says what was
+wrong with them and gives the numbers that replace them.
+
 Measured on 6 December 2026, to give every trained model a line to compare with. Base E2B, at the revision
 AudioFC pins, read each of the 500 requests of the development set as text, with its 20 offered tools, served
 and sampled as for the AudioFC baseline. Each request was answered 3 times with its own seed, and each answer
@@ -308,6 +312,82 @@ some. Reading each against its clock and the schemas, the stored answer is right
 are ambiguous: a later turn asks for "a line" or "a book" without pointing back to the one named earlier, the
 pattern generator version 3 removed from new batches. The list is in
 [e31b-misses.md](results/devset/e31b-misses.md).
+
+## The scoring was too kind, and everything was measured again
+
+On 7 December 2026, before any trained model was scored, reading the scorer against AudioFC's own showed two
+places where ours passed what the benchmark fails. The numbers of the two sections above are therefore a
+record, and the numbers below replace them.
+
+- **Any text passed where the right answer was a question or a refusal.** A reply that asked for the wrong
+  thing counted as right. Base E2B's 85.6% on "should ask for missing information" and 100% on "should say no
+  tool applies" came from that.
+- **A request that needs a lookup first was given the lookup.** The call and its result were already in the
+  conversation, so only the second step was tested. E2B read 94% of those right, against 55% of AudioFC's,
+  where the model has to make the lookup itself.
+
+Three more things were found on the way, each in how the training rows or the set were built, and each fixed
+before training: the rows gave no date, time zone or currency; they hid the patterns and ranges of the tools'
+parameters, which Gemma 4's chat template does not write; and they differed from the prompt the benchmark's
+server builds by one token. The row format is on the [data page](../data/README.md#training-rows).
+
+The development set is now `e002.jsonl`, 1,000 requests from the current generator, scored on 985. The runner
+plays the interaction, and a judge answers questions of fact about replies and about names spelled as they
+sound. [The data page](../data/README.md#scoring-the-development-set) has the method and how the judge was
+checked. Base E2B, each request answered 3 times:
+
+| Group | Requests | Reading | Listening |
+|---|---|---|---|
+| All | 985 | 73.6% (70.9 to 76.3) | 50.2% (47.2 to 53.2) |
+| One call, single turn | 319 | 74.0% | 54.3% |
+| Several calls, single turn | 138 | 78.3% | 40.6% |
+| One call, with history | 196 | 80.1% | 54.8% |
+| Several calls, with history | 94 | 70.9% | 38.6% |
+| Lookup first, then the call | 100 | 92.3% | 60.3% |
+| Should ask for missing information | 60 | 83.9% | 67.8% |
+| Should ask for confirmation first | 40 | 0.0% | 0.0% |
+| Should say no tool applies | 38 | 39.5% | 53.5% |
+
+Reading passes 23.4 points more often than listening (20.2 to 26.7), about what the first set showed. The
+shape of the failures is the first set's too, now measured without the two leaks:
+
+- Reading, E2B asks where it could act: 367 of 2,955 answers, 257 of them a question about a date or a year
+  that the clock in its instructions settles. It never asks for a go-ahead: in the 40 requests where the tool
+  says to ask first, it calls at once or asks for a detail it already has.
+- Listening, the values go: when the right tools were called, an email is exact 17.4% of the time, a digit
+  string 67.8%, a phone number 67.2% and a code 76.3%, against 98.6% or more for each when reading. A request
+  with "double seven" passes 22.6% of the time listening and 75.0% reading; one with a correction, 27.8% and
+  65.3%.
+- A request that needs a lookup first passes 92.3% reading and 60.3% listening, with the whole chain scored.
+  Our chains are one lookup that the user asks for in so many words, which is easier than AudioFC's.
+- "No tool applies" is the one group where listening does better, 53.5% against 39.5%: reading, E2B more often
+  takes the request for one of the tools it was offered.
+
+The same answers were also collected under AudioFC's own instructions, with the opening sentence and the
+constraint notes of its Gemma 4 client, to see what the wording is worth:
+
+| Group | Requests | Reading, AudioFC's instructions | Listening, AudioFC's instructions |
+|---|---|---|---|
+| All | 985 | 67.5% (64.6 to 70.2) | 46.9% (44.0 to 49.9) |
+| One call, single turn | 319 | 67.4% | 47.4% |
+| Several calls, single turn | 138 | 68.8% | 39.9% |
+| One call, with history | 196 | 73.5% | 57.0% |
+| Several calls, with history | 94 | 59.6% | 32.3% |
+| Lookup first, then the call | 100 | 87.0% | 58.7% |
+| Should ask for missing information | 60 | 87.8% | 60.0% |
+| Should ask for confirmation first | 40 | 0.0% | 0.0% |
+| Should say no tool applies | 38 | 39.5% | 50.9% |
+
+Under our instructions base E2B reads 6.2 points better (4.4 to 7.9). So the instructions the training rows
+carry do not hold the base model back, and a gain measured under them is not a gain over a handicapped
+baseline. Reading under AudioFC's wording, 67.5%, is where AudioFC itself puts it, 67.9%.
+
+Counting every call of the interaction, as AudioFC's "continued" mode does, gives 74.4% reading and 50.5%
+listening under our instructions: base E2B rarely calls again after an acknowledgement.
+
+What these numbers do not show: the judge is an open model, and its known misses are listed on the data page;
+the clips are one synthesizer's seven voices; and the 15 requests left out were chosen from the stored answers
+and the clips, before any score was looked at.
 
 ## What the measurements cost
 

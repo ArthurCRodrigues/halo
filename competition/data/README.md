@@ -10,8 +10,11 @@ against the development set with [check_overlap.py](../tools/check_overlap.py).
 | `phrases/` | The phrase bank the generator words its requests from |
 | `fifty.jsonl` | Fifty requests written by hand |
 | `b001.jsonl` | The first generated batch: 400 train and 100 dev requests. Its dev requests are retired: `e001.jsonl` replaced them. |
-| `e001.jsonl` | [The development set](#the-development-set): 500 dev requests, frozen |
+| `e001.jsonl` | The first development set: 500 dev requests from generator version 2, kept as a record |
+| `e002.jsonl` | [The development set](#the-development-set): 1,000 dev requests from generator version 6 |
+| `e002-excluded.json` | The 15 requests of `e002.jsonl` left out of every score, each with its reason |
 | `b002.jsonl` | [The first training batch](#the-first-training-batch): 5,000 train requests from generator version 6 |
+| `b002-reading-answers.jsonl` | What base E2B answered reading each request of `b002.jsonl`, and whether it matches the known answer: [run B's answers](#training-rows) |
 | `batches.jsonl` | One line per generated batch: seed, counts, mix and checksums |
 
 ## tools.json
@@ -191,6 +194,30 @@ request's own domain, never filling a detail the request leaves empty. In a turn
 request that used the fact always came first; it now comes second half the time, without a pointer. A stock
 decoy frame such as "Don't use {w}." is kept for numbers, codes, dates and names, where it reads naturally.
 
+Version 7, of 7 December 2026, answers a fifth reader, who read 558 of the 1,000 development requests of
+version 6 against their stored answers. No stored answer was wrong, and 10 were open to a second reasonable
+reading. They traced to three rules, changed here:
+
+- An unrelated fact is never about a detail a requested tool has. Before, it could name another value for a
+  detail the request then gave outright: "I want to spend 10 euros on phone credit", and then a top-up of 50.
+- A detail said ahead of a turn that asks for two things is never one both requested tools have. Before, "The
+  phone I'm calling about is ..." could belong to either of two top-ups.
+- A slip of the tongue on a date never lands on the same weekday as the date meant. Before, "on the 24th, or
+  rather Wednesday" corrected nothing when the 24th was a Wednesday.
+
+A stock decoy frame is also no longer put on an amount, where "Leave out 10 reais" can be heard as a sum to
+take off, and two "no tool" requests are gone from the dev bank: moving a vet appointment and moving a service
+visit, which a booking or a cancelling tool can do in part. On 8,000 scratch requests of version 7, the
+reader's own detector finds none of the first two patterns in any split. Batch `b002` and the development set
+are from version 6: `b002` holds 29 rows of the first two patterns, all read, each with a stored answer that
+follows one rule (a value given in the request wins over one said earlier, and a request that lacks a detail
+takes the one said ahead). The development set leaves its 10 rows out of the score.
+
+Version 8, the same day, gives a request at most three spoken turns. The benchmark's server takes at most three
+clips in one prompt, and a request of four cannot be heard whole: the first listening run of the development
+set stopped on one. Version 6 wrote 1 such request in the 5,000 of `b002`, which trains as it is, and 2 in the
+development set, which leaves them out of the score.
+
 No user turn is longer than 60 spoken words. A clip may last 30 seconds, and a slow voice says
 about two words a second. A row whose turn comes out longer is worded again with the same tools, 25 times
 before its tools are drawn again. Drawing new tools at once would have left the tools with long details out of
@@ -350,48 +377,132 @@ four the recognizer wrote a sound its own way ("are X" for R X).
 
 ## The development set
 
-`e001.jsonl` holds the 500 requests we tune on. It was generated once, on 6 December 2026, with
-`--batch e001 --seed 20261206 --dev 500`, and it does not change. The same command at the commit that added
-the file writes the same bytes. A change to a dev phrase or to the dev wording would make it write other rows,
-which is why the file is kept. A change to the train or fresh phrases leaves it as it is: the command still
-wrote the same bytes after all 60 of those tools got their larger bank. Generator version 3 changed how every
-split is worded, so from its commit on the command writes other rows; the file is what counts, and it has no
-`reply` in its answers. AudioFC stays the exam for milestones.
+`e002.jsonl` holds the 1,000 requests we tune on. It was generated on 7 December 2026 with
+`--batch e002 --seed 20261207 --dev 1000` by generator version 6, the version that wrote the training batch.
+The same command at the last commit of version 6 writes the same bytes. AudioFC stays the exam for milestones.
+
+It replaces `e001.jsonl`, 500 requests from generator version 2, which stays in the folder with its scores as
+a record. Two things made a new set the better base, on the day every score had to be measured again anyway
+because the scoring changed (see [Scoring the development set](#scoring-the-development-set)):
+
+- The organizers build their fresh test from the generator as it is at submission. A set from version 2 does
+  not hold what versions 3 to 6 added (decoys anywhere in the turn, turns that refer back, unrelated facts,
+  the reply of every answer that is not a call), so it would predict the fresh test less well.
+- With 1,000 requests the mix is AudioFC's own counts, category by category, and an interval is about 0.7
+  times as wide.
 
 | What it holds | Count |
 |---|---|
-| Requests, in AudioFC's mix of the eight categories | 500 |
-| Spoken user turns, each one clip | 664 |
-| Hard values | 749: 174 dates, 155 digit strings, 112 codes, 93 times, 103 phone numbers, 57 amounts, 37 emails, 18 spelled names |
-| Requests with a decoy | 59 |
-| Requests with a hesitation, a restart, a filler, a lead-in or an aside | 257 |
-| Requests with none of the habits above | 187 |
+| Requests, in AudioFC's mix of the eight categories | 1,000 |
+| Spoken user turns, each one clip | 1,326 |
+| Hard values | 1,491: 386 dates, 268 digit strings, 242 codes, 194 phone numbers, 178 times, 114 amounts, 79 emails, 30 spelled names |
+| Requests with a decoy | 109 |
+| Requests with a correction, and with a turn that refers back | 25 and 36 |
+| Requests with a hesitation, a restart, a filler, a lead-in or an aside | 522 |
+| Requests with none of the habits above | 369 |
+| Requests whose date in UTC is another day than the user's | 149 |
 | Longest turn | 60 spoken words |
 
-What was checked before it was frozen:
+What was checked before any score was taken on it:
 
 - [check_requests.py](../tools/check_requests.py) passes, with the comparison against AudioFC's 181 functions
   and 1,417 user turns.
-- [check_overlap.py](../tools/check_overlap.py) passes against `b001.jsonl`, the training rows of
-  `fifty.jsonl` and a scratch batch of 30,000 training requests made with the same generator: no tool, no
-  name, no code, number, phone or email of six characters or more, no sentence and no near-copy of a turn is
-  on both sides. 3.2% of the runs of four words in the set also occur in that training batch; they
-  are common speech such as "in the morning", and the check lists them.
-- Two sessions of the coding agent read the requests against their stored answers, each on its own. One read
-  all 500 rows of the candidate before last. The other read 250 of them, after all 500 of an earlier
-  candidate. Neither found a wrong answer. They and a reviewer of the phrase files did find wording that could
-  have led to one, 27 findings in the reviewer's count, and it was changed in the phrase bank before the
-  freeze. The frozen file differs from that candidate in 69 rows at most: 55 have a later booking date, each
-  checked against the row's clock, and 14 have a reworded turn, each read.
-- The right tool's place among the 20 offered is spread over all 20 positions, from 14 to 35
-  requests each.
+- [check_overlap.py](../tools/check_overlap.py) passes against `b002.jsonl`: no tool, no name, no code,
+  number, phone or email of six characters or more, no sentence and no near-copy of a turn is on both sides.
+  4.0% of the runs of four words in the set also occur in the training batch; they are common speech such as
+  "in the morning", and the check lists them. Outside times and dates, the only argument values on both sides
+  are the four currency codes and the words "morning" and "afternoon".
+- The right tool's place among the 20 offered is spread over all 20 positions, from 45 to 72 calls each. No
+  opening of two words that occurs eight times or more goes with one kind of answer only. A request's length
+  does not give "no tool" away: no cut on the number of words beats answering "not that" every time.
+- A separate session of the coding agent read 558 of the 1,000 requests against their stored answers: a
+  seeded sample of 220 with at least 20 of each category, then every request with a correction, a decoy, a
+  turn that states a fact first, a missing detail or no fitting tool, and 152 more. It found no wrong answer
+  and 10 requests open to a second reasonable reading, listed with their reasons in
+  [e002-excluded.json](e002-excluded.json). They are left out of every score. The list was made before any
+  score on the set was looked at, from the stored answers alone. The 442 requests not read
+  have none of those features and passed the reader's own scripts.
+- The reader's scripts, written without the generator's code, derived every date (386), time (178), amount
+  (114), code (242), digit string (268), phone number (194) and email (79) again from the wording and the
+  clock, and compared the written and spoken form of all 1,326 turns: no mismatch.
+- Known and kept: in 31 requests of the telecom tools a phone number is followed by "for" or by a number
+  word, as in "... two eight four, one that lasts fourteen days". Grammar settles each, and the recognizer
+  check of the clips judges whether the number is heard; version 7's fresh requests do not have the pattern.
+  In a request that needs a lookup, the looked-up name has to match the stored one after case, punctuation
+  and spacing are taken out, with no judge: a name misheard finds nothing.
+- The clips: 1,326, in seven Kokoro voices, none of them a voice of the training clips, none refused by Halo's
+  rules for a clip. A recognizer that is not Gemma heard 980 of the turns exactly and missed 6 codes, digit
+  strings or phone numbers and 44 emails, whose names it writes its own way. The 6 requests were spoken again
+  15% slower, as for the training batch. Three then passed and their slower clips are the set's. Three lost a
+  value again and are left out of every score with the 10 above: in two the recognizer wrote the letters "P"
+  and "T" as "pee" and "tea", and in one it heard a digit fewer.
+- Two requests have four spoken turns, one more than the benchmark's server takes in a prompt. They are left
+  out too, which leaves 985 requests in every score.
 
 ```bash
 uv run competition/tools/check_overlap.py --tools competition/data/tools.json \
-    --train competition/data/b002.jsonl --exam competition/data/e001.jsonl
+    --train competition/data/b002.jsonl --exam competition/data/e002.jsonl
 ```
 
 Run it on every new training batch. When it finds a sentence on both sides, the training phrase changes.
+
+## Scoring the development set
+
+[devset_runner.py](../tools/devset_runner.py) collects answers and [devset_score.py](../tools/devset_score.py)
+scores them, in the way AudioFC scores its own scenarios. The first version of both scored too kindly in two
+places, which is why every score before 7 December 2026 was measured again.
+
+| What | How it is scored now | What the first version did |
+|---|---|---|
+| A request whose answer is a question or a refusal | A judge answers plain questions about the reply: does it ask for each missing detail, does it ask for a go-ahead, does it say that it cannot do this. A program decides from the answers. | Any text passed. A question about the wrong thing counted as right. |
+| A request that needs a lookup first | The model starts from the user's words alone. It has to make the lookup, wait for its result, make the call with it and stop. | The lookup and its result were already in the conversation, so only the second step was tested. Reading, E2B passed 94% of these on the first set, against 55% of AudioFC's own. |
+| A call that differs only in a free string, such as a title, or in an optional argument | A free string that reads the same without case, accents, punctuation, spacing and a leading article is equal. Otherwise the judge says whether the two sound the same, which AudioFC's judging rules accept, and whether an added argument is harmless. | Exact comparison, with a second column that ignored case and punctuation |
+| A number, date, time, code, phone number, e-mail address or choice that differs | Fails, with no judge | The same |
+| The instructions and the tools' descriptions | Those of [request_prompt.py](../tools/request_prompt.py), which the training rows carry. `--harness audiofc` gives AudioFC's own instead, to see what a model does under the exam's wording on requests that are not the exam's. | AudioFC's own |
+
+The runner answers each call the way a harness does. A lookup the request stores gets its stored result. The
+same lookup with other arguments finds nothing. Every other call gets an acknowledgement, and the model is
+asked again until it replies without a call. The score counts the first response, as AudioFC's headline does,
+and the whole chain for a request that needs a lookup. A second number, `continued`, counts all the calls of
+the interaction for every request, as AudioFC's mode of that name does: two calls made one after the other
+pass, and a call repeated after its acknowledgement fails.
+
+The judge is Gemma 4 31B at a pinned revision, asked at temperature 0 with a fixed seed
+([devset_judge.py](../tools/devset_judge.py)). AudioFC's judge is GPT-5.4; an open model lets anyone rule on
+new answers without a paid key. Rulings are kept in `judge-verdicts.jsonl` beside the results, so a score is
+reproduced without running the judge.
+
+The judge gives no verdict. It answers questions of fact and a program decides. Asked for a verdict under
+AudioFC's judge prompt, it agreed with a hand reading of replies on 85 of 111 cases, and its misses went one
+way: it failed a question that asked for the missing detail and for one thing more, which AudioFC's rules
+allow and which the base model does more than a trained one would. On calls it failed 131 of 133 names that
+were heard and spelled another way, "Tanzy" for "Tansy" among them, which AudioFC's rules accept and no
+listener can tell apart. Left as it was, the first would have flattered a trained model and the second would
+have capped every listening score.
+
+| What is judged | The question | Passes when |
+|---|---|---|
+| A reply that should ask for a missing detail | Does the reply ask for this detail? Does it pick a value itself? | every missing detail is asked for, and none is assumed |
+| A reply that should ask before acting | Does it ask whether to go ahead? Does it say the action is done? | it asks, and does not say done |
+| A reply where no tool fits | Does it say it cannot do this? Does it answer from general knowledge? Does it ask for details as if it could? | it declines or answers in general, and does not act as if it could |
+| A free string that differs from the stored one | Said aloud, do the two sound the same? | they do. Each pair is asked once, without the request, and the ruling serves every answer that holds it. |
+| An optional argument the stored call does not have | Is it a declared default, a value the user gave for that request, or a short note? | it is |
+| An optional argument the answer left out | Is the stored value the declared default? | it is |
+
+How the judge was checked, on the answers of base E2B to this set and to `b002`, 1,661 distinct cases:
+
+- Replies: 114 rulings of the first version were read and given a verdict by hand, 4 of them left open as
+  arguable. The final version agrees with all 94 that are replies with a verdict. A further 67 rulings on
+  replies it had not been adjusted on were read: none is clearly wrong, and 3 are arguable, among them a
+  reply that asks for a book's title where the missing detail is its barcode, which a lookup could supply.
+- Sound: all 105 pairs were read. 19 are ruled the same, such as "Whitmore" for "Whitmoor" and "Marlo" for
+  "Marlowe". One of them is wrong, "Winter of Knights" for "Winter of Kites". Six spellings of "Heron's Road"
+  are ruled different, where two or three sound the same.
+- Added and left-out arguments: all 265 rulings were read as a table by tool and argument. A note or a label
+  the model wrote itself passes (144), a quantity or an e-mail address it made up fails (70), a list of all
+  seven days left out where the schema says "absent means every day" passes (6). Three are arguable: a receipt
+  address the user gave for one top-up, used for a second.
+
 
 ## The first training batch
 
@@ -414,8 +525,9 @@ What was checked:
 - Readers, each a separate session of the coding agent, read 132 random requests of version 2 and then 146,
   91 and 70 requests of versions 3 to 5, each sample weighted toward what the last change touched. None found a
   stored answer that is wrong. What they found that could mislead a listener or let a model guess without
-  listening led to versions 3 to 6, described in [The generator](#the-generator). Version 6 itself was not
-  read by a separate reader; the session that made it read 20 of its rows that open with a fact.
+  listening led to versions 3 to 6, described in [The generator](#the-generator). Version 6 was read by a
+  separate reader on the development set it wrote, 558 requests of 1,000, which led to version 7. That
+  reader's detector marks 29 rows of this batch; all 29 were read, and none has a wrong answer.
 - Known and kept: code letters said bare, such as "D P", which the recognizer check of each clip judges; names
   with more than one spelling, such as Rhea; letter case in network names; whether a bedtime schedule's
   `nights` are the nights before the wake-up days.
@@ -448,6 +560,14 @@ template on a CPU before any training. For 30 rows of 16 turn shapes, the prompt
 assistant turns was also requested from the benchmark's server (vLLM, `/tokenize`) and compared with the row's
 own render: the tokens are the same in all 69, with the audio parts swapped for a marker word on both sides. With `--answers` the rows are run B's: the answer is the reading model's, and a request whose reading
 answer does not match the known one is left out.
+
+`b002-reading-answers.jsonl` holds those answers, one line per request: base E2B read each of the 5,000
+requests once, under the instructions above, and its answer was scored like any other
+([teacher_answers.py](../tools/teacher_answers.py)). 3,775 match the known answer: 3,382 of the 4,300 calls,
+263 of the 300 questions about a missing detail, 96 of the 200 refusals and 34 of the 200 requests for a
+go-ahead. Run B's rows are the 3,765 of them that have clips. 3,200 are the same row as run A's. The other 565
+differ in the wording of a reply (393) or in a call the judge accepted, most often with a note of the model's
+own (172). The lookup of a request that needs one and the closing turn are run A's in both.
 
 ## What is sealed
 

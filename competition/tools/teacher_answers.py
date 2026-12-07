@@ -16,7 +16,7 @@ import argparse
 import json
 from pathlib import Path
 
-from devset_score import Tools, bare, stored_chain
+from devset_score import Tools, bare, read_lines, stored_chain
 
 
 def main():
@@ -28,7 +28,7 @@ def main():
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
 
-    answers = [json.loads(line) for line in Path(args.predictions).read_text().splitlines() if line.strip()]
+    answers = [json.loads(line) for line in read_lines(Path(args.predictions))]
     if any(answer["sample"] != 0 for answer in answers):
         raise SystemExit("one answer per request is expected: run modal_devset.py with --samples 1")
     score = json.loads(Path(args.score).read_text())

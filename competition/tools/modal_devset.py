@@ -23,6 +23,7 @@ A trained model is scored where its merged checkpoint is, by naming that workspa
         --clips /mnt/halo/runs/e002-kokoro/clips
 """
 
+import gzip
 import json
 import subprocess
 from pathlib import Path
@@ -136,9 +137,9 @@ def predict(
     run = predict_remote.with_options(gpu=GPUS[size], timeout=timeout)
     written, text = run.remote(size, mode, limit, samples, base_seed, clips, rows, harness, checkpoint, name)
     stem = f"{name}-{mode}-{rows}-{harness}" + (f"-first{limit}" if limit else "")
-    path = RESULTS / f"{stem}-predictions.jsonl"
+    path = RESULTS / f"{stem}-predictions.jsonl.gz"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text)
+    path.write_bytes(gzip.compress(text.encode(), mtime=0))
     print(f"{len(text.splitlines())} answers from {written} saved to {path}")  # noqa: T201
 
 
