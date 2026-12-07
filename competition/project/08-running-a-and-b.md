@@ -25,7 +25,8 @@ folder there is:
 `/mnt/halo/shared-models/checkpoints/run-a-20261207T162425Z-c3cbae3e-checkpoint-1223-merged-d226f654`
 
 This is a path inside a Modal container, not a folder on a person's computer.
-Scoring on the development set is still needed to finish the Run A quest.
+Run A was later restored to Arthur's scoring workspace and evaluated on the development set; its final score is
+in the section below.
 
 Run B was interrupted on 7 December at step 904 of 924 after Modal reported a
 cancellation signal. Its output directory contains logs and configuration but
@@ -44,7 +45,49 @@ and restored to Julia's workspace `juliaborbafsouza`, volume `halo-clips`, at:
 
 `/mnt/halo/shared-models/checkpoints/run-b-20261207T190020Z-16c22ecf-checkpoint-924-merged-c11ee4ad`
 
-It is ready for development-set scoring. Its training loss is not a development-set score.
+Run B was later restored to Arthur's scoring workspace and evaluated beside Run A; its final score is in the
+section below. Its training loss is not a development-set score.
+
+## Development-set scoring results
+
+On 7 December, both merged checkpoints were restored from the private Hub revisions above to Arthur's Modal
+workspace `arthurcrodrigues`, volume `halo-runs`. The development clips were already on that volume at
+`/mnt/halo/clips/e002-kokoro`. Predictions used the `ours` harness, listening mode, seed 0 and three samples per
+request. The evaluation file has 1,000 requests; 15 reviewed rows are excluded, leaving 985 scored requests.
+
+The `judged` first-response score is the headline measure. Exact checks ran first; the remaining cases were
+judged by the pinned Gemma 4 31B model served locally on an H200. The combined run added 705 rulings to
+`competition/project/results/devset/judge-verdicts.jsonl`. It did not use the OpenRouter judge used by the
+separate AudioFC benchmark.
+
+The restore script selects its destination volume with `HALO_VOLUME` and defaults to Julia's `halo-clips`;
+these copies used `HALO_VOLUME=halo-runs`.
+
+| Run | Judged first-response score | 95% bootstrap interval | Requests |
+|---|---:|---:|---:|
+| A, known answers | 69.78% | 67.14–72.42% | 985 |
+| B, matched reading answers | 63.42% | 60.61–66.19% | 985 |
+
+On the same requests, A exceeds B by 6.36 percentage points (paired 95% interval: 4.23–8.49 points). This is
+one seed and one development-set comparison; it does not by itself establish the cause of the difference.
+
+The compressed predictions and full score reports are
+`competition/project/results/devset/run-a-listening-e002-ours-predictions.jsonl.gz`,
+`run-a-listening-e002-ours-score.json`, `run-b-listening-e002-ours-predictions.jsonl.gz`, and
+`run-b-listening-e002-ours-score.json`. The canonical score table is
+`competition/project/results/scores.tsv`.
+
+To reproduce a run's predictions from Arthur's workspace (substitute its merged checkpoint path and name):
+
+```bash
+HALO_VOLUME=halo-runs modal run --profile arthurcrodrigues competition/tools/modal_devset.py::predict \
+  --checkpoint /mnt/halo/shared-models/checkpoints/<merged-checkpoint-folder> --name run-a \
+  --mode listening --clips /mnt/halo/clips/e002-kokoro --rows e002 \
+  --harness ours --samples 3 --base-seed 0
+```
+
+The prediction, scoring, and judging implementations are in
+`competition/tools/modal_devset.py` and `competition/tools/devset_score.py`.
 
 ## Commands for subsequent runs
 

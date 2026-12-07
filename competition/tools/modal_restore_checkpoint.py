@@ -1,13 +1,15 @@
-"""Restore a private team checkpoint to Julia's Modal volume."""
+"""Restore a private team checkpoint to a Modal volume."""
 
 import json
+import os
 from pathlib import Path
 
 import modal
 
 ROOT = Path("/mnt/halo")
 REPO = "ArthurCRodrigues/halo-spoken-tool-calls"
-volume = modal.Volume.from_name("halo-clips", create_if_missing=False, version=2)
+VOLUME_NAME = os.environ.get("HALO_VOLUME", "halo-clips")
+volume = modal.Volume.from_name(VOLUME_NAME, create_if_missing=False, version=2)
 image = modal.Image.from_registry("public.ecr.aws/whitecircle/halo:hopper-1.3.0").entrypoint([]).env(
     {"HF_HOME": "/mnt/halo/hf"}
 )
