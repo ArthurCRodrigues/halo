@@ -420,6 +420,31 @@ What was checked:
   with more than one spelling, such as Rhea; letter case in network names; whether a bedtime schedule's
   `nights` are the nights before the wake-up days.
 
+## Training rows
+
+[assemble_rows.py](../tools/assemble_rows.py) turns a batch and its clips into the rows Halo trains on, one
+JSON line per request with `messages`, `tools` and `audios`. A row is the whole conversation, and Halo trains
+on every assistant turn of it.
+
+| Part of the row | What it holds | Why |
+|---|---|---|
+| System message | Instructions in our own words and the request's `context`: the time in UTC, the user's time zone, the locale and the currency. [request_prompt.py](../tools/request_prompt.py) writes it for training and for our evaluation. | Without the context no date and no currency can be worked out. One module for both, so a model is scored under what it was trained under. |
+| User turns | One audio part each, its clip in `audios` in the same order | The model hears the request and never reads it |
+| Earlier assistant and tool turns | As the request holds them: a question about a missing detail, a confirmation question, a lookup and its result | Each is a right thing to do at its point, so the lookup that comes before a dependent call is learned as well as the call |
+| The answer | The known calls, or the `reply` where the answer is a question or a refusal | |
+| A closing turn, on half the rows whose answer is an action | The tool's acknowledgement, such as `{"status": "ok"}`, and a short sentence, such as "All set." | In use, a tool's result comes back after a call. Without these rows a result is only ever followed by another call, and the model would learn to call again. |
+
+The system message has four forms. The evaluation uses the first. Training gives it to six rows in ten and the
+others to the rest, by a hash of the row's id: the instructions reworded with the context as JSON, a short
+instruction with the local time in a sentence, and the context alone. A model trained on one wording can come
+to depend on it.
+
+A request without a clip for every user turn is left out: those are the requests `dropped.jsonl` lists. For
+`b002` the rows are 4,990 conversations with 8,700 trained assistant turns, 1,624 of them closing turns, and
+none longer than about 3,500 tokens. Every row was rendered through Gemma 4's chat template on a CPU before any
+training. With `--answers` the rows are run B's: the answer is the reading model's, and a request whose reading
+answer does not match the known one is left out.
+
 ## What is sealed
 
 The team sealed the row format on 6 December 2026, and the development set was frozen the same day. From
