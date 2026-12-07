@@ -33,7 +33,10 @@ SCORER = ["/bench/.venv/bin/python", "/ops/afc_runner.py"]
 # The builder's package-index settings differ from the ones the benchmark's lock files were made with.
 PLAIN_UV = "env -u UV_INDEX_URL -u UV_DEFAULT_INDEX -u UV_INDEX -u UV_EXTRA_INDEX_URL -u PIP_INDEX_URL -u PIP_EXTRA_INDEX_URL uv"
 
-volume = modal.Volume.from_name("halo-runs", create_if_missing=True, version=2)
+# The volume with weights, clips and outputs. A trained model is scored in the workspace whose volume holds its
+# merged checkpoint, by setting HALO_VOLUME to that volume's name for the launch.
+VOLUME_NAME = os.environ.get("HALO_VOLUME", "halo-runs")
+volume = modal.Volume.from_name(VOLUME_NAME, create_if_missing=True, version=2)
 image = (
     # The serving software compiles its sampling kernel on first use, which needs the CUDA compiler: a devel base.
     modal.Image.from_registry("nvidia/cuda:13.0.2-devel-ubuntu24.04", add_python="3.12")
@@ -55,6 +58,7 @@ image = (
         "examples/gemma4/.venv/bin/python -c 'import audio_fc, soundfile, openai, datasets'",
         f"cd /bench && {PLAIN_UV} sync --locked && .venv/bin/python -c 'import audio_fc, openai, datasets'",
     )
+    .env({"HALO_VOLUME": VOLUME_NAME})
     .add_local_file(str(Path(__file__).with_name("afc_runner.py")), "/ops/afc_runner.py")
 )
 app = modal.App("audiofc-baseline", image=image)
@@ -88,15 +92,19 @@ def _server_failure(reason: str) -> RuntimeError:
 
 
 @contextlib.contextmanager
-def serving(size: str, max_num_seqs: int = 1, ready_within: int = 900):
+def serving(size: str, max_num_seqs: int = 1, ready_within: int = 900, checkpoint: str = ""):
     """The model served on localhost:8000 from start to ready, the volume committed every two minutes; stopped on
-    exit. ``max_num_seqs`` 1 is serve.sh's own setting. A reading-only model is offered no audio."""
+    exit. ``max_num_seqs`` 1 is serve.sh's own setting. A reading-only model is offered no audio. ``checkpoint``
+    is the folder of a merged model of that size, served under the base model's name so the clients accept it."""
     log = open("/tmp/server.log", "w")  # noqa: SIM115 - held for the server's lifetime
     repo, revision = {**MODELS, **READING_ONLY_MODELS}[size]
     media = '{"image":16,"audio":3}' if size in MODELS else '{"image":16}'
+    if checkpoint and not Path(checkpoint, "config.json").is_file():
+        raise FileNotFoundError(f"no merged model at {checkpoint}")
+    source = [checkpoint, "--served-model-name", repo] if checkpoint else [repo, "--revision", revision, "--tokenizer-revision", revision]  # fmt: skip
     # examples/gemma4/serve.sh's arguments, run from the environment the image built with the same pins.
     serve = [
-        "/opt/server/bin/vllm", "serve", repo, "--revision", revision, "--tokenizer-revision", revision,
+        "/opt/server/bin/vllm", "serve", *source,
         "--host", "127.0.0.1", "--dtype", "bfloat16", "--max-model-len", "32768", "--max-num-seqs", str(max_num_seqs),
         "--limit-mm-per-prompt", media, "--enable-auto-tool-choice",
         "--tool-call-parser", "gemma4", "--worker-cls", "examples.gemma4.vllm_worker.Gemma4Worker",

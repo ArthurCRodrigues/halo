@@ -15,6 +15,12 @@ Listening reads the clips from the volume, put there once with
     modal run competition/tools/modal_devset.py::predict --size e31b                    # H200: the 31B reading
     modal run competition/tools/modal_devset.py::predict --rows b002 --samples 1        # E2B reading a training batch
     modal run competition/tools/modal_devset.py::judge --cases <cases.jsonl> --verdicts <judge-verdicts.jsonl>
+
+A trained model is scored where its merged checkpoint is, by naming that workspace's volume for the launch:
+
+    HALO_VOLUME=halo-clips modal run --profile <the workspace> competition/tools/modal_devset.py::predict \
+        --checkpoint /mnt/halo/models/<merged folder> --name run-a --mode listening \
+        --clips /mnt/halo/runs/e002-kokoro/clips
 """
 
 import json
@@ -61,15 +67,16 @@ def prefetch_remote(size: str) -> None:
 
 @app.function(gpu="L40S", volumes={ROOT: volume}, timeout=2400)
 def predict_remote(
-    size: str, mode: str, limit: int, samples: int, base_seed: int, clips: str, rows: str, harness: str
-) -> tuple[str, str]:
+    size: str, mode: str, limit: int, samples: int, base_seed: int, clips: str, rows: str, harness: str,
+    checkpoint: str, name: str,
+) -> tuple[str, str]:  # fmt: skip
     inputs = ["--rows", f"/data/{rows}.jsonl", "--tools", "/data/tools.json", "--harness", harness]
-    out = Path(f"{ROOT}/devset/{size}-{mode}-{rows}-{harness}" + (f"-first{limit}" if limit else ""))
+    out = Path(f"{ROOT}/devset/{name}-{mode}-{rows}-{harness}" + (f"-first{limit}" if limit else ""))
     settings = ["--limit", str(limit), "--samples", str(samples), "--base-seed", str(base_seed)]
     if mode == "listening":
         volume.reload()
-        settings += ["--clips", f"{ROOT}/clips/{clips}"]
-    with serving(size, max_num_seqs=BATCH, ready_within=900 if size in MODELS else 1800):
+        settings += ["--clips", clips if clips.startswith("/") else f"{ROOT}/clips/{clips}"]
+    with serving(size, max_num_seqs=BATCH, ready_within=900 if size in MODELS else 1800, checkpoint=checkpoint):
         seeds = {part for part in Path("/tmp/server.log").read_text().split() if part.startswith("seed=")}
         print(f"engine {' '.join(sorted(seeds)) or 'seed not logged'}", flush=True)  # noqa: T201
         command = [*CLIENT, "predict", *inputs, "--out-dir", str(out), "--concurrency", str(BATCH), *settings]
@@ -111,7 +118,12 @@ def predict(
     clips: str = "e002-kokoro",
     rows: str = "e002",
     harness: str = "ours",
+    checkpoint: str = "",
+    name: str = "",
 ) -> None:
+    if bool(checkpoint) != bool(name):
+        raise SystemExit("a trained model needs both --checkpoint, its merged folder on the volume, and --name")
+    name = name or size
     if rows not in ROWS:
         raise SystemExit(f"unknown rows {rows!r}: one of {', '.join(ROWS)}")
     if harness not in HARNESSES:
@@ -122,12 +134,12 @@ def predict(
         raise SystemExit(f"{size} has no audio tower: it can only read")
     timeout = (1200 if limit else 5400) if size in MODELS else (2400 if limit else 5400)
     run = predict_remote.with_options(gpu=GPUS[size], timeout=timeout)
-    name, text = run.remote(size, mode, limit, samples, base_seed, clips, rows, harness)
-    stem = f"{size}-{mode}-{rows}-{harness}" + (f"-first{limit}" if limit else "")
+    written, text = run.remote(size, mode, limit, samples, base_seed, clips, rows, harness, checkpoint, name)
+    stem = f"{name}-{mode}-{rows}-{harness}" + (f"-first{limit}" if limit else "")
     path = RESULTS / f"{stem}-predictions.jsonl"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text)
-    print(f"{len(text.splitlines())} answers from {name} saved to {path}")  # noqa: T201
+    print(f"{len(text.splitlines())} answers from {written} saved to {path}")  # noqa: T201
 
 
 @app.local_entrypoint()
