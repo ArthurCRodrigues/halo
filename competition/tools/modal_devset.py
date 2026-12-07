@@ -87,7 +87,7 @@ def predict(
         raise SystemExit(f"unknown mode {mode!r}: reading or listening")
     if mode == "listening" and size not in MODELS:
         raise SystemExit(f"{size} has no audio tower: it can only read")
-    timeout = 3600 if size not in MODELS else 1200 if limit else 2400
+    timeout = (1200 if limit else 2400) if size in MODELS else (2400 if limit else 3600)
     run = predict_remote.with_options(gpu=GPUS[size], timeout=timeout)
     name, text = run.remote(size, mode, limit, samples, base_seed, clips)
     path = RESULTS / (f"{size}-{mode}-e001" + (f"-first{limit}" if limit else "") + "-predictions.jsonl")
