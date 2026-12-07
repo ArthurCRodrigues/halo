@@ -1,5 +1,31 @@
 # How we fine-tune Gemma 4 E2B on spoken requests
 
+## Final B002 training sets
+
+Arthur's final rows on the `halo-clips` Modal volume provide the request context,
+audio, tool schemas, and assistant answers. The older 5,000-row dataset used for
+the serving smoke does not contain the final corrections and must not be used for
+Run A or B. `competition/tools/modal_assemble_final.py` verifies the published
+SHA-256 of each source file, embeds the WAV bytes, and saves the datasets at
+`/mnt/halo/final/b002/halo-datasets/run-a` and `run-b`.
+
+The split holds out 100 Run A request IDs selected deterministically by SHA-256.
+Run B uses the same held-out IDs where present, so a request cannot be in the
+training split of one run and the test split of the other. Run A has 4,890 train
+and 100 test rows; Run B has 3,695 train and 70 test rows. The practice exam is
+separate and is not used for either split.
+
+Both datasets are in the private [team dataset repository](https://huggingface.co/datasets/ArthurCRodrigues/halo-spoken-tool-calls)
+as configurations `b002-run-a` and `b002-run-b`, at revision
+`c611e187604c7cc8c9dadf81d54fda7fd0977aa5`. A read-back check compared the
+first row, including audio, from each uploaded split with the local dataset.
+
+One actual Halo SFT step on a Run A row verified that the assistant's tool call
+and closing reply carry loss while the tool-result payload is masked. Gemma's
+`<|tool_response>` boundary token itself remains trainable. The recorded evidence
+is `/mnt/halo/final/b002/halo-datasets/loss-evidence.json` on `halo-clips`.
+This is a loader and masking check, not a measurement of model quality.
+
 The [pilot config](configs/e2b-tool-calling-audio-pilot.yaml) starts from pretrained Gemma 4 E2B and teaches it to respond to spoken requests with the right tool call or text reply. **Supervised fine-tuning (SFT)** defines what answer the model learns from. **LoRA** defines which weights Halo updates while it learns. They work together in the same training run.
 
 E2B already handles audio, and in our AudioFC baseline it scored 54.2% on speech and 67.9% on the same requests in text. We chose it to measure how much training on spoken examples can improve tool calls. We pin the same model revision as the baseline so we can compare before and after. See [the baseline measurements](02-how-we-got-here.md) and [project decisions](03-decisions.md).
@@ -24,7 +50,7 @@ flowchart LR
 | `tools` | Definitions of the tools E2B may call. Halo renders them into the prompt. |
 | `audios` | WAV clips in the same order as the audio placeholders. |
 
-Save the prepared dataset as a Hugging Face `DatasetDict` at `/mnt/halo/tool-calling/splits` on the Modal volume. A `DatasetDict` groups tables of rows by split name. Clips must be mono, 16 kHz, 16-bit PCM WAV, and at most 30 seconds each. See [the audio row format](../../agent-docs/data/dataset-formats.md#sft-vlm) and [Gemma's tool-call format](../../agent-docs/models/gemma4.md#tool-call-rows).
+A `DatasetDict` groups tables of rows by split name. The final dataset locations are given above; the pilot config's `/mnt/halo/tool-calling/splits` is a separate older fixture and must be overridden for a final run. Clips must be mono, 16 kHz, 16-bit PCM WAV, and at most 30 seconds each. See [the audio row format](../../agent-docs/data/dataset-formats.md#sft-vlm) and [Gemma's tool-call format](../../agent-docs/models/gemma4.md#tool-call-rows).
 
 ## Where the target answers come from
 
@@ -53,11 +79,12 @@ A **split** is a named group of examples reserved for a particular job. We keep 
 ```mermaid
 flowchart LR
     A["Project train"] --> B["Saved train split"] --> C["Update LoRA weights"]
-    D["Project dev"] --> E["Saved test split"] --> F["Measure loss every 20 updates"]
+    D["Held-out B002 rows"] --> E["Saved test split"] --> F["Measure loss without updating weights"]
+    J["Practice exam"] --> K["Score model predictions"]
     H["Project fresh"] --> I["Generate new evaluation items"]
 ```
 
-The saved `test` split contains our [fixed set of 500 development requests](../data/README.md#the-development-set), prepared as audio rows. Halo measures loss on those rows without updating weights. Keeping development requests fixed lets us compare runs on the same examples. The `fresh` tools are reserved for new evaluation items. AudioFC is a separate benchmark.
+The saved `test` split holds B002 training-domain rows that were set aside before training. Halo can measure loss on those rows without updating weights. The separate practice exam measures model predictions on development requests; it is not in the training DatasetDict. The `fresh` tools are reserved for new evaluation items. AudioFC is a separate benchmark.
 
 ## What happens during one training update
 

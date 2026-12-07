@@ -121,7 +121,7 @@ def trial_remote(limit: int = 5) -> dict:
                 break
             except OSError:
                 if time.monotonic() >= deadline:
-                    raise TimeoutError("vLLM did not become ready within 15 minutes")
+                    raise TimeoutError("vLLM did not become ready within 15 minutes") from None
                 time.sleep(5)
 
         predictions = {}
