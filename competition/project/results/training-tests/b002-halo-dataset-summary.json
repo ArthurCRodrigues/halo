@@ -1,0 +1,34 @@
+{
+  "status": "prepared",
+  "source_volume": "halo-clips (Julia workspace)",
+  "source_run": "/runs/b002-kokoro",
+  "replacement_run": "/runs/b002-remake/clips",
+  "dataset_path": "/mnt/halo/runs/b002-kokoro/halo-splits",
+  "rows": 5000,
+  "audio_clips": 6590,
+  "replacement_clips_applied": 33,
+  "decisions": {
+    "tool_call": 4300,
+    "clarify": 300,
+    "no_tool": 200,
+    "confirm": 200
+  },
+  "categories": {
+    "multi_turn_parallel_calls": 505,
+    "clarification_required": 300,
+    "single_turn_single_call": 1600,
+    "multi_turn_single_call": 995,
+    "no_applicable_tool": 200,
+    "sequential_dependent_calls": 500,
+    "single_turn_parallel_calls": 700,
+    "confirmation_required": 200
+  },
+  "tool_schemas": 80,
+  "train_columns": [
+    "id",
+    "category",
+    "messages",
+    "tools",
+    "audios"
+  ]
+}

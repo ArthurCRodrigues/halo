@@ -127,6 +127,11 @@ def _write_summary(
         "h100_dollars_per_hour": H100_DOLLARS_PER_HOUR,
         "estimated_gpu_cost_dollars": round(elapsed_seconds * H100_DOLLARS_PER_HOUR / 3600, 2),
         "run_log": str(run_log),
+        "adapter_checkpoint": (
+            str(Path(config["output_dir"]) / f"checkpoint-{max_steps}")
+            if config["save_strategy"] == "steps"
+            else None
+        ),
         **metrics,
     }
     (run_dir / "log" / "g1-trial-summary.json").write_text(
@@ -137,12 +142,13 @@ def _write_summary(
 
 
 @app.function(image=image, gpu="H100", volumes={ROOT: volume}, timeout=86400)
-def run_trial(max_steps: int = DEFAULT_STEPS) -> dict:
+def run_trial(max_steps: int = DEFAULT_STEPS, save_adapter: bool = False) -> dict:
     import yaml  # noqa: PLC0415
 
     os.chdir("/work")
     trial_id = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:8]
-    run_dir = Path(ROOT) / "checkpoints" / f"g1-trial-{trial_id}"
+    run_name = "g1-adapter" if save_adapter else "g1-trial"
+    run_dir = Path(ROOT) / "checkpoints" / f"{run_name}-{trial_id}"
     work_dir = Path(ROOT) / "tmp" / f"g1-trial-{trial_id}"
     work_dir.mkdir(parents=True, exist_ok=True)
 
@@ -153,13 +159,16 @@ def run_trial(max_steps: int = DEFAULT_STEPS) -> dict:
             "output_dir": str(run_dir),
             "max_steps": max_steps,
             "eval_strategy": "no",
-            "save_strategy": "no",
+            "save_strategy": "steps" if save_adapter else "no",
             "logging_steps": 10,
             "dataloader_num_workers": 0,
             "enable_efficiency_metrics": True,
             "report_to": "none",
         }
     )
+    if save_adapter:
+        config["save_steps"] = max_steps
+        config["save_total_limit"] = 1
     config_path = work_dir / "g1-trial.yaml"
     config_path.write_text(yaml.safe_dump(config, sort_keys=False), encoding="utf-8")
 
@@ -201,4 +210,14 @@ def main(max_steps: int = DEFAULT_STEPS) -> None:
     summary = run_trial.remote(max_steps)
     RESULT_PATH.parent.mkdir(parents=True, exist_ok=True)
     RESULT_PATH.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(summary, indent=2))  # noqa: T201
+
+
+@app.local_entrypoint()
+def save_adapter(max_steps: int = 80) -> None:
+    """Train a short LoRA run and persist its final adapter checkpoint."""
+    summary = run_trial.remote(max_steps, True)
+    adapter_result = RESULT_PATH.with_name("g1-adapter-summary.json")
+    adapter_result.parent.mkdir(parents=True, exist_ok=True)
+    adapter_result.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(summary, indent=2))  # noqa: T201

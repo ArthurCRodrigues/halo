@@ -1,0 +1,17 @@
+{
+  "trial_id": "20261207T031334Z-6877d4c6",
+  "status": "completed",
+  "dataset": "/mnt/halo/tool-calling/splits",
+  "model": "google/gemma-4-E2B-it",
+  "gpu": "H100",
+  "max_steps": 80,
+  "elapsed_seconds": 92.48,
+  "h100_dollars_per_hour": 4.29,
+  "estimated_gpu_cost_dollars": 0.11,
+  "run_log": "/mnt/halo/checkpoints/g1-adapter-20261207T031334Z-6877d4c6/log/run.log",
+  "adapter_checkpoint": "/mnt/halo/checkpoints/g1-adapter-20261207T031334Z-6877d4c6/checkpoint-80",
+  "avg_tokens_per_second": 909.7,
+  "avg_cluster_tokens_per_second": 909.7,
+  "avg_step_time_seconds": 0.31,
+  "training_peak_allocated_gb": 10.19
+}

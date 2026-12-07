@@ -1,0 +1,18 @@
+{
+  "status": "merged_and_verified",
+  "source_adapter": "/mnt/halo/checkpoints/g1-b002-adapter-20261207T042528Z-5bf25275/checkpoint-80",
+  "model": "google/gemma-4-E2B-it",
+  "base_revision": "3e22461f65e89153144f8adb70e3b8c2cc9845a7",
+  "merge_method": "streaming PEFT merge; retains base tensor dtype",
+  "merged_model": "/mnt/halo/models/e2b-b002-merged-20261207T044532Z-adaf1079",
+  "model_weight_files": [
+    "model-00001-of-00003.safetensors",
+    "model-00002-of-00003.safetensors",
+    "model-00003-of-00003.safetensors"
+  ],
+  "required_files": [
+    "config.json",
+    "tokenizer_config.json",
+    "processor_config.json"
+  ]
+}
