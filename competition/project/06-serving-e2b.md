@@ -59,7 +59,7 @@ vLLM was not used.
 
 | Setting | Value | Reason |
 |---|---|---|
-| vLLM | `vllm[audio]==0.27.1` | Matches the benchmark's `examples/gemma4/serve.sh` path. |
+| vLLM | `vllm[audio]==0.27.1` | Matches the benchmark's own `serve.sh` for Gemma 4. |
 | Transformers | `5.14.1` | The benchmark's paired serving dependency. |
 | Model worker | `examples.gemma4.vllm_worker.Gemma4Worker` | Required by Gemma 4 audio serving. |
 | Tool parser | `--enable-auto-tool-choice --tool-call-parser gemma4` | Returns Gemma tool calls in the structured format AudioFC expects. |

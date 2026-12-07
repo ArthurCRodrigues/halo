@@ -1,12 +1,14 @@
 """Turn requests and their clips into the rows Halo trains on: messages, tools, audios.
 
     python competition/tools/assemble_rows.py --requests competition/data/b002.jsonl \
-        --clips ../data/clips/b002-kokoro --audio-root /mnt/halo/clips/b002 --out ../data/rows/b002-run-a.jsonl
+        --clips ../data/clips/b002-kokoro --audio-root /mnt/halo/final/b002/clips --out ../data/rows/b002-run-a.jsonl
 
 A row is the whole conversation, ending in the known answer, and Halo trains on every assistant turn of it:
 
 - a system message from request_prompt.py with the request's time, time zone, locale and currency, without which
   no date and no currency can be worked out;
+- the offered tools, each description ending with the patterns, formats and ranges that Gemma 4's template leaves
+  out of a tool's declaration;
 - each user turn as one audio part, its clip in `audios` in the same order;
 - the assistant and tool turns the request holds, so a lookup that comes before its dependent call is learned too;
 - the known answer: the calls, or the reply where the answer is a question or a refusal;
@@ -24,7 +26,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from request_prompt import system_message, training_form
+from request_prompt import offered_tools, system_message, training_form
 
 CLOSING_RATE = 0.5
 ACKNOWLEDGEMENTS = (
@@ -99,7 +101,7 @@ def assemble(row, clips, audio_root, schemas, lookups, answer=None):
         if closed:
             messages += result_turns(final, [pick(ACKNOWLEDGEMENTS, "ack", row_id, n) for n in range(len(calls))])
             messages.append({"role": "assistant", "content": pick(CLOSINGS, "close", row_id)})
-    tools = [schemas[name] for name in row["tools"]]
+    tools = offered_tools([schemas[name] for name in row["tools"]], training_form(row_id))
     built = {"id": row_id, "category": row["category"], "messages": messages, "tools": tools, "audios": audios}
     return built, closed
 

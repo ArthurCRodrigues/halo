@@ -430,6 +430,7 @@ on every assistant turn of it.
 |---|---|---|
 | System message | Instructions in our own words and the request's `context`: the time in UTC, the user's time zone, the locale and the currency. [request_prompt.py](../tools/request_prompt.py) writes it for training and for our evaluation. | Without the context no date and no currency can be worked out. One module for both, so a model is scored under what it was trained under. |
 | User turns | One audio part each, its clip in `audios` in the same order | The model hears the request and never reads it |
+| Tools | The schemas the request offers. Each description ends with the constraints that Gemma 4's chat template leaves out of a tool's declaration: `pattern`, `format`, ranges, defaults, `additionalProperties`. For example `Parameter constraints: {"properties": {"account_number": {"pattern": "^[0-9]{6,14}$"}}}`. | The template writes a parameter's type, description and string choices and nothing else, so a model would never see a pattern or a range. AudioFC's client for Gemma 4 adds them to the description in the same way, so the model meets them on the exam. |
 | Earlier assistant and tool turns | As the request holds them: a question about a missing detail, a confirmation question, a lookup and its result | Each is a right thing to do at its point, so the lookup that comes before a dependent call is learned as well as the call |
 | The answer | The known calls, or the `reply` where the answer is a question or a refusal | |
 | A closing turn, on half the rows whose answer is an action | The tool's acknowledgement, such as `{"status": "ok"}`, and a short sentence, such as "All set." | In use, a tool's result comes back after a call. Without these rows a result is only ever followed by another call, and the model would learn to call again. |
@@ -437,12 +438,13 @@ on every assistant turn of it.
 The system message has four forms. The evaluation uses the first. Training gives it to six rows in ten and the
 others to the rest, by a hash of the row's id: the instructions reworded with the context as JSON, a short
 instruction with the local time in a sentence, and the context alone. A model trained on one wording can come
-to depend on it.
+to depend on it. The constraints in the tool descriptions follow the same forms: two openings, and no
+constraints at all with the context-alone form, as a harness that adds none would show the tools.
 
 A request without a clip for every user turn is left out: those are the requests `dropped.jsonl` lists. For
 `b002` the rows are 4,990 conversations with 8,700 trained assistant turns, 1,624 of them closing turns, and
-none longer than about 3,500 tokens. Every row was rendered through Gemma 4's chat template on a CPU before any
-training. With `--answers` the rows are run B's: the answer is the reading model's, and a request whose reading
+none longer than about 4,300 tokens (the median is about 2,450). Every row was rendered through Gemma 4's chat
+template on a CPU before any training. With `--answers` the rows are run B's: the answer is the reading model's, and a request whose reading
 answer does not match the known one is left out.
 
 ## What is sealed

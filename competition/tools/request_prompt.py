@@ -7,6 +7,9 @@ message gives it as the instant in UTC with the time zone beside it, as a server
 
 Form 0 is the one the evaluation uses. Training draws the others for a share of its rows, by the row's id, so
 that the model does not depend on one wording.
+
+Gemma 4's chat template writes a tool's parameters without their patterns, formats, ranges and defaults.
+offered_tools() states them at the end of each tool's description, in training and in our evaluation alike.
 """
 
 import hashlib
@@ -46,6 +49,10 @@ SHORT = (
 )
 # Each form's share of the training rows, in tenths. Form 0 is the evaluation's.
 SHARES = (0, 0, 0, 0, 0, 0, 1, 1, 2, 3)
+# The schema keywords the template writes into a tool's declaration; it leaves every other one out.
+DECLARED = frozenset({"type", "description", "required", "nullable", "enum", "properties", "items"})
+# What opens the constraints in a description, by form. Form 3 gives none, as a bare template would.
+CONSTRAINT_OPENERS = ("Parameter constraints: ", "Constraints (JSON Schema): ", "Parameter constraints: ", None)
 
 
 def utc_instant(context):
@@ -77,3 +84,31 @@ def system_message(context, form=0):
 def training_form(row_id):
     """The form a training row gets, fixed by its id: form 0 for six rows in ten."""
     return SHARES[int(hashlib.sha256(f"prompt:{row_id}".encode()).hexdigest(), 16) % len(SHARES)]
+
+
+def undeclared(schema):
+    """The constraints of a parameter schema that the template leaves out of the tool's declaration."""
+    hints = {key: value for key, value in schema.items() if key not in DECLARED}
+    if "enum" in schema and schema.get("type") != "string":
+        hints["enum"] = schema["enum"]
+    for name, child in schema.get("properties", {}).items():
+        if inner := undeclared(child):
+            hints.setdefault("properties", {})[name] = inner
+    items = schema.get("items")
+    if isinstance(items, dict) and (inner := undeclared(items).get("properties")):
+        hints["items"] = {"properties": inner}
+    return hints
+
+
+def offered_tools(tools, form=0):
+    """The tools as the model is given them: each description ends with the constraints the template drops."""
+    opener = CONSTRAINT_OPENERS[form]
+    if opener is None:
+        return tools
+    offered = []
+    for tool in tools:
+        function = dict(tool["function"])
+        if hints := undeclared(function["parameters"]):
+            function["description"] = f"{function['description']}\n{opener}{json.dumps(hints)}"
+        offered.append({**tool, "function": function})
+    return offered
