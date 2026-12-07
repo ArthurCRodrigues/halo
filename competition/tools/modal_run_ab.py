@@ -1,0 +1,268 @@
+"""Prepare, train, and merge the B002 Run A and B adapters in gnvr29."""
+
+import json
+from pathlib import Path
+
+import modal
+
+ROOT = Path("/mnt/halo")
+REPO = "ArthurCRodrigues/halo-spoken-tool-calls"
+DATA_REVISION = "c611e187604c7cc8c9dadf81d54fda7fd0977aa5"
+BASE_REVISION = "3e22461f65e89153144f8adb70e3b8c2cc9845a7"
+COUNTS = {"a": {"train": 4890, "test": 100}, "b": {"train": 3695, "test": 70}}
+try:
+    CHECKOUT = Path(__file__).resolve().parents[2]
+except IndexError:
+    CHECKOUT = Path("/work")
+
+volume = modal.Volume.from_name("halo-runs-v2", create_if_missing=False, version=2)
+secret = modal.Secret.from_name("huggingface")
+app = modal.App("halo-run-ab")
+
+
+def image_for(architecture):
+    return (
+        modal.Image.from_registry(f"public.ecr.aws/whitecircle/halo:{architecture}-1.3.0")
+        .entrypoint([])
+        .env({"PYTHONPATH": "/work", "HF_HOME": "/mnt/halo/hf", "HF_DATASETS_CACHE": "/mnt/halo/hf/datasets",
+              "TMPDIR": "/mnt/halo/tmp", "HALO_DATA_ROOT": "/mnt/halo"})
+        .add_local_dir(str(CHECKOUT), "/work", ignore=[
+            ".git", "**/.git/**", ".env", "**/.env", ".secrets.json", "**/.secrets.json",
+            ".aws", "**/.aws/**", ".codex", "**/.codex/**", ".claude", "**/.claude/**",
+            "*.log", "**/*.log", "competition/data/**", "competition/project/results/**",
+        ])
+    )
+
+
+hopper = image_for("hopper")
+blackwell = image_for("blackwell")
+
+
+@app.function(image=hopper, volumes={ROOT: volume}, secrets=[secret], cpu=4, memory=16384, timeout=3600)
+def prepare_data():
+    import datasets  # noqa: PLC0415
+
+    results = {}
+    for name in ("a", "b"):
+        path = ROOT / "final/b002" / f"run-{name}-{DATA_REVISION[:8]}"
+        if path.exists():
+            ds = datasets.load_from_disk(str(path))
+        else:
+            ds = datasets.load_dataset(REPO, f"b002-run-{name}", revision=DATA_REVISION)
+            if {split: len(ds[split]) for split in ("train", "test")} != COUNTS[name]:
+                raise ValueError(f"Unexpected Run {name.upper()} dataset sizes")
+            ds.save_to_disk(str(path))
+        counts = {split: len(ds[split]) for split in ("train", "test")}
+        if counts != COUNTS[name]:
+            raise ValueError(f"Unexpected Run {name.upper()} dataset sizes: {counts}")
+        results[name] = {"path": str(path), "counts": counts}
+    volume.commit()
+    return results
+
+
+def train_remote(name, epochs, smoke, gpu):
+    import hashlib  # noqa: PLC0415
+    import os  # noqa: PLC0415
+    import runpy  # noqa: PLC0415
+    import sys  # noqa: PLC0415
+    import threading  # noqa: PLC0415
+    import uuid  # noqa: PLC0415
+    from datetime import UTC, datetime  # noqa: PLC0415
+
+    import torch  # noqa: PLC0415
+    import yaml  # noqa: PLC0415
+
+    sys.path.insert(0, "/work")
+    from halo.trainers.sft import DistributedSFTTrainer  # noqa: PLC0415
+
+    if name not in COUNTS or epochs < 1:
+        raise ValueError("Choose run a or b and at least one whole epoch")
+    code_hash = hashlib.sha256(Path("/work/competition/tools/modal_run_ab.py").read_bytes()).hexdigest()
+    proof = ROOT / "final/b002" / f"projector-smoke-{gpu.lower()}.json"
+    if not smoke:
+        if not proof.is_file():
+            raise ValueError(f"Run a smoke check on {gpu} first")
+        saved = json.loads(proof.read_text())
+        if saved.get("code_sha256") != code_hash or saved.get("dataset_revision") != DATA_REVISION:
+            raise ValueError("The launcher or dataset changed since the smoke check; run it again")
+    data = ROOT / "final/b002" / f"run-{name}-{DATA_REVISION[:8]}"
+    if not (data / "dataset_dict.json").is_file():
+        raise FileNotFoundError(f"Missing {data}; run the prepare entrypoint first")
+    os.chdir("/work")
+    run_id = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:8]
+    output = ROOT / "checkpoints" / f"run-{name}-{'smoke-' if smoke else ''}{run_id}"
+    work_dir = ROOT / "tmp" / f"run-{name}-{run_id}"
+    work_dir.mkdir(parents=True)
+    config = yaml.safe_load(Path("competition/project/configs/e2b-tool-calling-audio-pilot.yaml").read_text())
+    config.update({
+        "dataset": [str(data)], "model_revision": BASE_REVISION, "output_dir": str(output),
+        "lora_modules_to_save": ["embed_audio"], "num_train_epochs": epochs,
+        "max_steps": 1 if smoke else -1, "warmup_steps": 0 if smoke else 5,
+        "save_strategy": "steps" if smoke else "epoch", "save_steps": 1,
+        "eval_strategy": "no", "logging_steps": 1 if smoke else 10,
+        "dataloader_num_workers": 0, "report_to": "none",
+    })
+    config_path = work_dir / "config.yaml"
+    config_path.write_text(yaml.safe_dump(config, sort_keys=False))
+    original = DistributedSFTTrainer.train
+    audit = {}
+
+    def checked_train(trainer, *args, **kwargs):
+        names = [key for key, parameter in trainer.model.named_parameters() if parameter.requires_grad]
+        projector = [key for key in names if "embed_audio" in key and "modules_to_save" in key]
+        adapters = [key for key in names if "lora_" in key]
+        unexpected = [key for key in adapters if "language_model" not in key]
+        if not projector or not adapters or unexpected:
+            raise RuntimeError(f"Trainable parameter check failed: projector={projector}, "
+                               f"LoRA count={len(adapters)}, non-language LoRA={unexpected}")
+        audit.update({"gpu": torch.cuda.get_device_name(), "projector": projector,
+                      "lora_parameter_count": len(adapters), "dataset_revision": DATA_REVISION,
+                      "code_sha256": code_hash})
+        output.mkdir(parents=True, exist_ok=True)
+        (output / "config.yaml").write_text(config_path.read_text())
+        (output / "trainable-parameters.json").write_text(json.dumps(audit, indent=2) + "\n")
+        print(json.dumps(audit, indent=2), flush=True)  # noqa: T201
+        before = {key: parameter.detach().cpu().clone() for key, parameter in trainer.model.named_parameters()
+                  if smoke and key in projector}
+        result = original(trainer, *args, **kwargs)
+        if smoke:
+            after = dict(trainer.model.named_parameters())
+            changed = [key for key, value in before.items() if not torch.equal(value, after[key].detach().cpu())]
+            if not changed:
+                raise RuntimeError("Smoke step completed, but no projector weight changed")
+            audit["projector_changed"] = changed
+        return result
+
+    stop = threading.Event()
+
+    def sync():
+        while not stop.wait(120):
+            volume.commit()
+
+    worker = threading.Thread(target=sync, daemon=True)
+    worker.start()
+    DistributedSFTTrainer.train = checked_train
+    try:
+        sys.argv = ["scripts/training/sft.py", str(config_path)]
+        runpy.run_path("scripts/training/sft.py", run_name="__main__")
+        if not audit:
+            raise RuntimeError("Trainer never passed the trainable-parameter check")
+        checkpoints = sorted(
+            (p for p in output.glob("checkpoint-*") if p.name.removeprefix("checkpoint-").isdigit()),
+            key=lambda p: int(p.name.removeprefix("checkpoint-")),
+        )
+        if not checkpoints:
+            raise RuntimeError("Training finished without a checkpoint")
+        checkpoint = checkpoints[-1]
+        from safetensors import safe_open  # noqa: PLC0415
+
+        with safe_open(checkpoint / "adapter_model.safetensors", framework="pt", device="cpu") as tensors:
+            keys = list(tensors.keys())
+        if not any("embed_audio" in key for key in keys) or not any("lora_" in key for key in keys):
+            raise RuntimeError("Checkpoint does not contain both the audio projector and LoRA weights")
+        result = {"run": name, "smoke": smoke, "output": str(output), "checkpoint": str(checkpoint), **audit}
+        (output / "result.json").write_text(json.dumps(result, indent=2) + "\n")
+        if smoke:
+            proof.write_text(json.dumps(result, indent=2) + "\n")
+        print(json.dumps(result, indent=2), flush=True)  # noqa: T201
+        return result
+    finally:
+        DistributedSFTTrainer.train = original
+        stop.set()
+        worker.join()
+        volume.commit()
+
+
+@app.function(image=hopper, gpu="H100", volumes={ROOT: volume}, secrets=[secret], timeout=86400)
+def train_hopper(name, epochs, smoke, gpu):
+    return train_remote(name, epochs, smoke, gpu)
+
+
+@app.function(image=blackwell, gpu="B200", volumes={ROOT: volume}, secrets=[secret], timeout=86400)
+def train_blackwell(name, epochs, smoke, gpu):
+    return train_remote(name, epochs, smoke, gpu)
+
+
+@app.function(image=hopper, volumes={ROOT: volume}, secrets=[secret], cpu=8, memory=32768, timeout=3600)
+def merge_remote(checkpoint):
+    import subprocess  # noqa: PLC0415
+    import sys  # noqa: PLC0415
+    import uuid  # noqa: PLC0415
+
+    adapter = Path(checkpoint)
+    if not adapter.is_relative_to(ROOT / "checkpoints") or not (adapter / "adapter_config.json").is_file():
+        raise ValueError("Checkpoint must be a saved adapter under /mnt/halo/checkpoints")
+    target = ROOT / "models" / f"{adapter.parent.name}-{adapter.name}-merged-{uuid.uuid4().hex[:8]}"
+    try:
+        subprocess.run([sys.executable, "scripts/after_training/merge_peft_adapters.py",
+                        "--adapter_dir", str(adapter), "--output_dir", str(target), "--streaming",
+                        "--base_revision", BASE_REVISION], cwd="/work", check=True)
+        if not list(target.glob("model*.safetensors")) or not (target / "config.json").is_file():
+            raise RuntimeError("Merged model files are missing")
+        print(f"MERGED_CHECKPOINT={target}", flush=True)  # noqa: T201
+        return str(target)
+    finally:
+        volume.commit()
+
+
+@app.function(image=hopper, volumes={ROOT: volume}, secrets=[secret], cpu=4, memory=8192, timeout=7200)
+def upload_remote(merged):
+    from huggingface_hub import HfApi  # noqa: PLC0415
+
+    path = Path(merged)
+    if not path.is_relative_to(ROOT / "models") or not (path / "config.json").is_file():
+        raise ValueError("Merged model must be under /mnt/halo/models and contain config.json")
+    api = HfApi()
+    if not api.repo_info(REPO, repo_type="dataset").private:
+        raise ValueError("The team repository must be private")
+    dest = f"checkpoints/{path.name}"
+    commit = api.upload_folder(repo_id=REPO, repo_type="dataset", folder_path=str(path), path_in_repo=dest)
+    return {"repository": REPO, "path": dest, "revision": commit.oid}
+
+
+@app.function(image=hopper, volumes={ROOT: volume}, secrets=[secret], cpu=4, memory=8192, timeout=7200)
+def download_remote(path, revision):
+    from huggingface_hub import snapshot_download  # noqa: PLC0415
+
+    parts = Path(path)
+    if parts.is_absolute() or len(parts.parts) != 2 or parts.parts[0] != "checkpoints" or ".." in parts.parts:
+        raise ValueError("Path must be checkpoints/<folder> from the upload result")
+    out = ROOT / "shared-models"
+    snapshot_download(repo_id=REPO, repo_type="dataset", revision=revision,
+                      allow_patterns=[f"{path}/*"], local_dir=str(out))
+    model = out / path
+    if not (model / "config.json").is_file() or not list(model.glob("model*.safetensors")):
+        raise RuntimeError("Downloaded merged model is incomplete")
+    volume.commit()
+    return str(model)
+
+
+@app.local_entrypoint()
+def prepare():
+    print(json.dumps(prepare_data.remote(), indent=2))  # noqa: T201
+
+
+@app.local_entrypoint()
+def train(run: str, gpu: str, epochs: int = 1, smoke: bool = False):
+    choices = {"H100": train_hopper, "H200": train_hopper, "B200": train_blackwell}
+    gpu = gpu.upper()
+    if gpu not in choices:
+        raise ValueError(f"Choose one of {', '.join(choices)}")
+    result = choices[gpu].with_options(gpu=gpu).remote(run.lower(), epochs, smoke, gpu)
+    print(json.dumps(result, indent=2))  # noqa: T201
+
+
+@app.local_entrypoint()
+def merge(checkpoint: str):
+    print(merge_remote.remote(checkpoint))  # noqa: T201
+
+
+@app.local_entrypoint()
+def upload(merged: str):
+    print(json.dumps(upload_remote.remote(merged), indent=2))  # noqa: T201
+
+
+@app.local_entrypoint()
+def download(path: str, revision: str, volume_name: str = "halo-clips"):
+    target = modal.Volume.from_name(volume_name, create_if_missing=False, version=2)
+    print(download_remote.with_options(volumes={ROOT: target}).remote(path, revision))  # noqa: T201
