@@ -71,7 +71,9 @@ def result_turns(turn, results):
 def assemble(row, clips, audio_root, schemas, lookups, answer=None):
     """The Halo row of one request; `answer` replaces the known answer with the reading model's."""
     row_id = row["id"]
-    messages = [{"role": "system", "content": system_message(row["context"], training_form(row_id))}]
+    # As a text part, the way vLLM hands the template a system message: the template then ends it with a space.
+    system = system_message(row["context"], training_form(row_id))
+    messages = [{"role": "system", "content": [{"type": "text", "text": system}]}]
     audios, user_turns, pending = [], 0, None
     for turn in row["turns"]:
         if turn["role"] == "user":

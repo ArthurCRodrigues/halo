@@ -428,7 +428,7 @@ on every assistant turn of it.
 
 | Part of the row | What it holds | Why |
 |---|---|---|
-| System message | Instructions in our own words and the request's `context`: the time in UTC, the user's time zone, the locale and the currency. [request_prompt.py](../tools/request_prompt.py) writes it for training and for our evaluation. | Without the context no date and no currency can be worked out. One module for both, so a model is scored under what it was trained under. |
+| System message | Instructions in our own words and the request's `context`: the time in UTC, the user's time zone, the locale and the currency. [request_prompt.py](../tools/request_prompt.py) writes it for training and for our evaluation. The row holds it as one text part, the way the benchmark's server hands a system message to the template. | Without the context no date and no currency can be worked out. One module for both, so a model is scored under what it was trained under. Given as a plain string, the template leaves out a space that it writes for a text part, so the row would differ from the served prompt by one token. |
 | User turns | One audio part each, its clip in `audios` in the same order | The model hears the request and never reads it |
 | Tools | The schemas the request offers. Each description ends with the constraints that Gemma 4's chat template leaves out of a tool's declaration: `pattern`, `format`, ranges, defaults, `additionalProperties`. For example `Parameter constraints: {"properties": {"account_number": {"pattern": "^[0-9]{6,14}$"}}}`. | The template writes a parameter's type, description and string choices and nothing else, so a model would never see a pattern or a range. AudioFC's client for Gemma 4 adds them to the description in the same way, so the model meets them on the exam. |
 | Earlier assistant and tool turns | As the request holds them: a question about a missing detail, a confirmation question, a lookup and its result | Each is a right thing to do at its point, so the lookup that comes before a dependent call is learned as well as the call |
@@ -444,7 +444,9 @@ constraints at all with the context-alone form, as a harness that adds none woul
 A request without a clip for every user turn is left out: those are the requests `dropped.jsonl` lists. For
 `b002` the rows are 4,990 conversations with 8,700 trained assistant turns, 1,624 of them closing turns, and
 none longer than about 4,300 tokens (the median is about 2,450). Every row was rendered through Gemma 4's chat
-template on a CPU before any training. With `--answers` the rows are run B's: the answer is the reading model's, and a request whose reading
+template on a CPU before any training. For 30 rows of 16 turn shapes, the prompt before each of their 69
+assistant turns was also requested from the benchmark's server (vLLM, `/tokenize`) and compared with the row's
+own render: the tokens are the same in all 69, with the audio parts swapped for a marker word on both sides. With `--answers` the rows are run B's: the answer is the reading model's, and a request whose reading
 answer does not match the known one is left out.
 
 ## What is sealed
