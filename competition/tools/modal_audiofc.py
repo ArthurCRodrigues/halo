@@ -36,6 +36,9 @@ PLAIN_UV = "env -u UV_INDEX_URL -u UV_DEFAULT_INDEX -u UV_INDEX -u UV_EXTRA_INDE
 # The volume with weights, clips and outputs. A trained model is scored in the workspace whose volume holds its
 # merged checkpoint, by setting HALO_VOLUME to that volume's name for the launch.
 VOLUME_NAME = os.environ.get("HALO_VOLUME", "halo-runs")
+# The Modal secret holding OPENROUTER_API_KEY for the judge. A teammate's credit is used by naming their secret
+# for the launch: HALO_JUDGE_SECRET=openrouter-<name> modal run ...::score
+JUDGE_SECRET = modal.Secret.from_name(os.environ.get("HALO_JUDGE_SECRET", "openrouter"))
 volume = modal.Volume.from_name(VOLUME_NAME, create_if_missing=True, version=2)
 image = (
     # The serving software compiles its sampling kernel on first use, which needs the CUDA compiler: a devel base.
@@ -168,7 +171,7 @@ def full_remote(size: str) -> None:
     _predict(size, 0)
 
 
-@app.function(volumes={ROOT: volume}, cpu=2, memory=8192, timeout=3600, secrets=[modal.Secret.from_name("openrouter")])
+@app.function(volumes={ROOT: volume}, cpu=2, memory=8192, timeout=3600, secrets=[JUDGE_SECRET])
 def score_remote(size: str, limit: int, modes: str = "listening,reading") -> None:
     env = {
         **os.environ,
@@ -234,7 +237,7 @@ def versions() -> None:
     versions_remote.remote()
 
 
-@app.function(cpu=1, timeout=120, secrets=[modal.Secret.from_name("openrouter")])
+@app.function(cpu=1, timeout=120, secrets=[JUDGE_SECRET])
 def keyusage_remote() -> dict:
     import json  # noqa: PLC0415
 
