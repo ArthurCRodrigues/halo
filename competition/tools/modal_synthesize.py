@@ -13,6 +13,7 @@ starts sooner. A run that stops can be started again with the same --out: clips 
 desktop, add --requests and --upload so they go up first. The folder's name is the run's name on the volume.
 """
 
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -77,24 +78,55 @@ def main(requests: str, out: str, synthesizer: str = "qwen3", model: str = "", v
 
 
 @app.function(image=check_image, gpu="L4", volumes={ROOT: volume}, timeout=7200)
-def listen(run: str) -> str:
+def listen(run: str, part: str = "") -> str:
     folder = f"{ROOT}/runs/{run}"
     command = [sys.executable, "/tools/check_clips.py", f"{folder}/clips", "--requests", f"{folder}/requests.jsonl"]
+    command += ["--part", part] if part else []
     done = subprocess.run([*command, "--device", "cuda"], capture_output=True, text=True)
     volume.commit()
     # The checker exits 1 for a clip Halo would refuse and still writes its report; anything else is a failure.
-    if done.returncode not in (0, 1) or not Path(f"{folder}/clips/check.json").exists():
+    report = f"check-{part.split('/')[0]}.json" if part else "check.json"
+    if done.returncode not in (0, 1) or not Path(f"{folder}/clips/{report}").exists():
         raise RuntimeError("\n".join((done.stdout + done.stderr).splitlines()[-12:]))
     return f"checked {run}, exit code {done.returncode}"
 
 
 @app.local_entrypoint()
-def check(clips: str, requests: str = "", upload: bool = False):
+def check(clips: str, requests: str = "", upload: bool = False, parts: int = 1):
+    """With ``parts`` above 1 the requests are split among that many GPUs, each writing check-k.json, which
+    merge_checks() joins into check.json: one GPU listens to about 7 hours of speech in its 2-hour limit."""
     run = Path(clips).name
     if upload:
         with volume.batch_upload(force=True) as batch:
             batch.put_file(requests, f"runs/{run}/requests.jsonl")
             batch.put_directory(clips, f"runs/{run}/clips")
-    print(listen.remote(run))  # noqa: T201
-    report = b"".join(volume.read_file(f"runs/{run}/clips/check.json"))
-    (Path(clips) / "check.json").write_bytes(report)
+    if parts == 1:
+        print(listen.remote(run))  # noqa: T201
+        report = b"".join(volume.read_file(f"runs/{run}/clips/check.json"))
+        (Path(clips) / "check.json").write_bytes(report)
+        return
+    for line in listen.starmap([(run, f"{k}/{parts}") for k in range(parts)]):
+        print(line)  # noqa: T201
+    reports = [json.loads(b"".join(volume.read_file(f"runs/{run}/clips/check-{k}.json"))) for k in range(parts)]
+    (Path(clips) / "check.json").write_text(json.dumps(merge_checks(reports), indent=1) + "\n")
+
+
+def merge_checks(reports):
+    """One check.json from the reports of the parts of a set of clips."""
+    merged = {"clips": sum(r["clips"] for r in reports), "seconds": round(sum(r["seconds"] for r in reports), 1)}
+    merged["voices"] = len({clip["voice"] for r in reports for clip in r.get("by_clip", [])}) or reports[0]["voices"]
+    merged["missing_clips"] = sorted(path for r in reports for path in r["missing_clips"])
+    merged["refused_by_halo"] = {path: why for r in reports for path, why in r["refused_by_halo"].items()}
+    if all("values" in r for r in reports):
+        merged["turns_heard_exactly"] = sum(r["turns_heard_exactly"] for r in reports)
+        said = sum(clip["characters_said"] for r in reports for clip in r["by_clip"])
+        changed = sum(clip["characters_changed"] for r in reports for clip in r["by_clip"])
+        merged["characters_changed_per_100"] = round(100 * changed / max(said, 1), 2)
+        kinds = sorted({kind for r in reports for kind in r["values"]})
+        merged["values"] = {
+            kind: {key: sum(r["values"].get(kind, {}).get(key, 0) for r in reports) for key in ("said", "heard")}
+            for kind in kinds
+        }
+        merged["values_missed"] = [value for r in reports for value in r["values_missed"]]
+        merged["by_clip"] = [clip for r in reports for clip in r["by_clip"]]
+    return merged

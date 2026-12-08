@@ -124,6 +124,9 @@ def main():
     parser.add_argument("--no-listen", action="store_true", help="check the files only")
     parser.add_argument("--device", default="cpu", choices=("cpu", "cuda"))
     parser.add_argument("--precision", help="ctranslate2 compute type; default int8 on cpu, float16 on cuda")
+    parser.add_argument(
+        "--part", help="k/n: check only the requests whose place in the file is k modulo n, into check-k.json"
+    )
     args = parser.parse_args()
 
     folder = Path(args.clips)
@@ -133,6 +136,12 @@ def main():
             row = json.loads(line)
             rows[row["id"]] = row
     clips = [json.loads(line) for line in (folder / "clips.jsonl").read_text().splitlines() if line.strip()]
+    report_name = "check.json"
+    if args.part:
+        k, n = map(int, args.part.split("/"))
+        rows = {rid: row for i, (rid, row) in enumerate(rows.items()) if i % n == k}
+        clips = [clip for clip in clips if clip["id"] in rows]
+        report_name = f"check-{k}.json"
     expected = {
         f"{row['id']}-u{n}.wav"
         for row in rows.values()
@@ -175,7 +184,7 @@ def main():
         report["values"] = {kind: {"said": values[kind, "said"], "heard": values[kind, "heard"]} for kind in kinds}
         report["values_missed"] = missed
         report["by_clip"] = details
-    (folder / "check.json").write_text(json.dumps(report, indent=1) + "\n")
+    (folder / report_name).write_text(json.dumps(report, indent=1) + "\n")
     summary = {key: value for key, value in report.items() if key != "by_clip"}
     print(json.dumps(summary, indent=1))  # noqa: T201
     if missing or refused:
