@@ -82,9 +82,9 @@ two variants.
 
 ### Results, 8 December
 
-All three runs use run A's tuned recipe (two passes, learning rate 1e-4, rank 16, trainable audio projector,
-seed 42, H100) and are scored on the same 985 `e002` requests and the same 240 `real1` recordings, three
-answers each, seed 0, every case judged.
+All three runs use run A's tuned recipe: two passes, learning rate 1e-4, rank 16, a trainable audio projector,
+seed 42, one H100. They are scored on the same 985 `e002` requests and 240 `real1` recordings, three answers
+each, seed 0, with every case judged.
 
 | Training data | e002 | Turn of 40 words or more (311 requests) | E-mails exact | Phones exact | real1 |
 |---|---:|---:|---:|---:|---:|
@@ -97,8 +97,8 @@ Paired over requests, `b003` beats `b002` by 3.76 points on `e002` (1.73 to 5.82
 to 0.20) and 3.47 under on `real1` (-7.22 to 0.56).
 
 The two `b003` runs did not train on exactly the same rows. The plain run holds 34 requests that the recognizer
-check later dropped, and its dataset was packed before 40 remade clips replaced the first ones; the launcher
-draws the 100 held-out rows by a hash of the run name, so about 100 rows differ again. Those are about 3% of the
+check later dropped, and its dataset was packed before 40 remade clips replaced the first ones. The launcher
+also draws the 100 held-out rows by a hash of the run name, so about 100 more rows differ. Those are about 3% of the
 rows, small beside a difference that leans the other way on both sets.
 
 The server returns no text before a call (1 answer of 2,549 with calls carries any), so these scores cannot
