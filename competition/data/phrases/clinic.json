@@ -1,0 +1,327 @@
+{
+  "domain": "clinic",
+  "tools": {
+    "book_clinic_appointment": {
+      "openers": [
+        "Book a clinic appointment with {department}", "Book an appointment at the clinic",
+        "I need to book a visit to the clinic", "Can you get me an appointment at my clinic?",
+        "Make an appointment with {department} at the clinic",
+        "Could you book a clinic visit with {department} {on_date}?",
+        "I'd like to see {department} at the clinic, book me in",
+        "Set up a clinic appointment {on_date} at {time}", "Please book a visit with {department} at the clinic",
+        "Schedule a clinic appointment under the surname {patient_surname}",
+        "Can you arrange an appointment with {department} at the clinic {on_date}?",
+        "I have to see someone at the clinic, book an appointment",
+        "Reserve a slot with {department} at the clinic", "Put an appointment in the clinic's diary"
+      ],
+      "confirm_ask": [
+        "Shall I book that visit at the clinic?", "Do you want me to make the booking with the clinic?",
+        "Should I book the clinic appointment now?"
+      ],
+      "params": {
+        "patient_surname": {
+          "value": {"type": "pool", "pool": "surnames", "spelled": 0.6},
+          "say": [
+            ", surname {v}", ", the patient's surname is {v}", ", under the surname {v}",
+            "The surname for the booking is {v}.", "Put it under the surname {v}.",
+            "The patient's surname is {v}.", "It goes under the surname {v}."
+          ],
+          "ask": [
+            "What surname should the appointment be under?", "Which surname shall I book it under?",
+            "What's the patient's surname?"
+          ],
+          "decoy": ["Not {w}, that's my partner's surname."]
+        },
+        "department": {
+          "value": {
+            "type": "enum",
+            "forms": {
+              "general_practice": ["general practice", "the general practice team", "a general practitioner"],
+              "physiotherapy": ["physiotherapy", "the physiotherapy team", "a physiotherapist", "the physio"],
+              "dermatology": ["dermatology", "the dermatology team", "a dermatologist"],
+              "dental": ["the dentist", "a dentist", "the dental team"],
+              "eye_clinic": ["the eye department", "the eye team", "an eye doctor"]
+            }
+          },
+          "state": ["At the clinic I'm due to see {v}.", "I've been told I should see {v} at the clinic."],
+          "say": [
+            "with {v}", ", it's with {v}", ", I'd like to see {v}", "The visit is with {v}.",
+            "I need to see {v}.", "It's {v} I need to see."
+          ],
+          "ask": [
+            "Which department do you need to see?",
+            "Who is the visit with: general practice, physiotherapy, dermatology, the dentist or the eye clinic?",
+            "Which part of the clinic is the appointment with?"
+          ],
+          "decoy": ["Not {w}, I saw them last month."],
+          "own_answers": true
+        },
+        "date": {
+          "value": {"type": "date", "days": [1, 40]},
+          "say": [
+            "{on_v}", ", the day is {v}", ", the date I want is {v}", "The day I'm after is {v}.",
+            "It should be {on_v}.", "Have it booked for {v}."
+          ],
+          "ask": ["Which day would you like?", "What date should I book?", "Which day suits you for the visit?"],
+          "decoy": ["I can't come {on_w}, though."]
+        },
+        "time": {
+          "value": {"type": "time", "hours": [8, 17]},
+          "say": [
+            "at {v}", ", starting at {v}", ", the time is {v}", "I'd like the visit to start at {v}.",
+            "The slot I want starts at {v}.", "Make the start time {v}."
+          ],
+          "ask": [
+            "What time would you like?", "Which time of day shall I book?", "At what time should the visit start?"
+          ],
+          "decoy": ["Not {w}, I'm still at work then."],
+          "with": "date"
+        },
+        "contact_phone": {
+          "value": {"type": "phone"},
+          "one_per_user": "own_phone",
+          "rate": 0.5,
+          "say": [
+            ", the contact number is {v}", ", they can reach me on {v}", ", and my contact number is {v}",
+            "The clinic can ring me on {v}.", "My contact number for the visit is {v}.",
+            "If they need to call, the number is {v}."
+          ],
+          "decoy": ["Not {w}, that's the landline."]
+        }
+      },
+      "asides": [
+        "It's been on my list all month.", "They get booked up weeks ahead.", "I'd rather get it over with.",
+        "My partner keeps on at me about it."
+      ]
+    },
+    "cancel_clinic_appointment": {
+      "openers": [
+        "Cancel clinic appointment {appointment_code}", "Cancel my appointment at the clinic",
+        "I need to cancel a clinic appointment", "Can you cancel a visit I booked at the clinic?",
+        "Call off clinic appointment {appointment_code}",
+        "Could you cancel the clinic visit with the code {appointment_code}?",
+        "Please cancel appointment {appointment_code} at the clinic", "I'd like my clinic appointment cancelled",
+        "Tell the clinic to cancel appointment {appointment_code}",
+        "Have the clinic take my appointment off the books",
+        "I want to cancel the visit booked under code {appointment_code}",
+        "Can you get clinic appointment {appointment_code} cancelled?",
+        "There's a clinic visit I need cancelled, code {appointment_code}",
+        "Scrap the appointment I have at the clinic"
+      ],
+      "confirm_ask": [
+        "Shall I cancel that appointment at the clinic?", "Are you sure you want the appointment cancelled?",
+        "Should I tell the clinic to cancel it?"
+      ],
+      "params": {
+        "appointment_code": {
+          "value": {"type": "code", "format": "@##@"},
+          "state": ["My appointment at the clinic has the code {v}.", "The clinic gave me the appointment code {v}."],
+          "say": [
+            ", the code is {v}", ", appointment code {v}", "with the code {v}", ", it's booked under code {v}",
+            "The appointment code is {v}.", "The code on my booking is {v}.", "It's the visit with code {v}."
+          ],
+          "ask": [
+            "What's the appointment code?", "Which appointment is it? I need its code.",
+            "What code did the clinic give the appointment?"
+          ],
+          "decoy": ["Not {w}, that's the one I'm keeping."]
+        },
+        "reason": {
+          "value": {
+            "type": "enum",
+            "forms": {
+              "feeling_better": ["I'm feeling better", "I've got better", "I feel fine now"],
+              "cannot_attend": ["I can't attend", "I can't make it", "I won't be able to come"],
+              "booked_elsewhere": [
+                "I've booked somewhere else", "I'm being seen somewhere else", "I found an appointment elsewhere"
+              ]
+            }
+          },
+          "say": [
+            "because {v}", ", since {v}", ", the reason is that {v}", "The reason is that {v}.", "Tell them {v}.",
+            "I'm cancelling because {v}."
+          ]
+        }
+      },
+      "asides": ["The clinic likes a bit of notice.", "Better to tell them early.", "Someone else can use the slot."]
+    },
+    "find_clinic_patient": {
+      "openers": [
+        "Find the patient record for the surname {surname}", "Look up a patient at the clinic",
+        "I need to find a patient's record at the clinic", "Can you look up a patient record at my clinic?",
+        "Search the clinic's patient list for the surname {surname}", "Find a patient ID at the clinic",
+        "What's the patient ID for the surname {surname}?", "Could you find the clinic's record for a patient?",
+        "Pull up the clinic file for the surname {surname}", "I need the patient ID from the clinic's records",
+        "Look through the clinic's patients for the surname {surname}",
+        "Get me the patient ID that goes with the surname {surname}",
+        "Check which patient ID the clinic has for the surname {surname}",
+        "Search the clinic's records for a patient"
+      ],
+      "returns": {
+        "patient_id": {"type": "code", "format": "@#####"}
+      },
+      "params": {
+        "surname": {
+          "value": {"type": "pool", "pool": "surnames", "spelled": 0.7},
+          "say": [
+            "under the surname {v}", ", the surname is {v}", ", filed under {v}", "by the surname {v}",
+            "The surname on the record is {v}.", "The record is under the surname {v}.",
+            "Search under the surname {v}."
+          ],
+          "ask": [
+            "What surname is the record under?", "Which surname should I search for?",
+            "What's the surname on the patient record?"
+          ],
+          "decoy": ["Not {w}, that's the name I had before I married.", "Not {w}, that's a different family."]
+        }
+      },
+      "asides": [
+        "I can never find the card they gave me.", "The clinic's letter has gone missing.",
+        "I don't have the paperwork to hand."
+      ]
+    },
+    "update_patient_contact": {
+      "openers": [
+        "Update the phone number the clinic has for patient {patient_id}",
+        "Change the contact number on my patient record", "I need to update my phone number at the clinic",
+        "Can you change the phone number my clinic has on file?",
+        "Change the phone number on patient record {patient_id}",
+        "Could you update the clinic's contact number for patient {patient_id}?",
+        "The clinic has an old phone number for me, change it",
+        "Set {new_phone} as the phone number on patient record {patient_id}",
+        "Please replace the phone number on record for patient {patient_id}",
+        "I've changed my number, update it at the clinic", "Put a new contact number on patient file {patient_id}",
+        "Have the clinic update the phone number it holds for patient {patient_id}",
+        "Can you get my phone number changed in the clinic's records?",
+        "Correct the contact number the clinic keeps for patient {patient_id}"
+      ],
+      "once": true,
+      "confirm_ask": [
+        "Shall I update the clinic's record with that number?",
+        "Do you want me to change the contact details on the patient record?",
+        "Should I put the new number on the patient record?"
+      ],
+      "params": {
+        "patient_id": {
+          "value": {"type": "code", "format": "@#####"},
+          "one_per_user": true,
+          "state": ["My patient ID at the clinic is {v}.", "The clinic has me down as patient {v}."],
+          "say": [
+            ", the patient ID is {v}", ", the record is {v}", ", patient record {v}", "The patient ID is {v}.",
+            "The ID they gave me is {v}.", "My patient ID is {v}.", "The patient record is {v}."
+          ],
+          "ask": [
+            "What's the patient ID?", "Which record should I change? Give me the patient ID.",
+            "Can you give me the patient ID on the record?"
+          ],
+          "decoy": ["Not {w}, that's my son's record."]
+        },
+        "new_phone": {
+          "value": {"type": "phone"},
+          "say": [
+            ", the new number is {v}", ", new number {v}", ", the number to put down is {v}",
+            "The new number is {v}.", "The number to use from now on is {v}.", "Change the number to {v}.",
+            "My number is now {v}."
+          ],
+          "ask": [
+            "What's the new phone number?", "Which number should the clinic have instead?",
+            "What number should I put on the record?"
+          ],
+          "decoy": ["Not {w}, that's the number I'm giving up."]
+        },
+        "new_email": {
+          "value": {"type": "email"},
+          "rate": 0.5,
+          "say": [
+            ", and the email is now {v}", ", with the new email address {v}", ", and change the email to {v}",
+            "The email address has changed too, it's {v}.", "Put the email down as {v}.",
+            "Update the email as well, to {v}."
+          ],
+          "decoy": ["Not {w}, that inbox is closed."]
+        }
+      },
+      "asides": [
+        "I switched providers last month.", "They kept ringing the old one.",
+        "I missed two calls from them already."
+      ]
+    },
+    "send_test_results": {
+      "openers": [
+        "For patient {patient_id}, email the {test} results", "Send some test results from the clinic by email",
+        "I need test results from the clinic emailed over", "Can you get the clinic to email some test results?",
+        "Send the {test} results to {email}", "Could you email the results of the {test}?",
+        "Have the clinic send over the {test} results by email",
+        "I'd like the {test} results from the clinic sent by email",
+        "Please email out the results of a test I had at the clinic",
+        "Get the {test} results for patient {patient_id} sent by email", "Email the results of the {test}",
+        "Can you send the {test} results from the clinic to {email}?",
+        "There are test results at the clinic I need by email, send them",
+        "Forward the {test} results for patient {patient_id} by email"
+      ],
+      "confirm_ask": [
+        "Shall I email those results now?", "Do you want me to send the results to that address?",
+        "Should I have the clinic email them?"
+      ],
+      "params": {
+        "patient_id": {"like": "update_patient_contact.patient_id"},
+        "test": {
+          "value": {
+            "type": "enum",
+            "forms": {
+              "blood_test": ["blood test", "blood work"],
+              "x_ray": ["X-ray"],
+              "allergy_panel": ["allergy panel", "allergy test"],
+              "hearing_test": ["hearing test", "hearing check"],
+              "urine_test": ["urine test"]
+            }
+          },
+          "state": ["The results I'm waiting on are from my {v}.", "I had my {v} done at the clinic."],
+          "say": [
+            ", the {v} results", ", the ones from the {v}", ", it's the {v} I mean",
+            "The results I want are from the {v}.", "It's the {v} results I'm after.",
+            "They're the results of the {v}."
+          ],
+          "ask": [
+            "Which test are the results from?",
+            "Which results do you need: blood test, X-ray, allergy panel, hearing test or urine test?",
+            "What kind of test was it?"
+          ],
+          "decoy": ["Not the {w} results, those came already."],
+          "own_answers": true
+        },
+        "email": {
+          "value": {"type": "email"},
+          "say": [
+            "to {v}", ", the address is {v}", ", the address to use is {v}", "They should go to {v}.",
+            "The address to send them to is {v}.", "Send them to {v}."
+          ],
+          "ask": [
+            "Which email address should the results go to?", "Where shall I send them? I need an email address.",
+            "What's the email address for the results?"
+          ],
+          "decoy": ["Not {w}, I hardly check that one."]
+        }
+      },
+      "asides": [
+        "The letter never arrived.", "They said the results were ready days ago.",
+        "I'd like to read them before the follow-up."
+      ]
+    }
+  },
+  "chains": [
+    {"first": "find_clinic_patient", "then": "update_patient_contact", "pass": {"patient_id": "patient_id"}, "link": [", then change the phone number on that record", ", and update the phone number the clinic holds", ", then put a new contact number on the record", ", and then replace the phone number on file", ", then set the phone number on that record to {new_phone}", ", and change the contact number to {new_phone}"]},
+    {"first": "find_clinic_patient", "then": "send_test_results", "pass": {"patient_id": "patient_id"}, "link": [", then email the {test} results to {email}", ", and send that patient's {test} results to {email}", ", then send the {test} results by email", ", and then email out the results of the {test}", ", then have the {test} results emailed to {email}", ", and email the {test} results across"]}
+  ],
+  "absent": [
+    {"openers": ["Ask my doctor for a sick note for work", "Get the clinic to write me a note for my employer", "I need a sick note from my doctor, request one", "Have my doctor sign me off work for the week"]},
+    {"openers": ["Ask the clinic for a referral letter to a heart specialist", "Get my doctor to refer me to a hospital consultant", "I need a referral to a specialist, request one from the clinic", "Request a referral letter from my doctor"]},
+    {"openers": ["What time does the clinic open {on_date}", "Is the clinic open {on_date}", "When does the clinic close {on_date}", "What are the clinic's opening hours {on_date}"], "params": {"date": {"like": "book_clinic_appointment.date"}}},
+    {"openers": ["What could be causing this pain in my knee", "Is a rash like mine something serious", "Do my symptoms sound like the flu", "Should I be worried about these headaches"]},
+    {"openers": ["Which doctor will I be seeing at my next visit", "Who is the dentist on duty at the clinic this week", "Tell me the name of the doctor I saw last time", "Is my usual doctor working at the clinic tomorrow"]},
+    {"openers": ["How long is the wait at the clinic right now", "How busy is the clinic's walk-in service this morning", "How many people are ahead of me in the clinic's queue", "Tell me the current waiting time at the clinic"]},
+    {"openers": ["Where can I park near the clinic", "What's the clinic's street address", "Which bus stops outside the clinic", "How do I get to the clinic from the station"]},
+    {"openers": ["How much does a physiotherapy session cost at the clinic", "What does the clinic charge for a dental check-up", "Is an eye test at the clinic free", "Tell me the price of a private appointment at the clinic"]},
+    {"openers": ["When is my next appointment at the clinic", "What time is my clinic appointment this week", "List the appointments I have booked at the clinic", "Which day is my physiotherapy appointment"]},
+    {"openers": ["Register me as a new patient at the clinic", "Sign my daughter up as a patient at the clinic", "I've moved to the area, enrol me at the clinic", "Add my husband to the clinic's patient list"]}
+  ]
+}

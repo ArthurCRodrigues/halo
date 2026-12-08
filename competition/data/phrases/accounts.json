@@ -13,6 +13,11 @@
         "I keep running my account down, set a low balance alert", "Can you alert me when my balance gets low?",
         "Put a low balance warning on one of my accounts"
       ],
+      "confirm_ask": [
+        "Shall I set that balance alert?",
+        "Do you want me to turn that alert on?",
+        "Should I save that low balance alert?"
+      ],
       "once": true,
       "params": {
         "account": {
@@ -52,6 +57,11 @@
         "Please send a copy of my statement for {month}", "Get the {month} statement for my {account} account",
         "I need a statement for my records, order a copy", "Can you order a statement copy for me?",
         "Have my {month} statement sent {delivery}"
+      ],
+      "confirm_ask": [
+        "Shall I request that statement?",
+        "Do you want me to order the copy?",
+        "Should I send the request for that statement?"
       ],
       "params": {
         "account": {"like": "set_low_balance_alert.account", "decoy": ["Not my {w} account, I have that statement already."]},
@@ -188,6 +198,11 @@
         "Something is wrong with a card payment, flag it", "Can you send a transaction for review?",
         "Raise transaction {transaction_id} with the fraud team",
         "Get the bank to look into transaction {transaction_id}"
+      ],
+      "confirm_ask": [
+        "Shall I flag that transaction?",
+        "Do you want me to send it to the fraud team?",
+        "The bank's fraud team will review it. Should I flag it?"
       ],
       "params": {
         "transaction_id": {

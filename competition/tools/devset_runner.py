@@ -34,7 +34,7 @@ from audio_fc.interaction import ACKNOWLEDGEMENT, CALL_LIMIT, CONTEXT_PROMPT, SE
 from devset_score import Tools, stored_chain, unusable, utc_context
 from openai import AsyncOpenAI, BadRequestError
 from openai.types.chat import ChatCompletion
-from request_prompt import offered_tools, system_message
+from request_prompt import offered_tools, shown_tools, system_message
 
 from examples._openai import encode_tool_calls, select_served_model
 from examples.gemma4.model import MAX_AUDIO_SECONDS, SETTINGS, call, parse_output
@@ -197,7 +197,8 @@ async def interact(row: dict, tools: Tools, clips: Path | None, harness: str, as
     """One answer: every response of the model, with what each of its calls was answered. ``ask(messages, offered,
     response_index)`` returns one response."""
     messages = opening_messages(row, clips, harness)
-    schemas = [{"type": "function", "function": tools.functions[name]} for name in row["tools"]]
+    library = {name: {"type": "function", "function": tools.functions[name]} for name in row["tools"]}
+    schemas = shown_tools(row, library)
     # AudioFC's client adds its own constraint notes to the schemas it is given; ours are added here.
     offered = offered_tools(schemas) if harness == "ours" else schemas
     lookups = {tools.key(lookup): result for lookup, result in stored_chain(row)}

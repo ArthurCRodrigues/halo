@@ -36,15 +36,17 @@ DATA = TOOLS.parent / "data"
 RESULTS = TOOLS.parent / "project" / "results" / "devset"
 PYTHON = "/bench/examples/gemma4/.venv/bin/python"
 CLIENT = [PYTHON, "/ops/devset_runner.py"]
-# The development set, the one it replaced, and the training batch whose reading answers run B learns from.
-ROWS = ("e002", "e001", "b002")
+# The development set, the one it replaced, the training batch whose reading answers run B learns from, and the
+# development requests people recorded (real_voice_rows.py), and the development set as untrained E2B heard it
+# (devset_transcribe.py).
+ROWS = ("e002", "e001", "b002", "real1", "e002-heard-e2b")
 HARNESSES = ("ours", "audiofc")
 BATCH = 16  # requests the server runs at once; serve.sh runs one
 GPUS = {"e2b": "L40S", "e4b": "L40S", "e31b": "H200"}
 JUDGE = "e31b"
 
 mounted = image.add_local_python_source("modal_audiofc")
-for script in ("devset_runner.py", "devset_score.py", "devset_judge.py", "request_prompt.py"):
+for script in ("devset_runner.py", "devset_score.py", "devset_judge.py", "devset_transcribe.py", "request_prompt.py"):
     mounted = mounted.add_local_file(str(TOOLS / script), f"/ops/{script}")
 for rows_name in ROWS:
     mounted = mounted.add_local_file(str(DATA / f"{rows_name}.jsonl"), f"/data/{rows_name}.jsonl")
@@ -84,6 +86,18 @@ def predict_remote(
         subprocess.run(command, cwd="/bench", check=True)
     written = max(out.glob("predictions-*.jsonl"), key=lambda path: path.stat().st_mtime)
     return written.name, written.read_text()
+
+
+@app.function(gpu="L40S", volumes={ROOT: volume}, timeout=2400)
+def transcribe_remote(size: str, clips: str, rows: str, limit: int, checkpoint: str, name: str) -> str:
+    """What the model writes down for each clip of the rows, one JSON line per clip (devset_transcribe.py)."""
+    volume.reload()
+    out = Path(f"{ROOT}/devset/{name}-heard-{rows}" + (f"-first{limit}" if limit else "") + ".jsonl")
+    folder = clips if clips.startswith("/") else f"{ROOT}/clips/{clips}"
+    with serving(size, max_num_seqs=BATCH, checkpoint=checkpoint):
+        command = [PYTHON, "/ops/devset_transcribe.py", "--rows", f"/data/{rows}.jsonl", "--clips", folder]
+        subprocess.run([*command, "--out", str(out), "--limit", str(limit)], cwd="/bench", check=True)
+    return out.read_text()
 
 
 @app.function(gpu=GPUS[JUDGE], volumes={ROOT: volume}, timeout=5400)
@@ -141,6 +155,17 @@ def predict(
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(gzip.compress(text.encode(), mtime=0))
     print(f"{len(text.splitlines())} answers from {written} saved to {path}")  # noqa: T201
+
+
+@app.local_entrypoint()
+def transcribe(
+    out: str, size: str = "e2b", clips: str = "e002-kokoro", rows: str = "e002", limit: int = 0,
+    checkpoint: str = "", name: str = "",
+) -> None:  # fmt: skip
+    """Save what a model hears in each clip of the rows: the first half of a cascade, read back by ``predict``."""
+    text = transcribe_remote.remote(size, clips, rows, limit, checkpoint, name or size)
+    Path(out).write_text(text)
+    print(f"{len(text.splitlines())} transcripts saved to {out}")  # noqa: T201
 
 
 @app.local_entrypoint()

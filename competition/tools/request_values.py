@@ -8,6 +8,7 @@ import dataclasses
 import datetime
 import hashlib
 import itertools
+import json
 import re
 
 ONES = (
@@ -60,6 +61,19 @@ SOUND_ALIKE = {
 DOUBLES_RATE = {False: 0.1, True: 0.3}
 SPELL_OUT_RATE = 0.2
 EMAIL_SPELLED_RATE = 0.4
+# What a training request gets more of than a development or fresh one. A model trained on 5,000 requests still
+# wrote one spelled address in five and dropped a repeated digit; the training lists of names were 8 to 71 long.
+# How often an email is spelled out, and how a name's spelling is led in ("that's O-K-A-F-O-R").
+TRAIN_EMAIL_SPELLED_RATE = 0.7
+SPELLING_LEADS = ("", "", "", "that's ", "spelled ", "that is ", "which is spelled ")
+# How often a name, an email domain or another pool entry comes from the pool's longer list, which training alone has,
+# and how often a name that is spelled out is one that sounds like another name spelled differently.
+LONGER_LIST_RATE = 0.85
+TWIN_RATE = 0.4
+# How often a number or a phone number holds two or three digits alike in a row, and a date falls on a day said by
+# its weekday name.
+REPEATED_DIGIT_RATE = 0.3
+WEEKDAY_RATE = 0.2
 
 
 @dataclasses.dataclass(frozen=True)
@@ -92,10 +106,17 @@ class Scene:
     """Each value the user named and did not want; the row lists them."""
     asides: set = dataclasses.field(default_factory=set)
     """The asides already said, so that a request for two things does not say one twice."""
+    asks_first: dict = dataclasses.field(default_factory=dict)
+    """The tools this request's descriptions tell to ask before they act: each with its sentence and its place."""
 
     @property
     def british(self):
         return self.locale != "en-US"
+
+    @property
+    def train(self):
+        """Whether the request is a training one, which gets more of what a listener finds hard."""
+        return self.split == "train"
 
     @property
     def spelling(self):
@@ -104,6 +125,21 @@ class Scene:
 
     def pick(self, pool, rng):
         return rng.choice(self.pools[pool][self.split])
+
+    def pick_wide(self, pool, rng, spelled=False):
+        """An entry of the pool, most often from its longer list `more_<pool>` where the split has one.
+
+        A name that is spelled out is, a share of the time, one of `twin_<pool>`: names that sound like another
+        name spelled differently, such as Stephen and Steven. Only the letters tell those apart, so they are
+        never said without them.
+        """
+        twins = self.pools.get(f"twin_{pool}", {}).get(self.split)
+        if spelled and twins and rng.random() < TWIN_RATE:
+            return rng.choice(twins)
+        longer = self.pools.get(f"more_{pool}", {}).get(self.split)
+        if longer and rng.random() < LONGER_LIST_RATE:
+            return rng.choice(longer)
+        return self.pick(pool, rng)
 
 
 def split_of(pool, item):
@@ -194,6 +230,32 @@ def say_pairs(digits, diction):
     return " ".join(say_characters(p, diction) if p[0] == "0" or len(p) == 1 else cardinal(int(p)) for p in pairs)
 
 
+def with_run(digits, rng, keep=0):
+    """The digits with two or three alike in a row set in after the first `keep`: a listener drops or adds one."""
+    run = 3 if rng.random() < 0.25 else 2
+    if len(digits) - keep < run:
+        return digits
+    at = rng.randint(keep, len(digits) - run)
+    return digits[:at] + digits[at] * run + digits[at + run :]
+
+
+def spell(name, rng, scene, led_in=True):
+    """A name's letters as a transcript shows them and as they are said: "O-K-A-F-O-R", "O K A F O R".
+
+    In training some speakers say "double L", and some lead the letters in with "that's" or "spelled", which
+    `led_in` allows: the second name of an address follows the first without it.
+    """
+    letters = [ch.upper() for ch in name if ch.isalpha()]
+    said = letters
+    lead = rng.choice(SPELLING_LEADS) if scene.train and led_in else ""
+    if scene.train and rng.random() < DOUBLES_RATE[scene.british]:
+        said = []
+        for letter, run in itertools.groupby(letters):
+            count = len(list(run))
+            said += [f"double {letter}"] * (count // 2) + [letter] * (count % 2)
+    return lead + "-".join(letters), lead + " ".join(said)
+
+
 def swap_neighbours(text, rng):
     """The same characters with two unlike neighbouring digits swapped, as in a misread number."""
     spots = [i for i in range(len(text) - 1) if text[i].isdigit() and text[i + 1].isdigit() and text[i] != text[i + 1]]
@@ -227,6 +289,8 @@ def sample_digits(spec, rng, scene, near=None):
     else:
         length = spec["length"] if isinstance(spec["length"], int) else rng.randint(*spec["length"])
         digits = rng.choice("123456789") + "".join(rng.choice("0123456789") for _ in range(length - 1))
+        if scene.train and rng.random() < REPEATED_DIGIT_RATE:
+            digits = with_run(digits, rng, keep=1)
     diction = sample_diction(rng, scene)
     group = spec.get("group")
     if group and rng.random() < 0.6:
@@ -335,6 +399,8 @@ def sample_date(spec, rng, scene, near=None):
     if near is not None:
         was = (datetime.date.fromisoformat(near.arg) - today).days
         offset = min(high, max(low, was + rng.choice([-7, -1, 1, 7])))
+    elif scene.train and low <= 6 and high >= 2 and rng.random() < WEEKDAY_RATE:
+        offset = rng.randint(max(low, 2), min(high, 6))
     elif rng.random() < 0.4:
         offset = rng.randint(low, min(high, low + 7))
     else:
@@ -351,7 +417,7 @@ def sample_date(spec, rng, scene, near=None):
         styles += [(relative, relative, "")] * 3
     elif 2 <= offset <= 6:
         weekday = WEEKDAYS[day.weekday()]
-        styles += [(weekday, weekday, "on "), (f"this {weekday}", f"this {weekday}", "")]
+        styles += [(weekday, weekday, "on "), (f"this {weekday}", f"this {weekday}", "")] * (2 if scene.train else 1)
     if offset >= 2 and day.month == today.month:
         styles.append((f"the {ordinal_digits(day.day)}", f"the {ordinal(day.day)}", "on "))
     written, spoken, lead = rng.choice(styles)
@@ -360,7 +426,11 @@ def sample_date(spec, rng, scene, near=None):
 
 def sample_phone(spec, rng, scene, near=None):
     code, leads, free, groups = PHONE_PLANS[scene.timezone]
-    national = rng.choice(leads) + rng.choice("23456789") + "".join(rng.choice("0123456789") for _ in range(free - 1))
+    lead = rng.choice(leads)
+    line = rng.choice("23456789") + "".join(rng.choice("0123456789") for _ in range(free - 1))
+    if scene.train and rng.random() < REPEATED_DIGIT_RATE:
+        line = with_run(line, rng)
+    national = lead + line
     chunks, start = [], 0
     for size in groups:
         chunks.append(national[start : start + size])
@@ -371,15 +441,27 @@ def sample_phone(spec, rng, scene, near=None):
 
 
 def sample_email(spec, rng, scene, near=None):
-    first, last = scene.pick("first_names", rng).lower(), scene.pick("surnames", rng).lower()
-    domain = scene.pick("email_domains", rng)
-    local, said_local = rng.choice(
-        [
-            (f"{first}.{last}", f"{first} dot {last}"),
-            (f"{first[0]}.{last}", f"{first[0].upper()} dot {last}"),
-            (f"{first}{last}", f"{first} {last}"),
+    # Training decides first whether the address is spelled out, since only a spelled name can be a twin.
+    spelled = scene.train and rng.random() < TRAIN_EMAIL_SPELLED_RATE
+    first = scene.pick_wide("first_names", rng, spelled).lower()
+    last = scene.pick_wide("surnames", rng, spelled).lower()
+    domain = scene.pick_wide("email_domains", rng)
+    # The part before the at sign, how it is said, and the names it holds in the order they are said.
+    forms = [
+        (f"{first}.{last}", f"{first} dot {last}", (first, last)),
+        (f"{first[0]}.{last}", f"{first[0].upper()} dot {last}", (last,)),
+        (f"{first}{last}", f"{first} {last}", (first, last)),
+    ]
+    if scene.train:
+        dash = rng.choice(("hyphen", "dash"))
+        forms = [
+            *forms[:1] * 3,
+            *forms[1:] * 2,
+            (f"{first}_{last}", f"{first} underscore {last}", (first, last)),
+            (f"{first}-{last}", f"{first} {dash} {last}", (first, last)),
+            (f"{last}.{first}", f"{last} dot {first}", (last, first)),
         ]
-    )
+    local, said_local, names = rng.choice(forms)
     joined = local == f"{first}{last}"
     if rng.random() < 0.2:
         digits = "".join(rng.choice("0123456789") for _ in range(2))
@@ -392,22 +474,24 @@ def sample_email(spec, rng, scene, near=None):
         # Said aloud, "lena okafor" could be lena.okafor as well, so the speaker says how it is written.
         how = scene.pick("joined_names", rng)
         written, spoken = f"{written}, {how}", f"{spoken}, {how}"
-    if rng.random() < EMAIL_SPELLED_RATE:
+    if spelled if scene.train else rng.random() < EMAIL_SPELLED_RATE:
         # Every name the address holds is spelled, or the address still cannot be known: Sofia or Sophia.
-        names = [last] if local.startswith(f"{first[0]}.") else [first, last]
-        written += "".join(f", {'-'.join(name.upper())}" for name in names)
-        spoken += "".join(f", {' '.join(name.upper())}" for name in names)
+        for name in names:
+            shown, said = spell(name, rng, scene, led_in=name is names[0])
+            written, spoken = f"{written}, {shown}", f"{spoken}, {said}"
     return Value(email, written, spoken, "email", said=email, exact_case=True)
 
 
 def sample_pool(spec, rng, scene, near=None):
-    item = scene.pick(spec["pool"], rng)
-    if rng.random() < spec.get("spelled", 0):
-        letters = [ch.upper() for ch in item if ch.isalpha()]
-        return Value(
-            item, f"{item}, {'-'.join(letters)}", f"{item}, {' '.join(letters)}", "spelled_name", said=item,
-            exact_case=True,
-        )  # fmt: skip
+    if scene.train and spec.get("spelled"):
+        spelled = rng.random() < spec["spelled"]
+        item = scene.pick_wide(spec["pool"], rng, spelled)
+    else:
+        item = scene.pick_wide(spec["pool"], rng)
+        spelled = rng.random() < spec.get("spelled", 0)
+    if spelled:
+        shown, said = spell(item, rng, scene)
+        return Value(item, f"{item}, {shown}", f"{item}, {said}", "spelled_name", said=item, exact_case=True)
     return Value(item, item, item, exact_case=True)
 
 
@@ -514,6 +598,13 @@ def pool_names(spec):
     return [spec["pool"]] if "pool" in spec else []
 
 
+def example_values(function):
+    """The values a tool's description and schema show as examples: the K204 of "such as K204"."""
+    return {
+        found.rstrip(".") for found in re.findall(r'such as ([^\s",;)\\]+)', json.dumps(function, ensure_ascii=False))
+    }
+
+
 def read_word(word):
     """One spoken word as the characters it stands for: a number word as its digits, any other word in capitals."""
     tens, _, unit = word.partition("-")
@@ -527,7 +618,7 @@ def read_word(word):
             read.append(str(ONES.index(part)))
         elif part in TENS:
             read.append(f"{TENS.index(part) + 2}0")
-        elif part not in ("dot", "at"):
+        elif part not in ("dot", "at", "underscore", "hyphen", "dash"):
             read.append(part.upper())
     return "".join(read)
 

@@ -105,6 +105,11 @@
         "Store a rewards card for me", "Can you keep my {store} loyalty card in the wallet?",
         "Add the {store} card to my wallet", "I want my loyalty card saved on my phone"
       ],
+      "confirm_ask": [
+        "Shall I save that loyalty card?",
+        "Do you want me to add the card to your wallet?",
+        "Should I register that card now?"
+      ],
       "params": {
         "store": {
           "value": {"type": "pool", "pool": "stores"},
@@ -143,6 +148,11 @@
         "Put a voucher toward my {store} credit", "I've got a voucher for {store}, redeem it",
         "Can you use a voucher code for me?", "Redeem the code {voucher_code} for credit"
       ],
+      "confirm_ask": [
+        "Shall I redeem that voucher?",
+        "Do you want me to turn the voucher into credit?",
+        "A voucher can only be redeemed once. Should I redeem it?"
+      ],
       "params": {
         "voucher_code": {
           "value": {"type": "code", "format": "@@@@####"},
@@ -178,6 +188,11 @@
         "My order {order_code} is waiting at the store, book a pickup slot",
         "Can you reserve a time to pick up an order?", "Book a time at the counter for order {order_code}",
         "Arrange a collection slot for my order"
+      ],
+      "confirm_ask": [
+        "Shall I reserve that collection slot?",
+        "Do you want me to book that pickup window?",
+        "Should I book that slot at the counter?"
       ],
       "params": {
         "order_code": {

@@ -11,6 +11,11 @@
         "Send a courier round to collect {on_date}", "I have something to send, book a courier pickup",
         "Can you book a courier to come to my house?", "Set up a courier pickup {on_date}"
       ],
+      "confirm_ask": [
+        "Shall I book the courier?",
+        "Do you want me to arrange that pickup?",
+        "Should I ask the courier to come then?"
+      ],
       "params": {
         "date": {
           "value": {"type": "date", "days": [1, 10]},
@@ -117,6 +122,11 @@
         "Change where parcel {tracking_code} is delivered", "I won't be in for a delivery, redirect it to a locker",
         "Can you send an incoming parcel to a locker?", "Divert one of my parcels to locker {locker_id}"
       ],
+      "confirm_ask": [
+        "Shall I redirect that parcel?",
+        "Do you want me to send it to the locker?",
+        "It will no longer come to your home. Should I redirect it?"
+      ],
       "params": {
         "tracking_code": {
           "value": {"type": "code", "format": "@@########"},
@@ -154,6 +164,11 @@
         "I'd like my mail delivery paused", "Please hold my post from {start_date}",
         "Stop letters coming to my house for {days} days", "I'm going away, put my mail on hold",
         "Can you pause my mail delivery?", "Set up a mail hold starting {start_date}"
+      ],
+      "confirm_ask": [
+        "Shall I put the hold on your mail?",
+        "Do you want me to stop the letters for those days?",
+        "No letters will arrive while the hold lasts. Should I set it?"
       ],
       "params": {
         "start_date": {

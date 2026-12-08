@@ -1,0 +1,277 @@
+{
+  "domain": "subscriptions",
+  "tools": {
+    "start_subscription": {
+      "openers": [
+        "Start a subscription to the {product}", "Start a new subscription",
+        "I'd like to take out a new subscription", "Can you set up a new subscription?",
+        "Sign me up for a subscription to the {product}", "I want to subscribe to the {product}",
+        "Subscribe me to the {product}, delivered {frequency}",
+        "Could you take out a subscription to the {product} for me?",
+        "Set up a subscription to the {product} that comes {frequency}",
+        "Please set me up with a new subscription", "Get me a subscription to the {product}",
+        "Can you subscribe me to the {product}?",
+        "I'd like the {product} delivered {frequency}, start a subscription",
+        "Begin a {product} subscription for me"
+      ],
+      "confirm_ask": [
+        "Shall I start that subscription?", "Do you want me to sign you up?",
+        "The first delivery will be sent out soon after. Shall I set it up?"
+      ],
+      "params": {
+        "product": {
+          "value": {"type": "pool", "pool": "subscription_products"},
+          "state": ["I've decided to try the {v}.", "The subscription I've picked out is the {v}."],
+          "say": [
+            "to the {v}", ", my pick is the {v}", ", the one I want is the {v}", ", for the {v}",
+            "The product is the {v}.", "It's the {v} I want.", "Go with the {v}."
+          ],
+          "ask": [
+            "Which product would you like to subscribe to?", "What should the subscription be for?",
+            "What's the name of the product you want delivered?"
+          ],
+          "decoy": ["Not the {w}, I had that one before."]
+        },
+        "frequency": {
+          "value": {
+            "type": "enum",
+            "forms": {
+              "weekly": ["every week", "weekly", "once a week"],
+              "fortnightly": ["every two weeks", "fortnightly", "every other week"],
+              "monthly": ["every month", "monthly", "once a month"]
+            }
+          },
+          "say": [
+            ", delivered {v}", ", coming {v}", ", to arrive {v}", ", {v}", "Send it out {v}.",
+            "It should come {v}.", "Deliveries should be {v}."
+          ],
+          "ask": [
+            "How often should it be delivered?", "Weekly, fortnightly or monthly?",
+            "How often would you like a delivery?"
+          ],
+          "decoy": ["It shouldn't come {w}.", "Please don't make it {w}."]
+        },
+        "contact_email": {
+          "value": {"type": "email"},
+          "one_per_user": "own_email",
+          "say": [
+            ", contact email {v}", ", my email is {v}", ", the email to contact me on is {v}", ", with receipts going to {v}",
+            "The email for receipts is {v}.", "Send the receipts to {v}.", "For the contact email, use {v}."
+          ],
+          "ask": [
+            "Which email address should the receipts go to?", "What's the contact email for the subscription?",
+            "Where should the supplier email you? I need the address."
+          ],
+          "decoy": ["Not {w}, nobody reads that inbox."]
+        }
+      },
+      "asides": [
+        "My friend swears by it.", "This has been on my list for ages.", "It saves me a trip to the shop.",
+        "Everyone keeps telling me to try it."
+      ]
+    },
+    "pause_subscription": {
+      "openers": [
+        "Pause subscription {subscription_id}", "Pause subscription {subscription_id} for {weeks} weeks",
+        "Pause one of my subscriptions", "I need to pause one of my subscriptions", "Can you pause a subscription?",
+        "Put subscription {subscription_id} on hold for {weeks} weeks",
+        "Could you pause subscription {subscription_id}?", "I'd like a break from one of my subscriptions, pause it",
+        "Skip {weeks} weeks of deliveries on subscription {subscription_id}",
+        "Please put a pause on subscription {subscription_id}",
+        "Pause the deliveries on subscription {subscription_id} for {weeks} weeks",
+        "I want subscription {subscription_id} paused", "Can you put subscription {subscription_id} on pause?",
+        "I want to pause a subscription for {weeks} weeks"
+      ],
+      "confirm_ask": [
+        "Shall I pause that subscription?", "Do you want me to put the pause in place?",
+        "No deliveries will come until the pause ends. Shall I set it?"
+      ],
+      "params": {
+        "subscription_id": {
+          "value": {"type": "code", "format": "@##@"},
+          "state": ["One of my subscriptions has the ID {v}.", "I have a subscription with the ID {v}."],
+          "say": [
+            ", the ID is {v}", ", subscription ID {v}", ", it's subscription {v}", ", the subscription with the ID {v}",
+            "The subscription ID is {v}.", "The ID of the subscription is {v}.", "This is for subscription {v}."
+          ],
+          "ask": [
+            "What's the subscription ID?", "Which subscription is it? Tell me its ID.",
+            "Can you read me the ID of the subscription?"
+          ],
+          "decoy": ["Not {w}, that one should keep coming."]
+        },
+        "weeks": {
+          "value": {"type": "int", "min": 2, "max": 12},
+          "say": [
+            "for {v} weeks", ", for {v} weeks", ", just for {v} weeks", ", for the next {v} weeks",
+            "Leave it paused for {v} weeks.", "The pause should last {v} weeks.", "It can start again after {v} weeks."
+          ],
+          "ask": [
+            "For how many weeks should I pause it?", "How many weeks should the pause last?",
+            "How long do you want it paused? Give me a number of weeks."
+          ],
+          "decoy": ["Not {w} weeks, I counted wrong."]
+        }
+      },
+      "asides": [
+        "It's piling up faster than we can use it.", "The cupboard is already full.",
+        "There's plenty left from last time."
+      ]
+    },
+    "find_subscription": {
+      "openers": [
+        "Find my subscription to the {product}", "Look up my {product} subscription", "Find one of my subscriptions",
+        "I need to look up one of my subscriptions", "What's the subscription ID for my {product}?",
+        "Look up the ID of my subscription to the {product}", "Could you find one of my subscriptions?",
+        "Search my subscriptions for the {product}", "I need the ID of one of my subscriptions, look it up",
+        "Which ID does my subscription to the {product} have?", "Pull up my subscription to the {product}",
+        "Can you look up one of my subscriptions?", "Look through my subscriptions for the {product}",
+        "Find the ID of my {product} subscription"
+      ],
+      "returns": {
+        "subscription_id": {"type": "code", "format": "@##@"}
+      },
+      "params": {
+        "product": {
+          "value": {"type": "pool", "pool": "subscription_products"},
+          "state": ["One of my subscriptions is the {v}.", "I have a subscription to the {v}."],
+          "say": [
+            ", the one for the {v}", ", it's the {v}", ", the {v} one", ", I mean the {v}",
+            "It's the one for the {v}.", "The subscription is to the {v}.", "It's my {v} subscription."
+          ],
+          "ask": [
+            "Which product is the subscription for?", "What's the product called?",
+            "Which of your subscriptions do you mean? Tell me the product."
+          ],
+          "decoy": ["I don't mean the {w}, that's another subscription of mine."]
+        }
+      },
+      "asides": [
+        "The paperwork has gone missing.", "The confirmation email is long gone.",
+        "I never wrote the details down."
+      ]
+    },
+    "change_subscription_email": {
+      "openers": [
+        "Change the email on subscription {subscription_id}",
+        "Change the email on subscription {subscription_id} to {new_email}",
+        "Change the email on one of my subscriptions", "I need to change the email on one of my subscriptions",
+        "Can you update the email address on a subscription?",
+        "Update the email address for subscription {subscription_id}",
+        "Could you change the email for subscription {subscription_id}?",
+        "From now on, have the receipts for subscription {subscription_id} sent to {new_email}",
+        "I'd like to change where the notices for one of my subscriptions are sent",
+        "Please switch the email on subscription {subscription_id} to {new_email}",
+        "The email on subscription {subscription_id} is out of date, change it",
+        "Change the email on one of my subscriptions to {new_email}",
+        "I want a different email address on subscription {subscription_id}",
+        "Can you change the email address on one of my subscriptions?"
+      ],
+      "confirm_ask": [
+        "Shall I change the email on that subscription?", "Do you want me to switch it to the new address?",
+        "Receipts and notices will go to the new address. Shall I change it?"
+      ],
+      "params": {
+        "subscription_id": {
+          "like": "pause_subscription.subscription_id",
+          "decoy": ["Not {w}, that one already has the right email."]
+        },
+        "new_email": {
+          "value": {"type": "email"},
+          "one_per_user": true,
+          "say": [
+            ", the new address is {v}", ", the new email is {v}", ", the email should be {v}", ", switching it to {v}",
+            "The new email address is {v}.", "From now on the email should be {v}.",
+            "Receipts and notices should go to {v}."
+          ],
+          "ask": [
+            "What's the new email address?", "Which email address should I change it to?",
+            "Where should the receipts and notices go from now on? I need the email address."
+          ],
+          "decoy": ["Not {w}, that's the old one."]
+        }
+      },
+      "asides": [
+        "My old inbox is full of junk.", "The delivery notices keep getting lost.",
+        "That inbox belonged to my last job."
+      ]
+    },
+    "add_subscription_recipient": {
+      "openers": [
+        "Add a recipient to subscription {subscription_id}",
+        "Add {recipient_name} as a recipient on subscription {subscription_id}",
+        "Add a recipient to one of my subscriptions", "I want to add someone to one of my subscriptions",
+        "Can you add another person to a subscription of mine?",
+        "Put {recipient_name} down as a second recipient for subscription {subscription_id}",
+        "Could you add a second recipient to subscription {subscription_id}?",
+        "I'd like {recipient_name} to receive the deliveries from subscription {subscription_id} as well",
+        "Someone else should get my subscription deliveries too, add them as a recipient",
+        "Please add {recipient_name} to subscription {subscription_id}",
+        "Add another recipient on subscription {subscription_id}",
+        "Can you put {recipient_name} on one of my subscriptions as a recipient?",
+        "Register an extra recipient for subscription {subscription_id}",
+        "I need a second person added to one of my subscriptions"
+      ],
+      "confirm_ask": [
+        "Shall I add that person to the subscription?", "Do you want me to add the new recipient?",
+        "That person will be told about every delivery. Shall I add them?"
+      ],
+      "params": {
+        "subscription_id": {
+          "like": "pause_subscription.subscription_id",
+          "decoy": ["Not {w}, that one is just for me."]
+        },
+        "recipient_name": {
+          "value": {"type": "pool", "pool": "first_names", "spelled": 0.6},
+          "state": [
+            "The neighbour who takes in my deliveries is called {v}.",
+            "My flatmate, who shares my deliveries, is called {v}."
+          ],
+          "say": [
+            ", the recipient is {v}", ", the person is {v}", ", the name to add is {v}", ", the person's name is {v}",
+            "The person to add is {v}.", "The recipient's first name is {v}.", "The new recipient is called {v}."
+          ],
+          "ask": [
+            "Who should I add? Tell me their first name.", "What's the first name of the person to add?",
+            "What's the new recipient called?"
+          ],
+          "decoy": ["Not {w}, that person is on it already."]
+        },
+        "recipient_phone": {
+          "value": {"type": "phone"},
+          "state": [
+            "The person who will share my deliveries has the number {v}.",
+            "My flatmate, who shares my deliveries, can be reached on {v}."
+          ],
+          "say": [
+            ", the recipient's number is {v}", ", phone number {v}", ", the phone number to use is {v}", ", mobile number {v}",
+            "The recipient's mobile number is {v}.", "The number to reach that person on is {v}.",
+            "The phone number to put down is {v}."
+          ],
+          "ask": [
+            "What's the recipient's mobile number?", "Which phone number can the new recipient be reached on?",
+            "What phone number should I put down for that person?"
+          ],
+          "decoy": ["Not {w}, that's the landline."]
+        }
+      },
+      "asides": ["They're home more often than me.", "We split the cost between us.", "It gets shared out anyway."]
+    }
+  },
+  "chains": [
+    {"first": "find_subscription", "then": "pause_subscription", "pass": {"subscription_id": "subscription_id"}, "link": ["and pause it for {weeks} weeks", ", then pause it for {weeks} weeks", "and put it on pause for {weeks} weeks", ", then stop its deliveries for {weeks} weeks", "and skip its deliveries for the next {weeks} weeks", ", and then pause its deliveries for {weeks} weeks"]},
+    {"first": "find_subscription", "then": "change_subscription_email", "pass": {"subscription_id": "subscription_id"}, "link": ["and change its email to {new_email}", ", then change the email on it to {new_email}", "and switch its email address to {new_email}", ", then update its email to {new_email}", "and from now on send its receipts to {new_email}", ", and then set its email to {new_email}"]}
+  ],
+  "absent": [
+    {"openers": ["Cancel my subscription to the {product}", "I want to cancel my {product} subscription for good", "End my subscription to the {product}", "Stop my {product} subscription altogether"], "params": {"product": {"like": "find_subscription.product"}}},
+    {"openers": ["My veg box arrived squashed, get me a refund", "This week's delivery turned up damaged, ask for a replacement", "Half the eggs in my box were broken, I want my money back", "Complain to the supplier that my last delivery arrived damaged"]},
+    {"openers": ["What does a subscription to the {product} cost", "What's the price of the {product}", "Has the {product} gone up in price?", "Is there a cheaper plan for the {product}"], "params": {"product": {"like": "find_subscription.product"}}},
+    {"openers": ["Take {recipient_name} off my subscription", "Remove {recipient_name} as a recipient on my subscription", "I don't want {recipient_name} receiving my deliveries any more, remove them"], "params": {"recipient_name": {"value": {"type": "pool", "pool": "first_names"}}}},
+    {"openers": ["Move my {product} delivery to Saturdays", "Have my {product} delivered on Fridays from now on", "Change the day of the week my {product} arrives"], "params": {"product": {"like": "find_subscription.product"}}},
+    {"openers": ["Send my {product} to my new house from now on", "I've moved house, update the delivery address for my {product}", "Change the street address my {product} is delivered to"], "params": {"product": {"like": "find_subscription.product"}}},
+    {"openers": ["Leave the onions out of my next veg box", "Swap the decaf for regular beans in my coffee subscription", "Change what comes in my next box", "No more mushrooms in my veg box, tell the supplier"]},
+    {"openers": ["Upgrade my {product} to the larger size", "Switch my {product} to the family size", "Make my {product} the small one from now on"], "params": {"product": {"like": "find_subscription.product"}}},
+    {"openers": ["What's in this week's veg box", "Which coffee is coming in my next delivery", "What recipes are in this month's box"]},
+    {"openers": ["When does my subscription to the {product} renew", "How many deliveries are left on my {product} subscription", "When does my {product} subscription run out"], "params": {"product": {"like": "find_subscription.product"}}}
+  ]
+}

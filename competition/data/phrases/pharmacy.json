@@ -12,6 +12,11 @@
         "Can you get my pharmacy to refill a prescription?",
         "Request a repeat of prescription {prescription_number}"
       ],
+      "confirm_ask": [
+        "Shall I ask the pharmacy for the refill?",
+        "Do you want me to order that refill?",
+        "Should I send the refill request now?"
+      ],
       "params": {
         "prescription_number": {
           "value": {"type": "code", "format": "RX-#######"},
@@ -86,6 +91,11 @@
         "I want to get vaccinated, book a slot", "Can you get me an appointment for a {vaccine} shot?",
         "Arrange a {vaccine} vaccination {on_date}", "Put me down for a vaccination at the pharmacy"
       ],
+      "confirm_ask": [
+        "Shall I book that vaccination?",
+        "Do you want me to make the appointment?",
+        "Should I book that slot at the pharmacy?"
+      ],
       "params": {
         "vaccine": {
           "value": {
@@ -140,6 +150,11 @@
         "Please set a reminder for my {medication}", "I'd like a nudge when it's time for my {medication}",
         "Can you set up a medication reminder at {time}?", "Add a reminder to take my {medication} at {time}",
         "Put a pill reminder on my phone"
+      ],
+      "confirm_ask": [
+        "Shall I set that medication reminder?",
+        "Do you want me to add the reminder?",
+        "Should I save that reminder for your medication?"
       ],
       "stand_ins": ["set_alarm"],
       "params": {

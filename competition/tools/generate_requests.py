@@ -16,6 +16,7 @@ lists every problem in them and writes nothing.
 import argparse
 import dataclasses
 import datetime
+import difflib
 import hashlib
 import json
 import pathlib
@@ -23,9 +24,9 @@ import random
 import re
 import sys
 
-from request_values import Scene, pool_names, sample_slip, sample_value, split_of
+from request_values import Scene, example_values, pool_names, sample_slip, sample_value, split_of
 
-GENERATOR_VERSION = 8
+GENERATOR_VERSION = 9
 SPLITS = ("train", "dev", "fresh")
 # AudioFC's shares of its eight task types.
 CATEGORY_MIX = {
@@ -69,6 +70,19 @@ UNRELATED_FACT_RATE = 0.25
 # A pause that searches for a value ("now where did I put it") fits only a value one reads or remembers.
 LOOKUP_KINDS = {"code", "digits", "phone", "email"}
 LOOKUP_RATE = 0.4
+# What a training request gets more of than a development or fresh one, which are drawn as before. Each rate
+# answers a failure of the first trained model: it asked for one missing detail where two were missing, and its
+# score fell with the length of the request.
+TRAIN_ASIDE_RATE = 0.35
+TRAIN_TWO_REQUESTS_RATE = 0.65
+TRAIN_MISSING_DETAILS = (0.5, 0.38, 0.12)
+TRAIN_REPLY_LEAD_RATE = 0.35
+# Where a split's requests say for themselves which tools ask before they act: how often a tool the request does
+# not call is told to, how often the tool of a request that lacks a detail is, and where the sentence stands.
+OTHER_TOOL_ASKS_RATE = 0.15
+MISSING_DETAIL_ASKS_RATE = 0.3
+RULE_PLACES = ("start", "middle", "end", "end")
+READING_TOOLS = ("find_", "get_", "check_")
 # Wording every domain shares, written once per split so that no piece of it is in two splits.
 WORDING_POOLS = (
     "fillers", "lead_ins", "connectors", "answers", "acks", "confirm_asks", "yes", "corrections", "hesitations",
@@ -131,6 +145,14 @@ class Tool:
     phrases: dict
     order: tuple
     """The schema's parameters in its own order, which a call's arguments follow."""
+    description: str = ""
+    examples: frozenset = frozenset()
+    """The values the tool's description shows as examples, which a training answer never holds."""
+
+    @property
+    def reads(self):
+        """Whether the tool only looks something up, so that no description tells it to ask first."""
+        return bool(self.phrases.get("returns")) or self.name.startswith(READING_TOOLS)
 
     @property
     def params(self):
@@ -158,12 +180,29 @@ class Bank:
     common: dict
     pools: dict
     digest: str
+    rules: dict = dataclasses.field(default_factory=dict)
+    """The library's `confirm_rules`: the sentence each split's descriptions end with, and for a split whose
+    requests say for themselves which tools ask first, the sentences they draw from."""
 
     def of_split(self, split, confirm_first=None):
         return [
             t for t in self.tools.values()
             if t.split == split and confirm_first in (None, t.confirm_first)
         ]  # fmt: skip
+
+    def per_request(self, split):
+        """Whether a request of the split says in its own descriptions which tools ask before they act."""
+        return split in self.rules.get("per_request", {})
+
+    def acting(self, split):
+        """The tools a request can call outright."""
+        return self.of_split(split) if self.per_request(split) else self.of_split(split, confirm_first=False)
+
+    def asking(self, split):
+        """The tools a request can be made to ask before: any that acts where the request says so itself."""
+        if self.per_request(split):
+            return [t for t in self.of_split(split) if not t.reads]
+        return self.of_split(split, confirm_first=True)
 
 
 def as_text(piece):
@@ -242,14 +281,14 @@ def load_bank(data_dir):
             problems.append(f"{name}: phrased details {sorted(phrases['params'])} differ from the schema's")
         tools[name] = Tool(
             name, entry["split"], entry["domain"], entry["confirm_first"], tuple(fn["parameters"].get("required", [])),
-            phrases, tuple(fn["parameters"]["properties"]),
+            phrases, tuple(fn["parameters"]["properties"]), fn["description"], frozenset(example_values(fn)),
         )  # fmt: skip
     problems += [f"{name}: phrased but not in tools.json" for name in phrased if name not in tools]
     pools = {
         name: items if isinstance(items, dict) else {s: [i for i in items if split_of(name, i) == s] for s in SPLITS}
         for name, items in {**common["pools"], **common["wording"]}.items()
     }
-    bank = Bank(tools, domains, common, pools, digest)
+    bank = Bank(tools, domains, common, pools, digest, library.get("confirm_rules", {}))
     problems += check_bank(bank)
     if problems:
         sys.exit("\n".join(["The tool library and the phrase bank disagree:", *sorted(problems)]))
@@ -433,7 +472,26 @@ def check_bank(bank):
         for name in tool.phrases.get("stand_ins", []):
             if name not in bank.tools:
                 problems.append(f"{tool.name}: stand-in {name} is not a tool")
+    check_rules(bank, problems)
     return problems
+
+
+def check_rules(bank, problems):
+    """The sentences that tell a tool to ask first: one per split in the library, and none close to another split's."""
+    library = bank.rules.get("library", {})
+    for tool in bank.tools.values():
+        if tool.description.endswith(library.get(tool.split, "\n")) != tool.confirm_first:
+            problems.append(f"{tool.name}: its description and its confirm_first flag disagree")
+    for split, sentences in bank.rules.get("per_request", {}).items():
+        if len(set(sentences)) != len(sentences) or len(sentences) < 3:
+            problems.append(f"confirm_rules: {split} needs three or more sentences, each once")
+        for sentence in sentences:
+            if not is_sentence(sentence):
+                problems.append(f"confirm_rules: {sentence!r} must be a full sentence")
+            for other, theirs in library.items():
+                close = difflib.SequenceMatcher(None, sentence.lower(), theirs.lower()).ratio()
+                if other != split and close >= 0.75:
+                    problems.append(f"confirm_rules: {sentence!r} of {split} is close to the sentence of {other}")
 
 
 def sample_call(tool, rng, scene, skip=()):
@@ -542,7 +600,7 @@ def phrase(openers, params, values, mention, rng, bank, scene, goes_on=False, sh
 
 def aside(tool, rng, bank, scene):
     """A sentence that gives no detail, from the tool's own or from the split's, at the aside rate; else None."""
-    if rng.random() >= ASIDE_RATE:
+    if rng.random() >= (TRAIN_ASIDE_RATE if scene.train else ASIDE_RATE):
         return None
     own = tool.phrases.get("asides", []) if tool else []
     text = rng.choice(own) if own and rng.random() < 0.7 else scene.pick("asides", rng)
@@ -698,9 +756,30 @@ def tool_call_answer(calls):
     return {"decision": "tool_call", "tool_calls": [c.as_json() for c in calls]}
 
 
+def ask_first(tool, rng, scene, bank):
+    """Have the request's description of the tool tell it to ask before it acts, where requests say so themselves."""
+    if bank.per_request(scene.split):
+        scene.asks_first[tool.name] = (rng.choice(bank.rules["per_request"][scene.split]), rng.choice(RULE_PLACES))
+
+
+def described(tool, scene, bank):
+    """The tool's description as this request shows it: with the sentence that tells it to ask first, or without."""
+    base = tool.description.removesuffix(bank.rules["library"][tool.split]).rstrip()
+    if tool.name not in scene.asks_first:
+        return base
+    rule, place = scene.asks_first[tool.name]
+    first, _, rest = base.partition(". ")
+    if place == "middle" and rest:
+        return f"{first}. {rule} {rest}"
+    # A description of one sentence has no middle: the sentence opens it, as it does most often on AudioFC's tools.
+    if place in ("start", "middle"):
+        return f"{rule} {base}"
+    return f"{base} {rule}"
+
+
 def pick_tools(bank, split, count, rng):
     """Tools for one turn that asks for several things: often neighbours in a domain, sometimes the same tool twice."""
-    free = bank.of_split(split, confirm_first=False)
+    free = bank.acting(split)
     chosen = [rng.choice(free)]
     while len(chosen) < count:
         roll = rng.random()
@@ -759,8 +838,9 @@ def as_one_user(calls):
     own = {}
     for call in calls:
         for name in call.values:
-            if call.tool.params[name].get("one_per_user"):
-                call.values[name] = own.setdefault(name, call.values[name])
+            # The mark is true, or a name that several details share: the user's own email under each tool's name for it.
+            if mark := call.tool.params[name].get("one_per_user"):
+                call.values[name] = own.setdefault(name if mark is True else mark, call.values[name])
     return calls
 
 
@@ -773,7 +853,7 @@ def with_companions(tool, held_back):
 
 
 def build_single(bank, split, rng, scene, picker):
-    call = sample_call(picker.choice(bank.of_split(split, confirm_first=False)), rng, scene)
+    call = sample_call(picker.choice(bank.acting(split)), rng, scene)
     mention = said_details(call.tool.params, call.values)
     call = with_slip(call, rng, scene, mention)
     turns = [user(opened(request(call, mention, rng, bank, scene, alone=True), rng, scene))]
@@ -781,7 +861,8 @@ def build_single(bank, split, rng, scene, picker):
 
 
 def build_parallel(bank, split, rng, scene, picker):
-    calls = as_one_user(distinct_calls(pick_tools(bank, split, 2 if picker.random() < 0.8 else 3, picker), rng, scene))
+    count = 2 if picker.random() < (TRAIN_TWO_REQUESTS_RATE if split == "train" else 0.8) else 3
+    calls = as_one_user(distinct_calls(pick_tools(bank, split, count, picker), rng, scene))
     texts = [request(c, said_details(c.tool.params, c.values), rng, bank, scene) for c in calls]
     turns = [user(opened(joined(texts, rng, scene), rng, scene))]
     return [c.tool for c in calls], turns, tool_call_answer(calls), hard_values(calls, all_said(calls))
@@ -797,6 +878,12 @@ def asked_then_answered(call, rng, bank, scene, rounds, alone):
     return turns
 
 
+def contact_kinds(detail):
+    """Which of a phone number and an email address the detail can hold."""
+    spec = detail["value"]
+    return {option["type"] for option in spec.get("of", [spec])} & {"phone", "email"}
+
+
 def unrelated_fact(calls, bank, rng, scene):
     """A detail the request after it does not use, said as a fact; None if there is none.
 
@@ -806,13 +893,20 @@ def unrelated_fact(calls, bank, rng, scene):
     """
     domains = {c.tool.domain for c in calls}
     requested = {name for c in calls for name in c.tool.params}
+    # In training a fact is never a phone number or an email address when a requested tool takes one: "I've just
+    # changed my number to A" before "ring me on B" names two numbers as the user's own, whatever the details are called.
+    taken = (
+        {kind for c in calls for detail in c.tool.params.values() for kind in contact_kinds(detail)}
+        if scene.train
+        else set()
+    )
     near = rng.random() < 0.5
     options = [
         (tool, name)
         for tool in bank.of_split(calls[0].tool.split)
         if (tool.domain in domains) == near
         for name, detail in tool.params.items()
-        if detail.get("state") and name not in requested
+        if detail.get("state") and name not in requested and not contact_kinds(detail) & taken
     ]
     if not options:
         return None
@@ -855,7 +949,8 @@ def stated_then_requested(call, others, rng, bank, scene, stated_last=False):
 def build_multi_single(bank, split, rng, scene, picker):
     roll = rng.random()
     if roll < 0.3:
-        call = sample_call(picker.choice(bank.of_split(split, confirm_first=True)), rng, scene)
+        call = sample_call(picker.choice(bank.asking(split)), rng, scene)
+        ask_first(call.tool, rng, scene, bank)
         asks = call.tool.phrases.get("confirm_ask", []) + scene.pools["confirm_asks"][split]
         mention = said_details(call.tool.params, call.values)
         turns = [
@@ -864,7 +959,7 @@ def build_multi_single(bank, split, rng, scene, picker):
             user(as_text(scene.pick("yes", rng))),
         ]
     else:
-        call = sample_call(picker.choice(bank.of_split(split, confirm_first=False)), rng, scene)
+        call = sample_call(picker.choice(bank.acting(split)), rng, scene)
         turns = stated_then_requested(call, [], rng, bank, scene) if roll < 0.55 else None
         if turns is None:
             rounds = 2 if len(call.tool.askable()) > 1 and rng.random() < 0.25 else 1
@@ -924,19 +1019,28 @@ def build_sequential(bank, split, rng, scene, picker):
 
 def build_clarify(bank, split, rng, scene, picker):
     tool = picker.choice([t for t in bank.of_split(split) if t.askable()])
-    count = 2 if len(tool.askable()) > 1 and rng.random() < 0.2 else 1
+    if scene.train:
+        count = min(len(tool.askable()), rng.choices((1, 2, 3), TRAIN_MISSING_DETAILS)[0])
+        # A missing detail comes before a go-ahead: the tool is sometimes one the description tells to ask first.
+        if not tool.reads and rng.random() < MISSING_DETAIL_ASKS_RATE:
+            ask_first(tool, rng, scene, bank)
+    else:
+        count = 2 if len(tool.askable()) > 1 and rng.random() < 0.2 else 1
     missing = with_companions(tool, rng.sample(tool.askable(), count))
     call = sample_call(tool, rng, scene, skip=missing)
     mention = said_details(tool.params, call.values)
     turns = [user(opened(request(call, mention, rng, bank, scene, alone=True), rng, scene))]
     asked = [p for p in tool.required if p in missing]
     reply = " ".join(rng.choice(tool.params[p]["ask"]) for p in asked)
+    if scene.train and rng.random() < TRAIN_REPLY_LEAD_RATE:
+        reply = scene.pick("several_leads" if len(asked) > 1 else "ask_leads", rng) + " " + reply
     known = {"decision": "clarify", "tool": tool.name, "missing": asked, "reply": reply}
     return [tool], turns, known, []
 
 
 def build_confirm(bank, split, rng, scene, picker):
-    call = sample_call(picker.choice(bank.of_split(split, confirm_first=True)), rng, scene)
+    call = sample_call(picker.choice(bank.asking(split)), rng, scene)
+    ask_first(call.tool, rng, scene, bank)
     mention = said_details(call.tool.params, call.values)
     call = with_slip(call, rng, scene, mention)
     turns = [user(opened(request(call, mention, rng, bank, scene, alone=True), rng, scene))]
@@ -983,10 +1087,12 @@ BUILDERS = {
 }
 
 
-def offer(bank, split, needed, rng, held_back=(), shown=True):
+def offer(bank, split, needed, rng, scene, held_back=(), shown=True, called=()):
     """The tools a request shows: the ones it needs, their look-alikes from the same domain, then others.
 
     `held_back` tools are left out, and with `shown` false the needed tools only name the domain to draw from.
+    Where requests say for themselves which tools ask first, some of the tools the request does not call are
+    told to, so that the sentence is on show without being the answer.
     """
     pool = [t for t in bank.of_split(split) if t not in held_back]
     low, high = OFFERED_TOOLS[split]
@@ -999,7 +1105,18 @@ def offer(bank, split, needed, rng, held_back=(), shown=True):
     rng.shuffle(others)
     chosen = (chosen + siblings + others)[: max(size, len(chosen))]
     rng.shuffle(chosen)
+    if bank.per_request(split):
+        for tool in chosen:
+            idle = tool.name not in scene.asks_first and tool.name not in called
+            if idle and not tool.reads and rng.random() < OTHER_TOOL_ASKS_RATE:
+                ask_first(tool, rng, scene, bank)
     return [t.name for t in chosen]
+
+
+def called_outright(turns, known, scene):
+    """The tools the request calls without a go-ahead, in its turns or in its answer."""
+    calls = [call for turn in turns for call in turn.get("tool_calls", [])] + known.get("tool_calls", [])
+    return {call["name"] for call in calls} - set(scene.asks_first)
 
 
 def make_scene(bank, split, rng):
@@ -1015,12 +1132,13 @@ def make_row(bank, row_id, split, category, rng, picker):
     needed, turns, known, hard = built[:4]
     held_back = built[4] if len(built) > 4 else []
     shown = category != "no_applicable_tool"
+    offered = offer(bank, split, needed, rng, scene, held_back, shown, called_outright(turns, known, scene))
     said = " ".join(t["spoken"] for t in turns if t["role"] == "user")
     wording = set(scene.wording)
     wording |= {"correction"} if any(h.get("corrected") for h in hard) else set()
     wording |= {"doubled_digits"} if DOUBLED.search(said) else set()
     wording |= {"spelled_out"} if SPELLED_OUT.search(said) else set()
-    return {
+    row = {
         "id": row_id,
         "split": split,
         "category": category,
@@ -1030,13 +1148,31 @@ def make_row(bank, row_id, split, category, rng, picker):
             "locale": scene.locale,
             "currency": scene.currency,
         },
-        "tools": offer(bank, split, needed, rng, held_back, shown),
+        "tools": offered,
         "turns": turns,
         "known_answer": known,
         "hard_values": hard,
         "wording": sorted(wording),
         "decoys": scene.decoys,
     }
+    if bank.per_request(split):
+        shown_as = {name: described(bank.tools[name], scene, bank) for name in offered}
+        row["confirm_first"] = sorted(name for name in offered if name in scene.asks_first)
+        row["descriptions"] = {name: text for name, text in shown_as.items() if text != bank.tools[name].description}
+    return row
+
+
+def copies_example(row, bank):
+    """Whether an answer holds the very value its tool's description shows as an example.
+
+    A model that copied the example in place of listening would then be right. Training rows are drawn again;
+    development and fresh rows are left as they were drawn, so that this version changes none of them.
+    """
+    known = row["known_answer"]
+    calls = [*known.get("tool_calls", []), *known.get("pending_calls", [])]
+    return any(
+        str(value) in bank.tools[call["name"]].examples for call in calls for value in call["arguments"].values()
+    )
 
 
 def share_out(count, mix, rng):
@@ -1067,7 +1203,8 @@ def generate(bank, batch, seed, counts, mix):
                 said = [t for t in row["turns"] if t["role"] == "user"]
                 key = " ".join(t["written"] for t in said)
                 longest = max(len(t["spoken"].split()) for t in said)
-                if key not in seen and longest <= MAX_TURN_WORDS and len(said) <= MAX_USER_TURNS:
+                fits = longest <= MAX_TURN_WORDS and len(said) <= MAX_USER_TURNS
+                if key not in seen and fits and not (split == "train" and copies_example(row, bank)):
                     break
             else:
                 sys.exit(

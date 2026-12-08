@@ -21,7 +21,7 @@ import sys
 
 import pyarrow.parquet as pq
 from jsonschema import Draft202012Validator
-from request_values import spoken_stream
+from request_values import example_values, spoken_stream
 
 SPLITS = {"train", "dev", "fresh"}
 # AudioFC's eight task names, so a score by category lines up with the benchmark's.
@@ -156,7 +156,33 @@ def check_wording(r, calls, user_written, problems):
                 problems.append(f"{rid}: the known answer holds {decoy['value']!r}, which the user said not to use")
 
 
-def check_request(r, tools, problems):
+def check_rules(r, tools, rules, problems):
+    """A request that says for itself which tools ask first: its descriptions and its `confirm_first` list agree.
+
+    Every offered tool's description, the request's own or the library's, holds one of the library's sentences
+    exactly when the request lists the tool, and nothing else of the description changes.
+    """
+    rid, own, listed = r["id"], r.get("descriptions", {}), r["confirm_first"]
+    sentences = sorted({*rules["library"].values(), *rules["per_request"].get(r["split"], [])}, key=len, reverse=True)
+    for name in [*own, *listed]:
+        if name not in r["tools"]:
+            problems.append(f"{rid}: describes or lists {name}, which it does not offer")
+    for name in r["tools"]:
+        if name not in tools:
+            continue
+        library = tools[name]["tool"]["function"]["description"]
+        shown = own.get(name, library)
+        held = [s for s in sentences if s in shown]
+        if bool(held) != (name in listed):
+            problems.append(f"{rid}: the description of {name} and the confirm_first list disagree")
+        bare = library
+        for sentence in sentences:
+            shown, bare = shown.replace(sentence, ""), bare.replace(sentence, "")
+        if " ".join(shown.split()) != " ".join(bare.split()):
+            problems.append(f"{rid}: the request's description of {name} changes more than the sentence about asking")
+
+
+def check_request(r, tools, rules, problems):
     rid = r["id"]
     offered = r["tools"]
     if len(set(offered)) != len(offered):
@@ -188,8 +214,19 @@ def check_request(r, tools, problems):
     if "reply" in known and (decision == "tool_call" or not isinstance(known["reply"], str) or not known["reply"]):
         problems.append(f"{rid}: a reply belongs only to an answer that is not a call, and it must be text")
     asked_before = any(t["role"] == "assistant" and "text" in t for t in turns[:-1])
+    if "confirm_first" in r:
+        check_rules(r, tools, rules, problems)
     for call in calls:
         needs_confirm = tools.get(call["name"], {}).get("confirm_first", False)
+        if "confirm_first" in r:
+            needs_confirm = call["name"] in r["confirm_first"]
+        # A model that copied the example in place of listening would be right. Refused in training rows only:
+        # the generator draws those again and leaves development and fresh rows as they were first drawn.
+        for arg, value in call["arguments"].items() if r["split"] == "train" else ():
+            if call["name"] in tools and str(value) in example_values(tools[call["name"]]["tool"]["function"]):
+                problems.append(
+                    f"{rid}: the answer's {arg} is the example value the description of {call['name']} shows"
+                )
         if decision == "tool_call" and needs_confirm and not asked_before:
             problems.append(f"{rid}: calls {call['name']}, which needs a confirmation turn first")
         if decision == "confirm" and not needs_confirm:
@@ -228,6 +265,8 @@ def main():
     problems = []
     report = []
     tools = load_tools(args.tools, problems)
+    with open(args.tools) as f:
+        rules = json.load(f).get("confirm_rules", {"library": {}, "per_request": {}})
     splits = {s: sum(e["split"] == s for e in tools.values()) for s in sorted(SPLITS)}
     report.append(f"tools: {len(tools)} ({', '.join(f'{n} {s}' for s, n in splits.items())})")
     if args.audiofc:
@@ -240,7 +279,7 @@ def main():
         for rid in {i for i in ids if ids.count(i) > 1}:
             problems.append(f"{rid}: id used more than once")
         for r in rows:
-            check_request(r, tools, problems)
+            check_request(r, tools, rules, problems)
         counts = {}
         for r in rows:
             counts[(r["split"], r["category"])] = counts.get((r["split"], r["category"]), 0) + 1
