@@ -6,7 +6,7 @@ against the development set with [check_overlap.py](../tools/check_overlap.py).
 
 | File | What it holds |
 |---|---|
-| `tools.json` | The 80 tools a request can offer |
+| `tools.json` | The 110 tools a request can offer |
 | `phrases/` | The phrase bank the generator words its requests from |
 | `fifty.jsonl` | Fifty requests written by hand |
 | `b001.jsonl` | The first generated batch: 400 train and 100 dev requests. Its dev requests are retired: `e001.jsonl` replaced them. |
@@ -16,17 +16,20 @@ against the development set with [check_overlap.py](../tools/check_overlap.py).
 | `real-voice-script.jsonl` | [The real-voice script](#the-real-voice-script): 300 development requests, in the order people read them aloud |
 | `b002.jsonl` | [The first training batch](#the-first-training-batch): 5,000 train requests from generator version 6 |
 | `b002-reading-answers.jsonl` | What base E2B answered reading each request of `b002.jsonl`, and whether it matches the known answer: [run B's answers](#training-rows) |
+| `b003.jsonl` | [The second training batch](#the-second-training-batch): 5,000 train requests from generator version 9 |
+| `real1.jsonl` | The 240 recordings of development requests that 12 people had made by 7 December, one row per recording ([real_voice_rows.py](../tools/real_voice_rows.py)) |
+| `e002-heard-e2b.jsonl` | The development set with each user turn replaced by what untrained E2B wrote down when asked to transcribe its clip ([devset_transcribe.py](../tools/devset_transcribe.py)) |
 | `batches.jsonl` | One line per generated batch: seed, counts, mix and checksums |
 
 ## tools.json
 
-Eighty tools a phone assistant could call, in domains AudioFC does not cover. A domain holds five tools that
+A hundred and ten tools a phone assistant could call, in domains AudioFC does not cover. A domain holds five tools that
 are easy to mistake for one another, such as `pay_bill`, `set_up_autopay`, `get_bill_balance`,
 `schedule_bill_reminder` and `dispute_bill_charge`. All tools of a domain share one `split`:
 
 | Split | Where it appears | Domains |
 |---|---|---|
-| `train` | training data only | `bills`, `transfers`, `clock`, `pharmacy`, `connectivity`, `retail`, `parcels`, `accounts` |
+| `train` | training data only | `bills`, `transfers`, `clock`, `pharmacy`, `connectivity`, `retail`, `parcels`, `accounts`, `insurance`, `clinic`, `workplace`, `tickets`, `courses`, `subscriptions` |
 | `dev` | our development set only | `telecom`, `library`, `home_services`, `pets` |
 | `fresh` | nowhere of ours; kept for the organizers' fresh items | `utilities`, `cards`, `school`, `gym` |
 
@@ -34,7 +37,8 @@ are easy to mistake for one another, such as `pay_bill`, `set_up_autopay`, `get_
 marks a tool that spends money or blocks something: the assistant asks before it calls it. The model learns
 this from the tool's description, which ends with one sentence that says so, worded once per split: "Ask the
 user to say yes before calling this." for train, "Only call this once the user has agreed when asked." for dev,
-"Check with the user and wait for a yes before you call this." for fresh. In 14 of the 16
+"Check with the user and wait for a yes before you call this." for fresh. Training requests of generator
+version 9 say for themselves which tools ask first: see [Version 9](#version-9). In 20 of the 22
 domains one tool looks something up, most of them named `find_...`, and returns a value that another tool of
 the domain takes. A chain of two calls is built from such a pair.
 
@@ -231,6 +235,30 @@ Two rules keep a request from saying more than it means to. A time of day is lef
 because "book a repair first thing in the morning" with no day would mean tomorrow. And a detail that is the
 user's own, such as a library card, is drawn once per conversation, because two card numbers from one user
 would leave it open which is theirs.
+
+### Version 9
+
+Version 9, of 8 December 2026, answers what runs A and B got wrong on the development set
+([page 09](../project/09-what-runs-a-and-b-get-wrong.md)) and the data curve, on which e-mail addresses and
+names did not improve from 500 to 4,890 training requests ([page 10](../project/10-data-curve.md)). Every
+change applies to training requests only. Development and fresh requests come out byte for byte as version 8
+writes them: three seeds of 3,000 dev and 3,000 fresh requests were compared by checksum after each change.
+
+| Change | Why |
+|---|---|
+| Six new domains, 30 tools: `insurance`, `clinic`, `workplace`, `tickets`, `courses`, `subscriptions`. They take e-mail addresses, phone numbers, surnames spelled out and short codes of new shapes: one letter and one or two digits (`D14`, `B4`), letters and digits mixed (`K21M`, `40K17`, `14C`). | The first batch held 173 e-mails and 101 phone numbers in 5,000 requests, and no code of one letter and two digits, the shape the model wrote as "EZ77" for Z77. |
+| A tool asks before it acts when the request's own description of it says so, in one of 24 sentences set at its start or its end. Any training tool that acts can be one, money or not, and the same tool acts outright in another request. 15% of the other offered tools carry a sentence too. The request records them in `confirm_first` and the changed descriptions in `descriptions`. | Seven of the eight training tools that asked first handled money, all with one sentence, and the model asked in 58% of the cases under our wording and 33% under AudioFC's. A model can now learn the rule only from the description. |
+| Two or three missing details in half of the requests that lack one, and a reply that sometimes opens with "Sure." or "I need a few details first." | With two details missing, run A asked for one. |
+| 70% of e-mail addresses spelled out, against 40%; addresses with an underscore, a hyphen or the surname first; some spellings led in by "that's" or "spelled", and "double L" said for a letter twice. | Run A wrote 10 of 50 spelled addresses right: it did not follow the letters. |
+| Names from longer lists: 98 more first names, 128 more surnames, 240 more mail domains, for training only. 40% of spelled names are one of 54 sets that sound alike, such as Stephen and Steven, which only the letters tell apart. | The training lists held 54 first names and 71 surnames, and names stayed at 86% to 88% right at every size of the curve. |
+| Two or three repeated digits in 30% of digit strings and phone numbers; weekday dates ("this Friday") twice as often. | Run A dropped or added a repeated digit, and got one weekday date in three wrong. |
+| More asides (35% against 20%), three requests in one turn 35% of the time against 20%, and longer lists of stock wording: 20 refusals against 4, 14 go-ahead questions against 3. | Run A's score fell from 83% under 6 seconds of audio to 47% at 20 or more, and its replies came down to four stock sentences. |
+| A training answer never holds the value its tool's description shows as an example. | Run A copied `+447700900123` from a description 27 times. |
+| An unrelated fact said before a request is never a phone number or an e-mail when the request takes one, and the user's own e-mail and phone are drawn once per conversation across tools. | "The box office has my mobile down as A" before "ring me on B" names two numbers as the user's own. |
+
+Not changed: lookups and plain requests were not added beside the "no tool" rows, and the stock lists of
+shop, pharmacy and place names stay short. Run B's scorer reads `confirm_first` from `tools.json`, so scoring
+a version 9 training batch the way run B's answers were scored needs it to read the request's own list first.
 
 What the generator does not do yet: spell a password with capitals. Its sentences come from a bank, so they
 still vary less than real speech does.
@@ -597,6 +625,38 @@ What was checked:
 - Known and kept: code letters said bare, such as "D P", which the recognizer check of each clip judges; names
   with more than one spelling, such as Rhea; letter case in network names; whether a bedtime schedule's
   `nights` are the nights before the wake-up days.
+
+## The second training batch
+
+`b003.jsonl` holds 5,000 training requests from generator version 9, made on 8 December 2026 with
+`--batch b003 --seed 3 --train 5000`. Its line in `batches.jsonl` holds the checksums.
+
+| What it holds | b002 | b003 | Development set |
+|---|---:|---:|---:|
+| E-mail addresses per 1,000 requests | 35 | 164 | 79 |
+| Phone numbers per 1,000 | 20 | 116 | 194 |
+| Spelled names per 1,000 | 13 | 57 | 30 |
+| Codes per 1,000 | 305 | 503 | 242 |
+| Requests with a turn of 40 spoken words or more | 17% | 30% | 32% |
+| Requests with three hard values or more | 9% | 18% | 17% |
+| Requests that lack a detail and lack two or more | 66 of 300 | 128 of 300 | 14 of 60 |
+| Tools that ask first in at least one request | 8 | 52 | 4 |
+
+What was checked:
+
+- [check_requests.py](../tools/check_requests.py) passes with the comparison against AudioFC's functions
+  and transcripts, and [check_overlap.py](../tools/check_overlap.py) passes against `e002.jsonl` and against
+  three scratch sets of 3,000 dev and 3,000 fresh requests each. Those sets found four training questions
+  worded too close to dev or fresh ones ("Which booking is it?"), reworded before the batch was made.
+- I read 100 random requests of `b003` and 62 more from the new domains, against their stored answers, with
+  every weekday date counted by hand. None has a wrong answer, a detail given twice with two values, or a
+  detail it needs and never gives.
+- Shortcuts: the called tool's place in the list is even (a third in each third); the first four words guess
+  the decision 91.6% of the time against 86.0% for always guessing a call, as in `b002` (91.7%); no word in
+  15 requests or more goes with one decision that is not a call 80% of the time. One cue remains: a request
+  whose answer is a go-ahead question shows 2.3 sentences about asking first on average, against 1.4 for a
+  call, though the sentence has to be on the requested tool.
+- Not checked yet: the clips. They are checked by the recognizer as for `b002`.
 
 ## Training rows
 
