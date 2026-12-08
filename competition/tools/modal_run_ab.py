@@ -14,6 +14,9 @@ CURVE_SIZES = (500, 1000, 2000)
 CURVE_SELECTION_SEED = 20261207
 TRAINING_SEED = 42
 CURVE_RUNS = {f"curve-{size}": size for size in CURVE_SIZES}
+# Run A's recipe on a later batch, from rows assembled on a desktop and sent up by ``prepare_batch``.
+BATCH_RUNS = {"b003": "final/b003/run-a"}
+HELD_OUT = 100
 try:
     CHECKOUT = Path(__file__).resolve().parents[2]
 except IndexError:
@@ -62,6 +65,48 @@ def prepare_data():
         results[name] = {"path": str(path), "counts": counts}
     volume.commit()
     return results
+
+
+@app.function(image=hopper, volumes={ROOT: volume}, cpu=4, memory=16384, timeout=7200)
+def prepare_batch_remote(run):
+    """Run A's rows of a later batch as a saved dataset: the clips' bytes in each row, 100 rows held out by hash."""
+    import hashlib  # noqa: PLC0415
+
+    import datasets  # noqa: PLC0415
+
+    volume.reload()
+    folder = ROOT / BATCH_RUNS[run]
+    target = folder / "dataset"
+    if (target / "dataset_dict.json").is_file():
+        raise FileExistsError(f"{target} exists; a prepared batch is never rebuilt in place")
+    rows = [json.loads(line) for line in (folder / "rows.jsonl").read_text().splitlines() if line.strip()]
+    ids = [row["id"] for row in rows]
+    if len(set(ids)) != len(ids):
+        raise ValueError("duplicate row ids")
+    held_out = set(sorted(ids, key=lambda x: hashlib.sha256(f"halo-{run}-split-v1:{x}".encode()).digest())[:HELD_OUT])
+    features = datasets.Features({
+        "id": datasets.Value("string"), "category": datasets.Value("string"), "messages": datasets.Value("string"),
+        "tools": datasets.Value("string"), "audios": datasets.List(datasets.Value("binary")),
+    })
+
+    def generate(split):
+        for row in rows:
+            if (row["id"] in held_out) == (split == "test"):
+                yield {
+                    "id": row["id"], "category": row["category"],
+                    "messages": json.dumps(row["messages"], ensure_ascii=False),
+                    "tools": json.dumps(row["tools"], ensure_ascii=False),
+                    "audios": [Path(item["path"]).read_bytes() for item in row["audios"]],
+                }
+
+    splits = {split: datasets.Dataset.from_generator(generate, gen_kwargs={"split": split}, features=features)
+              for split in ("train", "test")}
+    datasets.DatasetDict(splits).save_to_disk(str(target))
+    counts = {split: len(part) for split, part in splits.items()}
+    rows_sha256 = hashlib.sha256((folder / "rows.jsonl").read_bytes()).hexdigest()
+    (folder / "batch.json").write_text(json.dumps({"counts": counts, "rows_sha256": rows_sha256}, indent=2) + "\n")
+    volume.commit()
+    return {"path": str(target), "counts": counts, "rows_sha256": rows_sha256}
 
 
 @app.function(image=hopper, volumes={ROOT: volume}, cpu=4, memory=16384, timeout=7200)
@@ -141,8 +186,12 @@ def train_remote(name, epochs, smoke, gpu, resume, learning_rate, lora_r, varian
         train_examples = CURVE_RUNS[name]
         selection_seed = CURVE_SELECTION_SEED
         data = ROOT / "final/b002" / f"run-a-curve-{train_examples}-seed-{CURVE_SELECTION_SEED}"
+    elif name in BATCH_RUNS:
+        data = ROOT / BATCH_RUNS[name] / "dataset"
+        train_examples = json.loads((ROOT / BATCH_RUNS[name] / "batch.json").read_text())["counts"]["train"]
+        selection_seed = None
     else:
-        choices = ", ".join(("a", "b", *CURVE_RUNS))
+        choices = ", ".join(("a", "b", *CURVE_RUNS, *BATCH_RUNS))
         raise ValueError(f"Choose one of {choices}")
     if smoke and resume:
         raise ValueError("The smoke check must start fresh")
@@ -152,7 +201,7 @@ def train_remote(name, epochs, smoke, gpu, resume, learning_rate, lora_r, varian
     config_path_source = Path("competition/project/configs/e2b-tool-calling-audio-full.yaml")
     config = yaml.safe_load(config_path_source.read_text())
     if epochs is None:
-        epochs = int(config["num_train_epochs"] if name in COUNTS else 1)
+        epochs = int(config["num_train_epochs"] if name in COUNTS or name in BATCH_RUNS else 1)
     if epochs < 1:
         raise ValueError("Choose at least one whole epoch")
     learning_rate = float(config["learning_rate"] if learning_rate is None else learning_rate)
@@ -356,6 +405,17 @@ def download_remote(path, revision):
 @app.local_entrypoint()
 def prepare():
     print(json.dumps(prepare_data.remote(), indent=2))  # noqa: T201
+
+
+@app.local_entrypoint()
+def prepare_batch(run: str, rows: str, clips: str):
+    """Send a batch's run A rows (assemble_rows.py, --audio-root /mnt/halo/<BATCH_RUNS folder>/clips) and their
+    clips up, then save them as a dataset beside them."""
+    folder = BATCH_RUNS[run]
+    with volume.batch_upload() as upload:
+        upload.put_file(rows, f"{folder}/rows.jsonl")
+        upload.put_directory(clips, f"{folder}/clips")
+    print(json.dumps(prepare_batch_remote.remote(run), indent=2))  # noqa: T201
 
 
 @app.local_entrypoint()
