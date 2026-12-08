@@ -25,6 +25,7 @@ matching reading answers. We aim to move listening toward E2B's reading score.
 | [What runs A and B get wrong](09-what-runs-a-and-b-get-wrong.md) | Where the two trained models fail on the development set, how much of the gain is hearing, and what the next training batch needs | 10 minutes |
 | [Climb the data curve](10-data-curve.md) | How Run A performs as its training set grows, with listening and reading compared at full size | 6 minutes |
 | [Tune the dials](11-tuning-the-dials.md) | How learning rate, LoRA rank and number of passes affect the same development score | 5 minutes |
+| [Real voices and the cascade](12-real-voices-and-the-cascade.md) | Run A on 240 recordings of real voices, and untrained E2B reading its own transcripts | 4 minutes |
 | [References](references.md) | Papers, documentation and posts the motivation rests on | Lookup |
 
 Start with the first page. Read the second one before you question a decision, because the answer is probably a
