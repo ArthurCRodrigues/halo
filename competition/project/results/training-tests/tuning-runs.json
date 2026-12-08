@@ -1,0 +1,102 @@
+{
+  "experiment": "Tune the dials",
+  "created_utc_date": "2026-12-08",
+  "dataset_revision": "c611e187604c7cc8c9dadf81d54fda7fd0977aa5",
+  "dataset": {
+    "train_rows": 4890,
+    "held_out_rows": 100,
+    "selection": "the same prepared Run A split for every training variant"
+  },
+  "base_model": "google/gemma-4-E2B-it",
+  "base_revision": "3e22461f65e89153144f8adb70e3b8c2cc9845a7",
+  "training": {
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "workspace": "gnvr29",
+    "seed": 42,
+    "lora_alpha": 32,
+    "lora_targets": ["q_proj", "k_proj", "v_proj", "o_proj"],
+    "audio_projector_module_saved": "embed_audio",
+    "variants": [
+      {
+        "name": "baseline",
+        "learning_rate": 0.0001,
+        "lora_r": 16,
+        "epochs": 1,
+        "output": "/mnt/halo/checkpoints/run-a-20261207T162425Z-c3cbae3e",
+        "checkpoint": "/mnt/halo/checkpoints/run-a-20261207T162425Z-c3cbae3e/checkpoint-1223",
+        "merged_model": "run-a-20261207T162425Z-c3cbae3e-checkpoint-1223-merged-d226f654",
+        "private_hub_revision": "f00bb6899bc914c1008adfeed7b8830d62e9531b",
+        "prediction_file": "run-a-listening-e002-ours-predictions.jsonl.gz",
+        "score_file": "run-a-listening-e002-ours-score.json"
+      },
+      {
+        "name": "half-learning-rate",
+        "learning_rate": 0.00005,
+        "lora_r": 16,
+        "epochs": 1,
+        "output": "/mnt/halo/checkpoints/run-a-tune-lr-half-20261208T043244Z-bc59f0c2",
+        "checkpoint": "/mnt/halo/checkpoints/run-a-tune-lr-half-20261208T043244Z-bc59f0c2/checkpoint-1223",
+        "merged_model": "run-a-tune-lr-half-20261208T043244Z-bc59f0c2-checkpoint-1223-merged-407de5e7",
+        "private_hub_revision": "d94016147c694cc59f1b0feb0d96287dd9ac6c90",
+        "restored_path": "/mnt/halo/shared-models/checkpoints/run-a-tune-lr-half-20261208T043244Z-bc59f0c2-checkpoint-1223-merged-407de5e7",
+        "prediction_file": "tune-lr-half-listening-e002-ours-predictions.jsonl.gz",
+        "score_file": "tune-lr-half-listening-e002-ours-score.json",
+        "training_resume": "Modal signaled cancellation at step 905; resumed from checkpoint-900 and completed at step 1223."
+      },
+      {
+        "name": "rank-32",
+        "learning_rate": 0.0001,
+        "lora_r": 32,
+        "epochs": 1,
+        "output": "/mnt/halo/checkpoints/run-a-tune-rank32-20261208T134438Z-1cf854d2",
+        "checkpoint": "/mnt/halo/checkpoints/run-a-tune-rank32-20261208T134438Z-1cf854d2/checkpoint-1223",
+        "merged_model": "run-a-tune-rank32-20261208T134438Z-1cf854d2-checkpoint-1223-merged-2b630ffd",
+        "private_hub_revision": "0c71d5934c22a3e24199434dc539b2f413adbb60",
+        "restored_path": "/mnt/halo/shared-models/checkpoints/run-a-tune-rank32-20261208T134438Z-1cf854d2-checkpoint-1223-merged-2b630ffd",
+        "prediction_file": "tune-rank32-listening-e002-ours-predictions.jsonl.gz",
+        "score_file": "tune-rank32-listening-e002-ours-score.json"
+      },
+      {
+        "name": "two-passes",
+        "learning_rate": 0.0001,
+        "lora_r": 16,
+        "epochs": 2,
+        "output": "/mnt/halo/checkpoints/run-a-tune-passes2-20261208T141640Z-076418df",
+        "checkpoint": "/mnt/halo/checkpoints/run-a-tune-passes2-20261208T141640Z-076418df/checkpoint-2446",
+        "merged_model": "run-a-tune-passes2-20261208T141640Z-076418df-checkpoint-2446-merged-04018d38",
+        "private_hub_revision": "d68e3e382ec3df501cb4880bfdc0b16184a6ea9c",
+        "restored_path": "/mnt/halo/shared-models/checkpoints/run-a-tune-passes2-20261208T141640Z-076418df-checkpoint-2446-merged-04018d38",
+        "prediction_file": "tune-passes2-listening-e002-ours-predictions.jsonl.gz",
+        "score_file": "tune-passes2-listening-e002-ours-score.json",
+        "training_resume": "Modal signaled cancellation at step 710; resumed from checkpoint-700 and completed at step 2446."
+      }
+    ]
+  },
+  "evaluation": {
+    "workspace": "arthurcrodrigues",
+    "volume": "halo-runs",
+    "gpu_for_e2b_predictions": "L40S",
+    "gpu_for_judge": "H200",
+    "dataset": "E002 listening development set",
+    "eligible_requests": 985,
+    "harness": "ours",
+    "samples_per_request": 3,
+    "base_seed": 0,
+    "judge_model": "Gemma 4 31B",
+    "judge_cases": 331,
+    "judge_rulings": {"correct": 216, "incorrect": 115, "uncertain": 0},
+    "verdict_file": "devset/judge-verdicts.jsonl",
+    "score_files_are_final": true
+  },
+  "results": {
+    "baseline": {"score": 0.6978, "ci95": [0.6714, 0.7242]},
+    "half-learning-rate": {"score": 0.656, "ci95": [0.629, 0.684], "paired_baseline_minus_variant": 0.0416, "paired_ci95": [0.0264, 0.0575]},
+    "rank-32": {"score": 0.6816, "ci95": [0.6548, 0.7076], "paired_baseline_minus_variant": 0.0162, "paired_ci95": [0.0014, 0.0311]},
+    "two-passes": {"score": 0.727, "ci95": [0.7, 0.753], "paired_variant_minus_baseline": 0.0291, "paired_ci95": [0.0125, 0.0457]}
+  },
+  "selected_full_run_config": "competition/project/configs/e2b-tool-calling-audio-full.yaml",
+  "selected_config_smoke": "competition/project/results/training-tests/tuning-winner-smoke.json",
+  "selected_config_smoke_passed": true,
+  "training_code_sha256": "ec7bc1d76c14afdfb75a9c5d5d08ea46eeb16f406e4241364915fbb783278248",
+  "note": "One training seed per setting; bootstrap intervals quantify variation across development requests, not training-seed variation."
+}

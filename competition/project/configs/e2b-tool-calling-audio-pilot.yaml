@@ -25,6 +25,8 @@ lr_scheduler_type: cosine
 warmup_steps: 5
 
 use_peft: true
+lora_r: 16
+lora_alpha: 32
 lora_target_modules:
 - q_proj
 - k_proj

@@ -28,6 +28,13 @@ This is a loader and masking check, not a measurement of model quality.
 
 The [pilot config](configs/e2b-tool-calling-audio-pilot.yaml) starts from pretrained Gemma 4 E2B and teaches it to respond to spoken requests with the right tool call or text reply. **Supervised fine-tuning (SFT)** defines what answer the model learns from. **LoRA** defines which weights Halo updates while it learns. They work together in the same training run.
 
+Yes, the full run uses LoRA on the language model's `q_proj`, `k_proj`, `v_proj`, and `o_proj` layers. It also trains Gemma's audio projector: the launcher sets `lora_modules_to_save: [embed_audio]`, which makes that module trainable and saves it with the adapter. The other pretrained weights remain frozen. This does not use `unfreeze_layers_patterns`.
+
+The 80-step pilot config is for checking the audio training path. The full-run launcher uses the separate
+[tuned full-run config](configs/e2b-tool-calling-audio-full.yaml): 2 epochs, learning rate `1e-4`, and LoRA rank 16.
+These are the best settings from the one-change-at-a-time comparison on 4,890 Run A training examples. See
+[Tune the dials](11-tuning-the-dials.md) for the full results and limits.
+
 E2B already handles audio, and in our AudioFC baseline it scored 54.2% on speech and 67.9% on the same requests in text. We chose it to measure how much training on spoken examples can improve tool calls. We pin the same model revision as the baseline so we can compare before and after. See [the baseline measurements](02-how-we-got-here.md) and [project decisions](03-decisions.md).
 
 ## From one request to one training row
@@ -169,7 +176,9 @@ The tables give every YAML key and list value in the pilot file. Halo and Transf
 | `learning_rate` | `1.0e-4` | Sets the starting scale of the LoRA weight updates. This value matches the earlier 80-step audio test. |
 | `lr_scheduler_type` | `cosine` | Lowers the learning rate along a cosine schedule during the run. |
 | `warmup_steps` | `5` | Ramps the learning rate up during the first five optimizer updates. |
-| `use_peft` | `true` | Enables PEFT, the adapter-training interface used here for LoRA. The original model weights stay frozen. |
+| `use_peft` | `true` | Enables PEFT, the adapter-training interface used here for LoRA. Base weights stay frozen except modules explicitly saved for training, such as the audio projector in the full-run launcher. |
+| `lora_r` | `16` | Sets the rank, or capacity, of each LoRA adapter. A higher rank adds more trainable adapter weights; the tuning comparison tests rank 32 against this baseline. |
+| `lora_alpha` | `32` | Sets the LoRA update scaling. It stays fixed at 32 when rank changes, so the rank comparison changes only `lora_r`. |
 | `lora_target_modules` | `q_proj`, `k_proj`, `v_proj`, `o_proj` | Lists the attention projections that receive LoRA adapters. `q_proj` creates queries, `k_proj` creates keys, `v_proj` creates values, and `o_proj` combines attention outputs. The earlier [80-step audio test](02-how-we-got-here.md#can-halo-train-gemma-4-on-audio) trained 5.4 million adapter weights on E2B with these targets. |
 
 ### Evaluation, saving and logging

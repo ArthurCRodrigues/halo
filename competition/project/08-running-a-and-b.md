@@ -112,13 +112,13 @@ The prediction, scoring, and judging implementations are in
    modal run --detach --profile gnvr29 competition/tools/modal_run_ab.py::train --run a --gpu "$GPU" --smoke
    ```
 
-4. After the check succeeds, start Run A. One epoch is an explicit first-run
-   choice, not a measured optimal setting; change `--epochs` if the team sets
-   another training duration. The launcher saves training checkpoints every
+4. After the check succeeds, start Run A. The tuning comparison selected two
+   epochs; the launcher reads that default from the full-run config. Override
+   `--epochs` only when deliberately trying a different duration. The launcher saves training checkpoints every
    100 steps and at each epoch end, keeping the three most recent.
 
    ```bash
-   modal run --detach --profile gnvr29 competition/tools/modal_run_ab.py::train --run a --gpu "$GPU" --epochs 1
+   modal run --detach --profile gnvr29 competition/tools/modal_run_ab.py::train --run a --gpu "$GPU"
    ```
 
    The output prints `checkpoint` under `/mnt/halo/checkpoints/`. A detached

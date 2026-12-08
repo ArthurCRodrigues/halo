@@ -117,7 +117,7 @@ def prepare_curve_data_remote():
     return manifest
 
 
-def train_remote(name, epochs, smoke, gpu, resume):
+def train_remote(name, epochs, smoke, gpu, resume, learning_rate, lora_r, variant):
     import hashlib  # noqa: PLC0415
     import os  # noqa: PLC0415
     import runpy  # noqa: PLC0415
@@ -144,21 +144,36 @@ def train_remote(name, epochs, smoke, gpu, resume):
     else:
         choices = ", ".join(("a", "b", *CURVE_RUNS))
         raise ValueError(f"Choose one of {choices}")
-    if epochs < 1:
-        raise ValueError("Choose at least one whole epoch")
     if smoke and resume:
         raise ValueError("The smoke check must start fresh")
-    code_hash = hashlib.sha256(Path("/work/competition/tools/modal_run_ab.py").read_bytes()).hexdigest()
-    proof = ROOT / "final/b002" / f"projector-smoke-{gpu.lower()}.json"
-    if not smoke:
-        if not proof.is_file():
-            raise ValueError(f"Run a smoke check on {gpu} first")
-        saved = json.loads(proof.read_text())
-        if saved.get("code_sha256") != code_hash or saved.get("dataset_revision") != DATA_REVISION:
-            raise ValueError("The launcher or dataset changed since the smoke check; run it again")
     if not (data / "dataset_dict.json").is_file():
         raise FileNotFoundError(f"Missing {data}; run the prepare entrypoint first")
     os.chdir("/work")
+    config_path_source = Path("competition/project/configs/e2b-tool-calling-audio-full.yaml")
+    config = yaml.safe_load(config_path_source.read_text())
+    if epochs is None:
+        epochs = int(config["num_train_epochs"] if name in COUNTS else 1)
+    if epochs < 1:
+        raise ValueError("Choose at least one whole epoch")
+    learning_rate = float(config["learning_rate"] if learning_rate is None else learning_rate)
+    lora_r = int(config["lora_r"] if lora_r is None else lora_r)
+    if lora_r < 1 or learning_rate <= 0:
+        raise ValueError("learning_rate and lora_r must be positive")
+    if not variant.replace("-", "").replace("_", "").isalnum():
+        raise ValueError("variant must contain only letters, numbers, hyphens or underscores")
+    sources = (
+        Path("/work/competition/tools/modal_run_ab.py"),
+        Path("/work/competition/project/configs/e2b-tool-calling-audio-full.yaml"),
+    )
+    code_hash = hashlib.sha256(b"".join(path.read_bytes() for path in sources)).hexdigest()
+    proof = ROOT / "final/b002" / f"projector-smoke-{gpu.lower()}-r{lora_r}.json"
+    if not smoke:
+        if not proof.is_file():
+            raise ValueError(f"Run a rank-{lora_r} smoke check on {gpu} first")
+        saved = json.loads(proof.read_text())
+        if (saved.get("code_sha256") != code_hash or saved.get("dataset_revision") != DATA_REVISION
+                or saved.get("lora_r") != lora_r):
+            raise ValueError("The launcher, config, dataset or LoRA rank changed since the smoke check; run it again")
     run_id = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:8]
     if resume:
         checkpoint = Path(resume).resolve()
@@ -171,13 +186,14 @@ def train_remote(name, epochs, smoke, gpu, resume):
         output = checkpoint.parent
     else:
         checkpoint = None
-        output = ROOT / "checkpoints" / f"run-{name}-{'smoke-' if smoke else ''}{run_id}"
+        run_label = f"{name}-{variant}" if variant != "base" else name
+        output = ROOT / "checkpoints" / f"run-{run_label}-{'smoke-' if smoke else ''}{run_id}"
     work_dir = ROOT / "tmp" / f"run-{name}-{run_id}"
     work_dir.mkdir(parents=True)
-    config = yaml.safe_load(Path("competition/project/configs/e2b-tool-calling-audio-pilot.yaml").read_text())
     config.update({
         "dataset": [str(data)], "model_revision": BASE_REVISION, "output_dir": str(output),
         "lora_modules_to_save": ["embed_audio"], "num_train_epochs": epochs,
+        "learning_rate": learning_rate, "lora_r": lora_r,
         "seed": TRAINING_SEED,
         "max_steps": 1 if smoke else -1, "warmup_steps": 0 if smoke else 5,
         "save_strategy": "steps", "save_steps": 1 if smoke else 100, "save_total_limit": 3,
@@ -186,7 +202,8 @@ def train_remote(name, epochs, smoke, gpu, resume):
     })
     if checkpoint:
         previous = yaml.safe_load((output / "config.yaml").read_text())
-        for key in ("dataset", "model_revision", "num_train_epochs", "gradient_accumulation_steps"):
+        for key in ("dataset", "model_revision", "num_train_epochs", "gradient_accumulation_steps",
+                    "learning_rate", "lora_r", "lora_alpha"):
             if previous.get(key) != config.get(key):
                 raise ValueError(f"Cannot resume: {key} differs from the original run")
         config["resume_from_checkpoint"] = str(checkpoint)
@@ -211,7 +228,8 @@ def train_remote(name, epochs, smoke, gpu, resume):
         audit.update({"gpu": torch.cuda.get_device_name(), "projector": projector,
                       "lora_parameter_count": len(adapters), "dataset_revision": DATA_REVISION,
                       "train_examples": train_examples, "selection_seed": selection_seed,
-                      "training_seed": TRAINING_SEED,
+                      "training_seed": TRAINING_SEED, "run_variant": variant,
+                      "learning_rate": learning_rate, "lora_r": lora_r, "num_train_epochs": epochs,
                       "code_sha256": code_hash})
         output.mkdir(parents=True, exist_ok=True)
         (output / "config.yaml").write_text(config_path.read_text())
@@ -260,6 +278,7 @@ def train_remote(name, epochs, smoke, gpu, resume):
         result = {"run": name, "smoke": smoke, "output": str(output), "checkpoint": str(checkpoint), **audit}
         (output / "result.json").write_text(json.dumps(result, indent=2) + "\n")
         if smoke:
+            audit["lora_r"] = lora_r
             proof.write_text(json.dumps(result, indent=2) + "\n")
         print(json.dumps(result, indent=2), flush=True)  # noqa: T201
         return result
@@ -271,13 +290,13 @@ def train_remote(name, epochs, smoke, gpu, resume):
 
 
 @app.function(image=hopper, gpu="H100", volumes={ROOT: volume}, secrets=[secret], timeout=86400)
-def train_hopper(name, epochs, smoke, gpu, resume):
-    return train_remote(name, epochs, smoke, gpu, resume)
+def train_hopper(name, epochs, smoke, gpu, resume, learning_rate, lora_r, variant):
+    return train_remote(name, epochs, smoke, gpu, resume, learning_rate, lora_r, variant)
 
 
 @app.function(image=blackwell, gpu="B200", volumes={ROOT: volume}, secrets=[secret], timeout=86400)
-def train_blackwell(name, epochs, smoke, gpu, resume):
-    return train_remote(name, epochs, smoke, gpu, resume)
+def train_blackwell(name, epochs, smoke, gpu, resume, learning_rate, lora_r, variant):
+    return train_remote(name, epochs, smoke, gpu, resume, learning_rate, lora_r, variant)
 
 
 @app.function(image=hopper, volumes={ROOT: volume}, secrets=[secret], cpu=8, memory=32768, timeout=3600)
@@ -345,13 +364,16 @@ def prepare_curve():
 
 
 @app.local_entrypoint()
-def train(run: str, gpu: str, epochs: int = 1, smoke: bool = False, resume: str = ""):
+def train(run: str, gpu: str, epochs: int | None = None, smoke: bool = False, resume: str = "",
+          learning_rate: float | None = None, lora_r: int | None = None, variant: str = "base"):
     choices = {"H100": train_hopper, "H200": train_hopper, "B200": train_blackwell}
     gpu = gpu.upper()
     if gpu not in choices:
         raise ValueError(f"Choose one of {', '.join(choices)}")
     timeout = 3600 if run.lower() in CURVE_RUNS else 86400
-    result = choices[gpu].with_options(gpu=gpu, timeout=timeout).remote(run.lower(), epochs, smoke, gpu, resume)
+    result = choices[gpu].with_options(gpu=gpu, timeout=timeout).remote(
+        run.lower(), epochs, smoke, gpu, resume, learning_rate, lora_r, variant
+    )
     print(json.dumps(result, indent=2))  # noqa: T201
 
 

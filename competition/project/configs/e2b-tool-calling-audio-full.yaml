@@ -1,0 +1,46 @@
+# Winning full-run settings from competition/project/11-tuning-the-dials.md.
+# The launcher selects Run A or B's pinned dataset at runtime and sets max_steps=-1.
+model_name_or_path: google/gemma-4-E2B-it
+model_revision: 3e22461f65e89153144f8adb70e3b8c2cc9845a7
+attn_implementation: sdpa
+
+# Run A is the documented default. modal_run_ab.py replaces this path for Run B and data-curve subsets.
+dataset:
+- /mnt/halo/final/b002/run-a-c611e187
+conversation_field: messages
+tools_field: tools
+
+train_on_completions_only: true
+assistant_message_template: "<|turn>model\n"
+pad_token: <pad>
+max_length: 8192
+
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 4
+num_train_epochs: 2
+learning_rate: 1.0e-4
+lr_scheduler_type: cosine
+warmup_steps: 5
+
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+lora_modules_to_save:
+- embed_audio
+
+eval_strategy: "no"
+save_strategy: steps
+save_steps: 100
+save_total_limit: 3
+logging_steps: 10
+output_dir: /mnt/halo/checkpoints/e2b-tool-calling-audio-full
+report_to: none
+dataloader_num_workers: 0
+remove_unused_columns: false
+seed: 42
