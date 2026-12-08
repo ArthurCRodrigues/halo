@@ -61,8 +61,24 @@ against 92% in its transcript.
 A listener that writes down what it heard before it acts can be trained with no person's label, since every
 training request carries the words that were said. [assemble_rows.py](../tools/assemble_rows.py) `--heard`
 builds such rows: each assistant turn that makes calls opens with "Heard: " and each user turn not yet written
-down. Run A's recipe trains on batch `b003` twice, with and without these lines, and both are scored on the
-development set and the real voices.
+down.
+
+Train plain Run A on `b003` first, starting from the same base Gemma and using the tuned `b002` settings
+(H100, seed 42, two epochs, learning rate `1e-4`, LoRA rank 16 and a trainable audio projector).
+Compare against tuned `b002` Run A on the same `e002` requests with the same prompt and scoring settings.
+Report exact email and phone argument accuracy on their respective subsets, task success on requests with
+a user turn of at least 40 spoken words, and overall task success. Score both checkpoints on the same
+`real1` recordings to check transfer to human speech. Record the training row count and evaluation denominators.
+
+The plain run uses 4,900 training rows and 100 held-out rows. The assembled rows have SHA-256
+`6648c21c774424e5482eced80628ab9a3efbd706b85a42d60d85cf585e053c0f`.
+The [one-step H100 check](https://modal.com/apps/gnvr29/main/ap-u8mHAzpev1ivJmendYog5P) passed, and the
+[two-epoch run](https://modal.com/apps/gnvr29/main/ap-44uePDqrXJw1aUG7HWfzSF) started on 8 December 2026.
+
+Run `b003-heard` separately after the plain comparison. Hold the request IDs, clips and training settings
+fixed so the comparison can show what changes when the answer includes a transcript before the tool call.
+The launcher currently selects held-out IDs using the run name, so align those IDs before comparing the
+two variants.
 
 ## Files
 
