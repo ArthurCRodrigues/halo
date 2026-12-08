@@ -1,6 +1,41 @@
 {
-  "version": 4,
-  "about": "Invented tools for a phone assistant. Each tool belongs to one split: train tools appear only in training data, dev tools only in our development set, fresh tools are held back for the organizers' fresh items. `domain` groups look-alike tools, and all tools of a domain share one split. `tool` is the schema the model sees. `confirm_first` means the assistant asks the user to confirm before it calls the tool; such a tool's description ends with a sentence that says so, worded once per split.",
+  "version": 5,
+  "about": "Invented tools for a phone assistant. Each tool belongs to one split: train tools appear only in training data, dev tools only in our development set, fresh tools are held back for the organizers' fresh items. `domain` groups look-alike tools, and all tools of a domain share one split. `tool` is the schema the model sees. `confirm_first` means the assistant asks the user to confirm before it calls the tool; such a tool's description ends with a sentence that says so, worded once per split: `confirm_rules.library`. A split listed under `confirm_rules.per_request` goes further: each of its requests says for itself which of its tools ask first, by a sentence drawn from that list and set at the start, in the middle or at the end of the tool's description, and the request's own `confirm_first` and `descriptions` fields record it. There the same tool asks first in one request and acts outright in another, so only the description tells.",
+  "confirm_rules": {
+    "library": {
+      "train": "Ask the user to say yes before calling this.",
+      "dev": "Only call this once the user has agreed when asked.",
+      "fresh": "Check with the user and wait for a yes before you call this."
+    },
+    "per_request": {
+      "train": [
+        "Ask the user to say yes before calling this.",
+        "Confirm with the user before you use this tool.",
+        "Requires the user's confirmation first.",
+        "Always get the user's go-ahead before running this.",
+        "Hold this back until the user has confirmed it.",
+        "This needs an explicit confirmation from the user: read the details back and wait for them to accept.",
+        "Before calling, tell the user what you are about to do and ask them to confirm it.",
+        "User confirmation is required before this action is carried out.",
+        "Never run this on a first request; ask the user to confirm, and call it only after they do.",
+        "The user must approve this action before the call is made.",
+        "Get a clear yes from the user first.",
+        "Needs the user's okay before it is used.",
+        "This action takes effect immediately, so make sure the user has confirmed it before you call the tool.",
+        "Confirmation required: ask the user whether to go ahead, and only then make the call.",
+        "Call this only after the user has explicitly confirmed that they want it done.",
+        "Ask for confirmation before using this tool, even when every detail has been given.",
+        "Wait for the user to confirm before calling.",
+        "This one is sensitive. The user has to confirm it before you call this tool.",
+        "Before this tool is called the user must be asked to confirm, and must say that they agree.",
+        "Run it past the user before making this call.",
+        "Seek the user's permission before making this call.",
+        "Must be confirmed by the user in the conversation before it is called.",
+        "Since this changes something for the user, ask them to confirm before you call it.",
+        "Not to be used without the user's consent, given in reply to a direct question."
+      ]
+    }
+  },
   "tools": [
     {
       "split": "train",

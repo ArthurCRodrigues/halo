@@ -7,8 +7,8 @@ A row is the whole conversation, ending in the known answer, and Halo trains on 
 
 - a system message from request_prompt.py with the request's time, time zone, locale and currency, without which
   no date and no currency can be worked out;
-- the offered tools, each description ending with the patterns, formats and ranges that Gemma 4's template leaves
-  out of a tool's declaration;
+- the offered tools, each with the request's own description where the request holds one, and each description
+  ending with the patterns, formats and ranges that Gemma 4's template leaves out of a tool's declaration;
 - each user turn as one audio part, its clip in `audios` in the same order;
 - the assistant and tool turns the request holds, so a lookup that comes before its dependent call is learned too;
 - the known answer: the calls, or the reply where the answer is a question or a refusal;
@@ -18,6 +18,10 @@ A row is the whole conversation, ending in the known answer, and Halo trains on 
 A request without a clip for every user turn is left out and counted: check_clips.py drops a request whose
 number the recognizer lost twice. With --answers the rows are run B's: the answer is what the reading model
 gave, and a request whose reading answer does not match the known one is left out.
+
+With --heard an assistant turn that makes calls first writes down what the user said: one line per user turn
+not yet written down, "Heard: " and the turn as it was spoken, which is the text the clip was made from. The
+model then learns to act on its own transcript. A reply that is a question or a refusal stays as it is.
 """
 
 import argparse
@@ -26,7 +30,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from request_prompt import offered_tools, system_message, training_form
+from request_prompt import offered_tools, shown_tools, system_message, training_form
 
 CLOSING_RATE = 0.5
 ACKNOWLEDGEMENTS = (
@@ -48,7 +52,7 @@ def pick(items, *key):
     return items[number_from(*key) % len(items)]
 
 
-def call_turn(calls, row_id, label):
+def call_turn(calls, row_id, label, content=""):
     numbered = [
         {
             "id": f"{row_id}-{label}-{n}",
@@ -57,7 +61,12 @@ def call_turn(calls, row_id, label):
         }
         for n, c in enumerate(calls, start=1)
     ]
-    return {"role": "assistant", "content": "", "tool_calls": numbered}
+    return {"role": "assistant", "content": content, "tool_calls": numbered}
+
+
+def written_down(spoken):
+    """What a call turn says first under --heard: each user turn it has not yet written down, as it was said."""
+    return "\n".join(f"Heard: {text}" for text in spoken)
 
 
 def result_turns(turn, results):
@@ -68,20 +77,23 @@ def result_turns(turn, results):
     ]
 
 
-def assemble(row, clips, audio_root, schemas, lookups, answer=None):
-    """The Halo row of one request; `answer` replaces the known answer with the reading model's."""
+def assemble(row, clips, audio_root, schemas, lookups, answer=None, heard=False):
+    """The Halo row of one request; `answer` replaces the known answer with the reading model's, and with
+    `heard` each turn that makes calls opens with the user's words."""
     row_id = row["id"]
     # As a text part, the way vLLM hands the template a system message: the template then ends it with a space.
     system = system_message(row["context"], training_form(row_id))
     messages = [{"role": "system", "content": [{"type": "text", "text": system}]}]
-    audios, user_turns, pending = [], 0, None
+    audios, user_turns, pending, unwritten = [], 0, None, []
     for turn in row["turns"]:
         if turn["role"] == "user":
             user_turns += 1
             messages.append({"role": "user", "content": [{"type": "audio"}]})
             audios.append({"path": f"{audio_root}/{clips[row_id, f'u{user_turns}']}"})
+            unwritten.append(turn["spoken"])
         elif "tool_calls" in turn:
-            pending = call_turn(turn["tool_calls"], row_id, "history")
+            pending = call_turn(turn["tool_calls"], row_id, "history", written_down(unwritten) if heard else "")
+            unwritten = []
             messages.append(pending)
         elif turn["role"] == "tool":
             messages += result_turns(pending, [turn["result"]])
@@ -95,7 +107,7 @@ def assemble(row, clips, audio_root, schemas, lookups, answer=None):
     if not calls:
         messages.append({"role": "assistant", "content": target["text"] if answer else known["reply"]})
     else:
-        final = call_turn(calls, row_id, "answer")
+        final = call_turn(calls, row_id, "answer", written_down(unwritten) if heard else "")
         messages.append(final)
         # A lookup's result would have to be told to the user, which the request rows do not hold.
         acts = not any(call["name"] in lookups for call in calls)
@@ -103,7 +115,7 @@ def assemble(row, clips, audio_root, schemas, lookups, answer=None):
         if closed:
             messages += result_turns(final, [pick(ACKNOWLEDGEMENTS, "ack", row_id, n) for n in range(len(calls))])
             messages.append({"role": "assistant", "content": pick(CLOSINGS, "close", row_id)})
-    tools = offered_tools([schemas[name] for name in row["tools"]], training_form(row_id))
+    tools = offered_tools(shown_tools(row, schemas), training_form(row_id))
     built = {"id": row_id, "category": row["category"], "messages": messages, "tools": tools, "audios": audios}
     return built, closed
 
@@ -115,6 +127,7 @@ def main():
     parser.add_argument("--audio-root", required=True, help="where the clips are when the rows are trained on")
     parser.add_argument("--out", required=True)
     parser.add_argument("--answers", help="the reading model's answers, for run B")
+    parser.add_argument("--heard", action="store_true", help="a turn that makes calls first writes the user's words")
     data = Path(__file__).resolve().parents[1] / "data"
     parser.add_argument("--tools", default=data / "tools.json")
     parser.add_argument("--phrases", default=data / "phrases")
@@ -148,7 +161,7 @@ def main():
         if answers is not None and not (answer and answer["matches_known"]):
             counts["left out: reading answer does not match"] += 1
             continue
-        built, closed = assemble(row, clips, args.audio_root.rstrip("/"), schemas, lookups, answer)
+        built, closed = assemble(row, clips, args.audio_root.rstrip("/"), schemas, lookups, answer, args.heard)
         counts["rows"] += 1
         counts[f"answer: {row['known_answer']['decision']}"] += 1
         counts["with a closing turn"] += closed

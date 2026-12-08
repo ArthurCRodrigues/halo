@@ -152,6 +152,11 @@
         "Can you make a note in the planner to pay a bill?", "Schedule a reminder to pay the {biller} bill",
         "I'd like a nudge to pay my {biller} bill"
       ],
+      "confirm_ask": [
+        "Shall I put that reminder in your planner?",
+        "Do you want me to add the reminder?",
+        "Should I save that bill reminder now?"
+      ],
       "stand_ins": ["set_alarm"],
       "params": {
         "biller": {"like": "pay_bill.biller"},
@@ -192,6 +197,11 @@
         "There's a charge on the {biller} bill I don't agree with, open a dispute",
         "I want to challenge a charge on a bill", "Can you take up a billing error with a supplier for me?",
         "File a dispute for a charge on my {biller} account"
+      ],
+      "confirm_ask": [
+        "Shall I open the dispute with the supplier?",
+        "Do you want me to raise that dispute?",
+        "This goes to the supplier as a formal dispute. Should I send it?"
       ],
       "params": {
         "biller": {"like": "pay_bill.biller"},

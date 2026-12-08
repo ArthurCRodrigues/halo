@@ -8,6 +8,11 @@
         "I need waking at {time}", "Get me up at {time}", "Please set an alarm on my phone", "Add an alarm for me",
         "I'd like an alarm to go off at {time}", "Can you wake me at {time}?", "Make an alarm for {time}"
       ],
+      "confirm_ask": [
+        "Shall I set that alarm?",
+        "Do you want me to set the alarm?",
+        "Should I save that alarm now?"
+      ],
       "stand_ins": ["start_countdown_timer"],
       "params": {
         "time": {
@@ -46,6 +51,11 @@
         "I need a timer running", "Set a countdown on my phone", "Please start a countdown of {minutes} minutes",
         "Give me a timer of {minutes} minutes", "Can you set a timer?", "Run a timer for {minutes} minutes"
       ],
+      "confirm_ask": [
+        "Shall I start the timer?",
+        "Do you want me to start it now?",
+        "Should I set that countdown running?"
+      ],
       "stand_ins": ["set_alarm"],
       "params": {
         "minutes": {
@@ -77,6 +87,11 @@
         "Put my phone on a sleep schedule", "Please set my sleep mode times", "Set the wind-down time to {bedtime}",
         "I need a proper sleep routine on my phone, set it up", "Can you change my bedtime and wake-up times?",
         "Update my sleep schedule to bed at {bedtime}"
+      ],
+      "confirm_ask": [
+        "Shall I set that sleep schedule?",
+        "Do you want me to save those sleep times?",
+        "This replaces your current sleep schedule. Should I save it?"
       ],
       "stand_ins": ["set_alarm"],
       "once": true,
@@ -152,6 +167,11 @@
         "Please reschedule alarm {alarm_id}", "Alarm {alarm_id} rings at the wrong time, change it",
         "Can you change when an alarm goes off?", "Give alarm {alarm_id} a new time",
         "Push one of my alarms to another time", "Set alarm {alarm_id} to ring at {new_time} from now on"
+      ],
+      "confirm_ask": [
+        "Shall I move that alarm?",
+        "Do you want me to change the alarm's time?",
+        "Should I save the new time for that alarm?"
       ],
       "stand_ins": ["set_alarm"],
       "params": {

@@ -60,6 +60,11 @@
         "Can you ask someone to pay me?", "Send a bill for {amount} to {payer}",
         "There's money I need to collect from someone, request it"
       ],
+      "confirm_ask": [
+        "Shall I send them the request?",
+        "Do you want me to ask them for the money?",
+        "They'll get a message asking them to pay. Should I send it?"
+      ],
       "params": {
         "payer": {
           "value": {"type": "choice", "of": [{"type": "email"}, {"type": "phone"}]},
@@ -204,6 +209,11 @@
         "Please change the nickname on payee {payee_id}", "The nickname on one of my payees is wrong, change it",
         "Can you relabel a saved payee?", "Update the nickname of payee {payee_id}",
         "Rename payee {payee_id} so that it's called {new_nickname}"
+      ],
+      "confirm_ask": [
+        "Shall I rename that payee?",
+        "Do you want me to change the nickname?",
+        "Should I save the new name for that payee?"
       ],
       "params": {
         "payee_id": {

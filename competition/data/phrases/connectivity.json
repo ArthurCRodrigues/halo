@@ -11,6 +11,11 @@
         "Can you join a Wi-Fi network for me?", "Log my phone into the network {network_name}",
         "Connect my phone to the wireless here"
       ],
+      "confirm_ask": [
+        "Shall I connect to that network?",
+        "Do you want me to join it now?",
+        "Should I connect the phone to that network?"
+      ],
       "once": true,
       "params": {
         "network_name": {
@@ -53,6 +58,11 @@
         "Let {guest_name} use the home Wi-Fi as a guest", "Please create a guest login for the home network",
         "Make {guest_name} a guest pass for the Wi-Fi", "Can you set up temporary Wi-Fi access?",
         "Generate a guest Wi-Fi pass", "A friend needs to use our Wi-Fi, set up a guest pass"
+      ],
+      "confirm_ask": [
+        "Shall I create that guest login?",
+        "Do you want me to make the guest pass?",
+        "Should I set up the visitor's login now?"
       ],
       "params": {
         "guest_name": {
@@ -123,6 +133,11 @@
         "Can you block device {device_id} from going online?", "Suspend internet access for device {device_id}",
         "Shut off the internet for a device on my network"
       ],
+      "confirm_ask": [
+        "Shall I pause that device's internet?",
+        "Do you want me to cut that device off for now?",
+        "That device will lose its connection. Should I pause it?"
+      ],
       "params": {
         "device_id": {
           "value": {"type": "code", "format": "DV-@@##"},
@@ -155,6 +170,11 @@
         "Please set a monthly data cap on my phone", "Change my mobile data cap to {limit_gb} gigabytes",
         "Can you cap my phone's data use?", "Set the monthly data limit on my phone",
         "Stop my phone using more than {limit_gb} gigabytes a month"
+      ],
+      "confirm_ask": [
+        "Shall I set that data cap?",
+        "Do you want me to change the data limit?",
+        "This replaces your current cap. Should I save it?"
       ],
       "once": true,
       "params": {

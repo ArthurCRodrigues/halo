@@ -10,6 +10,9 @@ that the model does not depend on one wording.
 
 Gemma 4's chat template writes a tool's parameters without their patterns, formats, ranges and defaults.
 offered_tools() states them at the end of each tool's description, in training and in our evaluation alike.
+
+A training request can describe a tool in its own words: shown_tools() gives each offered tool the description
+the request holds for it, which is where the request says whether the tool asks the user before it acts.
 """
 
 import hashlib
@@ -98,6 +101,17 @@ def undeclared(schema):
     if isinstance(items, dict) and (inner := undeclared(items).get("properties")):
         hints["items"] = {"properties": inner}
     return hints
+
+
+def shown_tools(row, schemas):
+    """The tools a request offers, each with the request's own description of it where the request holds one."""
+    own = row.get("descriptions", {})
+    return [
+        {**schemas[name], "function": {**schemas[name]["function"], "description": own[name]}}
+        if name in own
+        else schemas[name]
+        for name in row["tools"]
+    ]
 
 
 def offered_tools(tools, form=0):
