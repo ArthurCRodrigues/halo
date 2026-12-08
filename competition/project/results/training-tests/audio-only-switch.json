@@ -1,0 +1,84 @@
+{
+  "status": "passed",
+  "run_id": "20261208T174636Z-a8413496",
+  "output": "/mnt/halo/checkpoints/run-a-projector-only-20261208T174636Z-a8413496",
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "trainable_module_pattern": "model.embed_audio",
+  "trainable_parameter_names": [
+    "model.embed_audio.embedding_projection.weight"
+  ],
+  "trainable_tensor_count": 1,
+  "trainable_parameter_count": 2359296,
+  "all_trainable_parameters_in_projector": true,
+  "lora_parameter_count": 0,
+  "frozen_language_parameter_checked": "model.language_model.embed_tokens.weight",
+  "frozen_language_parameter_sha256_before": "882f4e5406506351cd8107c909a2255befe8d6f46b2401a9d4bab61f3b18f3d2",
+  "projector_sha256_before": {
+    "model.embed_audio.embedding_projection.weight": "e4687e401ff9323270c4de5fa6b1238a62e633f341d820a7d77985e4c058d116"
+  },
+  "dataset_counts": {
+    "train": 4890,
+    "test": 100
+  },
+  "max_steps": 80,
+  "training_seed": 42,
+  "base_revision": "3e22461f65e89153144f8adb70e3b8c2cc9845a7",
+  "dataset_revision": "c611e187604c7cc8c9dadf81d54fda7fd0977aa5",
+  "projector_parameters_changed": [
+    "model.embed_audio.embedding_projection.weight"
+  ],
+  "frozen_language_parameter_sha256_after": "882f4e5406506351cd8107c909a2255befe8d6f46b2401a9d4bab61f3b18f3d2",
+  "global_step": 80,
+  "training_metrics": {
+    "train_runtime": 103.0904,
+    "train_samples_per_second": 3.104,
+    "train_steps_per_second": 0.776,
+    "total_flos": 1.109254920619584e+16,
+    "train_loss": 1.9738945364952087,
+    "parallelism/dp_size": 1,
+    "num_unmasked_output_tokens_seen": 15166,
+    "epoch": 0.065439672801636
+  },
+  "loss_history": [
+    {
+      "step": 10,
+      "loss": 2.0702320098876954,
+      "learning_rate": 9.929980185352526e-05
+    },
+    {
+      "step": 20,
+      "loss": 2.6531709671020507,
+      "learning_rate": 9.164606203550497e-05
+    },
+    {
+      "step": 30,
+      "loss": 1.9277458190917969,
+      "learning_rate": 7.679133974894983e-05
+    },
+    {
+      "step": 40,
+      "loss": 2.021164321899414,
+      "learning_rate": 5.730415142812059e-05
+    },
+    {
+      "step": 50,
+      "loss": 2.16092586517334,
+      "learning_rate": 3.655400896923672e-05
+    },
+    {
+      "step": 60,
+      "loss": 1.545975399017334,
+      "learning_rate": 1.8128800512565513e-05
+    },
+    {
+      "step": 70,
+      "loss": 1.6992956161499024,
+      "learning_rate": 5.214411988029355e-06
+    },
+    {
+      "step": 80,
+      "loss": 1.7126462936401368,
+      "learning_rate": 4.385849505708084e-08
+    }
+  ]
+}

@@ -195,7 +195,7 @@ flowchart LR
 | Q10. Does Run A improve listening? | Held-out listening judge pass rate | Exact-call survival, per-kind score, listening–reading gap | Advance candidates with a ≥5-point gain and no guardrail breach. |
 | Q11. What does Run B teach us? | Run A–Run B listening-score difference on the same evaluation | Fraction kept by the match filter | If A materially exceeds B, known labels add value beyond existing reader behavior. |
 | Q12. Does more data still help? | Learning curve at 500, 1,000, 2,000, 5,000, and larger checkpoints | Cost and elapsed training time | Scale only while gains justify the next data/training cost. |
-| Q13. Which adaptation is responsible? | Listening, reading, real-speech, and text-regression metrics by variant | Trainable-parameter count and checkpoint size | Compare future audio-projector-only work against the LoRA baseline. |
+| Q13. Which adaptation is responsible? | Listening, reading, real-speech, and text-regression metrics by variant | Trainable-parameter count and checkpoint size | Compare the audio-stack-only variant (`audio_tower` + `embed_audio`) against the LoRA baseline. The 20-step trial verifies trainable scope only; it does not answer the quality question. |
 
 For every run, preserve dataset version, seed, config, base revision, LoRA targets
 and rank, trainable-parameter count, checkpoint step, and merge command.

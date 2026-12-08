@@ -18,7 +18,7 @@ matching reading answers. We aim to move listening toward E2B's reading score.
 | [How we got here](02-how-we-got-here.md) | Which questions we asked, which tests answered them, with the numbers | 12 minutes |
 | [Decisions](03-decisions.md) | What is settled, why, and what is still open | 5 minutes |
 | [Execution plan](04-execution-plan.md) | Who builds what, in which order, at what cost, and what would stop us | 8 minutes |
-| [Training config explained](05-training-config-explained.md) | What the E2B audio pilot config does, how splits work and which fine-tuning methods it uses | 10 minutes |
+| [Training config explained](05-training-config-explained.md) | What the E2B recipes do, how splits work, and what the 20-step audio-only trial did and did not show | 10 minutes |
 | [Serving E2B](06-serving-e2b.md) | How a saved LoRA adapter becomes a benchmark-compatible model and five-scenario smoke test | 7 minutes |
 | [GQM measurement plan](07-gqm-measurement-plan.md) | The research questions, hypotheses, metrics, and decision rules for the project | 8 minutes |
 | [Running A and B](08-running-a-and-b.md) | How to prepare the datasets, check the projector, train, and share checkpoints on Modal | 5 minutes |

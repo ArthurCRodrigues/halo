@@ -35,6 +35,27 @@ The 80-step pilot config is for checking the audio training path. The full-run l
 These are the best settings from the one-change-at-a-time comparison on 4,890 Run A training examples. See
 [Tune the dials](11-tuning-the-dials.md) for the full results and limits.
 
+### Testing the audio-only switch
+
+On 8 December, a 20-step H100 run checked whether Halo can train Gemma 4's audio modules without language-model
+LoRA. It used the pinned Run A split (4,890 training rows and 100 held-out rows), the same base-model revision and
+seed 42 as the full run. The separate [trial launcher](../tools/modal_audio_only.py) starts from the full-run config,
+disables PEFT, removes the LoRA settings, and sets
+`unfreeze_layers_patterns: [model.audio_tower, model.embed_audio]`.
+
+The run log counted 272 trainable tensors and **307,183,904 trainable parameters**: 304,824,608 in
+`model.audio_tower` and 2,359,296 in `model.embed_audio`. No LoRA parameters or other modules were trainable. Both
+audio modules changed during training; a checked language-model embedding had the same SHA-256 before and after.
+The [audit](results/training-tests/audio-only-switch-20-step.json) records these checks and the loss history.
+
+This fulfills the implementation check: Halo can update the audio tower and projector while freezing the language
+model. It does **not** show whether this improves tool-calling quality. The 20-step run did not save a deployable
+checkpoint or score predictions on the development set. `train_loss` is training-set loss, not a task-success
+score; a full run and matched listening/reading evaluation would be needed for a quality comparison. A previous
+80-step projector-only trial is recorded separately in
+[`audio-only-switch.json`](results/training-tests/audio-only-switch.json); it did not meet this task's two-module,
+20-step requirement.
+
 E2B already handles audio, and in our AudioFC baseline it scored 54.2% on speech and 67.9% on the same requests in text. We chose it to measure how much training on spoken examples can improve tool calls. We pin the same model revision as the baseline so we can compare before and after. See [the baseline measurements](02-how-we-got-here.md) and [project decisions](03-decisions.md).
 
 ## From one request to one training row
@@ -85,7 +106,7 @@ A **split** is a named group of examples reserved for a particular job. We keep 
 
 ```mermaid
 flowchart LR
-    A["Project train"] --> B["Saved train split"] --> C["Update LoRA weights"]
+    A["Project train"] --> B["Saved train split"] --> C["Update selected trainable weights"]
     D["Held-out B002 rows"] --> E["Saved test split"] --> F["Measure loss without updating weights"]
     J["Practice exam"] --> K["Score model predictions"]
     H["Project fresh"] --> I["Generate new evaluation items"]
@@ -98,24 +119,36 @@ The saved `test` split holds B002 training-domain rows that were set aside befor
 1. Halo renders the tools and conversation with Gemma's chat template and pairs each audio placeholder with its clip.
 2. E2B uses the audio, tools and conversation as context. For each target token, Halo measures how much probability the model gives the expected next token. That error is the **loss**.
 3. `train_on_completions_only: true` counts loss on the assistant completions. The `<|turn>model\n` marker identifies where those turns start. The user audio and tools still shape the answer.
-4. Halo calculates how to adjust the LoRA weights to lower that loss. On one GPU, it processes one row at a time and combines the gradients from four batches before each optimizer update. The pilot stops after 80 updates.
+4. Halo calculates how to lower that loss. On one GPU, it processes one row at a time and combines gradients from four batches before each optimizer update. Which weights update depends on the recipe: the pilot updates LoRA, the full run updates LoRA and the projector, and the audio-only trial updates the audio tower and projector.
 
 ```mermaid
 flowchart LR
-    A["Spoken request"] --> B["Frozen audio encoder and projector"]
-    B --> D["E2B language model with LoRA"]
-    C["Tools and conversation context"] --> D
+    A["Spoken request"] --> B["Audio tower"]
+    B --> C["Audio projector"]
+    C --> D["E2B language model"]
+    T["Tools and conversation context"] --> D
     D --> E["Next-token probabilities"]
     F["Expected assistant tokens"] --> G["SFT loss"]
     E --> G
     G --> H["Accumulate gradients across four batches"]
-    H --> I["Update LoRA weights"]
-    I --> D
+    H --> I{"Training recipe"}
+    I -->|Pilot| J["Update LoRA only"]
+    I -->|Full run| K["Update projector + LoRA"]
+    I -->|Audio-only test| L["Update audio tower + projector"]
+    J --> D
+    K --> C
+    K --> D
+    L --> B
+    L --> C
 ```
 
 **LoRA** adds small trainable matrices to the language model's attention projections. The YAML lists `q_proj`, `k_proj`, `v_proj` and `o_proj` as separate entries. The original weights stay frozen, which reduces the memory needed for training updates. The pilot carries over SDPA, the assistant marker, the LoRA list and `remove_unused_columns: false` from the [80-step audio test](02-how-we-got-here.md#can-halo-train-gemma-4-on-audio). Keeping unused columns lets Halo's batch preparation read the audio clips and tool definitions. The earlier test used transcription, so this run checks whether the recipe works for real tool-call rows.
 
-The audio encoder turns the clip into features. The **audio projector** makes those features usable by the language model. Both stay frozen in this YAML. The adapters learn how to respond to the features they receive. The [training decisions](03-decisions.md#how-we-train-and-compare) also propose training the projector. That requires a separate recipe and verification of which weights train. Halo rejects `unfreeze_layers_patterns` on an adapter run. Its PEFT documentation describes `lora_modules_to_save` for training a full module alongside adapters, but the E2B audio projector has yet to be verified here. See [Halo's PEFT reference](../../agent-docs/optimization/peft.md).
+The audio encoder (`audio_tower`) turns the clip into features. The **audio projector** (`embed_audio`) makes those features usable by the language model. In the pilot YAML, both are frozen; its LoRA adapters learn how the language model responds to audio features. The full-run launcher also trains and saves the projector with `lora_modules_to_save: [embed_audio]`, while the audio tower remains frozen. Halo rejects `unfreeze_layers_patterns` on an adapter run. For the audio-only trial, we disabled adapters and used the two patterns to freeze the language model and train only the audio tower and projector. See [Halo's PEFT reference](../../agent-docs/optimization/peft.md).
+
+In the full-run recipe, the optimizer updates the audio projector and LoRA weights while the language model's base
+weights stay frozen. In the audio-only switch trial, it updates the audio tower and projector. The pilot config
+trains LoRA without updating either audio module.
 
 ## What we measure before scaling
 
