@@ -1,0 +1,293 @@
+{
+  "domain": "courses",
+  "tools": {
+    "enroll_in_course": {
+      "openers": [
+        "Enrol me on course {course_code}", "Sign me up for course {course_code}", "Sign me up for a course",
+        "I want to enrol on a course", "Can you get me enrolled on course {course_code}?",
+        "Register me for course {course_code} with the email {learner_email}",
+        "Could you sign me up for an evening course?", "I'd like to join course {course_code}",
+        "Put my name down for course {course_code}", "Please enroll me in a course starting {start_date}",
+        "There's a course I want to take, sign me up", "Add me to course {course_code} as a new learner",
+        "Get me a place on course {course_code}", "I need a place on a course, enrol me"
+      ],
+      "confirm_ask": [
+        "Shall I enrol you on that course?", "Do you want me to sign you up now?",
+        "Should I put your name down for it?"
+      ],
+      "params": {
+        "course_code": {
+          "value": {"type": "code", "format": "@###"},
+          "state": ["The course I've picked out has the code {v}.", "I've found a course in the prospectus, code {v}."],
+          "say": [
+            ", course code {v}", ", the course code is {v}", ", it's course {v}", ", that's course {v}",
+            "The course code is {v}.", "In the prospectus it's course {v}.", "The code of the course is {v}."
+          ],
+          "ask": [
+            "What's the course code?", "Which course is it? Give me its code.",
+            "Can you read me the code of the course?"
+          ],
+          "decoy": ["Not {w}, that one is full."]
+        },
+        "learner_email": {
+          "value": {"type": "email"},
+          "one_per_user": "own_email",
+          "state": [
+            "The email I use for my courses is {v}.", "For anything about my studies, my email address is {v}."
+          ],
+          "say": [
+            ", with the email {v}", ", email address {v}", ", using the email {v}",
+            "Send the joining details to {v}.", "You can register me under {v}.",
+            "The email for my enrolment is {v}.", "My email address is {v}."
+          ],
+          "ask": [
+            "Which email address should I enrol you with?", "What's your email address?",
+            "Where should the joining details go? I need an email address."
+          ],
+          "decoy": ["Not {w}, I've closed that inbox."]
+        },
+        "start_date": {
+          "value": {"type": "date", "days": [5, 60]},
+          "say": [
+            ", starting {v}", ", from {v}", ", with my first class {on_v}", ", with a start date of {v}",
+            "I'd like to start {on_v}.", "My first class should be {on_v}.", "Put my start date as {v}."
+          ],
+          "decoy": ["Not {on_w}, I'm still on holiday then."]
+        }
+      },
+      "asides": [
+        "A friend talked me into it.", "Everyone says the tutor is excellent.",
+        "It's about time I learned something new.", "I've wanted to do this for years."
+      ]
+    },
+    "find_course": {
+      "openers": [
+        "Find me a course in {subject}", "Look up the course code for {subject}", "Find a course for me",
+        "I need to look up a course", "Which course teaches {subject}?", "Search the course list for {subject}",
+        "Could you find a course by its subject?", "What's the code of the {subject} course?",
+        "I need the code of a course", "Look through the prospectus for a course in {subject}",
+        "Get me the course code for {subject}", "Can you search the adult education courses for {subject}?",
+        "See whether there's a course in {subject}", "Check the prospectus for a course"
+      ],
+      "returns": {
+        "course_code": {"type": "code", "format": "@###"}
+      },
+      "params": {
+        "subject": {
+          "value": {"type": "pool", "pool": "course_subjects"},
+          "state": ["I've been wanting to learn {v}.", "The subject I'm keen on is {v}."],
+          "say": [
+            ", one about {v}", ", something in {v}", ", one that teaches {v}", ", on the subject of {v}",
+            "I'm interested in {v}.", "It should be about {v}.", "The topic I'm after is {v}."
+          ],
+          "ask": [
+            "Which subject are you interested in?", "What subject should the course be in?",
+            "What would you like to study?"
+          ],
+          "decoy": ["Not {w}, I did that last year."]
+        }
+      },
+      "asides": [
+        "The prospectus is far too thick.", "I can't find it on their website.",
+        "There are so many listed this term.", "I lost the leaflet they sent me."
+      ]
+    },
+    "request_course_certificate": {
+      "openers": [
+        "Order my certificate for course {course_code}",
+        "Request a certificate of completion for course {course_code}",
+        "I need a certificate for a course I finished", "Order a course certificate for me",
+        "Can you get me my certificate of completion?", "I've completed course {course_code}, order the certificate",
+        "Could you request my certificate for course {course_code}?", "Please send for my completion certificate",
+        "Get me a certificate showing I finished course {course_code}",
+        "I'd like the certificate for course {course_code} made out to {name_on_certificate}",
+        "Put in a request for my certificate for course {course_code}",
+        "Apply for the certificate of completion for course {course_code}",
+        "Can you order a certificate for learner {learner_number}?",
+        "I passed my course, have the certificate issued"
+      ],
+      "confirm_ask": [
+        "Shall I order the certificate?", "Do you want me to request that certificate now?",
+        "Should I send off for it?"
+      ],
+      "params": {
+        "learner_number": {
+          "value": {"type": "digits", "length": 7},
+          "one_per_user": true,
+          "state": ["My learner number at the college is {v}.", "The number on my learner card is {v}."],
+          "say": [
+            ", learner number {v}", ", my learner number is {v}", ", I'm learner {v}",
+            "The learner number on my card is {v}.", "You'll find me under learner number {v}.",
+            "I'm registered as learner {v}.", "My learner card says {v}."
+          ],
+          "ask": [
+            "What's your learner number?", "Can you give me your learner number?",
+            "Which learner number are you registered under?"
+          ],
+          "decoy": ["Not {w}, that's my payroll number."]
+        },
+        "name_on_certificate": {
+          "value": {"type": "pool", "pool": "surnames", "spelled": 0.8},
+          "one_per_user": true,
+          "state": [
+            "The surname I want on my certificate is {v}.",
+            "My surname, as it should appear on a certificate, is {v}."
+          ],
+          "say": [
+            ", the name on it should be {v}", ", with the name printed as {v}", ", the surname to print is {v}",
+            "The name to print is {v}.", "Please print the surname as {v}.",
+            "On the certificate I'd like the name {v}.", "My surname is {v}."
+          ],
+          "ask": [
+            "What name should go on the certificate?", "Which surname shall I have printed on it?",
+            "How should your name appear on the certificate?"
+          ],
+          "decoy": ["Not {w}, that was my name before I married."]
+        },
+        "course_code": {
+          "like": "enroll_in_course.course_code",
+          "state": ["I've just finished the course with the code {v}.", "The course I completed has the code {v}."],
+          "decoy": ["Not {w}, I haven't finished that one yet."]
+        }
+      },
+      "asides": [
+        "My employer wants to see it.", "I'd like to frame it.", "It took me long enough to finish.",
+        "I need it for a job application."
+      ]
+    },
+    "withdraw_from_course": {
+      "once": true,
+      "openers": [
+        "Withdraw me from course {course_code}", "Take me off course {course_code}",
+        "I need to withdraw from a course", "Drop me from a course I'm enrolled on",
+        "Can you take me off a course?", "I want to drop course {course_code}",
+        "Could you withdraw me from course {course_code}?", "Please cancel my place on course {course_code}",
+        "I'm leaving course {course_code}, take my name off the register",
+        "Remove me from the register for course {course_code}", "I'd like to pull out of course {course_code}",
+        "Unenroll me from course {course_code}", "Give up my place on a course for me",
+        "Can you cancel my enrolment on course {course_code}?"
+      ],
+      "confirm_ask": [
+        "Shall I take you off that course?", "Do you want me to withdraw you now?",
+        "You would lose your place. Should I withdraw you?"
+      ],
+      "params": {
+        "course_code": {
+          "like": "enroll_in_course.course_code",
+          "state": [
+            "I'm enrolled on the course with the code {v}.",
+            "I'm currently taking the course with the code {v}."
+          ],
+          "decoy": ["Not {w}, I'm staying on that one."]
+        },
+        "learner_number": {"like": "request_course_certificate.learner_number"},
+        "reason": {
+          "value": {
+            "type": "enum",
+            "forms": {
+              "schedule_clash": ["it clashes with my other commitments", "the class times clash with my work", "I have a clash in my schedule"],
+              "too_difficult": ["it's too difficult for me", "the level is too hard for me", "I'm finding it too difficult"],
+              "moving_away": ["I'm moving away", "I'm moving to another town", "I'm leaving the area"],
+              "cost": ["it costs too much", "I can't afford the fees", "it's too expensive for me"]
+            }
+          },
+          "say": [
+            "because {v}", "since {v}", "as {v}", "I'm leaving because {v}.", "My reason is that {v}.",
+            "It's simply that {v}."
+          ]
+        }
+      },
+      "asides": [
+        "It wasn't an easy decision.", "I've thought it over.", "I did enjoy the first few weeks.",
+        "I'm sorry to let the tutor down."
+      ]
+    },
+    "book_course_exam": {
+      "once": true,
+      "openers": [
+        "Book my exam for course {course_code}", "Book the end-of-course exam for course {course_code}",
+        "I need to book a course exam", "Book me in for an exam", "Can you book my final exam?",
+        "Put me down for the exam on course {course_code}",
+        "Could you book the exam for course {course_code} {on_date}?",
+        "I'd like to sit the exam for course {course_code}, book it",
+        "Please reserve me a seat in the exam for course {course_code}", "Schedule my exam for course {course_code}",
+        "My course is nearly over, book the exam", "Arrange my end-of-course exam {on_date}",
+        "Can you get me an exam slot for course {course_code}?",
+        "Book me in for the exam at the end of course {course_code}"
+      ],
+      "confirm_ask": [
+        "Shall I book that exam?", "Do you want me to book the sitting?", "Should I reserve your exam place now?"
+      ],
+      "params": {
+        "course_code": {
+          "like": "enroll_in_course.course_code",
+          "state": ["The course I'm taking has the code {v}.", "My course this term is the one with the code {v}."],
+          "decoy": ["Not {w}, I sat that exam last term."]
+        },
+        "date": {
+          "value": {"type": "date", "days": [3, 45]},
+          "state": ["The day I've picked for my exam is {v}.", "I'm planning to sit my exam {on_v}."],
+          "say": [
+            "{on_v}", ", {on_v}", ", ideally {on_v}", ", the day I have in mind is {v}", "I'd like to sit it {on_v}.",
+            "Make the exam day {v}.", "The date I'm hoping for is {v}."
+          ],
+          "ask": [
+            "Which day do you want to sit the exam?", "What date shall I book the exam for?",
+            "When would you like to take it?"
+          ],
+          "decoy": ["Not {on_w}, my sister is visiting."]
+        },
+        "session": {
+          "value": {
+            "type": "enum",
+            "forms": {
+              "morning": ["the morning session", "the morning sitting"],
+              "afternoon": ["the afternoon session", "the afternoon sitting"],
+              "evening": ["the evening session", "the evening sitting"]
+            }
+          },
+          "say": [
+            "in {v}", ", {v}", ", I'd take {v}", "I'll go for {v}.", "I'd rather have {v}.", "My choice is {v}."
+          ],
+          "ask": [
+            "Morning, afternoon or evening session?", "Which session would you like to sit?",
+            "Which sitting suits you best?"
+          ],
+          "decoy": ["Not {w}, I couldn't get there in time."],
+          "with": "date"
+        },
+        "contact_phone": {
+          "value": {"type": "phone"},
+          "rate": 0.5,
+          "one_per_user": "own_phone",
+          "say": [
+            "with the contact number {v}", ", contact number {v}", "with {v} as my contact number",
+            "The exam office can reach me on {v}.", "My contact number for the exam is {v}.",
+            "Should they need to call, my number is {v}."
+          ],
+          "decoy": ["Not {w}, I've given that phone to my son."]
+        }
+      },
+      "asides": [
+        "I've been revising for weeks.", "I'm nervous about it already.", "I haven't sat an exam in years.",
+        "Wish me luck."
+      ]
+    }
+  },
+  "chains": [
+    {"first": "find_course", "then": "enroll_in_course", "pass": {"course_code": "course_code"}, "link": ["and enrol me with the email {learner_email}", ", then sign me up using the email {learner_email}", "and register me for it under the email {learner_email}", ", then enroll me in it with the email address {learner_email}", "and put my name down for it using the email address {learner_email}", ", and then get me a place on it with the email {learner_email}"]},
+    {"first": "find_course", "then": "book_course_exam", "pass": {"course_code": "course_code"}, "link": ["and book its exam {on_date}", ", then book me in for its exam {on_date}", "and book the exam for it", ", then get me an exam slot for it {on_date}", "and put me down for its exam in {session}", ", and then schedule its exam {on_date} in {session}"]}
+  ],
+  "absent": [
+    {"openers": ["How much does course {course_code} cost", "What's the fee for course {course_code}", "Tell me the price of course {course_code}", "What would I pay to take course {course_code}"], "params": {"course_code": {"like": "enroll_in_course.course_code"}}},
+    {"openers": ["Who teaches course {course_code}", "Tell me the tutor's name for course {course_code}", "Which tutor runs course {course_code}"], "params": {"course_code": {"like": "enroll_in_course.course_code"}}},
+    {"openers": ["The college cancelled my course, get my fee refunded", "Claim back the fee for a course that never ran", "I want a refund for a course the college called off"]},
+    {"openers": ["Which room is course {course_code} held in", "Where in the building does course {course_code} meet", "Ask the college to move course {course_code} to a room on the ground floor"], "params": {"course_code": {"like": "enroll_in_course.course_code"}}},
+    {"openers": ["What books do I need for course {course_code}", "Send me the reading list for course {course_code}", "What should I bring to the first class of course {course_code}"], "params": {"course_code": {"like": "enroll_in_course.course_code"}}},
+    {"openers": ["What mark did I get in the exam for course {course_code}", "Did I pass the exam for course {course_code}?", "Tell me my exam result for course {course_code}"], "params": {"course_code": {"like": "enroll_in_course.course_code"}}},
+    {"openers": ["Which evening does course {course_code} run", "What time does course {course_code} start", "How many weeks does course {course_code} last"], "params": {"course_code": {"like": "enroll_in_course.course_code"}}},
+    {"openers": ["Cancel the exam I booked", "I can't make my exam, cancel the booking", "Call off my exam booking"]},
+    {"openers": ["Hand in my assignment for course {course_code}", "Submit my coursework for course {course_code}", "Send my essay in for marking on course {course_code}"], "params": {"course_code": {"like": "enroll_in_course.course_code"}}},
+    {"openers": ["How many places are left on course {course_code}", "Is course {course_code} already full", "Check whether there is still space on course {course_code}"], "params": {"course_code": {"like": "enroll_in_course.course_code"}}}
+  ]
+}

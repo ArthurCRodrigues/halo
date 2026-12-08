@@ -1761,6 +1761,887 @@
           }
         }
       }
+    },
+    {
+      "split": "train",
+      "domain": "insurance",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "file_insurance_claim",
+          "description": "Start a new claim on one of the user's insurance policies.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "policy_number": {
+                "type": "string",
+                "pattern": "^[A-Z]{2}[0-9]-[0-9]{3}$",
+                "description": "Policy number as printed on the policy schedule, such as HK4-207."
+              },
+              "incident_date": {
+                "type": "string",
+                "format": "date",
+                "description": "Day the loss or damage happened, YYYY-MM-DD. Never after today."
+              },
+              "claim_type": {
+                "type": "string",
+                "enum": ["theft", "water_damage", "accident", "fire", "storm_damage"],
+                "description": "What happened. A burglary is theft; a water leak or a burst pipe is water_damage."
+              },
+              "contact_phone": {
+                "type": "string",
+                "pattern": "^\\+[0-9]{8,15}$",
+                "description": "Number the insurer can reach the user on about this claim, with the country code, such as +13125550148."
+              }
+            },
+            "required": ["policy_number", "incident_date", "claim_type"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "insurance",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "add_policy_holder",
+          "description": "Add a second named person to one of the user's insurance policies, so that it covers them too.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "policy_number": {
+                "type": "string",
+                "pattern": "^[A-Z]{2}[0-9]-[0-9]{3}$",
+                "description": "Policy number as printed on the policy schedule, such as HK4-207."
+              },
+              "holder_surname": {"type": "string", "description": "Family name of the person to add."},
+              "holder_email": {
+                "type": "string",
+                "format": "email",
+                "description": "Email address of the person to add."
+              }
+            },
+            "required": ["policy_number", "holder_surname", "holder_email"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "insurance",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "find_insurance_policy",
+          "description": "Look up the insurance policy the user holds for one kind of cover and return its policy number.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "cover_type": {
+                "type": "string",
+                "enum": ["home", "contents", "travel", "bicycle", "gadget"],
+                "description": "Kind of cover the policy gives. home is the building, contents is what is kept inside it."
+              }
+            },
+            "required": ["cover_type"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "insurance",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "email_policy_documents",
+          "description": "Email a copy of the documents of one of the user's insurance policies to an address.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "policy_number": {
+                "type": "string",
+                "pattern": "^[A-Z]{2}[0-9]-[0-9]{3}$",
+                "description": "Policy number as printed on the policy schedule, such as HK4-207."
+              },
+              "send_to": {
+                "type": "string",
+                "format": "email",
+                "description": "Where the documents are sent: an email address."
+              }
+            },
+            "required": ["policy_number", "send_to"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "insurance",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "request_adjuster_callback",
+          "description": "Ask the loss adjuster who handles one of the user's insurance claims to phone the user back.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "claim_reference": {
+                "type": "string",
+                "pattern": "^[A-Z][0-9]{3}$",
+                "description": "Reference the insurer gave the claim: one letter followed by three digits, such as K204."
+              },
+              "callback_phone": {
+                "type": "string",
+                "pattern": "^\\+[0-9]{8,15}$",
+                "description": "Number the adjuster should ring, with the country code, such as +12135550172."
+              },
+              "preferred_time": {
+                "type": "string",
+                "pattern": "^(09|1[0-7]):[0-5][0-9]$",
+                "description": "Time of day the user would like the call, 24-hour HH:MM, from 09:00 to 17:59. The adjuster picks the day."
+              }
+            },
+            "required": ["claim_reference", "callback_phone"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "clinic",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "book_clinic_appointment",
+          "description": "Book a visit with one department of the user's clinic.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "patient_surname": {"type": "string", "description": "Surname the visit is booked under."},
+              "department": {
+                "type": "string",
+                "enum": ["general_practice", "physiotherapy", "dermatology", "dental", "eye_clinic"],
+                "description": "The department that sees the patient."
+              },
+              "date": {"type": "string", "format": "date", "description": "Day of the visit, YYYY-MM-DD."},
+              "time": {
+                "type": "string",
+                "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                "description": "Start of the visit, 24-hour HH:MM."
+              },
+              "contact_phone": {
+                "type": "string",
+                "pattern": "^\\+[0-9]{8,15}$",
+                "description": "A number the clinic can ring about this visit, in international format such as +14155550137."
+              }
+            },
+            "required": ["patient_surname", "department", "date", "time"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "clinic",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "cancel_clinic_appointment",
+          "description": "Cancel a visit that is booked at the user's clinic.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "appointment_code": {
+                "type": "string",
+                "pattern": "^[A-Z][0-9]{2}[A-Z]$",
+                "description": "Code of the booked visit, such as K21M."
+              },
+              "reason": {
+                "type": "string",
+                "enum": ["feeling_better", "cannot_attend", "booked_elsewhere"],
+                "description": "Why the visit is cancelled."
+              }
+            },
+            "required": ["appointment_code"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "clinic",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "find_clinic_patient",
+          "description": "Search the clinic's patient records by surname and return the patient ID.",
+          "parameters": {
+            "type": "object",
+            "properties": {"surname": {"type": "string", "description": "Surname on the patient record."}},
+            "required": ["surname"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "clinic",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "update_patient_contact",
+          "description": "Change the phone number, and optionally the email address, that the clinic holds for a patient.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "patient_id": {
+                "type": "string",
+                "pattern": "^[A-Z][0-9]{5}$",
+                "description": "Patient ID such as M40718."
+              },
+              "new_phone": {
+                "type": "string",
+                "pattern": "^\\+[0-9]{8,15}$",
+                "description": "The new phone number, in international format such as +447911340256."
+              },
+              "new_email": {
+                "type": "string",
+                "format": "email",
+                "description": "The new email address, when that changes too."
+              }
+            },
+            "required": ["patient_id", "new_phone"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "clinic",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "send_test_results",
+          "description": "Email the results of one of a patient's medical tests to an address the user gives.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "patient_id": {
+                "type": "string",
+                "pattern": "^[A-Z][0-9]{5}$",
+                "description": "Patient ID such as M40718."
+              },
+              "test": {
+                "type": "string",
+                "enum": ["blood_test", "x_ray", "allergy_panel", "hearing_test", "urine_test"],
+                "description": "The test the results are from."
+              },
+              "email": {"type": "string", "format": "email", "description": "Address the results are sent to."}
+            },
+            "required": ["patient_id", "test", "email"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "workplace",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "book_hot_desk",
+          "description": "Reserve a shared desk at the user's office for one day.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "desk_code": {
+                "type": "string",
+                "pattern": "^[A-Z][0-9]{2}$",
+                "description": "The desk's code, one letter followed by two digits, such as D14."
+              },
+              "date": {"type": "string", "format": "date", "description": "Day the desk is wanted, YYYY-MM-DD."},
+              "half_day": {
+                "type": "string",
+                "enum": ["morning", "afternoon"],
+                "description": "The half of the day the desk is wanted for. Absent means the whole day."
+              }
+            },
+            "required": ["desk_code", "date"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "workplace",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "request_time_off",
+          "description": "Put in a request for days of leave from the user's job.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "start_date": {"type": "string", "format": "date", "description": "First day of the leave, YYYY-MM-DD."},
+              "days": {"type": "integer", "minimum": 1, "maximum": 15, "description": "Number of days of leave."},
+              "leave_type": {
+                "type": "string",
+                "enum": ["annual_leave", "sick_leave", "unpaid_leave", "parental_leave"],
+                "description": "Kind of leave."
+              },
+              "approver_email": {
+                "type": "string",
+                "format": "email",
+                "description": "Email address of the manager who approves the request."
+              }
+            },
+            "required": ["start_date", "days", "leave_type"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "workplace",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "find_coworker",
+          "description": "Search the staff records of the user's employer by surname and return the colleague's employee ID.",
+          "parameters": {
+            "type": "object",
+            "properties": {"surname": {"type": "string", "description": "The colleague's surname."}},
+            "required": ["surname"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "workplace",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "grant_door_access",
+          "description": "Let a member of staff through a secured door at the user's office.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "employee_id": {
+                "type": "string",
+                "pattern": "^[A-Z][0-9]{4}$",
+                "description": "Employee ID of the person who gets access, one letter followed by four digits, such as T3051."
+              },
+              "door_code": {
+                "type": "string",
+                "pattern": "^[A-Z][0-9]$",
+                "description": "The door's code, one letter followed by one digit, such as B4."
+              },
+              "until_date": {
+                "type": "string",
+                "format": "date",
+                "description": "Day the access ends, YYYY-MM-DD. Absent means it does not end."
+              }
+            },
+            "required": ["employee_id", "door_code"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "workplace",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "submit_expense_claim",
+          "description": "Claim back from the user's employer money the user spent for work.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "Amount spent, in the user's currency."
+              },
+              "category": {
+                "type": "string",
+                "enum": ["travel", "meals", "equipment", "training", "client_gift"],
+                "description": "Kind of expense."
+              },
+              "receipt_code": {
+                "type": "string",
+                "pattern": "^[0-9]{2}[A-Z][0-9]{2}$",
+                "description": "Code printed on the receipt, two digits, one letter and two digits, such as 40K17."
+              },
+              "payroll_phone": {
+                "type": "string",
+                "pattern": "^\\+[0-9]{8,15}$",
+                "description": "Mobile number payroll texts when the claim is paid, in international format such as +12125550147."
+              }
+            },
+            "required": ["amount", "category", "receipt_code"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "tickets",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "buy_event_tickets",
+          "description": "Buy tickets for a concert, a play or a match and have them sent by email.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "event": {"type": "string", "description": "Name of the event, as the user says it."},
+              "quantity": {"type": "integer", "minimum": 1, "maximum": 6, "description": "How many tickets to buy."},
+              "seat_block": {
+                "type": "string",
+                "pattern": "^[A-Z][0-9]$",
+                "description": "Seating block, one letter then one digit, such as C4."
+              },
+              "delivery_email": {"type": "string", "format": "email", "description": "Where the tickets are emailed."}
+            },
+            "required": ["event", "quantity", "seat_block", "delivery_email"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "tickets",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "transfer_event_ticket",
+          "description": "Hand one of the user's event tickets over to another person, who then holds it in the user's place.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "ticket_code": {
+                "type": "string",
+                "pattern": "^[0-9]{3}[A-Z][0-9]{2}$",
+                "description": "Code printed on the ticket: three digits, a letter and two digits, such as 204K17."
+              },
+              "recipient": {
+                "type": "string",
+                "description": "The person who gets the ticket: an email address, or a phone number in international format such as +12125550148."
+              }
+            },
+            "required": ["ticket_code", "recipient"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "tickets",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "find_event_booking",
+          "description": "Search the user's ticket bookings by event and return the booking reference.",
+          "parameters": {
+            "type": "object",
+            "properties": {"event": {"type": "string", "description": "Name of the event the booking is for."}},
+            "required": ["event"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "tickets",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "change_event_seat",
+          "description": "Move an existing ticket booking to a different seat at the same event.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "booking_reference": {
+                "type": "string",
+                "pattern": "^[A-Z]{2}[0-9]{3}$",
+                "description": "Booking reference, two letters then three digits, such as GT418."
+              },
+              "new_seat": {
+                "type": "string",
+                "pattern": "^[0-9]{2}[A-Z]$",
+                "description": "Seat to move to, two digits then a letter, such as 14C."
+              }
+            },
+            "required": ["booking_reference", "new_seat"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "tickets",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "join_event_waitlist",
+          "description": "Put the user in the queue for returned tickets to an event that has sold out.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "event": {"type": "string", "description": "Name of the sold-out event."},
+              "contact_phone": {
+                "type": "string",
+                "pattern": "^\\+[0-9]{8,15}$",
+                "description": "Number to ring if tickets come back, in international format such as +14155550162."
+              },
+              "party_size": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 6,
+                "description": "Number of tickets hoped for. Defaults to 1."
+              }
+            },
+            "required": ["event", "contact_phone"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "courses",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "enroll_in_course",
+          "description": "Sign the user up as a learner on an adult education course.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "course_code": {
+                "type": "string",
+                "pattern": "^[A-Z][0-9]{3}$",
+                "description": "Code of the course in the prospectus, one letter then three digits, such as C204."
+              },
+              "learner_email": {
+                "type": "string",
+                "format": "email",
+                "description": "The user's email address, where the joining details are sent."
+              },
+              "start_date": {
+                "type": "string",
+                "format": "date",
+                "description": "Day of the user's first class, YYYY-MM-DD. Leave out to start with the next intake."
+              }
+            },
+            "required": ["course_code", "learner_email"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "courses",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "find_course",
+          "description": "Search the adult education prospectus by subject and return the course's code.",
+          "parameters": {
+            "type": "object",
+            "properties": {"subject": {"type": "string", "description": "The subject taught, as the user names it."}},
+            "required": ["subject"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "courses",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "request_course_certificate",
+          "description": "Order a certificate of completion for a course the user has finished.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "learner_number": {
+                "type": "string",
+                "pattern": "^[0-9]{7}$",
+                "description": "The user's own learner number, seven digits, such as 4071856."
+              },
+              "name_on_certificate": {
+                "type": "string",
+                "description": "Surname to print on the certificate, spelled as the user gives it."
+              },
+              "course_code": {
+                "type": "string",
+                "pattern": "^[A-Z][0-9]{3}$",
+                "description": "Code of the course in the prospectus, one letter then three digits, such as C204."
+              }
+            },
+            "required": ["learner_number", "name_on_certificate", "course_code"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "courses",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "withdraw_from_course",
+          "description": "Take the user off a course they are enrolled on, giving up their place.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "course_code": {
+                "type": "string",
+                "pattern": "^[A-Z][0-9]{3}$",
+                "description": "Code of the course in the prospectus, one letter then three digits, such as C204."
+              },
+              "learner_number": {
+                "type": "string",
+                "pattern": "^[0-9]{7}$",
+                "description": "The user's own learner number, seven digits, such as 4071856."
+              },
+              "reason": {
+                "type": "string",
+                "enum": ["schedule_clash", "too_difficult", "moving_away", "cost"],
+                "description": "Why the user is leaving, when they say."
+              }
+            },
+            "required": ["course_code", "learner_number"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "courses",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "book_course_exam",
+          "description": "Book the user a place in the exam held at the end of a course.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "course_code": {
+                "type": "string",
+                "pattern": "^[A-Z][0-9]{3}$",
+                "description": "Code of the course in the prospectus, one letter then three digits, such as C204."
+              },
+              "date": {"type": "string", "format": "date", "description": "Day of the exam, YYYY-MM-DD."},
+              "session": {
+                "type": "string",
+                "enum": ["morning", "afternoon", "evening"],
+                "description": "Part of the day the user sits the exam."
+              },
+              "contact_phone": {
+                "type": "string",
+                "pattern": "^\\+[0-9]{8,15}$",
+                "description": "Number the exam office can call about the booking, in international format such as +14155550132."
+              }
+            },
+            "required": ["course_code", "date", "session"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "subscriptions",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "start_subscription",
+          "description": "Begin a new regular home delivery of a product: a magazine, a veg box, a coffee club and the like.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "product": {"type": "string", "description": "Name of the product to be delivered."},
+              "frequency": {
+                "type": "string",
+                "enum": ["weekly", "fortnightly", "monthly"],
+                "description": "How often a delivery comes."
+              },
+              "contact_email": {
+                "type": "string",
+                "format": "email",
+                "description": "Email address for receipts and notices about the new subscription."
+              }
+            },
+            "required": ["product", "frequency", "contact_email"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "subscriptions",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "pause_subscription",
+          "description": "Put the deliveries of one of the user's subscriptions on hold for a number of weeks, after which they start again.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "subscription_id": {
+                "type": "string",
+                "pattern": "^[A-Z][0-9]{2}[A-Z]$",
+                "description": "Subscription ID: one letter, two digits and one letter, such as R40T."
+              },
+              "weeks": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12,
+                "description": "Number of weeks without a delivery, 1 to 12."
+              }
+            },
+            "required": ["subscription_id", "weeks"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "subscriptions",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "find_subscription",
+          "description": "Search the user's subscriptions by product and return the subscription's ID.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "product": {"type": "string", "description": "Name of the product the subscription delivers."}
+            },
+            "required": ["product"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "subscriptions",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "change_subscription_email",
+          "description": "Change the email address that receipts and notices for one of the user's subscriptions are sent to.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "subscription_id": {
+                "type": "string",
+                "pattern": "^[A-Z][0-9]{2}[A-Z]$",
+                "description": "Subscription ID: one letter, two digits and one letter, such as R40T."
+              },
+              "new_email": {
+                "type": "string",
+                "format": "email",
+                "description": "The email address to use from now on, such as mara.quill@example.org."
+              }
+            },
+            "required": ["subscription_id", "new_email"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "split": "train",
+      "domain": "subscriptions",
+      "confirm_first": false,
+      "tool": {
+        "type": "function",
+        "function": {
+          "name": "add_subscription_recipient",
+          "description": "Add a person who also receives the deliveries of one of the user's subscriptions.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "subscription_id": {
+                "type": "string",
+                "pattern": "^[A-Z][0-9]{2}[A-Z]$",
+                "description": "Subscription ID: one letter, two digits and one letter, such as R40T."
+              },
+              "recipient_name": {"type": "string", "description": "First name of the person to add."},
+              "recipient_phone": {
+                "type": "string",
+                "pattern": "^\\+[0-9]{8,15}$",
+                "description": "The person's mobile number in international format, such as +12125550142."
+              }
+            },
+            "required": ["subscription_id", "recipient_name", "recipient_phone"],
+            "additionalProperties": false
+          }
+        }
+      }
     }
   ]
 }

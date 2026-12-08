@@ -1,0 +1,264 @@
+{
+  "domain": "tickets",
+  "tools": {
+    "buy_event_tickets": {
+      "openers": [
+        "Buy {quantity} tickets for {event}", "Get me {quantity} tickets for {event} in block {seat_block}",
+        "I'd like to buy tickets to see {event}", "Can you buy me {quantity} tickets for {event}?",
+        "Book {quantity} seats for {event}", "Order {quantity} tickets for {event}",
+        "I need {quantity} tickets for {event} in block {seat_block}", "Purchase tickets for {event}",
+        "Please buy me tickets for {event}", "I want to see {event}, buy the tickets",
+        "Get me {quantity} tickets", "Buy some tickets", "I want to buy tickets", "Can you order some tickets?"
+      ],
+      "confirm_ask": [
+        "Shall I buy those tickets?", "Do you want me to go ahead and pay for the tickets?",
+        "The tickets will be charged to your card. Shall I buy them?"
+      ],
+      "params": {
+        "event": {
+          "value": {"type": "pool", "pool": "event_names"},
+          "state": ["There's an event coming up called {v}.", "The event all my friends are talking about is {v}."],
+          "say": [
+            "for {v}", "to see {v}", ", the event is {v}", ", it's for {v}", "The event is {v}.",
+            "What I want to see is {v}.", "They're for {v}."
+          ],
+          "ask": ["Which event are the tickets for?", "What's the name of the event?", "What would you like to see?"],
+          "decoy": ["Not {w}, I saw that last year."]
+        },
+        "quantity": {
+          "value": {"type": "int", "min": 2, "max": 6},
+          "say": [
+            "for {v} people", ", we need {v} tickets", ", make it {v} tickets", ", it's {v} tickets altogether",
+            "There will be {v} of us.", "Get {v} tickets in total.", "I'm after {v} tickets."
+          ],
+          "ask": ["How many tickets do you need?", "How many tickets should I buy?", "How many seats would you like?"]
+        },
+        "seat_block": {
+          "value": {"type": "code", "format": "@#"},
+          "say": [
+            ", in block {v}", ", block {v}", ", somewhere in block {v}", ", we want block {v}",
+            "The block I want is {v}.", "Put us in block {v}.", "We'd like to sit in block {v}."
+          ],
+          "ask": [
+            "Which block would you like to sit in?", "Which seating block do you want?",
+            "What block should the seats be in?"
+          ],
+          "decoy": ["Not block {w}, the view from there is terrible."]
+        },
+        "delivery_email": {
+          "value": {"type": "email"},
+          "one_per_user": "own_email",
+          "state": ["The email I have my tickets sent to is {v}.", "The email I use for anything I book is {v}."],
+          "say": [
+            ", my email is {v}", ", send them to {v}", ", email them to {v}", ", the tickets go to {v}",
+            "Send the tickets to {v}.", "Have them sent to {v}.", "The email for the tickets is {v}."
+          ],
+          "ask": [
+            "Which email address should the tickets go to?", "Where should I send the tickets? I need an email address.",
+            "What email address shall I use for the tickets?"
+          ],
+          "decoy": ["Not {w}, I never check that inbox."]
+        }
+      },
+      "asides": [
+        "I've wanted to go for ages.", "It's meant to be a surprise.", "Everyone says it's worth seeing.",
+        "They go fast, so I don't want to hang about."
+      ]
+    },
+    "transfer_event_ticket": {
+      "openers": [
+        "Transfer ticket {ticket_code} to {recipient}", "Pass ticket {ticket_code} on to {recipient}",
+        "Hand my ticket over to {recipient}", "Give my ticket to {recipient}",
+        "I'd like to transfer my ticket to {recipient}", "Can you pass my ticket on to {recipient}?",
+        "Make {recipient} the new holder of ticket {ticket_code}", "Transfer the ticket with code {ticket_code}",
+        "Could you put ticket {ticket_code} in somebody else's name?",
+        "Please move ticket {ticket_code} into someone else's name", "Transfer one of my tickets",
+        "I want to sign one of my tickets over to somebody else", "Can you transfer a ticket for me?",
+        "I can't use my ticket, hand it over to someone else"
+      ],
+      "confirm_ask": [
+        "Shall I transfer the ticket now?", "Do you want me to hand the ticket over?",
+        "Once it's transferred you can't use it yourself. Shall I go ahead?"
+      ],
+      "params": {
+        "ticket_code": {
+          "value": {"type": "code", "format": "###@##"},
+          "state": ["The code on my ticket is {v}.", "I've got a ticket here with the code {v}."],
+          "say": [
+            ", ticket code {v}", ", the code on the ticket is {v}", ", it's ticket {v}", ", the one with code {v}",
+            "The ticket code is {v}.", "The code printed on the ticket is {v}.", "It's the ticket with code {v}."
+          ],
+          "ask": ["What's the code on the ticket?", "Which ticket is it? Read me its code.", "Can you give me the ticket code?"],
+          "decoy": ["Not {w}, that's the ticket I'm keeping."]
+        },
+        "recipient": {
+          "value": {"type": "choice", "of": [{"type": "email"}, {"type": "phone"}]},
+          "state": ["My sister's contact is {v}.", "The best way to reach my brother is {v}."],
+          "say": [
+            ", it goes to {v}", ", give it to {v}", ", the person getting it is {v}", ", send it on to {v}",
+            "It's going to {v}.", "The new holder is {v}.", "Pass it along to {v}."
+          ],
+          "ask": [
+            "Who should get the ticket? I need their email address or phone number.",
+            "Who is the ticket going to? An email address or a phone number will do.",
+            "Who am I handing it to? Give me their email or phone number."
+          ],
+          "decoy": ["Not {w}, they've already got a ticket."]
+        }
+      },
+      "asides": [
+        "I can't make it any more.", "It would be a shame to waste it.", "Work has got in the way.",
+        "They've wanted to go for months."
+      ]
+    },
+    "find_event_booking": {
+      "openers": [
+        "Find my booking for {event}", "Look up my booking for {event}", "What's my booking reference for {event}?",
+        "Pull up my booking for {event}", "Search my bookings for {event}",
+        "Get me the booking reference for {event}", "I need the reference of my booking for {event}",
+        "Could you look up my tickets for {event}?", "Check my bookings for the one for {event}",
+        "Which booking of mine is for {event}?", "Find one of my ticket bookings",
+        "I need to look up one of my ticket bookings", "Can you find a ticket booking of mine?",
+        "Look through my ticket bookings"
+      ],
+      "returns": {
+        "booking_reference": {"type": "code", "format": "@@###"}
+      },
+      "params": {
+        "event": {
+          "value": {"type": "pool", "pool": "event_names"},
+          "state": ["I have tickets booked for {v}.", "A while ago I booked seats for {v}."],
+          "say": [
+            "for {v}", ", the event is {v}", ", it's the one for {v}", ", the tickets I booked are for {v}",
+            "It's the booking for {v}.", "I booked it for {v}.", "The event on the booking is {v}."
+          ],
+          "ask": [
+            "Which event is the booking for?", "What's the event called?",
+            "Which of your bookings do you mean? Tell me the event."
+          ],
+          "decoy": ["Not {w}, that's a separate booking."]
+        }
+      },
+      "asides": ["I can't find the confirmation anywhere.", "I deleted the email by mistake.", "I booked it months ago."]
+    },
+    "change_event_seat": {
+      "openers": [
+        "Move booking {booking_reference} to seat {new_seat}",
+        "On booking {booking_reference}, move me to seat {new_seat}",
+        "Put me in seat {new_seat} on booking {booking_reference}",
+        "Could you change booking {booking_reference} so that I'm in seat {new_seat}?",
+        "Change my seat on booking {booking_reference}", "Update booking {booking_reference} with a new seat",
+        "Give me a different seat on booking {booking_reference}", "Move me to seat {new_seat}",
+        "I'd like seat {new_seat} instead of the one I have", "Please switch me to seat {new_seat}",
+        "Change the seat on one of my bookings", "I want to change my seat for an event I've booked",
+        "Can you move my ticket booking to another seat?", "I need a different seat for something I've booked"
+      ],
+      "confirm_ask": [
+        "Shall I move you to that seat?", "Do you want me to change the seat on your booking?",
+        "You'll lose the seat you have now. Shall I switch it?"
+      ],
+      "params": {
+        "booking_reference": {
+          "value": {"type": "code", "format": "@@###"},
+          "state": ["My booking reference is {v}.", "The reference on my booking confirmation is {v}."],
+          "say": [
+            ", under booking reference {v}", ", my booking reference is {v}", ", the booking I mean is {v}",
+            ", the reference on my booking is {v}", "The reference I was given is {v}.", "My booking is {v}.",
+            "The reference on the confirmation is {v}."
+          ],
+          "ask": [
+            "What's the reference on your booking?", "What reference was the booking given?",
+            "What does the reference on your confirmation say?"
+          ],
+          "decoy": ["Not {w}, that booking is for another night."]
+        },
+        "new_seat": {
+          "value": {"type": "code", "format": "##@"},
+          "say": [
+            ", the new seat is {v}", ", move me to seat {v}", ", I'd like seat {v}", ", I'm after seat {v}",
+            "The seat I want is {v}.", "Put me in seat {v}.", "I'd rather have seat {v}."
+          ],
+          "ask": ["Which seat would you like to move to?", "What's the new seat?", "Which seat should I move you to?"],
+          "decoy": ["Not seat {w}, that one is right by the exit."]
+        }
+      },
+      "asides": [
+        "The view from my current one is awful.", "There's a pillar right in front of me.",
+        "My friends ended up on the other side.", "It's too close to the speakers."
+      ]
+    },
+    "join_event_waitlist": {
+      "openers": [
+        "Put me on the waiting list for {event}", "Add me to the waitlist for {event}",
+        "I hear {event} is sold out, put me on the waiting list", "Queue me up for returned tickets to {event}",
+        "Could you put my name down for returned tickets to {event}?",
+        "I'd like to go on the waiting list for {event}", "Get me on the waitlist for {event}",
+        "Please add me to the queue for returned tickets to {event}",
+        "If any tickets for {event} come back, I want to be on the list",
+        "Can you put {party_size} of us on the waiting list for {event}?",
+        "Add a party of {party_size} to the waitlist for {event}", "Put me on a ticket waiting list",
+        "I want to join a waiting list for returned tickets", "Can you add me to a waitlist for tickets?"
+      ],
+      "confirm_ask": [
+        "Shall I put you on the waiting list?", "Do you want me to add you to the waiting list?",
+        "They'll phone you if tickets come back. Shall I add you?"
+      ],
+      "params": {
+        "event": {
+          "value": {"type": "pool", "pool": "event_names"},
+          "state": ["I just heard that tickets have sold out for {v}.", "There are no tickets left for {v}."],
+          "say": [
+            "for {v}", ", the event is {v}", ", it's {v} I'm after", ", the event that sold out is {v}",
+            "The event I'm after is {v}.", "It's {v} that has sold out.", "The name of it is {v}."
+          ],
+          "ask": [
+            "Which event do you want to be on the waiting list for?", "Which sold-out event is it?",
+            "What's the name of the event you're hoping to get into?"
+          ],
+          "decoy": ["Not {w}, that one still has tickets."]
+        },
+        "contact_phone": {
+          "value": {"type": "phone"},
+          "one_per_user": "own_phone",
+          "state": ["The box office has my mobile down as {v}.", "For news about tickets, the number I answer is {v}."],
+          "say": [
+            ", if tickets come back call me on {v}", ", my mobile is {v}", ", the venue can reach me on {v}",
+            ", the box office can get me on {v}", "If seats come back, they should ring {v}.",
+            "The number I always answer is {v}.", "Have the box office call {v}."
+          ],
+          "ask": [
+            "What phone number should they call if tickets come up?", "Which number can the box office reach you on?",
+            "What's the best phone number for you?"
+          ],
+          "decoy": ["Not {w}, that phone is broken."]
+        },
+        "party_size": {
+          "value": {"type": "int", "min": 2, "max": 6},
+          "say": [
+            "for {v} people", ", there are {v} of us", ", we're a party of {v}", ", we need {v} tickets",
+            "We'd be {v} people.", "We're hoping for {v} tickets.", "It would be {v} of us going."
+          ]
+        }
+      },
+      "asides": [
+        "It sold out in minutes.", "I was too slow when they went on sale.", "Somebody always drops out.",
+        "I'm still hoping to get in."
+      ]
+    }
+  },
+  "chains": [
+    {"first": "find_event_booking", "then": "change_event_seat", "pass": {"booking_reference": "booking_reference"}, "link": ["and move it to seat {new_seat}", ", then switch me to seat {new_seat}", "and put me in seat {new_seat} instead", ", then move that booking to seat {new_seat}", "and change it so I'm in seat {new_seat}", ", and then change my seat on it"]}
+  ],
+  "absent": [
+    {"openers": ["How long does {event} last?", "What's the running time of {event}?", "Roughly how long is {event}?"], "params": {"event": {"like": "buy_event_tickets.event"}}},
+    {"openers": ["Is there parking at the venue for {event}?", "Where can I park when I go to {event}?", "How much does parking cost at the venue for {event}?"], "params": {"event": {"like": "buy_event_tickets.event"}}},
+    {"openers": ["Who is appearing in {event}?", "Give me the full line-up for {event}", "Who's taking part in {event}?"], "params": {"event": {"like": "buy_event_tickets.event"}}},
+    {"openers": ["I want a refund on the tickets I bought", "Get my money back for my tickets", "Ask the box office to refund my tickets", "Refund the tickets I can't use"]},
+    {"openers": ["What time do the doors open for {event}?", "When does {event} start?", "What time does {event} finish?"], "params": {"event": {"like": "buy_event_tickets.event"}}},
+    {"openers": ["Is {event} suitable for children?", "Is there an age limit for {event}?", "Can I bring a toddler to {event}?"], "params": {"event": {"like": "buy_event_tickets.event"}}},
+    {"openers": ["How much are tickets for {event}?", "What do the cheapest seats for {event} cost?", "What's the price of a ticket for {event}?"], "params": {"event": {"like": "buy_event_tickets.event"}}},
+    {"openers": ["Print out my tickets", "Send my tickets to the printer", "I need a paper copy of my tickets, print them"]},
+    {"openers": ["Has {event} been cancelled?", "Is {event} still going ahead?", "Has {event} been postponed?"], "params": {"event": {"like": "buy_event_tickets.event"}}},
+    {"openers": ["Is {event} any good?", "What are the reviews like for {event}?", "What did the critics say about {event}?"], "params": {"event": {"like": "buy_event_tickets.event"}}}
+  ]
+}

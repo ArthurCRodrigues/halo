@@ -1,0 +1,327 @@
+{
+  "domain": "workplace",
+  "tools": {
+    "book_hot_desk": {
+      "openers": [
+        "Book hot desk {desk_code}", "Reserve desk {desk_code} {on_date}", "Book me a hot desk",
+        "I need a desk at the office, book one", "Can you reserve a shared desk for me?",
+        "Book a hot desk {on_date}", "Could you get me desk {desk_code} {on_date}?",
+        "I'd like to sit at desk {desk_code}, book it", "Put my name on desk {desk_code}",
+        "Reserve a hot desk at the office", "Please book me a desk at work {on_date}",
+        "Hold desk {desk_code} in my name", "I'm coming into the office {on_date}, book me a desk",
+        "Can you grab me a hot desk {on_date}?"
+      ],
+      "confirm_ask": [
+        "Shall I reserve that desk?", "Do you want me to book the desk now?", "Should I put the desk in your name?"
+      ],
+      "params": {
+        "desk_code": {
+          "value": {"type": "code", "format": "@##"},
+          "state": ["The desk I like at the office is {v}.", "My favourite hot desk has the code {v}."],
+          "say": [
+            ", desk {v}", ", the desk is {v}", ", it's desk {v}", ", the desk marked {v}", "The desk I want is {v}.",
+            "The desk code is {v}.", "I'd like desk {v}."
+          ],
+          "ask": [
+            "Which desk would you like? Give me its code.", "What's the code of the desk?",
+            "Which desk should I reserve?"
+          ],
+          "decoy": ["Not desk {w}, that one is under the air vent.", "I don't want desk {w} again."]
+        },
+        "date": {
+          "value": {"type": "date", "days": [1, 21]},
+          "state": ["I'll be working from the office {on_v}.", "I'm going into the office {on_v}."],
+          "say": [
+            "{on_v}", ", {on_v}", ", I'm in the office {on_v}", "I want the desk {on_v}.",
+            "The desk is needed {on_v}.", "The day I need it is {v}.", "Have it booked {on_v}."
+          ],
+          "ask": ["Which day do you need the desk?", "What day will you be in the office?", "Which date is it for?"],
+          "decoy": ["Not {on_w}, I'm working from home then."]
+        },
+        "half_day": {
+          "value": {"type": "enum", "forms": {"morning": ["morning"], "afternoon": ["afternoon"]}},
+          "say": [
+            ", {v} only that day", ", just the {v} that day", ", only the {v} half of that day",
+            "I only need it for the {v} that day.", "Just the {v} of that day will do.",
+            "I won't need it outside the {v} that day."
+          ],
+          "decoy": ["I won't be there in the {w} that day."],
+          "with": "date"
+        }
+      },
+      "asides": [
+        "The good spots go quickly.", "Last time I ended up sitting in the kitchen.",
+        "I like to know where I'm sitting before I get there.", "My laptop bag is too heavy to wander around with."
+      ]
+    },
+    "request_time_off": {
+      "openers": [
+        "Put in a leave request", "I need to book some time off work", "Can you request time off work for me?",
+        "Request {days} days of {leave_type} from work", "Put in a leave request for {leave_type} starting {start_date}",
+        "I'd like {days} days off work starting {start_date}", "Could you put in a request at work for {leave_type}?",
+        "Ask for time off work starting {start_date}", "Submit a leave request for {days} days",
+        "I need some time away from work, put in the request", "Please ask my employer for {leave_type} on my behalf",
+        "File a leave request with my employer", "Can you get me {days} days off work starting {start_date}?",
+        "Book me {days} days off work as {leave_type} starting {start_date}"
+      ],
+      "confirm_ask": [
+        "Shall I send the leave request?", "Do you want me to put the request in now?",
+        "Should I submit your time off request?"
+      ],
+      "params": {
+        "start_date": {
+          "value": {"type": "date", "days": [3, 60]},
+          "state": ["My time off begins {on_v}.", "I'll be away from work starting {v}."],
+          "say": [
+            "starting {v}", ", beginning {on_v}", ", my first day off is {v}", ", and the leave starts {on_v}",
+            "The first day off should be {v}.", "I'd be away starting {v}.", "The leave should begin {on_v}."
+          ],
+          "ask": [
+            "When does your time off start?", "What's the first day you'll be off?",
+            "Which date should the leave begin?"
+          ],
+          "decoy": ["Not {on_w}, there's a deadline that day."]
+        },
+        "days": {
+          "value": {"type": "int", "min": 2, "max": 15},
+          "state": ["I'll be off work for {v} days.", "I plan to be away from work for {v} days."],
+          "say": [
+            "for {v} days", ", {v} days in all", ", a total of {v} days", "I need {v} days.",
+            "It's {v} days altogether.", "I'll be off for {v} days."
+          ],
+          "ask": ["How many days do you want off?", "How many days of leave is it?", "How long will you be off, in days?"],
+          "decoy": ["Not {w} days, that was my first plan."]
+        },
+        "leave_type": {
+          "value": {
+            "type": "enum",
+            "forms": {
+              "annual_leave": ["annual leave", "vacation", "holiday"],
+              "sick_leave": ["sick leave"],
+              "unpaid_leave": ["unpaid leave", "leave without pay"],
+              "parental_leave": ["parental leave"]
+            }
+          },
+          "state": ["The time off I have coming up counts as {v}."],
+          "say": [
+            "as {v}", ", taken as {v}", ", and count it as {v}", ", it's {v}", "Put it down as {v}.",
+            "It should go down as {v}.", "The type of leave is {v}."
+          ],
+          "ask": [
+            "What kind of leave is it?", "Is it annual, sick, unpaid or parental leave?",
+            "Which type of leave should I put down?"
+          ],
+          "decoy": ["It shouldn't go down as {w}."]
+        },
+        "approver_email": {
+          "value": {"type": "email"},
+          "rate": 0.5,
+          "one_per_user": true,
+          "state": [
+            "My leave gets approved by my manager, whose email is {v}.",
+            "The manager who signs off my time off is at {v}."
+          ],
+          "say": [
+            ", and it gets approved by {v}", ", my manager's email is {v}", ", and the approver is {v}",
+            ", approver's email {v}", "The approver's email is {v}.",
+            "My manager signs these off, the address is {v}.", "It needs approval from {v}."
+          ],
+          "decoy": ["Not {w}, that manager has moved to another team."]
+        }
+      },
+      "asides": [
+        "I've already cleared it with the team.", "The rota is sorted for while I'm away.",
+        "My handover notes are nearly done.", "Everyone at work knows about it."
+      ]
+    },
+    "find_coworker": {
+      "openers": [
+        "Find a colleague in the staff directory", "Look up the employee ID of someone at work",
+        "I need the employee ID of a coworker", "Find the coworker called {surname}",
+        "Look up {surname} in the staff directory", "What's the employee ID for {surname}?",
+        "Search the staff records for {surname}", "Could you find one of my colleagues in the staff directory?",
+        "Get me the employee ID of the colleague named {surname}", "Bring up the staff record for {surname}",
+        "Can you look somebody up in the staff directory?",
+        "Check the company directory for a colleague named {surname}",
+        "I'm trying to find someone on the staff list, look them up",
+        "Find out which employee ID belongs to {surname}"
+      ],
+      "returns": {
+        "employee_id": {"type": "code", "format": "@####"}
+      },
+      "params": {
+        "surname": {
+          "value": {"type": "pool", "pool": "surnames", "spelled": 0.7},
+          "state": ["There's a colleague of mine whose surname is {v}.", "I work with someone whose last name is {v}."],
+          "say": [
+            "with the surname {v}", ", surname {v}", ", the surname is {v}", ", last name {v}", "The surname is {v}.",
+            "Their last name is {v}.", "The person's family name is {v}."
+          ],
+          "ask": [
+            "What's your colleague's surname?", "Which surname should I search for?",
+            "What is the person's last name?"
+          ],
+          "decoy": ["Not {w}, that's someone in another department."]
+        }
+      },
+      "asides": [
+        "I can never find anyone in that directory.", "We've only ever spoken on the phone.",
+        "They joined a few weeks ago.", "I always forget how the staff list is organised."
+      ]
+    },
+    "grant_door_access": {
+      "openers": [
+        "Give employee {employee_id} access to door {door_code}",
+        "Let employee {employee_id} through door {door_code}", "Grant door access to a colleague",
+        "I need to give someone at work access to a door", "Can you set up door access for a member of staff?",
+        "Put door {door_code} on the badge of employee {employee_id}",
+        "Could you let employee {employee_id} use door {door_code}?", "Give a colleague access to door {door_code}",
+        "Set up door access for employee {employee_id}",
+        "A colleague needs to get through a secured door, give them access",
+        "Please grant employee {employee_id} access at door {door_code}",
+        "Allow a coworker through door {door_code}",
+        "I want employee {employee_id} cleared for door {door_code}",
+        "Can you give a colleague's badge access to one of the secured doors?"
+      ],
+      "confirm_ask": [
+        "Shall I give them access to that door?", "Do you want me to set up the door access?",
+        "Should I add the door to their badge now?"
+      ],
+      "params": {
+        "employee_id": {
+          "value": {"type": "code", "format": "@####"},
+          "say": [
+            ", employee ID {v}", ", their employee ID is {v}", ", the person's ID is {v}", ", that's employee {v}",
+            "Their employee ID is {v}.", "The employee ID is {v}.", "It's for employee {v}."
+          ],
+          "ask": [
+            "What's the person's employee ID?", "Who is it for? Give me their employee ID.",
+            "Which employee ID should get the access?"
+          ],
+          "decoy": ["Not {w}, that's my own ID."]
+        },
+        "door_code": {
+          "value": {"type": "code", "format": "@#"},
+          "state": ["The door to our floor is marked {v}.", "Our team sits behind door {v}."],
+          "say": [
+            ", door {v}", ", the door is {v}", ", it's door {v}", ", the door marked {v}", "The door code is {v}.",
+            "It's the door marked {v}.", "The door they need is {v}."
+          ],
+          "ask": [
+            "Which door is it? Tell me its code.", "What's the code on the door?",
+            "Which door should they be able to open?"
+          ],
+          "decoy": ["Not door {w}, that's the server room."]
+        },
+        "until_date": {
+          "value": {"type": "date", "days": [1, 30]},
+          "say": [
+            "until {v}", ", valid until {v}", ", ending {on_v}", "It should run until {v}.",
+            "They only need it until {v}.", "Have it end {on_v}."
+          ]
+        }
+      },
+      "asides": [
+        "They keep having to knock.", "Reception is tired of buzzing them in.",
+        "I end up walking over to open it myself.", "It's holding up their work."
+      ]
+    },
+    "submit_expense_claim": {
+      "openers": [
+        "Submit an expense claim", "I need to claim some expenses back from work",
+        "Can you file an expense claim for me?", "Put {amount} through on expenses",
+        "Claim back {amount} on expenses", "File an expense claim under {category}",
+        "I spent {amount} on {category}, claim it on expenses",
+        "Could you put in an expense claim with receipt {receipt_code}?",
+        "Submit an expense claim against receipt {receipt_code}",
+        "I paid for something for work, put in an expense claim",
+        "Please claim {amount} back from my employer on expenses",
+        "Start an expense claim under {category} with receipt {receipt_code}",
+        "Can you get {amount} reimbursed through an expense claim?", "Log a work expense of {amount} as a claim"
+      ],
+      "confirm_ask": [
+        "Shall I submit the claim?", "Do you want me to send that claim to finance?",
+        "Should I file the expense claim now?"
+      ],
+      "stand_ins": ["request_money"],
+      "params": {
+        "amount": {
+          "value": {"type": "amount", "min": 4, "max": 400},
+          "state": ["I paid {v} out of my own pocket for work.", "A work purchase cost me {v}."],
+          "say": [
+            "totalling {v}", ", the amount is {v}", ", the total is {v}", ", a total of {v}", "The amount is {v}.",
+            "I spent {v}.", "The receipt shows {v}."
+          ],
+          "ask": ["How much did you spend?", "What's the amount on the receipt?", "How much are you claiming?"],
+          "decoy": ["Not {w}, that was a different receipt."]
+        },
+        "category": {
+          "value": {
+            "type": "enum",
+            "forms": {
+              "travel": ["travel"],
+              "meals": ["meals", "food"],
+              "equipment": ["equipment"],
+              "training": ["training"],
+              "client_gift": ["client gifts"]
+            }
+          },
+          "state": ["I've got a work receipt that falls under {v}.", "My latest work expense comes under {v}."],
+          "say": [
+            "under {v}", ", category {v}", ", filed under {v}", ", it counts as {v}", "The category is {v}.",
+            "Put it under {v}.", "It goes under {v}."
+          ],
+          "ask": [
+            "Which category does it fall under?", "Is it travel, meals, equipment, training or a client gift?",
+            "What kind of expense was it?"
+          ],
+          "decoy": ["It doesn't belong under {w}."]
+        },
+        "receipt_code": {
+          "value": {"type": "code", "format": "##@##"},
+          "state": ["I'm holding a work receipt with the code {v}.", "The receipt I kept for work has the code {v}."],
+          "say": [
+            "with receipt {v}", ", receipt {v}", ", the receipt code is {v}", ", receipt code {v}",
+            "The code on the receipt is {v}.", "The receipt code is {v}.", "The receipt is marked {v}."
+          ],
+          "ask": [
+            "What's the code on the receipt?", "Could you read out the code printed on the receipt?",
+            "Which receipt is it? Tell me its code."
+          ],
+          "decoy": ["Not receipt {w}, that one was paid already."]
+        },
+        "payroll_phone": {
+          "value": {"type": "phone"},
+          "rate": 0.4,
+          "one_per_user": "own_phone",
+          "state": ["When my expenses are paid, payroll texts me on {v}.", "The mobile number payroll texts me on is {v}."],
+          "say": [
+            ", and payroll can text me on {v}", ", payroll should text {v} when it's paid",
+            ", my mobile for the payroll text is {v}", "Payroll can text me on {v}.",
+            "Have payroll text {v} when it's paid.", "My mobile for the payment text is {v}."
+          ],
+          "decoy": ["Not {w}, that's my old number."]
+        }
+      },
+      "asides": [
+        "I paid out of my own pocket.", "Finance likes these in before month end.",
+        "I've been carrying the receipt around all week.", "I don't want to lose track of it."
+      ]
+    }
+  },
+  "chains": [
+    {"first": "find_coworker", "then": "grant_door_access", "pass": {"employee_id": "employee_id"}, "link": [", and let them through door {door_code}", ", then give that person access to door {door_code}", ", and put door {door_code} on their badge", ", then let them use door {door_code}", ", and give them access to door {door_code}", ", and then set their badge up to open door {door_code}"]}
+  ],
+  "absent": [
+    {"openers": ["How many days of annual leave do I have left", "Tell me how much leave I've got left this year", "What's my remaining holiday allowance", "How much time off can I still take this year"]},
+    {"openers": ["Show me my latest payslip", "How much tax came off my last payslip", "Bring up last month's payslip for me"]},
+    {"openers": ["Reset the password on my work account", "Change my work login password", "I'm locked out of my work laptop, reset my password"]},
+    {"openers": ["Order me a new work laptop", "Put in an order for a replacement work laptop", "My work laptop is dying, get me a new one"]},
+    {"openers": ["What's on the canteen menu today", "What is the staff canteen serving for lunch", "Is there a vegetarian option in the canteen today"]},
+    {"openers": ["Which desks are free {on_date}", "Show me the hot desks nobody has booked {on_date}", "How many desks are still available at the office {on_date}"], "params": {"date": {"like": "book_hot_desk.date"}}},
+    {"openers": ["Cancel my booking for desk {desk_code}", "I don't need desk {desk_code} after all, release it", "Free up desk {desk_code}, I won't be coming in"], "params": {"desk_code": {"like": "book_hot_desk.desk_code"}}},
+    {"openers": ["Has my expense claim with receipt {receipt_code} been paid yet?", "Check where my expense claim with receipt {receipt_code} has got to", "When will the expenses on receipt {receipt_code} reach my bank account"], "params": {"receipt_code": {"like": "submit_expense_claim.receipt_code"}}},
+    {"openers": ["Who has access to door {door_code}", "List everyone who can open door {door_code}", "Which badges work on door {door_code}"], "params": {"door_code": {"like": "grant_door_access.door_code"}}},
+    {"openers": ["Reserve a parking space at the office {on_date}", "Book me a spot in the staff car park {on_date}", "I'm driving to work {on_date}, get me a parking space"], "params": {"date": {"like": "book_hot_desk.date"}}}
+  ]
+}

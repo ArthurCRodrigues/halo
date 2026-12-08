@@ -769,10 +769,11 @@ def described(tool, scene, bank):
         return base
     rule, place = scene.asks_first[tool.name]
     first, _, rest = base.partition(". ")
-    if place == "start":
-        return f"{rule} {base}"
     if place == "middle" and rest:
         return f"{first}. {rule} {rest}"
+    # A description of one sentence has no middle: the sentence opens it, as it does most often on AudioFC's tools.
+    if place in ("start", "middle"):
+        return f"{rule} {base}"
     return f"{base} {rule}"
 
 
@@ -837,8 +838,9 @@ def as_one_user(calls):
     own = {}
     for call in calls:
         for name in call.values:
-            if call.tool.params[name].get("one_per_user"):
-                call.values[name] = own.setdefault(name, call.values[name])
+            # The mark is true, or a name that several details share: the user's own email under each tool's name for it.
+            if mark := call.tool.params[name].get("one_per_user"):
+                call.values[name] = own.setdefault(name if mark is True else mark, call.values[name])
     return calls
 
 
@@ -876,6 +878,12 @@ def asked_then_answered(call, rng, bank, scene, rounds, alone):
     return turns
 
 
+def contact_kinds(detail):
+    """Which of a phone number and an email address the detail can hold."""
+    spec = detail["value"]
+    return {option["type"] for option in spec.get("of", [spec])} & {"phone", "email"}
+
+
 def unrelated_fact(calls, bank, rng, scene):
     """A detail the request after it does not use, said as a fact; None if there is none.
 
@@ -885,13 +893,20 @@ def unrelated_fact(calls, bank, rng, scene):
     """
     domains = {c.tool.domain for c in calls}
     requested = {name for c in calls for name in c.tool.params}
+    # In training a fact is never a phone number or an email address when a requested tool takes one: "I've just
+    # changed my number to A" before "ring me on B" names two numbers as the user's own, whatever the details are called.
+    taken = (
+        {kind for c in calls for detail in c.tool.params.values() for kind in contact_kinds(detail)}
+        if scene.train
+        else set()
+    )
     near = rng.random() < 0.5
     options = [
         (tool, name)
         for tool in bank.of_split(calls[0].tool.split)
         if (tool.domain in domains) == near
         for name, detail in tool.params.items()
-        if detail.get("state") and name not in requested
+        if detail.get("state") and name not in requested and not contact_kinds(detail) & taken
     ]
     if not options:
         return None

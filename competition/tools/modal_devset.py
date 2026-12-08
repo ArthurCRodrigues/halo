@@ -37,8 +37,9 @@ RESULTS = TOOLS.parent / "project" / "results" / "devset"
 PYTHON = "/bench/examples/gemma4/.venv/bin/python"
 CLIENT = [PYTHON, "/ops/devset_runner.py"]
 # The development set, the one it replaced, the training batch whose reading answers run B learns from, and the
-# development requests people recorded (real_voice_rows.py).
-ROWS = ("e002", "e001", "b002", "real1")
+# development requests people recorded (real_voice_rows.py), and the development set as untrained E2B heard it
+# (devset_transcribe.py).
+ROWS = ("e002", "e001", "b002", "real1", "e002-heard-e2b")
 HARNESSES = ("ours", "audiofc")
 BATCH = 16  # requests the server runs at once; serve.sh runs one
 GPUS = {"e2b": "L40S", "e4b": "L40S", "e31b": "H200"}

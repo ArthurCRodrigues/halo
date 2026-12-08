@@ -424,6 +424,140 @@
         "heartworm chew", "anti-itch spray", "probiotic paste", "dental gel", "calming drops", "skin cream"
       ]
     },
-    "card_nicknames": {"fresh": ["travel", "food shopping", "business", "backup", "subscriptions", "household", "weekend", "fuel"]}
+    "card_nicknames": {"fresh": ["travel", "food shopping", "business", "backup", "subscriptions", "household", "weekend", "fuel"]},
+    "event_names": {
+      "train": [
+        "Moonlit Meadow", "Confetti Parade", "Hidden Vineyard", "Velvet Thunder", "Clockwork Carnival",
+        "Marigold Avenue", "Silver Fountain Waltz", "Crimson Kite", "Thistle Mountain", "Striped Umbrellas",
+        "Sandstone Serenade", "Fig Tree Lullaby", "Saffron Canyon Chorus", "Painted Sparrow", "Scarlet Compass",
+        "Tin Rooftop Tango", "Driftwood Diaries", "Marble Pelican", "Neon Harvest Tour", "Static Bloom Reunion",
+        "Willow Bank Strings", "Birchwood Sessions", "Brass Monsoon", "Northern Static Tour", "Cobalt Comet Unplugged",
+        "Lowland Choir Encore", "Indigo Bridge Tour", "Starlit Symphony Gala", "Back Porch Jazz",
+        "Rolling Pines Festival", "Otters versus Magpies", "Badgers versus Stags", "Kestrels versus Harriers",
+        "Pipers versus Millers", "Comets versus Anchors", "Stadium Sprint Showdown", "Ice Dance Spectacular",
+        "Grand Arena Wrestling", "Coastal Boxing Classic"
+      ]
+    },
+    "course_subjects": {
+      "train": [
+        "pottery", "bookkeeping", "Spanish", "watercolour painting", "creative writing", "woodworking",
+        "conversational French", "life drawing", "digital photography", "sign language", "upholstery", "dressmaking",
+        "calligraphy", "bread baking", "floristry", "beginners Italian", "car maintenance", "first aid",
+        "public speaking", "web design", "family history", "jewellery making", "stained glass", "furniture restoration",
+        "garden design", "beekeeping", "touch typing", "Japanese", "German", "cake decorating", "screen printing",
+        "bookbinding", "embroidery", "music theory", "art history", "basic plumbing"
+      ]
+    },
+    "subscription_products": {
+      "train": [
+        "Hilltop Veg Box", "Garden Gate Veg Box", "Muddy Boots Veg Box", "Windfall Fruit Box", "Sunny Acre Fruit Crate",
+        "Little Plot Salad Box", "Foghorn Coffee Club", "Slow Pour Coffee Club", "Blue Mug Coffee Box",
+        "Dark Roast Society", "Tall Ships Tea Club", "Quiet Leaf Tea Box", "Hedgerow Gardening Magazine",
+        "Modern Allotment Magazine", "Backyard Astronomer Magazine", "Woodland Walker Magazine", "Home Baker Magazine",
+        "Small Boat Journal", "Clever Crossword Digest", "Young Explorer Magazine", "Village Cricket Review",
+        "Crusty Loaf Bread Club", "Farmhouse Cheese Box", "Golden Hive Honey Club", "Cocoa Trail Chocolate Box",
+        "Firefly Hot Sauce Club", "Sea Salt Snack Box", "Simple Supper Recipe Box", "Pasta Night Meal Kit",
+        "Wild Meadow Flower Club", "Windowsill Herb Box", "Fresh Stem Flower Box", "Leafy Corner Plant Club",
+        "Old Shed Seed Club", "Woolly Sheep Yarn Box", "Paper Crane Craft Kit", "Bright Brush Art Box",
+        "Lavender Lane Soap Box", "Hen House Egg Box", "Puzzle Corner Jigsaw Club"
+      ]
+    },
+    "more_email_domains": {
+      "train": [
+        "alderbox.co.uk", "amberbox.co.uk", "amberletter.net", "anchorpost.com", "anvilinbox.com", "appleroom.com",
+        "aspenletter.com", "aspenpost.com", "aspenroom.org", "atlasbox.com", "autumnmail.com", "autumnroom.org",
+        "banjopost.com", "barleyinbox.com", "barleyletter.co.uk", "barleymail.org", "beaconletter.co.uk",
+        "beaverletter.com", "bramblemail.com", "breezepost.com", "buttonmail.co.uk", "candlebox.com", "candlemail.com",
+        "canvasbox.com", "canvasmail.co.uk", "carbonpost.com", "castleroom.com", "cedarpost.net", "cherrybox.co.uk",
+        "cherrypost.co.uk", "clearletter.net", "cloverpost.com", "cometletter.org", "compassmail.net", "copperbox.org",
+        "copperpost.co.uk", "cottagemail.com", "cottageroom.net", "cottonpost.com", "crimsonroom.com", "daisybox.com",
+        "daisyletter.com", "deltaletter.com", "deltapost.co.uk", "duneroom.co.uk", "duskmail.com", "duskpost.com",
+        "easelinbox.com", "falconpost.com", "fiddleinbox.org", "fiddlepost.net", "flintinbox.co.uk", "flintpost.net",
+        "flintroom.co.uk", "freshinbox.org", "freshmail.co.uk", "frostroom.net", "gardenroom.com", "gentleinbox.com",
+        "gentlepost.net", "gingerletter.com", "gingerpost.co.uk", "goldenpost.com", "graniteletter.net",
+        "granitemail.com", "granitepost.net", "graniteroom.co.uk", "grovemail.com", "grovepost.net", "hammerbox.com",
+        "hammerinbox.org", "hammermail.net", "happyletter.net", "hazelpost.co.uk", "hedgebox.com", "hedgeinbox.com",
+        "hedgemail.net", "hedgeroom.com", "holidayinbox.co.uk", "holidayletter.net", "honeypost.org", "islandinbox.com",
+        "islandletter.net", "islandmail.com", "ivyroom.net", "jollyroom.com", "junglepost.co.uk", "ladderinbox.org",
+        "ladderpost.com", "lemonmail.net", "luckybox.org", "luckyroom.co.uk", "magnetpost.net", "mailalmond.org",
+        "mailbanjo.net", "mailbarley.com", "mailbeaver.org", "mailcedar.com", "mailcherry.com", "mailcoral.co.uk",
+        "mailcottage.co.uk", "mailcotton.net", "mailfrost.com", "mailgarden.org", "mailheron.com", "mailisland.org",
+        "mailjungle.co.uk", "mailmarsh.org", "mailmonday.com", "mailnimble.co.uk", "mailpanda.com", "mailpepper.com",
+        "mailpocket.co.uk", "mailrocket.co.uk", "mailsilver.com", "mailsimple.com", "mailsturdy.com", "mailsummit.com",
+        "mailthicket.co.uk", "mailwagon.co.uk", "maplebox.com", "maplemail.com", "marbleletter.com", "marbleroom.org",
+        "marketbox.com", "marshbox.com", "marshletter.net", "meadowbox.org", "meadowinbox.com", "meadowmail.com",
+        "mellowinbox.com", "mellowroom.com", "melonmail.com", "melonpost.com", "merrybox.com", "merrymail.com",
+        "mondaymail.com", "nimblemail.org", "nimblepost.net", "oasismail.com", "olivemail.com", "orchardmail.org",
+        "orchardpost.org", "otterinbox.co.uk", "otterletter.com", "paddockmail.com", "pandamail.com", "pandapost.com",
+        "peakmail.com", "peakroom.net", "pepperinbox.com", "picnicmail.net", "pineinbox.com", "plateauroom.net",
+        "pocketinbox.net", "postalmond.com", "postanchor.org", "postcabin.com", "postcherry.co.uk", "postclover.com",
+        "postcreek.com", "postcrisp.com", "postdelta.co.uk", "postelm.net", "postginger.org", "postjolly.co.uk",
+        "postlinen.com", "postmerry.net", "postoak.com", "postoasis.net", "postorchard.com", "postpaddock.org",
+        "postplateau.co.uk", "postpocket.org", "postrabbit.org", "postriddle.net", "postslate.org", "postsolar.com",
+        "poststable.com", "postvelvet.com", "postvillage.org", "postzebra.com", "purpleinbox.net", "quietletter.com",
+        "rabbitpost.org", "rapidinbox.com", "ribbonletter.org", "ribbonmail.org", "robinbox.com", "robinletter.com",
+        "rowanroom.co.uk", "saddleinbox.org", "saddlepost.com", "saddleroom.com", "salmonletter.com", "scarletbox.net",
+        "scarletroom.co.uk", "shoreinbox.com", "shoreletter.co.uk", "signalpost.co.uk", "silverletter.com",
+        "simpleinbox.net", "simpleroom.com", "sketchroom.com", "snowbox.net", "snowmail.com", "snowpost.com",
+        "sparrowpost.org", "stablepost.com", "stationpost.org", "steadypost.net", "summitletter.net", "summitmail.org",
+        "summitroom.com", "swiftbox.co.uk", "swiftinbox.com", "swiftpost.net", "thicketletter.com", "thicketroom.com",
+        "ticketmail.net", "tigerbox.com", "towermail.org", "trolleymail.com", "trolleypost.com", "trumpetmail.org",
+        "tundraletter.com", "urbaninbox.co.uk", "urbanletter.com", "urbanmail.com", "urbanpost.com", "urbanroom.com",
+        "valleybox.org", "velvetpost.com", "villagemail.co.uk", "walnutmail.com", "walnutroom.co.uk", "whistlemail.com",
+        "winterbox.com", "winterletter.net", "zebraletter.com"
+      ]
+    },
+    "twin_first_names": {
+      "train": [
+        "Stephen", "Steven", "Geoffrey", "Jeffrey", "Sara", "Sarah", "Catherine", "Katherine", "Kathryn", "Philip",
+        "Phillip", "Jon", "John", "Shaun", "Sean", "Shawn", "Alan", "Allan", "Allen", "Brian", "Bryan", "Carl", "Karl",
+        "Clare", "Claire", "Lindsay", "Lindsey", "Megan", "Meghan", "Rachael", "Rachel", "Mathew", "Matthew", "Isobel",
+        "Isabel", "Eric", "Erik", "Aaron", "Aron", "Tracy", "Tracey", "Teresa", "Theresa", "Graham", "Graeme", "Stuart",
+        "Stewart", "Jayne", "Jane", "Zoe", "Zoey", "Niamh", "Neve", "Caitlin", "Kaitlyn", "Dominic", "Dominick", "Marc",
+        "Mark", "Neil", "Neal", "Louise", "Louisa"
+      ]
+    },
+    "twin_surnames": {
+      "train": [
+        "Clark", "Clarke", "Reid", "Reed", "Phillips", "Philips", "Davies", "Davis", "Thompson", "Thomson", "Macdonald",
+        "Mcdonald", "Nielsen", "Nielson", "Neilson", "Smyth", "Smith", "Stewart", "Stuart", "Baily", "Bailey", "Bayley",
+        "Mathews", "Matthews", "Rhodes", "Rhoades", "Fry", "Frye", "Hurst", "Hirst", "Hearst", "Kerr", "Carr",
+        "Mcintyre", "Macintyre", "Jeffries", "Jefferies", "Haines", "Haynes", "Peterson", "Pedersen", "Petersen",
+        "Payne", "Paine", "Fisher", "Fischer", "Meyer", "Meier", "Mayer", "Schmidt", "Schmitt", "Hansen", "Hanson"
+      ]
+    },
+    "more_first_names": {
+      "train": [
+        "Ottilie", "Bastian", "Chidi", "Ngozi", "Folake", "Tunde", "Priyanka", "Rohan", "Meera", "Kavya", "Anil",
+        "Sunita", "Wojciech", "Agnieszka", "Bartosz", "Krzysztof", "Thiago", "Leticia", "Joao", "Beatriz", "Rodrigo",
+        "Fernanda", "Caio", "Larissa", "Henrik", "Astrid", "Sigrid", "Torben", "Linnea", "Mads", "Freja", "Youssef",
+        "Karim", "Nour", "Samir", "Yasmin", "Burak", "Selin", "Mehmet", "Huong", "Minh", "Thanh", "Linh", "Quang",
+        "Wei", "Xiu", "Haruto", "Yuki", "Sakura", "Aiko", "Matteo", "Giulia", "Lorenzo", "Alessio", "Pablo", "Lucia",
+        "Diego", "Carmen", "Alvaro", "Nikos", "Eleni", "Yannis", "Daphne", "Sanne", "Joris", "Femke", "Rhys", "Eira",
+        "Gethin", "Ffion", "Siobhan", "Ciaran", "Aoife", "Morag", "Hamish", "Ewan", "Tobias", "Annika", "Lukas",
+        "Hollis", "Delphine", "Ambrose", "Wilhelmina", "Cosmo", "Imogen", "Rupert", "Perpetua", "Ignatius",
+        "Bartholomew", "Philippa", "Barnaby", "Clementine", "Leopold", "Araminta", "Percival", "Dorothea", "Lysander",
+        "Cressida"
+      ]
+    },
+    "more_surnames": {
+      "train": [
+        "Adeyemi", "Okonkwo", "Nwosu", "Balogun", "Eze", "Chukwu", "Obi", "Ogunleye", "Afolabi", "Mensah", "Chatterjee",
+        "Kapoor", "Malhotra", "Venkatesan", "Raghunathan", "Subramanian", "Deshpande", "Kulkarni", "Bhattacharya",
+        "Wisniewski", "Wojcik", "Kaminski", "Lewandowski", "Szymanski", "Dabrowski", "Kozlowski", "Jankowski", "Mazur",
+        "Carvalho", "Oliveira", "Albuquerque", "Figueiredo", "Nogueira", "Siqueira", "Bezerra", "Cavalcanti",
+        "Magalhaes", "Rezende", "Lindgren", "Sandberg", "Holmqvist", "Engstrom", "Lundqvist", "Haugen", "Solberg",
+        "Bakken", "Halvorsen", "Mansour", "Haddadin", "Khalil", "Nasser", "Saleh", "Barakat", "Toprak", "Yildirim",
+        "Aydin", "Ozdemir", "Korkmaz", "Nguyen", "Pham", "Truong", "Dang", "Vu", "Zhou", "Huang", "Xu", "Gao", "Lin",
+        "Watanabe", "Kobayashi", "Yoshida", "Matsumoto", "Inoue", "Romano", "Colombo", "Ricci", "Marino", "Greco",
+        "Bruno", "Gallo", "Navarro", "Dominguez", "Ortega", "Delgado", "Castillo", "Herrera", "Papadopoulos",
+        "Georgiou", "Konstantinou", "Dimitriou", "Vermeulen", "Bakker", "Visser", "Smit", "Pritchard", "Llewellyn",
+        "Prosser", "Bevan", "Gwynne", "Cadwallader", "Mcallister", "Macleod", "Buchanan", "Ferguson", "Donnelly",
+        "Mcguinness", "Kavanagh", "Featherstone", "Whitworth", "Thistlethwaite", "Postlethwaite", "Wolstenholme",
+        "Throssell", "Grimshaw", "Pickersgill", "Fothergill", "Openshaw", "Bottomley", "Higginbotham", "Cholmondeley",
+        "Featherby", "Wainwright", "Cartwright", "Boatwright", "Chamberlain", "Fairweather", "Merriweather",
+        "Goodfellow"
+      ]
+    }
   }
 }

@@ -1,0 +1,314 @@
+{
+  "domain": "insurance",
+  "tools": {
+    "file_insurance_claim": {
+      "openers": [
+        "File an insurance claim", "I need to make an insurance claim", "Can you start an insurance claim for me?",
+        "Start a claim on policy {policy_number}", "File a claim for {claim_type} on policy {policy_number}",
+        "I need to claim on policy {policy_number}", "Could you open a claim for {claim_type}?",
+        "Open a new insurance claim for {claim_type}",
+        "I want to claim for {claim_type} that happened {on_incident_date}",
+        "Put in an insurance claim on policy {policy_number}", "Please lodge a claim with my insurer",
+        "Report {claim_type} to my insurer and start a claim",
+        "Can you file an insurance claim for {claim_type}?", "Get a claim started on policy {policy_number}"
+      ],
+      "confirm_ask": [
+        "Shall I start the claim now?", "Do you want me to open that claim?",
+        "Should I send the claim to your insurer?"
+      ],
+      "params": {
+        "policy_number": {
+          "value": {"type": "code", "format": "@@#-###"},
+          "one_per_user": true,
+          "state": ["My insurance policy number is {v}.", "The insurance policy I hold has the number {v}."],
+          "say": [
+            ", the policy number is {v}", ", it's policy {v}", ", policy number {v}", ", that's policy {v}",
+            "The policy number is {v}.", "This is about policy {v}.", "The one I mean is policy {v}."
+          ],
+          "ask": [
+            "What's the policy number?", "Which policy is it? I need its number.",
+            "Can you read me the number on the policy?"
+          ],
+          "decoy": ["Not {w}, that policy ran out last year.", "It isn't {w}, that's the number of an older policy."]
+        },
+        "incident_date": {
+          "value": {"type": "date", "days": [-30, -1]},
+          "state": [
+            "There was an incident {on_v} that I'm still dealing with.",
+            "The incident I'm dealing with happened {on_v}."
+          ],
+          "say": [
+            ", it happened {on_v}", ", the incident was {on_v}", ", the date it happened was {v}",
+            "It happened {on_v}.", "The date of the incident was {v}.", "The day it happened was {v}."
+          ],
+          "ask": ["When did it happen?", "What date did the incident happen on?", "Which day did this happen?"],
+          "decoy": [
+            "It didn't happen {on_w}, I had my dates muddled.", "Not {on_w}, that was a different incident."
+          ]
+        },
+        "claim_type": {
+          "value": {
+            "type": "enum",
+            "forms": {
+              "theft": ["theft", "a theft", "a burglary"],
+              "water_damage": ["water damage", "a water leak", "a burst pipe"],
+              "accident": ["an accident", "accidental damage"],
+              "fire": ["a fire", "fire damage"],
+              "storm_damage": ["storm damage", "damage from a storm"]
+            }
+          },
+          "own_answers": true,
+          "state": ["The trouble we've had is {v}.", "What I've had to deal with lately is {v}."],
+          "say": [
+            ", the claim is for {v}", ", claiming for {v}", ", it's {v} I'm claiming for", ", it's to do with {v}",
+            "It's a claim for {v}.", "I'm claiming for {v}.", "What I'm claiming for is {v}."
+          ],
+          "ask": [
+            "What is the claim for? Theft, water damage, an accident, fire or storm damage?",
+            "What happened: theft, water damage, an accident, a fire or storm damage?",
+            "What sort of loss are you claiming for?"
+          ],
+          "decoy": ["Not {w}, that was the last claim I made.", "It isn't {w} this time."]
+        },
+        "contact_phone": {
+          "value": {"type": "phone"},
+          "one_per_user": "own_phone",
+          "rate": 0.6,
+          "say": [
+            ", I can be reached on {v}", ", the insurer can phone me on {v}", ", ring me on {v} if anything comes up",
+            ", the number they can get me on is {v}", "The phone I'll have on me is {v}.",
+            "The insurer can get hold of me on {v}.", "If they need to phone me, it's {v}."
+          ],
+          "decoy": ["Not {w}, I no longer use that number."]
+        }
+      },
+      "asides": [
+        "I've never had to claim before.", "I hope this doesn't push my premium up.",
+        "The whole thing has shaken me up.", "My neighbour said to do this straight away."
+      ]
+    },
+    "add_policy_holder": {
+      "openers": [
+        "Add a second person to my insurance policy", "I want to add someone to my insurance policy",
+        "Can you put another named person on my insurance?",
+        "Add a joint policyholder to policy {policy_number}",
+        "Add a person with the surname {holder_surname} to my insurance policy",
+        "I need a second name on policy {policy_number}", "Could you add another policyholder for me?",
+        "Put a second person on policy {policy_number}", "I'd like my partner named on policy {policy_number}",
+        "Please add a named person to policy {policy_number}",
+        "Make it a joint policy by adding someone to policy {policy_number}",
+        "Can you add a policyholder with the surname {holder_surname}?", "I need to add a second policyholder",
+        "Name another person on my insurance policy"
+      ],
+      "confirm_ask": [
+        "Shall I add them to the policy?", "Do you want me to put that person on the policy now?",
+        "Should I go ahead and name them on the policy?"
+      ],
+      "params": {
+        "policy_number": {"like": "file_insurance_claim.policy_number"},
+        "holder_surname": {
+          "value": {"type": "pool", "pool": "surnames", "spelled": 0.7},
+          "own_answers": true,
+          "state": [
+            "The person joining my insurance policy has the surname {v}.",
+            "My partner, who is going on my insurance, has the surname {v}."
+          ],
+          "say": [
+            ", surname {v}", ", their surname is {v}", ", they go by the surname {v}", ", the person's surname is {v}",
+            "Their surname is {v}.", "For the surname, put {v}.", "The surname going on the policy is {v}."
+          ],
+          "ask": [
+            "What's the surname of the person you're adding?", "What is their last name?",
+            "Which surname should go on the policy?"
+          ],
+          "decoy": ["Not {w}, that's the name they had before the wedding."]
+        },
+        "holder_email": {
+          "value": {"type": "email"},
+          "own_answers": true,
+          "with": "holder_surname",
+          "state": [
+            "The person joining my insurance policy uses the email address {v}.",
+            "My partner, who is going on my insurance, has the email address {v}."
+          ],
+          "say": [
+            ", the email they use is {v}", ", with the email {v}", ", reachable at {v}",
+            ", the new holder's email is {v}", "The email they'd like used is {v}.",
+            "The email to put on file with the policy is {v}.", "They use the address {v}."
+          ],
+          "ask": [
+            "What's the new policyholder's email address?", "Which email address do they use?",
+            "What email should I record for them?"
+          ],
+          "decoy": ["Not {w}, they never check that inbox."]
+        }
+      },
+      "asides": [
+        "We've just moved in together.", "It should have been joint from the start.",
+        "We share everything else already.", "They keep asking whether it's done."
+      ]
+    },
+    "find_insurance_policy": {
+      "openers": [
+        "Find my {cover_type} insurance policy", "Look up my {cover_type} policy",
+        "What's the policy number for my {cover_type} insurance?", "Find one of my insurance policies",
+        "I need to look up an insurance policy", "Could you hunt down a policy of mine?",
+        "Pull up my {cover_type} cover", "Which policy is my {cover_type} insurance?",
+        "Get me the number of my {cover_type} policy", "Search my insurance policies for the {cover_type} one",
+        "I need the policy number for one of my insurance policies", "Can you look up a policy of mine?",
+        "Dig out my {cover_type} insurance policy", "Track down the policy I have for {cover_type} cover"
+      ],
+      "returns": {
+        "policy_number": {"type": "code", "format": "@@#-###"}
+      },
+      "params": {
+        "cover_type": {
+          "value": {
+            "type": "enum",
+            "forms": {
+              "home": ["home", "house"],
+              "contents": ["contents"],
+              "travel": ["travel", "holiday"],
+              "bicycle": ["bicycle", "bike", "cycle"],
+              "gadget": ["gadget"]
+            }
+          },
+          "state": ["One of the policies I hold is {v} insurance.", "I took out {v} cover a while back."],
+          "say": [
+            ", the {v} policy", "for {v} cover", ", it's my {v} insurance", ", I mean my {v} policy",
+            "The one I want is the {v} policy.", "I'm after my {v} policy.", "It's the {v} cover I'm asking about."
+          ],
+          "ask": [
+            "Which kind of cover is the policy for?",
+            "Which policy do you mean: home, contents, travel, bicycle or gadget?", "What does the policy cover?"
+          ],
+          "decoy": ["Not my {w} policy, that's with another insurer.", "I don't mean the {w} cover."]
+        }
+      },
+      "asides": [
+        "I can never find the paperwork.", "The renewal letter went in the recycling.",
+        "There are too many policies to keep track of.", "I didn't write the number down anywhere."
+      ]
+    },
+    "email_policy_documents": {
+      "openers": [
+        "Email my policy documents", "Send the documents for policy {policy_number} by email",
+        "I need my insurance documents emailed", "Can you email the paperwork for my insurance policy?",
+        "Email {send_to} the documents for policy {policy_number}",
+        "Send a copy of my policy documents to {send_to}",
+        "Could you send out the documents for policy {policy_number}?",
+        "Forward the schedule and certificate for policy {policy_number}",
+        "I'd like a copy of my policy documents sent by email",
+        "Please email the certificate and schedule for policy {policy_number}",
+        "Get the documents emailed to {send_to} for policy {policy_number}",
+        "Have my insurer email the policy documents to {send_to}",
+        "I need the paperwork for policy {policy_number} sent over by email",
+        "Can you send my policy documents to {send_to}?"
+      ],
+      "confirm_ask": [
+        "Shall I email the documents now?", "Do you want me to send the documents to that address?",
+        "Should I send the policy documents out?"
+      ],
+      "params": {
+        "policy_number": {"like": "file_insurance_claim.policy_number"},
+        "send_to": {
+          "value": {"type": "email"},
+          "own_answers": true,
+          "state": ["For insurance paperwork I use the email address {v}.", "My broker's email address is {v}."],
+          "say": [
+            ", the address to use is {v}", ", send them to {v}", ", they should go to {v}",
+            ", and the address is {v}", "Send them to {v}.", "The address for them is {v}.",
+            "They need to reach {v}."
+          ],
+          "ask": [
+            "Which email address should the documents go to?", "Where should I send them? I need an email address.",
+            "What address shall I email them to?"
+          ],
+          "decoy": ["Not {w}, that inbox is full.", "Not {w}, I've lost the password to that one."]
+        }
+      },
+      "asides": [
+        "My printed copy has gone missing.", "The originals are in a box somewhere.",
+        "The paper ones never turned up."
+      ]
+    },
+    "request_adjuster_callback": {
+      "openers": [
+        "Ask the loss adjuster to call me back", "I need my loss adjuster to phone me",
+        "Can you get the loss adjuster to ring me?",
+        "Request a callback from the adjuster on claim {claim_reference}",
+        "Have the adjuster handling claim {claim_reference} call me back",
+        "Ask the adjuster to ring me about claim {claim_reference}",
+        "I'd like a call back from the adjuster about claim {claim_reference}",
+        "Could you ask my loss adjuster to phone me back?",
+        "Get the adjuster to give me a call about claim {claim_reference}",
+        "Please arrange a callback from the loss adjuster",
+        "I want a phone call from the person handling claim {claim_reference}",
+        "Tell the adjuster I need a call about claim {claim_reference}",
+        "Can you request a phone call from the adjuster dealing with claim {claim_reference}?",
+        "Book a callback from my loss adjuster"
+      ],
+      "confirm_ask": [
+        "Shall I ask the adjuster to call you?", "Do you want me to request that callback?",
+        "Should I pass your number to the adjuster now?"
+      ],
+      "params": {
+        "claim_reference": {
+          "value": {"type": "code", "format": "@###"},
+          "state": [
+            "My open insurance claim has the reference {v}.",
+            "The claim I made with my insurer has the reference {v}."
+          ],
+          "say": [
+            "about claim {v}", ", the reference for the claim is {v}", ", claim reference {v}", ", it's claim {v}",
+            "The insurer's reference for my claim is {v}.", "It concerns claim {v}.", "The reference on the claim is {v}."
+          ],
+          "ask": [
+            "What's the claim reference?", "Which claim do you mean? Give me its reference.",
+            "Can you give me the reference of the claim?"
+          ],
+          "decoy": ["Not {w}, that claim has been settled."]
+        },
+        "callback_phone": {
+          "value": {"type": "phone"},
+          "one_per_user": "own_phone",
+          "say": [
+            "on {v}", ", the phone they should try is {v}", ", they'll get me on {v}", ", I'll pick up on {v}",
+            "They should ring {v}.", "The adjuster can get me on {v}.", "I'll be answering on {v}."
+          ],
+          "ask": [
+            "What number should the adjuster call?", "Which phone number can they reach you on?",
+            "What's the best number for the callback?"
+          ],
+          "decoy": ["Not {w}, that's the office switchboard.", "Not {w}, that phone is broken."]
+        },
+        "preferred_time": {
+          "value": {"type": "time", "hours": [9, 17]},
+          "say": [
+            ", ideally at {v}", ", preferably at {v}", ", best at {v}", "I'm easiest to catch at {v}.",
+            "I'd prefer the call at {v}.", "The time that suits me is {v}."
+          ]
+        }
+      },
+      "asides": [
+        "Nobody has rung me since the inspection.", "I've been waiting to hear back all week.",
+        "The claim seems to have stalled.", "I keep getting their voicemail."
+      ]
+    }
+  },
+  "chains": [
+    {"first": "find_insurance_policy", "then": "file_insurance_claim", "pass": {"policy_number": "policy_number"}, "link": ["and start a claim on it for {claim_type}", ", then file a claim on it", "and open a claim on that policy for {claim_type}", ", then put in a claim for {claim_type} that happened {on_incident_date}", "and make a claim on it", ", and then lodge a claim on it for {claim_type}"]},
+    {"first": "find_insurance_policy", "then": "email_policy_documents", "pass": {"policy_number": "policy_number"}, "link": ["and email its documents to {send_to}", ", then send the policy documents to {send_to}", "and send the paperwork for it to {send_to}", ", then email the documents for it to {send_to}", "and have its documents emailed to {send_to}", ", and then forward its documents to {send_to}"]}
+  ],
+  "absent": [
+    {"openers": ["Get me a quote for car insurance", "What would it cost to insure a second car", "Give me a price for pet insurance", "Find out what life insurance would cost me"]},
+    {"openers": ["Cancel policy {policy_number}", "I want to cancel insurance policy {policy_number}", "End my cover under policy {policy_number} from today"], "params": {"policy_number": {"like": "file_insurance_claim.policy_number"}}},
+    {"openers": ["Change the excess on policy {policy_number}", "Lower the excess on policy {policy_number}", "Raise the deductible on policy {policy_number}"], "params": {"policy_number": {"like": "file_insurance_claim.policy_number"}}},
+    {"openers": ["Renew my cover for another year, it's policy {policy_number}", "Extend policy {policy_number} by twelve months", "Roll my cover over into next year, policy {policy_number}"], "params": {"policy_number": {"like": "file_insurance_claim.policy_number"}}},
+    {"openers": ["Take the second policyholder off policy {policy_number}", "Remove my ex-partner from policy {policy_number}", "Drop the other named person from policy {policy_number}"], "params": {"policy_number": {"like": "file_insurance_claim.policy_number"}}},
+    {"openers": ["Change the address on policy {policy_number}", "Update policy {policy_number} with my new home address", "I've moved house, put the new address on policy {policy_number}"], "params": {"policy_number": {"like": "file_insurance_claim.policy_number"}}},
+    {"openers": ["Withdraw claim {claim_reference}", "Cancel my claim {claim_reference}", "Drop claim {claim_reference}, there's no need to go ahead with it"], "params": {"claim_reference": {"like": "request_adjuster_callback.claim_reference"}}},
+    {"openers": ["Attach photos of the damage to claim {claim_reference}", "Add my receipts to claim {claim_reference}", "Upload the repair estimate to claim {claim_reference}"], "params": {"claim_reference": {"like": "request_adjuster_callback.claim_reference"}}},
+    {"openers": ["How many years of no claims discount do I have", "What's my no claims bonus at the moment", "Tell me how long my no claims discount goes back"]}
+  ]
+}
