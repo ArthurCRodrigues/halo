@@ -23,6 +23,7 @@ matching reading answers. We aim to move listening toward E2B's reading score.
 | [GQM measurement plan](07-gqm-measurement-plan.md) | The research questions, hypotheses, metrics, and decision rules for the project | 8 minutes |
 | [Running A and B](08-running-a-and-b.md) | How to prepare the datasets, check the projector, train, and share checkpoints on Modal | 5 minutes |
 | [What runs A and B get wrong](09-what-runs-a-and-b-get-wrong.md) | Where the two trained models fail on the development set, how much of the gain is hearing, and what the next training batch needs | 10 minutes |
+| [Climb the data curve](10-data-curve.md) | How Run A performs as its training set grows, with listening and reading compared at full size | 6 minutes |
 | [References](references.md) | Papers, documentation and posts the motivation rests on | Lookup |
 
 Start with the first page. Read the second one before you question a decision, because the answer is probably a
@@ -49,7 +50,7 @@ number on it.
 
 | Path | Content |
 |---|---|
-| `competition/project/figures/` | The four figures, drawn by `competition/tools/analysis/make_figures.py` |
+| `competition/project/figures/` | The project figures, drawn by `competition/tools/analysis/` |
 | `competition/project/results/audiofc/` | Predictions of the four baseline runs, the judged scores of two, and the summaries |
 | `competition/project/results/devset/` | Answers and scores of each run on our development set, and the judge's rulings |
 | `competition/project/results/scores.tsv` | Every score in one table, written by `competition/tools/scores_table.py` from the result files. A number enters the writeup from this file. |

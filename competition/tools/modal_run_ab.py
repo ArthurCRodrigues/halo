@@ -10,6 +10,10 @@ REPO = "ArthurCRodrigues/halo-spoken-tool-calls"
 DATA_REVISION = "c611e187604c7cc8c9dadf81d54fda7fd0977aa5"
 BASE_REVISION = "3e22461f65e89153144f8adb70e3b8c2cc9845a7"
 COUNTS = {"a": {"train": 4890, "test": 100}, "b": {"train": 3695, "test": 70}}
+CURVE_SIZES = (500, 1000, 2000)
+CURVE_SELECTION_SEED = 20261207
+TRAINING_SEED = 42
+CURVE_RUNS = {f"curve-{size}": size for size in CURVE_SIZES}
 try:
     CHECKOUT = Path(__file__).resolve().parents[2]
 except IndexError:
@@ -60,6 +64,59 @@ def prepare_data():
     return results
 
 
+@app.function(image=hopper, volumes={ROOT: volume}, cpu=4, memory=16384, timeout=7200)
+def prepare_curve_data_remote():
+    import hashlib  # noqa: PLC0415
+    import json  # noqa: PLC0415
+
+    from datasets import DatasetDict, load_from_disk  # noqa: PLC0415
+
+    source = ROOT / "final/b002" / f"run-a-{DATA_REVISION[:8]}"
+    dataset = load_from_disk(str(source))
+    counts = {split: len(dataset[split]) for split in ("train", "test")}
+    if counts != COUNTS["a"]:
+        raise ValueError(f"Unexpected Run A source sizes: {counts}")
+    if "id" not in dataset["train"].column_names:
+        raise ValueError("Run A rows need IDs so nested subsets can be audited")
+
+    shuffled = dataset["train"].shuffle(seed=CURVE_SELECTION_SEED)
+    previous_ids: set[str] = set()
+    manifest = {
+        "source": str(source),
+        "dataset_revision": DATA_REVISION,
+        "selection": "one shuffled Run A training order; each smaller split is a prefix of the next",
+        "selection_seed": CURVE_SELECTION_SEED,
+        "train_sizes": {},
+        "test_ids_sha256": hashlib.sha256("\n".join(dataset["test"]["id"]).encode()).hexdigest(),
+    }
+    for size in CURVE_SIZES:
+        selected = shuffled.select(range(size))
+        ids = selected["id"]
+        current_ids = set(ids)
+        if len(current_ids) != size or not previous_ids <= current_ids:
+            raise RuntimeError(f"Run A {size}-example subset is not unique and nested")
+
+        target = ROOT / "final/b002" / f"run-a-curve-{size}-seed-{CURVE_SELECTION_SEED}"
+        if target.exists():
+            saved = load_from_disk(str(target))
+            if saved["train"]["id"] != ids or saved["test"]["id"] != dataset["test"]["id"]:
+                raise ValueError(f"Existing curve dataset at {target} does not match this selection")
+        else:
+            DatasetDict({"train": selected, "test": dataset["test"]}).save_to_disk(str(target))
+
+        manifest["train_sizes"][str(size)] = {
+            "path": str(target),
+            "rows": size,
+            "ids_sha256": hashlib.sha256("\n".join(ids).encode()).hexdigest(),
+        }
+        previous_ids = current_ids
+
+    manifest_path = ROOT / "final/b002" / "run-a-curve-selection.json"
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
+    volume.commit()
+    return manifest
+
+
 def train_remote(name, epochs, smoke, gpu, resume):
     import hashlib  # noqa: PLC0415
     import os  # noqa: PLC0415
@@ -76,8 +133,19 @@ def train_remote(name, epochs, smoke, gpu, resume):
     sys.path.insert(0, "/work")
     from halo.trainers.sft import DistributedSFTTrainer  # noqa: PLC0415
 
-    if name not in COUNTS or epochs < 1:
-        raise ValueError("Choose run a or b and at least one whole epoch")
+    if name in COUNTS:
+        data = ROOT / "final/b002" / f"run-{name}-{DATA_REVISION[:8]}"
+        train_examples = COUNTS[name]["train"]
+        selection_seed = None
+    elif name in CURVE_RUNS:
+        train_examples = CURVE_RUNS[name]
+        selection_seed = CURVE_SELECTION_SEED
+        data = ROOT / "final/b002" / f"run-a-curve-{train_examples}-seed-{CURVE_SELECTION_SEED}"
+    else:
+        choices = ", ".join(("a", "b", *CURVE_RUNS))
+        raise ValueError(f"Choose one of {choices}")
+    if epochs < 1:
+        raise ValueError("Choose at least one whole epoch")
     if smoke and resume:
         raise ValueError("The smoke check must start fresh")
     code_hash = hashlib.sha256(Path("/work/competition/tools/modal_run_ab.py").read_bytes()).hexdigest()
@@ -88,7 +156,6 @@ def train_remote(name, epochs, smoke, gpu, resume):
         saved = json.loads(proof.read_text())
         if saved.get("code_sha256") != code_hash or saved.get("dataset_revision") != DATA_REVISION:
             raise ValueError("The launcher or dataset changed since the smoke check; run it again")
-    data = ROOT / "final/b002" / f"run-{name}-{DATA_REVISION[:8]}"
     if not (data / "dataset_dict.json").is_file():
         raise FileNotFoundError(f"Missing {data}; run the prepare entrypoint first")
     os.chdir("/work")
@@ -111,6 +178,7 @@ def train_remote(name, epochs, smoke, gpu, resume):
     config.update({
         "dataset": [str(data)], "model_revision": BASE_REVISION, "output_dir": str(output),
         "lora_modules_to_save": ["embed_audio"], "num_train_epochs": epochs,
+        "seed": TRAINING_SEED,
         "max_steps": 1 if smoke else -1, "warmup_steps": 0 if smoke else 5,
         "save_strategy": "steps", "save_steps": 1 if smoke else 100, "save_total_limit": 3,
         "eval_strategy": "no", "logging_steps": 1 if smoke else 10,
@@ -142,6 +210,8 @@ def train_remote(name, epochs, smoke, gpu, resume):
                                f"LoRA count={len(adapters)}, non-language LoRA={unexpected}")
         audit.update({"gpu": torch.cuda.get_device_name(), "projector": projector,
                       "lora_parameter_count": len(adapters), "dataset_revision": DATA_REVISION,
+                      "train_examples": train_examples, "selection_seed": selection_seed,
+                      "training_seed": TRAINING_SEED,
                       "code_sha256": code_hash})
         output.mkdir(parents=True, exist_ok=True)
         (output / "config.yaml").write_text(config_path.read_text())
@@ -270,12 +340,18 @@ def prepare():
 
 
 @app.local_entrypoint()
+def prepare_curve():
+    print(json.dumps(prepare_curve_data_remote.remote(), indent=2))  # noqa: T201
+
+
+@app.local_entrypoint()
 def train(run: str, gpu: str, epochs: int = 1, smoke: bool = False, resume: str = ""):
     choices = {"H100": train_hopper, "H200": train_hopper, "B200": train_blackwell}
     gpu = gpu.upper()
     if gpu not in choices:
         raise ValueError(f"Choose one of {', '.join(choices)}")
-    result = choices[gpu].with_options(gpu=gpu).remote(run.lower(), epochs, smoke, gpu, resume)
+    timeout = 3600 if run.lower() in CURVE_RUNS else 86400
+    result = choices[gpu].with_options(gpu=gpu, timeout=timeout).remote(run.lower(), epochs, smoke, gpu, resume)
     print(json.dumps(result, indent=2))  # noqa: T201
 
 
