@@ -80,6 +80,30 @@ fixed so the comparison can show what changes when the answer includes a transcr
 The launcher currently selects held-out IDs using the run name, so align those IDs before comparing the
 two variants.
 
+### Results, 8 December
+
+All three runs use run A's tuned recipe (two passes, learning rate 1e-4, rank 16, trainable audio projector,
+seed 42, H100) and are scored on the same 985 `e002` requests and the same 240 `real1` recordings, three
+answers each, seed 0, every case judged.
+
+| Training data | e002 | Turn of 40 words or more (311 requests) | E-mails exact | Phones exact | real1 |
+|---|---:|---:|---:|---:|---:|
+| `b002`, generator version 6 (two-pass run A) | 72.69% | 56.6% | 41 of 220 | 466 of 506 | 40.8% |
+| `b003`, generator version 9 | 76.45% | 62.2% | 45 of 213 | 499 of 523 | 44.3% |
+| `b003`, writing "Heard:" before each call | 75.06% | 61.3% | 41 of 216 | 488 of 523 | 40.8% |
+
+Paired over requests, `b003` beats `b002` by 3.76 points on `e002` (1.73 to 5.82) and by 3.47 on `real1`
+(-0.97 to 7.50). Writing the words first does not help: it is 1.39 points under plain `b003` on `e002` (-3.01
+to 0.20) and 3.47 under on `real1` (-7.22 to 0.56).
+
+The two `b003` runs did not train on exactly the same rows. The plain run holds 34 requests that the recognizer
+check later dropped, and its dataset was packed before 40 remade clips replaced the first ones; the launcher
+draws the 100 held-out rows by a hash of the run name, so about 100 rows differ again. Those are about 3% of the
+rows, small beside a difference that leans the other way on both sets.
+
+The server returns no text before a call (1 answer of 2,549 with calls carries any), so these scores cannot
+show whether the model wrote its transcript before calling. E-mail addresses stay near 20% exact in every run.
+
 ## Files
 
 | What | Where |
