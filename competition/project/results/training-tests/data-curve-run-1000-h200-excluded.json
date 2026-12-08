@@ -1,0 +1,16 @@
+{
+  "run": "curve-1000",
+  "smoke": false,
+  "output": "/mnt/halo/checkpoints/run-curve-1000-20261208T022810Z-85dd660c",
+  "checkpoint": "/mnt/halo/checkpoints/run-curve-1000-20261208T022810Z-85dd660c/checkpoint-250",
+  "gpu": "NVIDIA H200",
+  "projector": [
+    "base_model.model.model.embed_audio.modules_to_save.default.embedding_projection.weight"
+  ],
+  "lora_parameter_count": 200,
+  "dataset_revision": "c611e187604c7cc8c9dadf81d54fda7fd0977aa5",
+  "train_examples": 1000,
+  "selection_seed": 20261207,
+  "training_seed": 42,
+  "code_sha256": "7cda9ca093ea7565df239fec265a9e18b2ccbb56bc64f5199a518f7ea2bbba5a"
+}

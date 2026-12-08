@@ -1,0 +1,6 @@
+training_examples	mode	score	ci95_low	ci95_high	requests	seed	samples	source
+500	listening	0.5049	0.4782	0.5323	985	0	3	devset/run-a-curve-500-listening-e002-ours-score.json
+1000	listening	0.5848	0.558	0.6112	985	0	3	devset/run-a-curve-1000-listening-e002-ours-score.json
+2000	listening	0.6464	0.6193	0.6728	985	0	3	devset/run-a-curve-2000-listening-e002-ours-score.json
+4890	listening	0.6978	0.6714	0.7242	985	0	3	devset/run-a-listening-e002-ours-score.json
+4890	reading	0.8572	0.8376	0.8761	985	0	3	devset/run-a-reading-e002-ours-score.json

@@ -1,0 +1,24 @@
+{
+  "source": "/mnt/halo/final/b002/run-a-c611e187",
+  "dataset_revision": "c611e187604c7cc8c9dadf81d54fda7fd0977aa5",
+  "selection": "one shuffled Run A training order; each smaller split is a prefix of the next",
+  "selection_seed": 20261207,
+  "train_sizes": {
+    "500": {
+      "path": "/mnt/halo/final/b002/run-a-curve-500-seed-20261207",
+      "rows": 500,
+      "ids_sha256": "6b731c9b355b0a4d8d366f23ccdeb965f7af021ba73b708095d51bbce53706df"
+    },
+    "1000": {
+      "path": "/mnt/halo/final/b002/run-a-curve-1000-seed-20261207",
+      "rows": 1000,
+      "ids_sha256": "24c3616cb6435287a7985f9e80fd398134a2a90b3a618dc9a9af39f2c5e7aadf"
+    },
+    "2000": {
+      "path": "/mnt/halo/final/b002/run-a-curve-2000-seed-20261207",
+      "rows": 2000,
+      "ids_sha256": "237a1a2938dc0574f7ba096448bb160220d31f5b7676f37c07286c95a3e0db97"
+    }
+  },
+  "test_ids_sha256": "1c3733af89e06b97febac0a0b3abf480839480b706a1892aea1c52a144f8b59d"
+}

@@ -1,0 +1,37 @@
+{
+  "private_repository": "ArthurCRodrigues/halo-spoken-tool-calls",
+  "training_workspace": "gnvr29",
+  "training_volume": "halo-runs-v2",
+  "evaluation_workspace": "arthurcrodrigues",
+  "evaluation_volume": "halo-runs",
+  "models": [
+    {
+      "training_examples": 500,
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "training_checkpoint": "/mnt/halo/checkpoints/run-curve-500-20261208T022232Z-06e3b476/checkpoint-125",
+      "merged_folder": "run-curve-500-20261208T022232Z-06e3b476-checkpoint-125-merged-29803b74",
+      "repository_path": "checkpoints/run-curve-500-20261208T022232Z-06e3b476-checkpoint-125-merged-29803b74",
+      "repository_revision": "e96ebd7d0badbca1d85870a0264d26821df7bf7c",
+      "restored_path": "/mnt/halo/shared-models/checkpoints/run-curve-500-20261208T022232Z-06e3b476-checkpoint-125-merged-29803b74"
+    },
+    {
+      "training_examples": 1000,
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "training_checkpoint": "/mnt/halo/checkpoints/run-curve-1000-20261208T025315Z-6bc1b413/checkpoint-250",
+      "resumed_from_checkpoint": 200,
+      "merged_folder": "run-curve-1000-20261208T025315Z-6bc1b413-checkpoint-250-merged-483e669e",
+      "repository_path": "checkpoints/run-curve-1000-20261208T025315Z-6bc1b413-checkpoint-250-merged-483e669e",
+      "repository_revision": "1ae9eccbc456ee40445343494c8b13af38beef6b",
+      "restored_path": "/mnt/halo/shared-models/checkpoints/run-curve-1000-20261208T025315Z-6bc1b413-checkpoint-250-merged-483e669e"
+    },
+    {
+      "training_examples": 2000,
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "training_checkpoint": "/mnt/halo/checkpoints/run-curve-2000-20261208T023723Z-c770c628/checkpoint-500",
+      "merged_folder": "run-curve-2000-20261208T023723Z-c770c628-checkpoint-500-merged-c75c5716",
+      "repository_path": "checkpoints/run-curve-2000-20261208T023723Z-c770c628-checkpoint-500-merged-c75c5716",
+      "repository_revision": "142915565766619fa7e99427a1161937c922a42b",
+      "restored_path": "/mnt/halo/shared-models/checkpoints/run-curve-2000-20261208T023723Z-c770c628-checkpoint-500-merged-c75c5716"
+    }
+  ]
+}

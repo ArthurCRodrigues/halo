@@ -1,0 +1,75 @@
+{
+  "dataset_revision": "c611e187604c7cc8c9dadf81d54fda7fd0977aa5",
+  "training_selection_seed": 20261207,
+  "training_seed": 42,
+  "training_examples": [
+    500,
+    1000,
+    2000,
+    4890
+  ],
+  "evaluation": {
+    "rows": "e002",
+    "requests": 985,
+    "samples": 3,
+    "seed": 0,
+    "harness": "ours"
+  },
+  "scores": [
+    {
+      "training_examples": 500,
+      "mode": "listening",
+      "score": 0.5049,
+      "ci95_low": 0.4782,
+      "ci95_high": 0.5323,
+      "requests": 985,
+      "seed": 0,
+      "samples": 3,
+      "source": "devset/run-a-curve-500-listening-e002-ours-score.json"
+    },
+    {
+      "training_examples": 1000,
+      "mode": "listening",
+      "score": 0.5848,
+      "ci95_low": 0.558,
+      "ci95_high": 0.6112,
+      "requests": 985,
+      "seed": 0,
+      "samples": 3,
+      "source": "devset/run-a-curve-1000-listening-e002-ours-score.json"
+    },
+    {
+      "training_examples": 2000,
+      "mode": "listening",
+      "score": 0.6464,
+      "ci95_low": 0.6193,
+      "ci95_high": 0.6728,
+      "requests": 985,
+      "seed": 0,
+      "samples": 3,
+      "source": "devset/run-a-curve-2000-listening-e002-ours-score.json"
+    },
+    {
+      "training_examples": 4890,
+      "mode": "listening",
+      "score": 0.6978,
+      "ci95_low": 0.6714,
+      "ci95_high": 0.7242,
+      "requests": 985,
+      "seed": 0,
+      "samples": 3,
+      "source": "devset/run-a-listening-e002-ours-score.json"
+    },
+    {
+      "training_examples": 4890,
+      "mode": "reading",
+      "score": 0.8572,
+      "ci95_low": 0.8376,
+      "ci95_high": 0.8761,
+      "requests": 985,
+      "seed": 0,
+      "samples": 3,
+      "source": "devset/run-a-reading-e002-ours-score.json"
+    }
+  ]
+}
