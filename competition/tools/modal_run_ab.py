@@ -14,8 +14,9 @@ CURVE_SIZES = (500, 1000, 2000)
 CURVE_SELECTION_SEED = 20261207
 TRAINING_SEED = 42
 CURVE_RUNS = {f"curve-{size}": size for size in CURVE_SIZES}
-# Run A's recipe on a later batch, from rows assembled on a desktop and sent up by ``prepare_batch``.
-BATCH_RUNS = {"b003": "final/b003/run-a"}
+# Run A's recipe on a later batch, from rows assembled on a desktop and sent up by ``prepare_batch``; the -heard rows
+# write the user's words before each call (assemble_rows.py --heard).
+BATCH_RUNS = {"b003": "final/b003/run-a", "b003-heard": "final/b003/run-a-heard"}
 HELD_OUT = 100
 try:
     CHECKOUT = Path(__file__).resolve().parents[2]
