@@ -807,6 +807,203 @@
      "score": 0.4004
     }
    }
+  },
+  "run-a-reading": {
+   "score": 0.8572,
+   "answers": 2955,
+   "faults_by_category": {
+    "confirmation_required": {
+     "called when it should have asked or declined": 59,
+     "passed": 57,
+     "a reply, judged incorrect": 4
+    },
+    "single_turn_single_call": {
+     "passed": 830,
+     "asked or declined when it should have called": 71,
+     "right tool, wrong argument": 32,
+     "free wording or an optional argument differs, judged incorrect": 12,
+     "schema_invalid": 11,
+     "wrong tool": 1
+    },
+    "clarification_required": {
+     "passed": 143,
+     "a reply, judged incorrect": 30,
+     "called when it should have asked or declined": 7
+    },
+    "multi_turn_parallel_calls": {
+     "passed": 252,
+     "right tool, wrong argument": 19,
+     "schema_invalid": 5,
+     "free wording or an optional argument differs, judged incorrect": 4,
+     "wrong tool": 2
+    },
+    "multi_turn_single_call": {
+     "passed": 532,
+     "asked or declined when it should have called": 27,
+     "right tool, wrong argument": 26,
+     "free wording or an optional argument differs, judged incorrect": 2,
+     "schema_invalid": 1
+    },
+    "no_applicable_tool": {
+     "passed": 95,
+     "a reply, judged incorrect": 17,
+     "called when it should have asked or declined": 2
+    },
+    "sequential_dependent_calls": {
+     "passed": 265,
+     "answered before the lookup's result": 19,
+     "schema_invalid": 7,
+     "right tool, wrong argument": 5,
+     "wrong lookup": 3,
+     "asked or declined when it should have called": 1
+    },
+    "single_turn_parallel_calls": {
+     "passed": 359,
+     "right tool, wrong argument": 45,
+     "free wording or an optional argument differs, judged incorrect": 6,
+     "schema_invalid": 2,
+     "left a requested call out": 1,
+     "wrong tool": 1
+    }
+   },
+   "score_if_values_of_a_kind_were_right": {
+    "email": 0.8609,
+    "name": 0.8619,
+    "email + name + spelled_name": 0.8657,
+    "phone + code + digits": 0.8596,
+    "date + time": 0.8924,
+    "email + phone + code + digits + spelled_name + date + time + amount + name": 0.9056
+   },
+   "values_right_when_the_stored_tools_were_called": {
+    "amount": {
+     "values": 290,
+     "right": 287,
+     "rate": 0.9897
+    },
+    "choice or number": {
+     "values": 3156,
+     "right": 3116,
+     "rate": 0.9873
+    },
+    "code": {
+     "values": 622,
+     "right": 613,
+     "rate": 0.9855
+    },
+    "date": {
+     "values": 1090,
+     "right": 988,
+     "rate": 0.9064
+    },
+    "digits": {
+     "values": 748,
+     "right": 744,
+     "rate": 0.9947
+    },
+    "email": {
+     "values": 231,
+     "right": 218,
+     "rate": 0.9437
+    },
+    "name": {
+     "values": 1533,
+     "right": 1519,
+     "rate": 0.9909
+    },
+    "phone": {
+     "values": 514,
+     "right": 513,
+     "rate": 0.9981
+    },
+    "spelled_name": {
+     "values": 87,
+     "right": 87,
+     "rate": 1.0
+    },
+    "time": {
+     "values": 499,
+     "right": 491,
+     "rate": 0.984
+    }
+   },
+   "dates_by_how_they_were_said": {
+    "a weekday name": {
+     "values": 152,
+     "right": 71
+    },
+    "a month and a day": {
+     "values": 638,
+     "right": 637
+    },
+    "another form (the 14th, tomorrow, yesterday)": {
+     "values": 300,
+     "right": 280
+    }
+   },
+   "wrong_dates_by_days_off": {
+    "-1": 22,
+    "1": 15,
+    "-7": 13,
+    "7": 9,
+    "6": 6,
+    "31": 5,
+    "3": 5,
+    "-2": 4
+   },
+   "emails_by_how_they_were_said": {
+    "said as words only": {
+     "values": 180,
+     "exact": 170
+    },
+    "its name spelled letter by letter": {
+     "values": 51,
+     "exact": 48
+    }
+   },
+   "answers_that_copy_an_example_from_the_schema": {
+    "phone_number: +447700900123": 4,
+    "item_barcode: LB204117": 1
+   },
+   "score_by_seconds_of_audio": {
+    "6 to 10 s": {
+     "requests": 264,
+     "score": 0.8535
+    },
+    "10 to 15 s": {
+     "requests": 317,
+     "score": 0.8318
+    },
+    "15 to 20 s": {
+     "requests": 180,
+     "score": 0.863
+    },
+    "under 6 s": {
+     "requests": 119,
+     "score": 0.8936
+    },
+    "20 s or more": {
+     "requests": 105,
+     "score": 0.8921
+    }
+   },
+   "score_by_number_of_dictated_values": {
+    "0": {
+     "requests": 223,
+     "score": 0.8774
+    },
+    "1": {
+     "requests": 300,
+     "score": 0.8489
+    },
+    "2": {
+     "requests": 303,
+     "score": 0.846
+    },
+    "3 or more": {
+     "requests": 159,
+     "score": 0.8658
+    }
+   }
   }
  },
  "against_the_first_run": {
@@ -1227,6 +1424,134 @@
     "e002-000913",
     "e002-000977",
     "e002-000998"
+   ]
+  },
+  "run-a-reading": {
+   "score_difference": 0.3553,
+   "ci95": [
+    0.3228,
+    0.3878
+   ],
+   "values_both_wrote": {
+    "email": {
+     "values": 73,
+     "base": 0.1689,
+     "other": 0.9406,
+     "difference": 0.7717,
+     "ci95": [
+      0.6849,
+      0.8539
+     ]
+    },
+    "phone": {
+     "values": 163,
+     "base": 0.6667,
+     "other": 0.998,
+     "difference": 0.3313,
+     "ci95": [
+      0.2618,
+      0.3988
+     ]
+    },
+    "code": {
+     "values": 201,
+     "base": 0.7529,
+     "other": 0.99,
+     "difference": 0.2371,
+     "ci95": [
+      0.1791,
+      0.2968
+     ]
+    },
+    "digits": {
+     "values": 230,
+     "base": 0.6826,
+     "other": 0.9942,
+     "difference": 0.3116,
+     "ci95": [
+      0.2536,
+      0.371
+     ]
+    },
+    "spelled_name": {
+     "values": 29,
+     "base": 0.8391,
+     "other": 1.0,
+     "difference": 0.1609,
+     "ci95": [
+      0.046,
+      0.2874
+     ]
+    },
+    "date": {
+     "values": 324,
+     "base": 0.8652,
+     "other": 0.911,
+     "difference": 0.0458,
+     "ci95": [
+      0.0154,
+      0.0766
+     ]
+    },
+    "time": {
+     "values": 143,
+     "base": 0.8765,
+     "other": 0.9837,
+     "difference": 0.1072,
+     "ci95": [
+      0.0536,
+      0.1655
+     ]
+    },
+    "amount": {
+     "values": 88,
+     "base": 0.9773,
+     "other": 0.9962,
+     "difference": 0.0189,
+     "ci95": [
+      -0.0076,
+      0.0568
+     ]
+    },
+    "name": {
+     "values": 458,
+     "base": 0.8632,
+     "other": 0.9898,
+     "difference": 0.1266,
+     "ci95": [
+      0.0968,
+      0.1587
+     ]
+    },
+    "choice or number": {
+     "values": 969,
+     "base": 0.9866,
+     "other": 0.9876,
+     "difference": 0.001,
+     "ci95": [
+      -0.0072,
+      0.0093
+     ]
+    }
+   },
+   "requests_the_base_always_passes_and_the_other_never": [
+    "e002-000105",
+    "e002-000137",
+    "e002-000150",
+    "e002-000198",
+    "e002-000254",
+    "e002-000274",
+    "e002-000452",
+    "e002-000498",
+    "e002-000530",
+    "e002-000535",
+    "e002-000724",
+    "e002-000785",
+    "e002-000821",
+    "e002-000823",
+    "e002-000897",
+    "e002-000909",
+    "e002-000976"
    ]
   }
  }

@@ -4,14 +4,14 @@ Run A passes 69.8% of the development set when it listens, against 50.2% for unt
 of that gain is better decisions and one third is better hearing. The hearing that improved is digits. Names
 and e-mail addresses are heard no better than before training.
 
-This page reads the saved answers of four runs on `e002`, the development set of 985 scored requests with
+This page reads the saved answers of the runs on `e002`, the development set of 985 scored requests with
 three answers each. Run A trained on 5,000 spoken requests with the known answers. Run B trained on the same
 recordings with the answers E2B gave when it read the requests. Every count comes from
 [devset_failures.py](../tools/devset_failures.py) and is stored in
 [failures-e002-ours.json](results/devset/failures-e002-ours.json). The script asks no model and no judge. It
 applies the verdicts of [devset_score.py](../tools/devset_score.py) to the saved answers.
 
-## The four runs
+## The runs
 
 | Run | Score | 95% interval | Gain over untrained listening |
 |---|---:|---:|---:|
@@ -19,6 +19,8 @@ applies the verdicts of [devset_score.py](../tools/devset_score.py) to the saved
 | Untrained E2B, reading | 73.6% | 70.9 to 76.3 | |
 | Run A, listening | 69.8% | 67.1 to 72.4 | +19.6 points (16.7 to 22.5, paired) |
 | Run B, listening | 63.4% | 60.6 to 66.2 | +13.2 points (10.6 to 15.8, paired) |
+| Run A, reading | 85.7% | 83.8 to 87.6 | |
+| Run A, listening, under AudioFC's instructions | 68.9% | 66.2 to 71.5 | |
 
 The exam's clips are in seven Kokoro voices and the training clips in thirteen others. Run A gains on every
 exam voice, from 12.8 points on the weakest to 27.3 on the strongest. Both sets come from one synthesizer, so
@@ -44,8 +46,8 @@ is 7.1 of decisions and 6.2 of values.
 
 Untrained E2B reading loses 23.0 points to decisions and almost nothing to values. Run A's 69.8% and the
 reading model's 73.6% look close, and they are made of different errors. The reading model asks when it should
-act, and run A acts and writes a value wrong. A trained model that reads would probably score well above
-73.6%, so the reading score of untrained E2B is not the ceiling for listening. That run has not been made.
+act, and run A acts and writes a value wrong. The reading score of untrained E2B is therefore not the ceiling
+for listening, and [Run A reading](#run-a-reading) gives the measured one.
 
 The corrected score understates slightly. A corrected lookup does not bring back the call that would have
 followed it, and nine corrected answers of run A raise a question the judge was never asked, so they count as
@@ -171,6 +173,42 @@ Untrained E2B passes 21 requests in all three answers that run A never passes. S
 detail. Most of the others turn on a name or an e-mail address that untrained E2B wrote correctly and run A did
 not, such as `ravi.grimaldi@postbox.org` and "Kiln Road".
 
+## Run A reading
+
+The failure reading above was written from the first four runs. Run A was then scored reading the same
+requests, with the same instructions and three answers each. It was trained on recordings only and never saw
+a request as text.
+
+It passes 85.7% reading, 12.1 points above untrained E2B reading (9.7 to 14.6, paired) and 15.9 points above
+its own listening (13.1 to 18.9, paired). The decisions it learned from speech carry over to text, and the 15.9
+points are what run A loses by hearing.
+
+| Audio in the request | Requests | Run A listening | Run A reading |
+|---|---:|---:|---:|
+| Under 6 seconds | 119 | 83.5% | 89.4% |
+| 6 to 10 seconds | 264 | 79.3% | 85.4% |
+| 10 to 15 seconds | 317 | 70.3% | 83.2% |
+| 15 to 20 seconds | 180 | 59.3% | 86.3% |
+| 20 seconds or more | 105 | 46.7% | 89.2% |
+
+Reading, run A's score does not fall with the length of the request. Listening, it loses 37 points between the
+shortest and the longest. With every value corrected run A reads at 90.6%, so 9.4 points are decisions that
+are wrong in both modes. Dates said with a weekday name are among them: 71 right in 152 reading.
+
+Run A copies an e-mail address from text less exactly than untrained E2B, 94.4% against 98.6%, and a code
+98.6% against 99.8%. That is a small loss in a text skill, measured on one run.
+
+## Run A under AudioFC's instructions
+
+AudioFC gives a model its own instructions and its own way of writing a tool's description. Run A was trained
+under ours. Scored listening to the same requests under AudioFC's, it passes 68.9% against 69.8% under ours,
+a difference of 0.9 points (-0.6 to 2.4, paired). Untrained E2B passes 46.9% under AudioFC's instructions, so
+the gain there is 21.9 points (19.2 to 24.7, paired).
+
+The go-ahead is the exception. Run A asks for it in 33.3% of the cases under AudioFC's instructions and in
+58.3% under ours. These are our requests and Kokoro voices, so this run says nothing about AudioFC's own
+requests or voices.
+
 ## What run B shows
 
 Run B gains as much as run A on values and about half as much on decisions.
@@ -253,9 +291,10 @@ development set stays as it is.
 
 ## What this page cannot tell
 
-- Whether the gain carries to another synthesizer, to a human voice or to AudioFC. No such run exists.
-- Whether run A reads as well as untrained E2B. It has not been scored reading.
-- Whether run A lost general text ability. No text task has been run on it.
+- Whether the gain carries to another synthesizer, to a human voice or to AudioFC's own requests. No such run
+  exists.
+- Whether run A lost general text ability. No text task has been run on it; [Run A reading](#run-a-reading)
+  shows one small loss.
 - Whether names fail for lack of data or because the audio encoder is frozen. Scoring the 500, 1,000 and 2,000
   request runs by kind of value would show whether names move at all with data.
 - Whether these fixes fit the development set too closely. This page was written from `e002`, so a second set
@@ -272,7 +311,7 @@ development set stays as it is.
 - I did not listen to any clip, and I did not read the 2,062 passing answers that are calls.
 - In a request that needs a lookup, a name that only sounds the same finds nothing, by the scorer's rule. That
   costs run A seven answers ("Dottie", "Rolo", "Banjoe").
-- 54 requests are passed by none of the four runs in any answer. A separate session of the coding agent read
+- 54 requests are passed by none of the first four runs in any answer. A separate session of the coding agent read
   all 54 against their stored answers and checked every date, number and code by script. It found no wrong
   answer and three requests open to a second reading: `e002-000375`, where the kind of bag comes from an
   earlier remark, and `e002-000592` and `e002-000702`, where "Small Hours in Marlow" can be heard as the title

@@ -501,6 +501,17 @@ uv run competition/tools/real_voice_script.py \
 
 The same command writes the same bytes.
 
+[convert_recordings.py](../tools/convert_recordings.py) turns the recordings into clips Halo accepts: mono
+16-bit PCM at 16 kHz, cut at 30 seconds, one folder per speaker code. With `--level` every clip gets one gain
+that brings its loudness to the given level, held back where the gain would clip the loudest sample. The raw
+files are never changed. Each speaker's folder also gets `clips.jsonl` and `requests.jsonl`, the requests of
+which that speaker recorded every turn.
+
+On 7 December 2026 it converted the 321 clips recorded so far, from 13 speakers, at -25.7 dB, the median
+loudness of 300 of the exam's synthesized clips. The gains ranged from -11.2 dB to +18.7 dB. All 321 clips
+are in the form Halo accepts, one was cut at 30 seconds, and 240 requests have every turn recorded by their
+speaker. No clip had been listened to by a reviewer at that point, and none has been scored.
+
 ## Scoring the development set
 
 [devset_runner.py](../tools/devset_runner.py) collects answers and [devset_score.py](../tools/devset_score.py)
