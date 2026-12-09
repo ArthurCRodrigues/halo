@@ -19,7 +19,8 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from shutil import copytree
+from shutil import copyfile, copytree
+from tempfile import TemporaryDirectory
 
 import modal
 
@@ -46,7 +47,28 @@ check_image = (
     .add_local_file(str(TOOLS / "check_clips.py"), "/tools/check_clips.py")
     .add_local_file(str(TOOLS / "request_values.py"), "/tools/request_values.py")
 )
+augment_image = (
+    modal.Image.debian_slim(python_version="3.12")
+    .pip_install("numpy", "soundfile")
+    .add_local_file(str(TOOLS / "augment_clips.py"), "/tools/augment_clips.py")
+)
 app = modal.App("halo-synthesize", image=image)
+kokoro_image = (
+    modal.Image.debian_slim(python_version="3.12")
+    .apt_install("espeak-ng", "libsndfile1")
+    .pip_install(
+        "kokoro==0.9.4",
+        "misaki[en]==0.9.4",
+        "numpy",
+        "scipy",
+        "soundfile",
+        "https://github.com/explosion/spacy-models/releases/download/"
+        "en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl",
+    )
+    .env({"HF_HOME": f"{ROOT}/hf", "PYTHONPATH": "/tools"})
+    .add_local_file(str(TOOLS / "synthesize_clips.py"), "/tools/synthesize_clips.py")
+    .add_local_file(str(TOOLS / "request_values.py"), "/tools/request_values.py")
+)
 LIBRITTS_REPO = "ArthurCRodrigues/halo-spoken-tool-calls"
 LIBRITTS_REVISION = "c03fe1e6023d81acf049337a1458a0200079e294"
 
@@ -76,10 +98,21 @@ def fetch_libritts(run: str) -> None:
 
 @app.function(gpu="L4", volumes={ROOT: volume}, timeout=7200)
 def synthesize(run: str, synthesizer: str, model: str, has_voices: bool, seed: int, batch_size: int = 1) -> str:
+    return run_synthesis(run, synthesizer, model, has_voices, seed, batch_size, "cuda:0")
+
+
+@app.function(image=kokoro_image, volumes={ROOT: volume}, timeout=1800)
+def synthesize_kokoro(run: str, model: str, seed: int) -> str:
+    return run_synthesis(run, "kokoro", model, False, seed, 1, "cpu")
+
+
+def run_synthesis(
+    run: str, synthesizer: str, model: str, has_voices: bool, seed: int, batch_size: int, device: str,
+) -> str:
     volume.reload()
     folder = f"{ROOT}/runs/{run}"
     command = [sys.executable, "/tools/synthesize_clips.py", f"{folder}/requests.jsonl"]
-    command += ["--synthesizer", synthesizer, "--out", f"{folder}/clips", "--device", "cuda:0", "--seed", str(seed)]
+    command += ["--synthesizer", synthesizer, "--out", f"{folder}/clips", "--device", device, "--seed", str(seed)]
     command += ["--batch-size", str(batch_size)]
     if model:
         command += ["--model", model]
@@ -106,6 +139,8 @@ def main(
 ):
     if libritts and (voices or synthesizer != "qwen3"):
         raise ValueError("--libritts requires qwen3 and replaces --voices")
+    if synthesizer == "kokoro" and (voices or batch_size != 1):
+        raise ValueError("Kokoro uses its built-in voices and synthesizes one turn at a time")
     run = Path(out).name
     with volume.batch_upload(force=True) as upload:
         upload.put_file(requests, f"runs/{run}/requests.jsonl")
@@ -113,7 +148,11 @@ def main(
             upload.put_directory(str(Path(voices).parent), f"runs/{run}/voices")
     if libritts:
         fetch_libritts.remote(run)
-    print(synthesize.remote(run, synthesizer, model, bool(voices) or libritts, seed, batch_size))  # noqa: T201
+    if synthesizer == "kokoro":
+        summary = synthesize_kokoro.remote(run, model, seed)
+    else:
+        summary = synthesize.remote(run, synthesizer, model, bool(voices) or libritts, seed, batch_size)
+    print(summary)  # noqa: T201
     if not download:
         print(f"clips are in halo-clips:/runs/{run}/clips")  # noqa: T201
         return
@@ -186,8 +225,25 @@ def benchmark(requests: str, out: str):
     (target / "timing.json").write_text(json.dumps(timing) + "\n")
 
 
+@app.local_entrypoint()
+def synthesize_shards(requests_dir: str):
+    """Generate independent request shards on Modal, keeping the WAVs in the shared volume."""
+    files = sorted(Path(requests_dir).glob("*.jsonl"))
+    if not files:
+        raise ValueError(f"No request shards in {requests_dir}")
+    runs = [f"{file.stem}-qwen24" for file in files]
+    for file, run in zip(files, runs, strict=True):
+        with volume.batch_upload(force=True) as upload:
+            upload.put_file(str(file), f"runs/{run}/requests.jsonl")
+    list(fetch_libritts.map(runs))
+    arguments = [(run, "qwen3", "", True, 0, 24) for run in runs]
+    for run, summary in zip(runs, synthesize.starmap(arguments), strict=True):
+        print(f"{run}: {summary}")  # noqa: T201
+
+
 @app.function(image=check_image, gpu="L4", volumes={ROOT: volume}, timeout=7200)
 def listen(run: str, part: str = "") -> str:
+    volume.reload()
     folder = f"{ROOT}/runs/{run}"
     command = [sys.executable, "/tools/check_clips.py", f"{folder}/clips", "--requests", f"{folder}/requests.jsonl"]
     command += ["--part", part] if part else []
@@ -198,6 +254,49 @@ def listen(run: str, part: str = "") -> str:
     if done.returncode not in (0, 1) or not Path(f"{folder}/clips/{report}").exists():
         raise RuntimeError("\n".join((done.stdout + done.stderr).splitlines()[-12:]))
     return f"checked {run}, exit code {done.returncode}"
+
+
+@app.function(image=augment_image, volumes={ROOT: volume}, timeout=1800)
+def augment_shard(run: str) -> str:
+    volume.reload()
+    source = Path(ROOT) / "runs" / run
+    target = source.with_name(f"{run}-augmented")
+    target.mkdir(exist_ok=True)
+    rows = [json.loads(line) for line in (source / "requests.jsonl").read_text().splitlines()]
+    expected = {
+        f"{row['id']}-u{index}.wav"
+        for row in rows
+        for index, _ in enumerate((t for t in row["turns"] if t["role"] == "user"), 1)
+    }
+    manifest = [json.loads(line) for line in (source / "clips" / "clips.jsonl").read_text().splitlines()]
+    if len(manifest) != len(expected) or {clip["path"] for clip in manifest} != expected:
+        raise ValueError(f"{run} does not contain exactly the expected clips")
+    if not (target / "clips" / "clips.jsonl").exists():
+        with TemporaryDirectory(dir=target) as staging:
+            staged_clips = Path(staging) / "clips"
+            subprocess.run(
+                [sys.executable, "/tools/augment_clips.py", str(source / "clips"), "--out", str(staged_clips)],
+                check=True,
+            )
+            staged_clips.rename(target / "clips")
+    copyfile(source / "requests.jsonl", target / "requests.jsonl")
+    volume.commit()
+    return target.name
+
+
+@app.local_entrypoint()
+def validate_shards(requests_dir: str, reports_dir: str):
+    files = sorted(Path(requests_dir).glob("*.jsonl"))
+    if not files:
+        raise ValueError(f"No request shards in {requests_dir}")
+    runs = [f"{file.stem}-qwen24" for file in files]
+    augmented = list(augment_shard.map(runs))
+    reports = Path(reports_dir)
+    reports.mkdir(parents=True, exist_ok=True)
+    for run, summary in zip(augmented, listen.map(augmented), strict=True):
+        print(summary)  # noqa: T201
+        report = b"".join(volume.read_file(f"runs/{run}/clips/check.json"))
+        (reports / f"{run}.json").write_bytes(report)
 
 
 @app.local_entrypoint()
