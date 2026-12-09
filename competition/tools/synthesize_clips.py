@@ -25,6 +25,7 @@ import json
 import re
 import time
 from fractions import Fraction
+from itertools import batched
 from pathlib import Path
 
 import numpy as np
@@ -94,17 +95,29 @@ class Qwen3:
         self.voices = sorted(references)
         self.prompts = {}
 
-    def say(self, text, voice, seed, attempt):
+    def prompt_for(self, voice):
         if voice not in self.prompts:
             reference = self.references[voice]
             self.prompts[voice] = self.tts.create_voice_clone_prompt(
                 ref_audio=reference["audio"], ref_text=reference["text"], x_vector_only_mode=False
             )
+        return self.prompts[voice]
+
+    def say(self, text, voice, seed, attempt):
+        prompt = self.prompt_for(voice)
         self.torch.manual_seed(seed + attempt)
         waves, rate = self.tts.generate_voice_clone(
-            text=text, language="English", voice_clone_prompt=self.prompts[voice]
+            text=text, language="English", voice_clone_prompt=prompt
         )
         return np.asarray(waves[0]), rate
+
+    def say_batch(self, texts, voices, seed):
+        prompts = [self.prompt_for(voice)[0] for voice in voices]
+        self.torch.manual_seed(seed)
+        waves, rate = self.tts.generate_voice_clone(
+            text=texts, language=["English"] * len(texts), voice_clone_prompt=prompts
+        )
+        return [(wave, rate) for wave in waves]
 
 
 SYNTHESIZERS = {synthesizer.name: synthesizer for synthesizer in (Kokoro, Qwen3)}
@@ -139,6 +152,16 @@ def to_clip(wave, rate):
     return np.clip(wave, -1.0, 1.0)
 
 
+def pending_turns(rows, synthesizer, seed, done):
+    for row in rows:
+        voice = voice_for(row, synthesizer.voices, seed)
+        turns = [turn for turn in row["turns"] if turn["role"] == "user"]
+        for n, turn in enumerate(turns, start=1):
+            path = f"{row['id']}-u{n}.wav"
+            if path not in done:
+                yield row["id"], f"u{n}", path, voice, read_aloud(turn["spoken"])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("requests", help="a JSON-lines file of request rows")
@@ -150,7 +173,10 @@ def main():
     parser.add_argument("--seed", type=int, default=0, help="changes which voice each request gets")
     parser.add_argument("--speed", type=float, default=1.0, help="Kokoro's speaking speed, for clips made again")
     parser.add_argument("--ids", help="a file of request ids, one per line; other requests are skipped")
+    parser.add_argument("--batch-size", type=int, default=1, help="Qwen3 user turns per model call")
     args = parser.parse_args()
+    if args.batch_size < 1 or (args.batch_size > 1 and args.synthesizer != "qwen3"):
+        parser.error("--batch-size must be positive; only qwen3 supports values above 1")
 
     rows = [json.loads(line) for line in Path(args.requests).read_text().splitlines() if line.strip()]
     if args.ids:
@@ -167,23 +193,28 @@ def main():
     synthesizer.speed = args.speed
     spoken_seconds, started, too_long = 0.0, time.time(), []
     with listing.open("a") as manifest:
-        for row in rows:
-            voice = voice_for(row, synthesizer.voices, args.seed)
-            turns = [turn for turn in row["turns"] if turn["role"] == "user"]
-            for n, turn in enumerate(turns, start=1):
-                path = f"{row['id']}-u{n}.wav"
-                if path in done:
-                    continue
+        for group in batched(pending_turns(rows, synthesizer, args.seed, done), args.batch_size):
+            if len(group) == 1:
+                _, _, path, voice, text = group[0]
+                initial = [synthesizer.say(text, voice, number_from("clip", args.seed, path) % 2**31, 0)]
+            else:
+                batch_seed = number_from("batch", args.seed, *(turn[2] for turn in group)) % 2**31
+                initial = synthesizer.say_batch([turn[4] for turn in group], [turn[3] for turn in group], batch_seed)
+            for (rid, turn, path, voice, text), raw in zip(group, initial, strict=True):
                 seed = number_from("clip", args.seed, path) % 2**31
-                for attempt in range(3):
-                    wave = to_clip(*synthesizer.say(read_aloud(turn["spoken"]), voice, seed, attempt))
-                    seconds = round(len(wave) / CLIP_RATE, 2)
-                    if seconds <= MAX_SECONDS:
+                wave = to_clip(*raw)
+                attempt = 0
+                for retry in (1, 2):
+                    if len(wave) <= MAX_SECONDS * CLIP_RATE:
                         break
-                else:
+                    attempt = retry
+                    wave = to_clip(*synthesizer.say(text, voice, seed, attempt))
+                if len(wave) > MAX_SECONDS * CLIP_RATE:
                     too_long.append(path)
+                    continue
+                seconds = round(len(wave) / CLIP_RATE, 2)
                 soundfile.write(out / path, wave, CLIP_RATE, subtype="PCM_16")
-                line = {"id": row["id"], "turn": f"u{n}", "path": path, "voice": voice, "seconds": seconds}
+                line = {"id": rid, "turn": turn, "path": path, "voice": voice, "seconds": seconds}
                 if attempt:
                     line["attempt"] = attempt + 1
                 if args.speed != 1.0:

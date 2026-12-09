@@ -17,6 +17,7 @@ desktop, add --requests and --upload so they go up first. The folder's name is t
 import json
 import subprocess
 import sys
+import time
 from pathlib import Path
 from shutil import copytree
 
@@ -74,11 +75,12 @@ def fetch_libritts(run: str) -> None:
 
 
 @app.function(gpu="L4", volumes={ROOT: volume}, timeout=7200)
-def synthesize(run: str, synthesizer: str, model: str, has_voices: bool, seed: int) -> str:
+def synthesize(run: str, synthesizer: str, model: str, has_voices: bool, seed: int, batch_size: int = 1) -> str:
     volume.reload()
     folder = f"{ROOT}/runs/{run}"
     command = [sys.executable, "/tools/synthesize_clips.py", f"{folder}/requests.jsonl"]
     command += ["--synthesizer", synthesizer, "--out", f"{folder}/clips", "--device", "cuda:0", "--seed", str(seed)]
+    command += ["--batch-size", str(batch_size)]
     if model:
         command += ["--model", model]
     if has_voices:
@@ -99,6 +101,8 @@ def main(
     voices: str = "",
     seed: int = 0,
     libritts: bool = False,
+    batch_size: int = 1,
+    download: bool = True,
 ):
     if libritts and (voices or synthesizer != "qwen3"):
         raise ValueError("--libritts requires qwen3 and replaces --voices")
@@ -109,12 +113,77 @@ def main(
             upload.put_directory(str(Path(voices).parent), f"runs/{run}/voices")
     if libritts:
         fetch_libritts.remote(run)
-    print(synthesize.remote(run, synthesizer, model, bool(voices) or libritts, seed))  # noqa: T201
+    print(synthesize.remote(run, synthesizer, model, bool(voices) or libritts, seed, batch_size))  # noqa: T201
+    if not download:
+        print(f"clips are in halo-clips:/runs/{run}/clips")  # noqa: T201
+        return
     target = Path(out)
     target.mkdir(parents=True, exist_ok=True)
     for entry in volume.iterdir(f"runs/{run}/clips"):
         (target / Path(entry.path).name).write_bytes(b"".join(volume.read_file(entry.path)))
     print(f"clips are in {target}")  # noqa: T201
+
+
+@app.function(gpu="L4", volumes={ROOT: volume}, timeout=1800)
+def compare_batch(run: str) -> dict:
+    import soundfile  # noqa: PLC0415
+    from synthesize_clips import CLIP_RATE, Qwen3, load_references, read_aloud, to_clip, voice_for  # noqa: PLC0415
+
+    volume.reload()
+    folder = Path(ROOT) / "runs" / run
+    rows = [json.loads(line) for line in (folder / "requests.jsonl").read_text().splitlines()]
+    model = Qwen3(None, "cuda:0", load_references(folder / "voices" / "voices.jsonl"))
+    turns = []
+    for row in rows:
+        voice = voice_for(row, model.voices, 0)
+        model.prompt_for(voice)
+        user_turns = (turn for turn in row["turns"] if turn["role"] == "user")
+        for index, turn in enumerate(user_turns, 1):
+            turns.append((row["id"], f"u{index}", voice, read_aloud(turn["spoken"])))
+    if len(turns) != 24:
+        raise ValueError(f"Expected 24 user turns, received {len(turns)}")
+
+    model.say(turns[0][3], turns[0][2], 0, 0)
+    model.torch.cuda.synchronize()
+    timing = {}
+    for mode in ("serial", "batch"):
+        started = time.perf_counter()
+        if mode == "serial":
+            waves = [model.say(text, voice, index, 0) for index, (_, _, voice, text) in enumerate(turns)]
+        else:
+            waves = model.say_batch([text for _, _, _, text in turns], [voice for _, _, voice, _ in turns], 0)
+        model.torch.cuda.synchronize()
+        timing[mode] = round(time.perf_counter() - started, 2)
+        clips = folder / mode
+        clips.mkdir(exist_ok=True)
+        with (clips / "clips.jsonl").open("w") as listing:
+            for (rid, turn, voice, _), (wave, rate) in zip(turns, waves, strict=True):
+                path = f"{rid}-{turn}.wav"
+                audio = to_clip(wave, rate)
+                soundfile.write(clips / path, audio, CLIP_RATE, subtype="PCM_16")
+                listing.write(json.dumps({
+                    "id": rid, "turn": turn, "path": path, "voice": voice,
+                    "seconds": round(len(audio) / CLIP_RATE, 2), "synthesizer": f"qwen3:{model.model}",
+                }) + "\n")
+        volume.commit()
+    return timing
+
+
+@app.local_entrypoint()
+def benchmark(requests: str, out: str):
+    target = Path(out)
+    run = target.name
+    with volume.batch_upload(force=True) as upload:
+        upload.put_file(requests, f"runs/{run}/requests.jsonl")
+    fetch_libritts.remote(run)
+    timing = compare_batch.remote(run)
+    print(timing)  # noqa: T201
+    for mode in ("serial", "batch"):
+        folder = target / mode
+        folder.mkdir(parents=True, exist_ok=True)
+        for entry in volume.iterdir(f"runs/{run}/{mode}"):
+            (folder / Path(entry.path).name).write_bytes(b"".join(volume.read_file(entry.path)))
+    (target / "timing.json").write_text(json.dumps(timing) + "\n")
 
 
 @app.function(image=check_image, gpu="L4", volumes={ROOT: volume}, timeout=7200)
