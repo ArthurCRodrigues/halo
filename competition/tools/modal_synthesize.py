@@ -3,6 +3,7 @@
     modal run --profile <the speech workspace> competition/tools/modal_synthesize.py::main \
         --requests competition/data/fifty.jsonl --voices ../data/voices/libritts_r/refs/voices.jsonl \
         --out ../data/clips/fifty-qwen3
+    To fetch the team's pinned LibriTTS-R references inside Modal, use --libritts instead of --voices.
     modal run --profile <the speech workspace> competition/tools/modal_synthesize.py::check \
         --clips ../data/clips/fifty-qwen3
 
@@ -17,6 +18,7 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+from shutil import copytree
 
 import modal
 
@@ -44,10 +46,36 @@ check_image = (
     .add_local_file(str(TOOLS / "request_values.py"), "/tools/request_values.py")
 )
 app = modal.App("halo-synthesize", image=image)
+LIBRITTS_REPO = "ArthurCRodrigues/halo-spoken-tool-calls"
+LIBRITTS_REVISION = "c03fe1e6023d81acf049337a1458a0200079e294"
+
+
+@app.function(
+    image=modal.Image.debian_slim(python_version="3.12").pip_install("huggingface_hub"),
+    volumes={ROOT: volume},
+    secrets=[modal.Secret.from_name("huggingface")],
+    timeout=600,
+)
+def fetch_libritts(run: str) -> None:
+    from huggingface_hub import snapshot_download  # noqa: PLC0415
+
+    snapshot = Path(
+        snapshot_download(
+            repo_id=LIBRITTS_REPO,
+            repo_type="dataset",
+            revision=LIBRITTS_REVISION,
+            allow_patterns=["voices/libritts_r/refs/*"],
+            token=True,
+            cache_dir=f"{ROOT}/hf",
+        )
+    )
+    copytree(snapshot / "voices/libritts_r/refs", Path(ROOT) / "runs" / run / "voices", dirs_exist_ok=True)
+    volume.commit()
 
 
 @app.function(gpu="L4", volumes={ROOT: volume}, timeout=7200)
 def synthesize(run: str, synthesizer: str, model: str, has_voices: bool, seed: int) -> str:
+    volume.reload()
     folder = f"{ROOT}/runs/{run}"
     command = [sys.executable, "/tools/synthesize_clips.py", f"{folder}/requests.jsonl"]
     command += ["--synthesizer", synthesizer, "--out", f"{folder}/clips", "--device", "cuda:0", "--seed", str(seed)]
@@ -63,13 +91,25 @@ def synthesize(run: str, synthesizer: str, model: str, has_voices: bool, seed: i
 
 
 @app.local_entrypoint()
-def main(requests: str, out: str, synthesizer: str = "qwen3", model: str = "", voices: str = "", seed: int = 0):
+def main(
+    requests: str,
+    out: str,
+    synthesizer: str = "qwen3",
+    model: str = "",
+    voices: str = "",
+    seed: int = 0,
+    libritts: bool = False,
+):
+    if libritts and (voices or synthesizer != "qwen3"):
+        raise ValueError("--libritts requires qwen3 and replaces --voices")
     run = Path(out).name
     with volume.batch_upload(force=True) as upload:
         upload.put_file(requests, f"runs/{run}/requests.jsonl")
         if voices:
             upload.put_directory(str(Path(voices).parent), f"runs/{run}/voices")
-    print(synthesize.remote(run, synthesizer, model, bool(voices), seed))  # noqa: T201
+    if libritts:
+        fetch_libritts.remote(run)
+    print(synthesize.remote(run, synthesizer, model, bool(voices) or libritts, seed))  # noqa: T201
     target = Path(out)
     target.mkdir(parents=True, exist_ok=True)
     for entry in volume.iterdir(f"runs/{run}/clips"):
