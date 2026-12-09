@@ -263,6 +263,26 @@ a version 9 training batch the way run B's answers were scored needs it to read 
 What the generator does not do yet: spell a password with capitals. Its sentences come from a bank, so they
 still vary less than real speech does.
 
+## Fresh test items
+
+The organizers build test items nobody has seen from an entry's generator and check that the gain holds on them.
+One command makes them, on the 20 tools of the `fresh` split, with their clips:
+
+```bash
+bash competition/eval/fresh_items.sh <seed> <count> <out folder>
+```
+
+It writes `<out>/rows.jsonl` and `<out>/clips/`, and checks three things on the way: every row passes
+[check_requests.py](../tools/check_requests.py), no row shares a tool, name, value or sentence with any training
+batch (`b001.jsonl`, `b002.jsonl`, `b003.jsonl`, and any later `bNNN.jsonl`), and every clip is a file Halo and
+the evaluation accept. The tools, names, stock wording and Kokoro voices of the fresh split appear in no
+training or development request. The same seed gives the same rows on every machine. The command needs `uv`,
+which it installs if missing, and a network for its pinned packages.
+
+On 8 December 2026, `bash competition/eval/fresh_items.sh 7 100 <folder>` took 82 seconds on a desktop with a
+GTX 1650: 100 requests in AudioFC's mix of categories, 133 clips in the 8 fresh voices, all checks passed. All 100
+were read against their stored answers, with every weekday date counted by hand; none was wrong.
+
 ## The phrase bank
 
 `phrases/` holds one file per domain and `common.json` for what all domains share. A tool's entry has:
@@ -329,7 +349,7 @@ One JSON line per request:
 | Field | Content |
 |---|---|
 | `id` | Hand-written: `h001` to `h040` for train, `d001` to `d010` for dev. Generated: batch and number, such as `b001-000123`. The batch's line in the manifest names the generator version and settings that made it. |
-| `split` | `train` or `dev`. A request offers only tools of its own split. |
+| `split` | `train`, `dev` or `fresh`. A request offers only tools of its own split. `fresh` requests are made for the organizers' fresh test, see [Fresh test items](#fresh-test-items). |
 | `category` | One of AudioFC's eight task names, listed below |
 | `context` | `datetime`, `timezone`, `locale` and `currency`. `datetime` is the user's local time in `timezone`, so "tomorrow" in a request counts from it. |
 | `tools` | Names of the tools on offer, from `tools.json` |
