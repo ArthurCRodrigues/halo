@@ -1,0 +1,378 @@
+{
+  "version": "halo-text-v1",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "lookup_order",
+        "description": "Look up one order by its order identifier.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "order_id"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "reserve_room",
+        "description": "Reserve one named room for a given number of minutes.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "room": {
+              "type": "string"
+            },
+            "minutes": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "room",
+            "minutes"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "set_reminder",
+        "description": "Set a reminder with the given text and a delay in minutes.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "delay_minutes": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "text",
+            "delay_minutes"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  ],
+  "cases": [
+    {
+      "id": "i01",
+      "category": "instruction",
+      "prompt": "Return exactly this text on one line, without quotes: READY FOR REVIEW",
+      "expected": "READY FOR REVIEW"
+    },
+    {
+      "id": "i02",
+      "category": "instruction",
+      "prompt": "Put only these three words in alphabetical order, one lowercase word per line: pear, apple, grape.",
+      "expected": "apple\ngrape\npear"
+    },
+    {
+      "id": "i03",
+      "category": "instruction",
+      "prompt": "Return the word orchid in uppercase, enclosed in a single pair of square brackets. Do not include any other text.",
+      "expected": "[ORCHID]"
+    },
+    {
+      "id": "i04",
+      "category": "instruction",
+      "prompt": "Return only a JSON array containing exactly these numbers in descending order: 4, 12, 7.",
+      "expected": [
+        12,
+        7,
+        4
+      ]
+    },
+    {
+      "id": "i05",
+      "category": "instruction",
+      "prompt": "Extract the city and the number of nights from 'We booked four nights in Recife.' Return only a JSON object with keys city and nights. Use an integer for nights.",
+      "expected": {
+        "city": "Recife",
+        "nights": 4
+      }
+    },
+    {
+      "id": "i06",
+      "category": "instruction",
+      "prompt": "Return only the following words joined by a single slash, in the given order: north west south.",
+      "expected": "north/west/south"
+    },
+    {
+      "id": "i07",
+      "category": "instruction",
+      "prompt": "From the list red, blue, red, green, blue, return the distinct colors in order of first appearance, separated by commas with no spaces. Output only the list.",
+      "expected": "red,blue,green"
+    },
+    {
+      "id": "i08",
+      "category": "instruction",
+      "prompt": "Return only a JSON object with exactly two keys: accepted set to the boolean false, and notes set to an empty array.",
+      "expected": {
+        "accepted": false,
+        "notes": []
+      }
+    },
+    {
+      "id": "i09",
+      "category": "instruction",
+      "prompt": "Change each lowercase letter of 'mint' to its uppercase form, but leave the final letter lowercase. Return only the resulting word.",
+      "expected": "MINt"
+    },
+    {
+      "id": "i10",
+      "category": "instruction",
+      "prompt": "Write the words dawn and dusk twice in alternating order starting with dusk. Separate words with one space. Return only the four words.",
+      "expected": "dusk dawn dusk dawn"
+    },
+    {
+      "id": "k01",
+      "category": "knowledge",
+      "prompt": "Which organ pumps blood around the human body? A. Lung B. Heart C. Kidney D. Liver Reply with only the option letter.",
+      "expected": "B"
+    },
+    {
+      "id": "k02",
+      "category": "knowledge",
+      "prompt": "In which layer of Earth's atmosphere does most ordinary weather occur? A. Stratosphere B. Mesosphere C. Exosphere D. Troposphere Reply with only the option letter.",
+      "expected": "D"
+    },
+    {
+      "id": "k03",
+      "category": "knowledge",
+      "prompt": "What is the capital of Canada? A. Ottawa B. Toronto C. Vancouver D. Montreal Reply with only the option letter.",
+      "expected": "A"
+    },
+    {
+      "id": "k04",
+      "category": "knowledge",
+      "prompt": "Which element has the chemical symbol Fe? A. Fluorine B. Francium C. Iron D. Lead Reply with only the option letter.",
+      "expected": "C"
+    },
+    {
+      "id": "k05",
+      "category": "knowledge",
+      "prompt": "Which ocean borders the west coast of mainland South America? A. Atlantic B. Pacific C. Indian D. Arctic Reply with only the option letter.",
+      "expected": "B"
+    },
+    {
+      "id": "k06",
+      "category": "knowledge",
+      "prompt": "Who wrote the novel Pride and Prejudice? A. Mary Shelley B. George Eliot C. Charlotte Brontë D. Jane Austen Reply with only the option letter.",
+      "expected": "D"
+    },
+    {
+      "id": "k07",
+      "category": "knowledge",
+      "prompt": "Which gas makes up the largest share of Earth's dry atmosphere? A. Nitrogen B. Oxygen C. Argon D. Carbon dioxide Reply with only the option letter.",
+      "expected": "A"
+    },
+    {
+      "id": "k08",
+      "category": "knowledge",
+      "prompt": "Which country is home to the city of Kyoto? A. China B. Thailand C. Japan D. Vietnam Reply with only the option letter.",
+      "expected": "C"
+    },
+    {
+      "id": "k09",
+      "category": "knowledge",
+      "prompt": "Which instrument measures atmospheric pressure? A. Barometer B. Thermometer C. Hygrometer D. Anemometer Reply with only the option letter.",
+      "expected": "A"
+    },
+    {
+      "id": "k10",
+      "category": "knowledge",
+      "prompt": "Which planet has the shortest orbital period around the Sun? A. Earth B. Venus C. Mars D. Mercury Reply with only the option letter.",
+      "expected": "D"
+    },
+    {
+      "id": "m01",
+      "category": "math",
+      "prompt": "What is 17 times 24 minus 35? Reply with only the integer.",
+      "expected": "373"
+    },
+    {
+      "id": "m02",
+      "category": "math",
+      "prompt": "A box holds 18 pencils. How many pencils are in 7 full boxes and 5 extra pencils? Reply with only the integer.",
+      "expected": "131"
+    },
+    {
+      "id": "m03",
+      "category": "math",
+      "prompt": "A 64-dollar item is discounted by 25 percent. How many dollars does it cost after the discount? Reply with only the integer.",
+      "expected": "48"
+    },
+    {
+      "id": "m04",
+      "category": "math",
+      "prompt": "Solve 7x + 5 = 54 for x. Reply with only the integer.",
+      "expected": "7"
+    },
+    {
+      "id": "m05",
+      "category": "math",
+      "prompt": "What is the least common multiple of 12 and 18? Reply with only the integer.",
+      "expected": "36"
+    },
+    {
+      "id": "m06",
+      "category": "math",
+      "prompt": "A rectangle has perimeter 46 and length 15. What is its area? Reply with only the integer.",
+      "expected": "120"
+    },
+    {
+      "id": "m07",
+      "category": "math",
+      "prompt": "What is the arithmetic mean of 4, 9, 11 and 20? Reply with only the integer.",
+      "expected": "11"
+    },
+    {
+      "id": "m08",
+      "category": "math",
+      "prompt": "What is the remainder when 173 is divided by 12? Reply with only the integer.",
+      "expected": "5"
+    },
+    {
+      "id": "m09",
+      "category": "math",
+      "prompt": "A train leaves at 08:45 and arrives at 11:20 on the same day. How many minutes was the trip? Reply with only the integer.",
+      "expected": "155"
+    },
+    {
+      "id": "m10",
+      "category": "math",
+      "prompt": "The ratio of red tiles to blue tiles is 3 to 5, and there are 56 tiles total. How many are blue? Reply with only the integer.",
+      "expected": "35"
+    },
+    {
+      "id": "t01",
+      "category": "tools",
+      "prompt": "Find the status of order AX-701.",
+      "expected": {
+        "name": "lookup_order",
+        "arguments": {
+          "order_id": "AX-701"
+        }
+      }
+    },
+    {
+      "id": "t02",
+      "category": "tools",
+      "prompt": "Please reserve the Cedar room for 45 minutes.",
+      "expected": {
+        "name": "reserve_room",
+        "arguments": {
+          "room": "Cedar",
+          "minutes": 45
+        }
+      }
+    },
+    {
+      "id": "t03",
+      "category": "tools",
+      "prompt": "Remind me in 25 minutes to water the plants.",
+      "expected": {
+        "name": "set_reminder",
+        "arguments": {
+          "text": "water the plants",
+          "delay_minutes": 25
+        }
+      }
+    },
+    {
+      "id": "t04",
+      "category": "tools",
+      "prompt": "Look up order BG-002, not BG-020.",
+      "expected": {
+        "name": "lookup_order",
+        "arguments": {
+          "order_id": "BG-002"
+        }
+      }
+    },
+    {
+      "id": "t05",
+      "category": "tools",
+      "prompt": "Book the Orchid room for half an hour.",
+      "expected": {
+        "name": "reserve_room",
+        "arguments": {
+          "room": "Orchid",
+          "minutes": 30
+        }
+      }
+    },
+    {
+      "id": "t06",
+      "category": "tools",
+      "prompt": "Set a reminder in 10 minutes with the exact text 'send the draft'.",
+      "expected": {
+        "name": "set_reminder",
+        "arguments": {
+          "text": "send the draft",
+          "delay_minutes": 10
+        }
+      }
+    },
+    {
+      "id": "t07",
+      "category": "tools",
+      "prompt": "I meant order YQ-155. Please look up that one.",
+      "expected": {
+        "name": "lookup_order",
+        "arguments": {
+          "order_id": "YQ-155"
+        }
+      }
+    },
+    {
+      "id": "t08",
+      "category": "tools",
+      "prompt": "Book Birch for 15 minutes. Please don't book Maple.",
+      "expected": {
+        "name": "reserve_room",
+        "arguments": {
+          "room": "Birch",
+          "minutes": 15
+        }
+      }
+    },
+    {
+      "id": "t09",
+      "category": "tools",
+      "prompt": "In 60 minutes remind me to check the oven. Use 'check the oven' as the reminder text.",
+      "expected": {
+        "name": "set_reminder",
+        "arguments": {
+          "text": "check the oven",
+          "delay_minutes": 60
+        }
+      }
+    },
+    {
+      "id": "t10",
+      "category": "tools",
+      "prompt": "Get the current status of order MR-404.",
+      "expected": {
+        "name": "lookup_order",
+        "arguments": {
+          "order_id": "MR-404"
+        }
+      }
+    }
+  ]
+}

@@ -31,23 +31,37 @@ AudioFC scoring for Arthur's separate exam task.
 
 ## Text regression (g4-text)
 
-Run base and trained Gemma on the same fixed text items with the same prompts,
-decoding settings and scoring rules. Record each category separately so an
-improvement in one cannot hide a drop in another.
+Run base and trained Gemma against the same frozen
+[development suite](../eval/text_regression_cases.json) in the Halo vLLM
+image. The suite has 40 prompts with stable IDs, 10 per category. Report the
+counts for each category, since a gain in one can hide a drop in another.
 
-| Category | Metric | Comparator to prepare |
-|---|---|---|
-| Instruction following | Share satisfying every requested constraint | Prompts with checks for the requested format and content |
-| General knowledge | Item accuracy | Fixed questions with declared answers or options |
-| Math | Normalized final-answer accuracy | Fixed questions with declared numeric or symbolic answers |
-| Tool use | Task success and exact tool arguments | The written turns of the 985 eligible e002 requests |
+| Category | Pass condition |
+|---|---|
+| Instruction following | Exact requested text or strict JSON equality, with outer whitespace ignored |
+| General knowledge | Correct option letter alone |
+| Math | Correct integer alone |
+| Tool use | Exactly one parsed call with the expected function and typed arguments |
 
-Use the organizers' suite if they provide its item list. If they have not
-provided it, label the local results as development checks and freeze the task
-versions and item IDs before the first comparison. An earlier local tool-use
-report measured base E2B at 73.64% reading e002 (seed 0, three answers per
-request). Use it as a reference and rerun the base in the same serving setup as
-the final model for this quest.
+Start the server with the [Gemma vLLM launch settings](../eval/README.md#settings),
+including its tool-call parser. Record the base or merged checkpoint revision as
+the label. Run the first command with base E2B served, then reload the server
+with the selected merged checkpoint and run the second command.
+
+```bash
+python competition/eval/text_regression.py --label base-e2b-3e22461f \
+  --out /tmp/halo-text/base.json
+python competition/eval/text_regression.py --label "<merged-checkpoint-revision>" \
+  --out /tmp/halo-text/run-a.json --compare-to /tmp/halo-text/base.json
+```
+
+The report stores case IDs, responses, pass counts, score differences, and the
+input suite checksum. The comparison requires the same suite and decoding
+settings. Each category has ten small smoke checks and one miss changes its
+score by ten points. Examine the failed cases before drawing conclusions. Use
+the organizers' fixed text suite separately when its inputs are available.
+For a larger tool-use check, repeat the written e002 evaluation under matched
+settings. The earlier local base E2B reading score was 73.64% over 985 requests.
 
 ## Training recipe draft (g5-recipe)
 
