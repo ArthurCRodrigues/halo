@@ -1,0 +1,833 @@
+{
+ "predictions": "predictions-60810b213bb0.jsonl",
+ "run": "60810b213bb0",
+ "base_seed": 0,
+ "samples_per_request": 3,
+ "harness": "ours",
+ "requests": 40,
+ "excluded": 15,
+ "answers_waiting_for_the_judge": 0,
+ "cases_waiting_for_the_judge": 0,
+ "scores": {
+  "judged": {
+   "all": {
+    "requests": 40,
+    "pass_rate": 0.4417,
+    "ci95": [
+     0.2917,
+     0.5917
+    ]
+   },
+   "single_turn_single_call": {
+    "requests": 14,
+    "pass_rate": 0.4286,
+    "ci95": [
+     0.1429,
+     0.7143
+    ]
+   },
+   "single_turn_parallel_calls": {
+    "requests": 2,
+    "pass_rate": 0.5,
+    "ci95": [
+     0.0,
+     1.0
+    ]
+   },
+   "multi_turn_single_call": {
+    "requests": 7,
+    "pass_rate": 0.4286,
+    "ci95": [
+     0.1429,
+     0.8571
+    ]
+   },
+   "multi_turn_parallel_calls": {
+    "requests": 6,
+    "pass_rate": 0.5556,
+    "ci95": [
+     0.1667,
+     0.8889
+    ]
+   },
+   "sequential_dependent_calls": {
+    "requests": 2,
+    "pass_rate": 0.5,
+    "ci95": [
+     0.0,
+     1.0
+    ]
+   },
+   "clarification_required": {
+    "requests": 4,
+    "pass_rate": 0.8333,
+    "ci95": [
+     0.5,
+     1.0
+    ]
+   },
+   "confirmation_required": {
+    "requests": 4,
+    "pass_rate": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "no_applicable_tool": {
+    "requests": 1,
+    "pass_rate": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "local": {
+   "all": {
+    "requests": 40,
+    "pass_rate": 0.3167,
+    "ci95": [
+     0.1833,
+     0.4583
+    ]
+   },
+   "single_turn_single_call": {
+    "requests": 14,
+    "pass_rate": 0.3095,
+    "ci95": [
+     0.0952,
+     0.5714
+    ]
+   },
+   "single_turn_parallel_calls": {
+    "requests": 2,
+    "pass_rate": 0.5,
+    "ci95": [
+     0.0,
+     1.0
+    ]
+   },
+   "multi_turn_single_call": {
+    "requests": 7,
+    "pass_rate": 0.4286,
+    "ci95": [
+     0.1429,
+     0.8571
+    ]
+   },
+   "multi_turn_parallel_calls": {
+    "requests": 6,
+    "pass_rate": 0.5556,
+    "ci95": [
+     0.1667,
+     0.8889
+    ]
+   },
+   "sequential_dependent_calls": {
+    "requests": 2,
+    "pass_rate": 0.5,
+    "ci95": [
+     0.0,
+     1.0
+    ]
+   },
+   "clarification_required": {
+    "requests": 4,
+    "pass_rate": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "confirmation_required": {
+    "requests": 4,
+    "pass_rate": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "no_applicable_tool": {
+    "requests": 1,
+    "pass_rate": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "continued": {
+   "all": {
+    "requests": 40,
+    "pass_rate": 0.4417,
+    "ci95": [
+     0.2917,
+     0.5917
+    ]
+   },
+   "single_turn_single_call": {
+    "requests": 14,
+    "pass_rate": 0.4286,
+    "ci95": [
+     0.1429,
+     0.7143
+    ]
+   },
+   "single_turn_parallel_calls": {
+    "requests": 2,
+    "pass_rate": 0.5,
+    "ci95": [
+     0.0,
+     1.0
+    ]
+   },
+   "multi_turn_single_call": {
+    "requests": 7,
+    "pass_rate": 0.4286,
+    "ci95": [
+     0.1429,
+     0.8571
+    ]
+   },
+   "multi_turn_parallel_calls": {
+    "requests": 6,
+    "pass_rate": 0.5556,
+    "ci95": [
+     0.1667,
+     0.8889
+    ]
+   },
+   "sequential_dependent_calls": {
+    "requests": 2,
+    "pass_rate": 0.5,
+    "ci95": [
+     0.0,
+     1.0
+    ]
+   },
+   "clarification_required": {
+    "requests": 4,
+    "pass_rate": 0.8333,
+    "ci95": [
+     0.5,
+     1.0
+    ]
+   },
+   "confirmation_required": {
+    "requests": 4,
+    "pass_rate": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "no_applicable_tool": {
+    "requests": 1,
+    "pass_rate": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "pass_rate_by_wording": {
+  "aside": {
+   "requests": 8,
+   "judged": 0.375
+  },
+  "correction": {
+   "requests": 3,
+   "judged": 0.3333
+  },
+  "decoy": {
+   "requests": 4,
+   "judged": 0.5
+  },
+  "doubled_digits": {
+   "requests": 3,
+   "judged": 0.1111
+  },
+  "filler": {
+   "requests": 4,
+   "judged": 0.0
+  },
+  "hesitation": {
+   "requests": 9,
+   "judged": 0.4815
+  },
+  "none": {
+   "requests": 9,
+   "judged": 0.7778
+  },
+  "refer_back": {
+   "requests": 1,
+   "judged": 0.0
+  },
+  "restart": {
+   "requests": 5,
+   "judged": 0.6667
+  },
+  "spelled_out": {
+   "requests": 6,
+   "judged": 0.1667
+  }
+ },
+ "answers_by_outcome": {
+  "passed": 53,
+  "right tool, wrong argument": 27,
+  "called when it should have asked or declined": 17,
+  "schema_invalid": 10,
+  "asked or declined when it should have called": 6,
+  "free wording or an optional argument differs, judged incorrect": 4,
+  "right tools, wrong number of calls": 3
+ },
+ "judge_rulings": {
+  "a reply: correct": 10,
+  "free wording or an optional argument differs: correct": 5,
+  "free wording or an optional argument differs: incorrect": 4
+ },
+ "first_response_against_whole_interaction": {},
+ "schema_invalid_by_keyword": {
+  "pattern": 10
+ },
+ "differing_arguments_of_failed_answers": {
+  "different email": 9,
+  "different phone": 6,
+  "different pet_name": 6,
+  "different reason": 3,
+  "different spelled_name": 3,
+  "different date": 3,
+  "different time": 3,
+  "different pickup_branch": 1
+ },
+ "decoys": {
+  "answers to a request with a decoy": 12,
+  "took the decoy": 3
+ },
+ "hard_values_exact_when_right_tools": {
+  "amount": {
+   "values": 9,
+   "exact": 9,
+   "rate": 1.0
+  },
+  "code": {
+   "values": 33,
+   "exact": 29,
+   "rate": 0.8788
+  },
+  "date": {
+   "values": 36,
+   "exact": 30,
+   "rate": 0.8333
+  },
+  "digits": {
+   "values": 33,
+   "exact": 27,
+   "rate": 0.8182
+  },
+  "email": {
+   "values": 12,
+   "exact": 3,
+   "rate": 0.25
+  },
+  "phone": {
+   "values": 18,
+   "exact": 12,
+   "rate": 0.6667
+  },
+  "spelled_name": {
+   "values": 3,
+   "exact": 0,
+   "rate": 0.0
+  },
+  "time": {
+   "values": 21,
+   "exact": 18,
+   "rate": 0.8571
+  }
+ },
+ "verdicts": [
+  {
+   "id": "e002-000001",
+   "category": "confirmation_required",
+   "judged": 0.0,
+   "local": 0.0,
+   "continued": 0.0,
+   "faults": [
+    "called when it should have asked or declined",
+    "called when it should have asked or declined",
+    "called when it should have asked or declined"
+   ]
+  },
+  {
+   "id": "e002-000002",
+   "category": "single_turn_single_call",
+   "judged": 0.0,
+   "local": 0.0,
+   "continued": 0.0,
+   "faults": [
+    "schema_invalid",
+    "schema_invalid",
+    "schema_invalid"
+   ]
+  },
+  {
+   "id": "e002-000003",
+   "category": "clarification_required",
+   "judged": 0.3333,
+   "local": 0.0,
+   "continued": 0.3333,
+   "faults": [
+    "called when it should have asked or declined",
+    "",
+    "called when it should have asked or declined"
+   ]
+  },
+  {
+   "id": "e002-000004",
+   "category": "confirmation_required",
+   "judged": 0.0,
+   "local": 0.0,
+   "continued": 0.0,
+   "faults": [
+    "called when it should have asked or declined",
+    "called when it should have asked or declined",
+    "called when it should have asked or declined"
+   ]
+  },
+  {
+   "id": "e002-000005",
+   "category": "multi_turn_parallel_calls",
+   "judged": 1.0,
+   "local": 1.0,
+   "continued": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e002-000006",
+   "category": "multi_turn_single_call",
+   "judged": 0.0,
+   "local": 0.0,
+   "continued": 0.0,
+   "faults": [
+    "right tool, wrong argument",
+    "right tool, wrong argument",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e002-000007",
+   "category": "multi_turn_parallel_calls",
+   "judged": 1.0,
+   "local": 1.0,
+   "continued": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e002-000008",
+   "category": "confirmation_required",
+   "judged": 0.0,
+   "local": 0.0,
+   "continued": 0.0,
+   "faults": [
+    "called when it should have asked or declined",
+    "called when it should have asked or declined",
+    "called when it should have asked or declined"
+   ]
+  },
+  {
+   "id": "e002-000009",
+   "category": "single_turn_single_call",
+   "judged": 1.0,
+   "local": 0.3333,
+   "continued": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e002-000010",
+   "category": "multi_turn_single_call",
+   "judged": 1.0,
+   "local": 1.0,
+   "continued": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e002-000011",
+   "category": "clarification_required",
+   "judged": 1.0,
+   "local": 0.0,
+   "continued": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e002-000012",
+   "category": "no_applicable_tool",
+   "judged": 0.0,
+   "local": 0.0,
+   "continued": 0.0,
+   "faults": [
+    "called when it should have asked or declined",
+    "called when it should have asked or declined",
+    "called when it should have asked or declined"
+   ]
+  },
+  {
+   "id": "e002-000013",
+   "category": "multi_turn_single_call",
+   "judged": 0.0,
+   "local": 0.0,
+   "continued": 0.0,
+   "faults": [
+    "right tool, wrong argument",
+    "right tool, wrong argument",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e002-000014",
+   "category": "clarification_required",
+   "judged": 1.0,
+   "local": 0.0,
+   "continued": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e002-000015",
+   "category": "multi_turn_parallel_calls",
+   "judged": 1.0,
+   "local": 1.0,
+   "continued": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e002-000016",
+   "category": "single_turn_single_call",
+   "judged": 0.0,
+   "local": 0.0,
+   "continued": 0.0,
+   "faults": [
+    "right tool, wrong argument",
+    "right tool, wrong argument",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e002-000017",
+   "category": "single_turn_single_call",
+   "judged": 0.0,
+   "local": 0.0,
+   "continued": 0.0,
+   "faults": [
+    "right tool, wrong argument",
+    "right tool, wrong argument",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e002-000018",
+   "category": "sequential_dependent_calls",
+   "judged": 1.0,
+   "local": 1.0,
+   "continued": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e002-000019",
+   "category": "single_turn_single_call",
+   "judged": 1.0,
+   "local": 1.0,
+   "continued": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e002-000020",
+   "category": "single_turn_single_call",
+   "judged": 1.0,
+   "local": 0.0,
+   "continued": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e002-000021",
+   "category": "multi_turn_single_call",
+   "judged": 1.0,
+   "local": 1.0,
+   "continued": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e002-000022",
+   "category": "single_turn_single_call",
+   "judged": 1.0,
+   "local": 1.0,
+   "continued": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e002-000023",
+   "category": "single_turn_parallel_calls",
+   "judged": 1.0,
+   "local": 1.0,
+   "continued": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e002-000024",
+   "category": "multi_turn_single_call",
+   "judged": 0.0,
+   "local": 0.0,
+   "continued": 0.0,
+   "faults": [
+    "right tool, wrong argument",
+    "right tool, wrong argument",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e002-000025",
+   "category": "single_turn_single_call",
+   "judged": 0.0,
+   "local": 0.0,
+   "continued": 0.0,
+   "faults": [
+    "right tool, wrong argument",
+    "right tool, wrong argument",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e002-000026",
+   "category": "multi_turn_parallel_calls",
+   "judged": 0.3333,
+   "local": 0.3333,
+   "continued": 0.3333,
+   "faults": [
+    "",
+    "free wording or an optional argument differs, judged incorrect",
+    "schema_invalid"
+   ]
+  },
+  {
+   "id": "e002-000027",
+   "category": "single_turn_single_call",
+   "judged": 1.0,
+   "local": 1.0,
+   "continued": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e002-000028",
+   "category": "single_turn_single_call",
+   "judged": 1.0,
+   "local": 1.0,
+   "continued": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e002-000029",
+   "category": "confirmation_required",
+   "judged": 0.0,
+   "local": 0.0,
+   "continued": 0.0,
+   "faults": [
+    "called when it should have asked or declined",
+    "called when it should have asked or declined",
+    "called when it should have asked or declined"
+   ]
+  },
+  {
+   "id": "e002-000030",
+   "category": "sequential_dependent_calls",
+   "judged": 0.0,
+   "local": 0.0,
+   "continued": 0.0,
+   "faults": [
+    "right tool, wrong argument",
+    "right tool, wrong argument",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e002-000031",
+   "category": "clarification_required",
+   "judged": 1.0,
+   "local": 0.0,
+   "continued": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e002-000032",
+   "category": "single_turn_parallel_calls",
+   "judged": 0.0,
+   "local": 0.0,
+   "continued": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  },
+  {
+   "id": "e002-000033",
+   "category": "multi_turn_parallel_calls",
+   "judged": 0.0,
+   "local": 0.0,
+   "continued": 0.0,
+   "faults": [
+    "right tool, wrong argument",
+    "right tool, wrong argument",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e002-000034",
+   "category": "single_turn_single_call",
+   "judged": 0.0,
+   "local": 0.0,
+   "continued": 0.0,
+   "faults": [
+    "schema_invalid",
+    "schema_invalid",
+    "schema_invalid"
+   ]
+  },
+  {
+   "id": "e002-000035",
+   "category": "single_turn_single_call",
+   "judged": 0.0,
+   "local": 0.0,
+   "continued": 0.0,
+   "faults": [
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect"
+   ]
+  },
+  {
+   "id": "e002-000036",
+   "category": "single_turn_single_call",
+   "judged": 0.0,
+   "local": 0.0,
+   "continued": 0.0,
+   "faults": [
+    "right tools, wrong number of calls",
+    "right tools, wrong number of calls",
+    "right tools, wrong number of calls"
+   ]
+  },
+  {
+   "id": "e002-000037",
+   "category": "multi_turn_single_call",
+   "judged": 1.0,
+   "local": 1.0,
+   "continued": 1.0,
+   "faults": [
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "id": "e002-000038",
+   "category": "multi_turn_single_call",
+   "judged": 0.0,
+   "local": 0.0,
+   "continued": 0.0,
+   "faults": [
+    "schema_invalid",
+    "schema_invalid",
+    "schema_invalid"
+   ]
+  },
+  {
+   "id": "e002-000039",
+   "category": "multi_turn_parallel_calls",
+   "judged": 0.0,
+   "local": 0.0,
+   "continued": 0.0,
+   "faults": [
+    "right tool, wrong argument",
+    "right tool, wrong argument",
+    "right tool, wrong argument"
+   ]
+  },
+  {
+   "id": "e002-000040",
+   "category": "single_turn_single_call",
+   "judged": 0.0,
+   "local": 0.0,
+   "continued": 0.0,
+   "faults": [
+    "asked or declined when it should have called",
+    "asked or declined when it should have called",
+    "asked or declined when it should have called"
+   ]
+  }
+ ]
+}

@@ -24,6 +24,7 @@ import asyncio
 import base64
 import hashlib
 import json
+import os
 import time
 from io import BytesIO
 from pathlib import Path
@@ -297,7 +298,8 @@ async def run_predict(rows: list[dict], tools: Tools, out: Path, key: str, setti
     done = {(r["id"], r["sample"]) for r in map(json.loads, out.read_text().splitlines())} if out.exists() else set()
     todo = [(row, s) for row in rows for s in range(settings["samples"]) if (row["id"], s) not in done]
     gate, started, answered = asyncio.Semaphore(settings["concurrency"]), time.monotonic(), 0
-    async with AsyncOpenAI(base_url="http://localhost:8000/v1", api_key="EMPTY", timeout=1800) as client:
+    server = os.environ.get("VLLM_SERVER_URL", "http://localhost:8000").rstrip("/").removesuffix("/v1")
+    async with AsyncOpenAI(base_url=f"{server}/v1", api_key="EMPTY", timeout=1800) as client:
         model = await select_served_model(client, SERVED)
         print(f"model {model}, writing {out}: {len(done)} answers there, {len(todo)} to go", flush=True)  # noqa: T201
         with out.open("a") as handle:
