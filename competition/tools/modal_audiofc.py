@@ -40,7 +40,8 @@ VOLUME_NAME = os.environ.get("HALO_VOLUME", "halo-runs")
 # for the launch: HALO_JUDGE_SECRET=openrouter-<name> modal run ...::score
 JUDGE_SECRET = modal.Secret.from_name(os.environ.get("HALO_JUDGE_SECRET", "openrouter"))
 volume = modal.Volume.from_name(VOLUME_NAME, create_if_missing=True, version=2)
-image = (
+# The built environment without local files, for a launcher that adds build steps of its own.
+built = (
     # The serving software compiles its sampling kernel on first use, which needs the CUDA compiler: a devel base.
     modal.Image.from_registry("nvidia/cuda:13.0.2-devel-ubuntu24.04", add_python="3.12")
     .entrypoint([])
@@ -61,8 +62,9 @@ image = (
         "examples/gemma4/.venv/bin/python -c 'import audio_fc, soundfile, openai, datasets'",
         f"cd /bench && {PLAIN_UV} sync --locked && .venv/bin/python -c 'import audio_fc, openai, datasets'",
     )
-    .env({"HALO_VOLUME": VOLUME_NAME})
-    .add_local_file(str(Path(__file__).with_name("afc_runner.py")), "/ops/afc_runner.py")
+)
+image = built.env({"HALO_VOLUME": VOLUME_NAME}).add_local_file(
+    str(Path(__file__).with_name("afc_runner.py")), "/ops/afc_runner.py"
 )
 app = modal.App("audiofc-baseline", image=image)
 
