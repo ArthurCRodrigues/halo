@@ -196,3 +196,14 @@ during clip review, record those exclusions and agree the final dataset scope
 before adapting the completeness check. When training ends, merge the saved
 adapter, upload the merged checkpoint to the private Hugging Face repository,
 and record the path and revision in `g4-runs`.
+
+### b004 synthesis handoff (9 December)
+
+Julia's `halo-clips` volume has the eight augmented shards under
+`runs/b004-part01-qwen24-augmented/clips/` through
+`runs/b004-part08-qwen24-augmented/clips/`. Their `check.json` reports cover
+all 6,602 user turns in the 5,000 requests without duplicate turns, missing
+clips or format rejections. The recognizer flagged 607 values across 584
+requests, including 534 email values. Treat these as review candidates.
+Use the shard manifests for assembly after Julia confirms the reviewed clips
+and reports any replacements or excluded requests.

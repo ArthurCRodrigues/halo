@@ -130,3 +130,23 @@ show whether the model wrote its transcript before calling. E-mail addresses sta
 | Scores | `results/devset/e2b-listening-real1-ours-score.json`, `results/devset/run-a-listening-real1-ours-score.json`, `results/devset/e2b-reading-e002-heard-e2b-ours-score.json` |
 | Transcripts | `../data/e002-heard-e2b.jsonl` (each turn's `written` is the transcript, `written_before` the request's own text) |
 | Commands | `modal run competition/tools/modal_devset.py::transcribe --out <file>`, then `devset_transcribe.py rows`, then `modal_devset.py::predict --mode reading --rows e002-heard-e2b`; `modal_devset.py::predict --mode listening --rows real1 --clips real1` |
+
+## Rescoring the reviewed real voices
+
+The recording review kept 447 clips covering 323 complete speaker requests.
+Use Arthur's converted folders and their manifests from
+`arthurcrodrigues` → `halo-runs` → `/recordings/real1-reviewed/`. Build the
+reviewed set under a new name so the original evaluation stays reproducible.
+
+```bash
+review_dir="$(mktemp -d)"
+modal volume get --profile arthurcrodrigues halo-runs   /recordings/real1-reviewed "$review_dir/source"
+python competition/tools/real_voice_rows.py   --clips "$review_dir/source" --out-clips "$review_dir/clips"   --out-rows competition/data/real1-reviewed.jsonl --expected-rows 323
+modal volume put --profile arthurcrodrigues halo-runs   "$review_dir/clips" /clips/real1-reviewed
+HALO_VOLUME=halo-runs modal run --profile arthurcrodrigues competition/tools/modal_devset.py::predict   --mode listening --rows real1-reviewed --clips real1-reviewed   --harness ours --samples 3 --base-seed 0
+```
+
+For the trained comparison, repeat the prediction command with `--checkpoint`
+set to the merged checkpoint in Arthur's volume and `--name` set to a unique
+model label. Grade the predictions with `devset_score.py` and resolve any
+outstanding judge cases before comparing scores.

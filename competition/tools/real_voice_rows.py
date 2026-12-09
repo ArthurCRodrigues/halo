@@ -16,6 +16,7 @@ which a speaker recorded every turn are kept. The same folders give the same row
 import argparse
 import json
 import shutil
+import wave
 from pathlib import Path
 
 
@@ -30,24 +31,39 @@ def main():
     )
     parser.add_argument("--out-clips", required=True, help="one flat folder of clips with its clips.jsonl")
     parser.add_argument("--out-rows", required=True)
+    parser.add_argument("--expected-rows", type=int, help="refuse to publish a manifest with a different row count")
     args = parser.parse_args()
 
     out = Path(args.out_clips)
     out.mkdir(parents=True, exist_ok=True)
-    rows, listing = [], []
+    rows, listing, wavs = [], [], []
+    seen = set()
     for folder in sorted(path for path in Path(args.clips).iterdir() if (path / "requests.jsonl").is_file()):
         speaker = folder.name
         recorded = {(clip["id"], clip["turn"]): clip for clip in lines(folder / "clips.jsonl")}
         for row in lines(folder / "requests.jsonl"):
             source = row["id"]
             row_id = f"s{int(speaker[1:]):03d}-{source.split('-')[1]}"
+            if row_id in seen:
+                raise ValueError(f"Duplicate real-voice row: {row_id}")
+            seen.add(row_id)
             turns = sum(turn["role"] == "user" for turn in row["turns"])
             for n in range(1, turns + 1):
                 clip = recorded[source, f"u{n}"]
                 name = f"{row_id}-u{n}.wav"
-                shutil.copyfile(folder / clip["path"], out / name)
+                source_clip = folder / clip["path"]
+                with wave.open(str(source_clip), "rb") as wav:
+                    if (wav.getframerate(), wav.getnchannels(), wav.getsampwidth()) != (16000, 1, 2) or (
+                        wav.getnframes() == 0
+                    ):
+                        raise ValueError(f"Expected a nonempty 16 kHz mono 16-bit WAV: {source_clip}")
+                wavs.append((source_clip, out / name))
                 listing.append({**clip, "id": row_id, "path": name})
             rows.append({**row, "id": row_id, "speaker": speaker, "source": source})
+    if args.expected_rows is not None and len(rows) != args.expected_rows:
+        raise ValueError(f"Expected {args.expected_rows} complete requests, found {len(rows)}")
+    for source_clip, destination in wavs:
+        shutil.copyfile(source_clip, destination)
     (out / "clips.jsonl").write_text("".join(json.dumps(clip) + "\n" for clip in listing))
     Path(args.out_rows).write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows))
     speakers, requests = len({row["speaker"] for row in rows}), len({row["source"] for row in rows})
