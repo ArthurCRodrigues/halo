@@ -26,6 +26,7 @@ matching reading answers. We aim to move listening toward E2B's reading score.
 | [Climb the data curve](10-data-curve.md) | How Run A performs as its training set grows, with listening and reading compared at full size | 6 minutes |
 | [Tune the dials](11-tuning-the-dials.md) | How learning rate, LoRA rank and number of passes affect the same development score | 5 minutes |
 | [Real voices and the cascade](12-real-voices-and-the-cascade.md) | Run A on 240 recordings of real voices, and untrained E2B reading its own transcripts | 4 minutes |
+| [Checks before choosing the final run](13-final-run-checks.md) | Three-seed scoring, text regression, the recipe draft, and Halo's source changes | 5 minutes |
 | [References](references.md) | Papers, documentation and posts the motivation rests on | Lookup |
 
 Start with the first page. Read the second one before you question a decision, because the answer is probably a
