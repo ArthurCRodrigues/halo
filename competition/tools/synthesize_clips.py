@@ -114,10 +114,20 @@ class Qwen3:
     def say_batch(self, texts, voices, seed):
         prompts = [self.prompt_for(voice)[0] for voice in voices]
         self.torch.manual_seed(seed)
-        waves, rate = self.tts.generate_voice_clone(
-            text=texts, language=["English"] * len(texts), voice_clone_prompt=prompts
-        )
-        return [(wave, rate) for wave in waves]
+        try:
+            waves, rate = self.tts.generate_voice_clone(
+                text=texts, language=["English"] * len(texts), voice_clone_prompt=prompts
+            )
+            return [(wave, rate) for wave in waves]
+        except self.torch.OutOfMemoryError:
+            if len(texts) == 1:
+                raise
+
+        self.torch.cuda.empty_cache()
+        midpoint = len(texts) // 2
+        first = self.say_batch(texts[:midpoint], voices[:midpoint], seed)
+        second = self.say_batch(texts[midpoint:], voices[midpoint:], seed + 1)
+        return first + second
 
 
 SYNTHESIZERS = {synthesizer.name: synthesizer for synthesizer in (Kokoro, Qwen3)}
