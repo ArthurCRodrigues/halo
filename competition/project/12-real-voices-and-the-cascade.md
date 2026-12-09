@@ -75,6 +75,25 @@ The plain run uses 4,900 training rows and 100 held-out rows. The assembled rows
 The [one-step H100 check](https://modal.com/apps/gnvr29/main/ap-u8mHAzpev1ivJmendYog5P) passed, and the
 [two-epoch run](https://modal.com/apps/gnvr29/main/ap-44uePDqrXJw1aUG7HWfzSF) started on 8 December 2026.
 
+The plain run finished at step 2,450. Its merged checkpoint is
+`/mnt/halo/models/run-b003-20261208T195644Z-1df9b844-checkpoint-2450-merged-b2052d7c`.
+Commit `18951347` records the graded predictions for both evaluations. The `e002` comparison uses
+985 eligible requests, three responses per request, base seed 0, the same listening harness and complete
+judge verdicts for both models.
+
+| Metric | Tuned Run A on `b002` | Plain Run A on `b003` | Change (percentage points) |
+|---|---:|---:|---:|
+| Overall task success | 72.69% | 76.45% | +3.76 |
+| Exact email when the right tool was selected | 41/220 (18.64%) | 45/213 (21.13%) | +2.49 |
+| Exact phone when the right tool was selected | 466/506 (92.09%) | 499/523 (95.41%) | +3.32 |
+| Task success with a user turn of at least 40 spoken words | 528/933 (56.59%) | 580/933 (62.17%) | +5.57 |
+| Task success on the preliminary `real1` set (240 recordings) | 40.83% | 44.31% | +3.48 |
+
+The long-turn subset has 311 requests, selected by counting whitespace-separated words in each user's
+`spoken` text. Email and phone denominators differ because the scorer counts arguments conditional on
+the model choosing the right tool. The paired 95% interval for the overall `e002` gain is +1.73 to +5.82
+points across requests. This comparison uses one training run per batch.
+
 Run `b003-heard` separately after the plain comparison. Hold the request IDs, clips and training settings
 fixed so the comparison can show what changes when the answer includes a transcript before the tool call.
 The launcher currently selects held-out IDs using the run name, so align those IDs before comparing the

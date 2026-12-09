@@ -16,7 +16,13 @@ TRAINING_SEED = 42
 CURVE_RUNS = {f"curve-{size}": size for size in CURVE_SIZES}
 # Run A's recipe on a later batch, from rows assembled on a desktop and sent up by ``prepare_batch``; the -heard rows
 # write the user's words before each call (assemble_rows.py --heard).
-BATCH_RUNS = {"b003": "final/b003/run-a", "b003-heard": "final/b003/run-a-heard"}
+FULL_RUN = "full-v9"
+FULL_BATCHES = ("b003", "b004", "b005", "b006", "b007", "b008", "b009")
+BATCH_RUNS = {
+    "b003": "final/b003/run-a",
+    "b003-heard": "final/b003/run-a-heard",
+    FULL_RUN: "final/full-v9/run-a",
+}
 HELD_OUT = 100
 try:
     CHECKOUT = Path(__file__).resolve().parents[2]
@@ -179,6 +185,7 @@ def train_remote(name, epochs, smoke, gpu, resume, learning_rate, lora_r, varian
     sys.path.insert(0, "/work")
     from halo.trainers.sft import DistributedSFTTrainer  # noqa: PLC0415
 
+    dataset_revision = DATA_REVISION
     if name in COUNTS:
         data = ROOT / "final/b002" / f"run-{name}-{DATA_REVISION[:8]}"
         train_examples = COUNTS[name]["train"]
@@ -189,7 +196,10 @@ def train_remote(name, epochs, smoke, gpu, resume, learning_rate, lora_r, varian
         data = ROOT / "final/b002" / f"run-a-curve-{train_examples}-seed-{CURVE_SELECTION_SEED}"
     elif name in BATCH_RUNS:
         data = ROOT / BATCH_RUNS[name] / "dataset"
-        train_examples = json.loads((ROOT / BATCH_RUNS[name] / "batch.json").read_text())["counts"]["train"]
+        batch = json.loads((data.parent / "batch.json").read_text())
+        train_examples = batch["counts"]["train"]
+        if name == FULL_RUN:
+            dataset_revision = batch["rows_sha256"]
         selection_seed = None
     else:
         choices = ", ".join(("a", "b", *CURVE_RUNS, *BATCH_RUNS))
@@ -216,12 +226,13 @@ def train_remote(name, epochs, smoke, gpu, resume, learning_rate, lora_r, varian
         Path("/work/competition/project/configs/e2b-tool-calling-audio-full.yaml"),
     )
     code_hash = hashlib.sha256(b"".join(path.read_bytes() for path in sources)).hexdigest()
-    proof = ROOT / "final/b002" / f"projector-smoke-{gpu.lower()}-r{lora_r}.json"
+    proof_root = data.parent if name == FULL_RUN else ROOT / "final/b002"
+    proof = proof_root / f"projector-smoke-{gpu.lower()}-r{lora_r}.json"
     if not smoke:
         if not proof.is_file():
             raise ValueError(f"Run a rank-{lora_r} smoke check on {gpu} first")
         saved = json.loads(proof.read_text())
-        if (saved.get("code_sha256") != code_hash or saved.get("dataset_revision") != DATA_REVISION
+        if (saved.get("code_sha256") != code_hash or saved.get("dataset_revision") != dataset_revision
                 or saved.get("lora_r") != lora_r):
             raise ValueError("The launcher, config, dataset or LoRA rank changed since the smoke check; run it again")
     run_id = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:8]
@@ -276,7 +287,7 @@ def train_remote(name, epochs, smoke, gpu, resume, learning_rate, lora_r, varian
             raise RuntimeError(f"Trainable parameter check failed: projector={projector}, "
                                f"LoRA count={len(adapters)}, non-language LoRA={unexpected}")
         audit.update({"gpu": torch.cuda.get_device_name(), "projector": projector,
-                      "lora_parameter_count": len(adapters), "dataset_revision": DATA_REVISION,
+                      "lora_parameter_count": len(adapters), "dataset_revision": dataset_revision,
                       "train_examples": train_examples, "selection_seed": selection_seed,
                       "training_seed": TRAINING_SEED, "run_variant": variant,
                       "learning_rate": learning_rate, "lora_r": lora_r, "num_train_epochs": epochs,
@@ -408,11 +419,43 @@ def prepare():
     print(json.dumps(prepare_data.remote(), indent=2))  # noqa: T201
 
 
+def validate_full_inputs(rows: Path, clips: Path) -> None:
+    """Require every v9 training request and every referenced audio file before uploading."""
+    requests = CHECKOUT / "competition/data"
+    expected = {}
+    for batch in FULL_BATCHES:
+        with (requests / f"{batch}.jsonl").open() as handle:
+            for row in map(json.loads, handle):
+                if row["split"] == "train":
+                    expected[row["id"]] = sum(turn["role"] == "user" for turn in row["turns"])
+
+    seen = set()
+    audio_root = ROOT / BATCH_RUNS[FULL_RUN] / "clips"
+    local_root = clips.resolve()
+    with rows.open() as handle:
+        for row in map(json.loads, handle):
+            row_id = row["id"]
+            if row_id in seen or row_id not in expected:
+                raise ValueError(f"Unexpected or duplicate full-set row: {row_id}")
+            if len(row["audios"]) != expected[row_id]:
+                raise ValueError(f"Incorrect number of audio clips for {row_id}")
+            for audio in row["audios"]:
+                relative = Path(audio["path"]).relative_to(audio_root)
+                local = (local_root / relative).resolve()
+                if not local.is_relative_to(local_root) or not local.is_file() or not local.stat().st_size:
+                    raise ValueError(f"Missing or invalid clip for {row_id}: {relative}")
+            seen.add(row_id)
+    if missing := expected.keys() - seen:
+        raise ValueError(f"Full set is missing {len(missing)} request rows, e.g. {min(missing)}")
+
+
 @app.local_entrypoint()
 def prepare_batch(run: str, rows: str, clips: str):
     """Send a batch's run A rows (assemble_rows.py, --audio-root /mnt/halo/<BATCH_RUNS folder>/clips) and their
     clips up, then save them as a dataset beside them."""
     folder = BATCH_RUNS[run]
+    if run == FULL_RUN:
+        validate_full_inputs(Path(rows), Path(clips))
     with volume.batch_upload() as upload:
         upload.put_file(rows, f"{folder}/rows.jsonl")
         upload.put_directory(clips, f"{folder}/clips")

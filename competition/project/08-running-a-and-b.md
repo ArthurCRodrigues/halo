@@ -163,3 +163,36 @@ The prediction, scoring, and judging implementations are in
 The projector recipe, training, merging, and transfer must all pass their checks.
 Training alone does not complete either quest: a saved checkpoint must also be
 scored on the development set.
+
+## Run A on the full v9 set
+
+The full run uses the version 9 requests in `b003`–`b009` (35,000 rows).
+Use the synthetic clips that passed the batch checks. Put the WAVs and combined
+`clips.jsonl` in one local directory with the same relative paths as the clip
+manifest. Review the clip manifest and complete the synthesis checks before
+starting the CPU preparation. The full run uses two epochs, learning rate
+`1e-4`, LoRA rank 16, the saved audio projector and seed 42.
+
+From the repository root, set `CLIPS` to the local clip directory and run:
+
+```bash
+run_dir="$(mktemp -d)"
+cat competition/data/b00{3,4,5,6,7,8,9}.jsonl > "$run_dir/requests.jsonl"
+python competition/tools/assemble_rows.py \
+  --requests "$run_dir/requests.jsonl" --clips "$CLIPS" \
+  --audio-root /mnt/halo/final/full-v9/run-a/clips --out "$run_dir/rows.jsonl"
+modal run --profile gnvr29 competition/tools/modal_run_ab.py::prepare_batch \
+  --run full-v9 --rows "$run_dir/rows.jsonl" --clips "$CLIPS"
+modal run --profile gnvr29 competition/tools/modal_run_ab.py::train \
+  --run full-v9 --gpu H100 --smoke
+modal run --detach --profile gnvr29 competition/tools/modal_run_ab.py::train \
+  --run full-v9 --gpu H100
+```
+
+Preparation checks the request IDs and each row's audio references before
+uploading. It reserves 100 requests by a deterministic hash. Expect 34,900
+training rows and 100 held-out rows. If a batch permanently drops requests
+during clip review, record those exclusions and agree the final dataset scope
+before adapting the completeness check. When training ends, merge the saved
+adapter, upload the merged checkpoint to the private Hugging Face repository,
+and record the path and revision in `g4-runs`.
