@@ -173,7 +173,30 @@ manifest. Review the clip manifest and complete the synthesis checks before
 starting the CPU preparation. The full run uses two epochs, learning rate
 `1e-4`, LoRA rank 16, the saved audio projector and seed 42.
 
-From the repository root, set `CLIPS` to the local clip directory and run:
+The published batches can be prepared on CPU directly in `gnvr29`. This reuses
+the existing plain Run A rows and clips from `b003` in the training volume.
+The launcher resolves the supplied private Hub revision to its full commit
+hash, compares the text of each published batch against the fork, assembles
+the six new batches and checks coverage before packing the combined dataset.
+
+```bash
+modal run --detach --profile gnvr29 competition/tools/modal_run_ab.py::prepare_full --revision 95ca2242
+```
+
+Once preparation reports 34,900 training rows and 100 held-out rows, start
+the detached H100 workflow:
+
+```bash
+modal run --detach --profile gnvr29 competition/tools/modal_run_ab.py::run_full
+```
+
+The workflow checks one optimizer step before starting both epochs. It then
+merges and uploads the checkpoint to the private Hub repository. Verify the
+Hub path and revision in `final/full-v9/run-a/full-run-result.json` on
+`halo-runs-v2` before closing the quest.
+
+The local upload path is also available. From the repository root, set
+`CLIPS` to the local clip directory and run:
 
 ```bash
 run_dir="$(mktemp -d)"

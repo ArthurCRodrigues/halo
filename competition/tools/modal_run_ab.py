@@ -43,6 +43,7 @@ def image_for(architecture):
         .add_local_dir(str(CHECKOUT), "/work", ignore=[
             ".git", "**/.git/**", ".env", "**/.env", ".secrets.json", "**/.secrets.json",
             ".aws", "**/.aws/**", ".codex", "**/.codex/**", ".claude", "**/.claude/**",
+            ".ruff_cache", "**/.ruff_cache/**", ".pytest_cache", "**/.pytest_cache/**",
             "*.log", "**/*.log", "competition/data/**", "competition/project/results/**",
         ])
     )
@@ -76,12 +77,16 @@ def prepare_data():
 
 @app.function(image=hopper, volumes={ROOT: volume}, cpu=4, memory=16384, timeout=7200)
 def prepare_batch_remote(run):
-    """Run A's rows of a later batch as a saved dataset: the clips' bytes in each row, 100 rows held out by hash."""
+    volume.reload()
+    return pack_batch(run)
+
+
+def pack_batch(run):
+    """Save Run A rows with embedded clip bytes and 100 requests held out by hash."""
     import hashlib  # noqa: PLC0415
 
     import datasets  # noqa: PLC0415
 
-    volume.reload()
     folder = ROOT / BATCH_RUNS[run]
     target = folder / "dataset"
     if (target / "dataset_dict.json").is_file():
@@ -419,9 +424,10 @@ def prepare():
     print(json.dumps(prepare_data.remote(), indent=2))  # noqa: T201
 
 
-def validate_full_inputs(rows: Path, clips: Path) -> None:
+def validate_full_inputs(
+    rows: Path, clips: Path, requests: Path, *, existing_b003: bool = False,
+) -> None:
     """Require every v9 training request and every referenced audio file before uploading."""
-    requests = CHECKOUT / "competition/data"
     expected = {}
     for batch in FULL_BATCHES:
         with (requests / f"{batch}.jsonl").open() as handle:
@@ -439,10 +445,12 @@ def validate_full_inputs(rows: Path, clips: Path) -> None:
                 raise ValueError(f"Unexpected or duplicate full-set row: {row_id}")
             if len(row["audios"]) != expected[row_id]:
                 raise ValueError(f"Incorrect number of audio clips for {row_id}")
+            root = ROOT / BATCH_RUNS["b003"] / "clips" if existing_b003 and row_id.startswith("b003-") else audio_root
+            disk_root = root.resolve() if root != audio_root else local_root
             for audio in row["audios"]:
-                relative = Path(audio["path"]).relative_to(audio_root)
-                local = (local_root / relative).resolve()
-                if not local.is_relative_to(local_root) or not local.is_file() or not local.stat().st_size:
+                relative = Path(audio["path"]).relative_to(root)
+                local = (disk_root / relative).resolve()
+                if not local.is_relative_to(disk_root) or not local.is_file() or not local.stat().st_size:
                     raise ValueError(f"Missing or invalid clip for {row_id}: {relative}")
             seen.add(row_id)
     if missing := expected.keys() - seen:
@@ -455,11 +463,115 @@ def prepare_batch(run: str, rows: str, clips: str):
     clips up, then save them as a dataset beside them."""
     folder = BATCH_RUNS[run]
     if run == FULL_RUN:
-        validate_full_inputs(Path(rows), Path(clips))
+        validate_full_inputs(Path(rows), Path(clips), CHECKOUT / "competition/data")
     with volume.batch_upload() as upload:
         upload.put_file(rows, f"{folder}/rows.jsonl")
         upload.put_directory(clips, f"{folder}/clips")
     print(json.dumps(prepare_batch_remote.remote(run), indent=2))  # noqa: T201
+
+
+full_data_image = hopper.add_local_dir(
+    str(CHECKOUT / "competition/data/phrases"), "/full-inputs/phrases",
+)
+for source in (*FULL_BATCHES, "tools"):
+    suffix = "json" if source == "tools" else "jsonl"
+    filename = f"{source}.{suffix}"
+    full_data_image = full_data_image.add_local_file(str(CHECKOUT / "competition/data" / filename),
+                                                     f"/full-inputs/{filename}")
+
+
+@app.function(image=full_data_image, volumes={ROOT: volume}, secrets=[secret], cpu=8, memory=32768, timeout=14400)
+def prepare_full_remote(revision: str):
+    """Fetch the six published batches directly into gnvr29 and reuse its existing b003."""
+    import shutil  # noqa: PLC0415
+    import subprocess  # noqa: PLC0415
+    import sys  # noqa: PLC0415
+
+    from huggingface_hub import HfApi, snapshot_download  # noqa: PLC0415
+    from huggingface_hub.utils import disable_progress_bars  # noqa: PLC0415
+
+    disable_progress_bars()
+    volume.reload()
+    folder = ROOT / BATCH_RUNS[FULL_RUN]
+    if (folder / "dataset/dataset_dict.json").is_file():
+        raise FileExistsError(f"{folder}/dataset already exists")
+    folder.mkdir(parents=True, exist_ok=True)
+    source = Path("/full-inputs")
+    batches = FULL_BATCHES[1:]
+    info = HfApi().repo_info(REPO, repo_type="dataset", revision=revision)
+    if not info.private or not info.sha:
+        raise ValueError("Expected a pinned revision of the private training dataset")
+    snapshot_download(
+        REPO, repo_type="dataset", revision=info.sha, local_dir=folder,
+        allow_patterns=[pattern for batch in batches for pattern in (
+            f"clips/{batch}/*.wav", f"clips/{batch}/clips.jsonl", f"requests/{batch}.jsonl",
+        )],
+    )
+    print(f"Fetched synthetic clips at {info.sha}", flush=True)  # noqa: T201
+    for batch in batches:
+        requests = source / f"{batch}.jsonl"
+        if requests.read_bytes() != (folder / "requests" / requests.name).read_bytes():
+            raise ValueError(f"Hub requests do not match the fork for {batch}")
+        clip_dir = folder / "clips" / batch
+        subprocess.run([
+            sys.executable, "/work/competition/tools/assemble_rows.py",
+            "--requests", str(requests), "--clips", str(clip_dir), "--audio-root", str(clip_dir),
+            "--tools", str(source / "tools.json"), "--phrases", str(source / "phrases"),
+            "--out", str(folder / f"{batch}-rows.jsonl"),
+        ], check=True)
+    row_files = [ROOT / BATCH_RUNS["b003"] / "rows.jsonl", *(folder / f"{b}-rows.jsonl" for b in batches)]
+    rows = folder / "rows.jsonl"
+    with rows.open("wb") as target:
+        for path in row_files:
+            with path.open("rb") as part:
+                shutil.copyfileobj(part, target)
+    validate_full_inputs(rows, folder / "clips", source, existing_b003=True)
+    (folder / "sources.json").write_text(json.dumps({"hub_revision": info.sha, "batches": FULL_BATCHES}, indent=2))
+    return pack_batch(FULL_RUN)
+
+
+@app.local_entrypoint()
+def prepare_full(revision: str):
+    print(json.dumps(prepare_full_remote.remote(revision), indent=2))  # noqa: T201
+
+
+@app.function(volumes={ROOT: volume}, cpu=0.125, memory=256, timeout=24 * 3600)
+def run_full_remote():
+    """Keep all four stages alive in one detached Modal function."""
+    import time  # noqa: PLC0415
+
+    folder = ROOT / BATCH_RUNS[FULL_RUN]
+    result_path = folder / "full-run-result.json"
+    batch_path = folder / "batch.json"
+    deadline = time.monotonic() + 3 * 3600
+    while True:
+        volume.reload()
+        if result_path.exists():
+            raise FileExistsError(f"Full run already completed: {result_path}")
+        if batch_path.is_file() and (folder / "dataset/dataset_dict.json").is_file():
+            break
+        if time.monotonic() >= deadline:
+            raise TimeoutError("Full-v9 preparation did not publish a dataset within 3 hours")
+        time.sleep(30)
+    batch = json.loads(batch_path.read_text())
+    if batch["counts"] != {"train": 34900, "test": 100}:
+        raise ValueError(f"Unexpected full-v9 split: {batch['counts']}")
+    print(f"Verified full-v9 dataset: {batch}", flush=True)  # noqa: T201
+    smoke = train_hopper.with_options(timeout=1200).remote(FULL_RUN, 2, True, "H100", "", 1e-4, 16, "base")
+    print(f"One-step smoke passed: {smoke['checkpoint']}", flush=True)  # noqa: T201
+    trained = train_hopper.with_options(timeout=17 * 3600).remote(FULL_RUN, 2, False, "H100", "", 1e-4, 16, "base")
+    merged = merge_remote.remote(trained["checkpoint"])
+    uploaded = upload_remote.remote(merged)
+    result = {"smoke": smoke, "training": trained, "merged": merged, "uploaded": uploaded}
+    volume.reload()
+    result_path.write_text(json.dumps(result, indent=2) + "\n")
+    volume.commit()
+    return result
+
+
+@app.local_entrypoint()
+def run_full():
+    print(json.dumps(run_full_remote.remote(), indent=2))  # noqa: T201
 
 
 @app.local_entrypoint()

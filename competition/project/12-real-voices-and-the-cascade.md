@@ -133,20 +133,38 @@ show whether the model wrote its transcript before calling. E-mail addresses sta
 
 ## Rescoring the reviewed real voices
 
-The recording review kept 447 clips covering 323 complete speaker requests.
+The recording review approved 447 clips from 18 speakers. The rebuilt evaluation
+contains 323 complete speaker requests (130 distinct prompts) with 430 clips
+from 17 speakers. The other 17 approved clips belong to incomplete requests.
+The original 240-row results above describe the preliminary set, which included
+26 rows affected by clips later rejected. Use the reviewed set for new scores.
 Use Arthur's converted folders and their manifests from
 `arthurcrodrigues` → `halo-runs` → `/recordings/real1-reviewed/`. Build the
 reviewed set under a new name so the original evaluation stays reproducible.
 
 ```bash
 review_dir="$(mktemp -d)"
-modal volume get --profile arthurcrodrigues halo-runs   /recordings/real1-reviewed "$review_dir/source"
-python competition/tools/real_voice_rows.py   --clips "$review_dir/source" --out-clips "$review_dir/clips"   --out-rows competition/data/real1-reviewed.jsonl --expected-rows 323
-modal volume put --profile arthurcrodrigues halo-runs   "$review_dir/clips" /clips/real1-reviewed
-HALO_VOLUME=halo-runs modal run --profile arthurcrodrigues competition/tools/modal_devset.py::predict   --mode listening --rows real1-reviewed --clips real1-reviewed   --harness ours --samples 3 --base-seed 0
+mkdir "$review_dir/source"
+modal volume get --profile arthurcrodrigues halo-runs \
+  /recordings/real1-reviewed "$review_dir/source"
+python competition/tools/real_voice_rows.py \
+  --clips "$review_dir/source/real1-reviewed" --out-clips "$review_dir/clips" \
+  --out-rows competition/data/real1-reviewed.jsonl --expected-rows 323
+modal volume put --profile arthurcrodrigues halo-runs \
+  "$review_dir/clips" /clips/real1-reviewed
+HALO_VOLUME=halo-runs modal run --profile arthurcrodrigues competition/tools/modal_devset.py::predict \
+  --mode listening --rows real1-reviewed --clips real1-reviewed \
+  --harness ours --samples 3 --base-seed 0
 ```
 
 For the trained comparison, repeat the prediction command with `--checkpoint`
 set to the merged checkpoint in Arthur's volume and `--name` set to a unique
 model label. Grade the predictions with `devset_score.py` and resolve any
 outstanding judge cases before comparing scores.
+
+On the reviewed set, base Gemma 4 E2B scored **28.28%** (95% interval
+23.74% to 33.13% across requests). It produced 969 responses, three per
+request at base seed 0, with zero server rejections and no unresolved judge
+cases. See the [score file](results/devset/e2b-listening-real1-reviewed-ours-score.json)
+and the [Modal run](https://modal.com/apps/arthurcrodrigues/main/ap-PhTsj7gqBvFkl7MJUXxuH8).
+The trained checkpoint comparison is tracked in `j4-real`.
