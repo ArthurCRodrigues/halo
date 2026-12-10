@@ -7,10 +7,12 @@ reuse the baseline measured in the same Halo vLLM image. Each seed scores 985
 eligible e002 requests with three answers per request. Use seeds 0, 1 and 2.
 These seeds change evaluation sampling. The training seed is recorded separately.
 
-| Model | Seed 0 | Seed 1 | Seed 2 | Mean | Range (points) |
-|---|---:|---:|---:|---:|---:|
-| Base Gemma 4 E2B | 50.05% | 50.59% | 50.29% | 50.31% | 0.54 |
-| Full v9 Run A | pending | pending | pending | pending | pending |
+| Model | Seed 0 | Seed 1 | Seed 2 | Mean | Range (points) | Mean gain vs base, matched seed |
+|---|---:|---:|---:|---:|---:|---:|
+| Base Gemma 4 E2B | 50.05% | 50.59% | 50.29% | 50.31% | 0.54 | — |
+| Full v9 Run A | 79.66% | 79.66% | 79.26% | 79.53% | 0.40 | +29.22 pp |
+
+The full v9 checkpoint is `run-full-v9-20261209T173436Z-34f9be35-checkpoint-17450-merged-df481635`, in the private `ArthurCRodrigues/halo-spoken-tool-calls` dataset repository at revision `29c75405f83c02fa95231714121b1c973886e5f0`. Its three score files are in `eval/checks/` with that checkpoint name followed by `-e002-seed0-score.json`, `-e002-seed1-score.json`, and `-e002-seed2-score.json`. Each file scores the same 985 eligible requests and has zero cases waiting for a judge. The six refused answers per seed came from `e002-000815` and `e002-000960`; both requests are explicitly excluded because each has four spoken turns and the benchmark server accepts at most three audio clips. They do not affect the 985-request scores.
 
 After the full checkpoint is on Arthur's `halo-runs` volume, use its merged
 folder as the model. Keep the terminal attached so the entry point can save the
