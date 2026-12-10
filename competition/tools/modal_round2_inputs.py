@@ -6,10 +6,12 @@
 
 ``publish`` reads each batch's synthesized parts on the volume halo-clips: the Common Voice Portuguese voices for
 the batches in PORTUGUESE, the LibriTTS-R voices for the rest. It keeps the requests whose reading answer matches
-the known answer and whose every value the recognizer heard in the augmented clips, and uploads one archive per
+the known answer and whose values the recognizer heard in the augmented clips, and uploads one archive per
 batch to round2-inputs/ in the repository: reading-answers.jsonl, clips/ (clean) and augmented/, the layout
 modal_pack_self_distill.py::prepare reads. ``fetch`` unpacks the archives into final/round2-inputs on halo-runs-v2.
-Each workspace holds only its own volume, so ROUND2_STEP names the step and with it the volume to mount.
+Emails are exempt from the recognizer's test: it misses 65% of them in b004, mostly by writing a spelled name its own
+way or mishearing a made-up domain while the clip says it right, against 0 to 3% for codes, phones, digits and
+spelled names. Each workspace holds only its own volume, so ROUND2_STEP names the step and with it the volume to mount.
 """
 
 import hashlib
@@ -58,7 +60,8 @@ def pack(batch: str, root: Path, answers: Path, out: Path) -> dict:
     clean, augmented, missed = {}, {}, set()
     for part in parts:
         twin = part.with_name(f"{part.name}-augmented") / "clips"
-        missed |= {value["id"] for value in json.loads((twin / "check.json").read_text())["values_missed"]}
+        report = json.loads((twin / "check.json").read_text())
+        missed |= {value["id"] for value in report["values_missed"] if value["kind"] != "email"}
         for folder, listing in ((part / "clips", clean), (twin, augmented)):
             for clip in lines(folder / "clips.jsonl"):
                 key = (clip["id"], clip["turn"])
