@@ -166,12 +166,12 @@ contains one original and augmented pair per effect. All eight previews decoded 
 The noise preview measured 28 dB SNR, and the speed preview changed from 4.22 s to 4.45 s. A human listening
 check is still pending.
 
-Use [the CPU packer](../tools/modal_pack_self_distill.py) to build the larger dataset. Place the inputs on
-`halo-runs-v2`, in one folder per batch from `b003` to `b009`, with the following contents.
+Use [the CPU packer](../tools/modal_pack_self_distill.py) to build the larger dataset. The packer loads the
+finalized `b003-reading-answers.jsonl` through `b009-reading-answers.jsonl` from `competition/data/` in the
+checkout. Put the audio inputs on `halo-runs-v2`, in one folder per batch from `b003` to `b009`.
 
 | Path in each batch | Contents |
 |---|---|
-| `reading-answers.jsonl` | Final `teacher_answers.py` output, including rejected answers, so IDs cover the whole batch |
 | `clips/clips.jsonl` and WAVs | Clean source clips, indexed by request `id` and `turn` (`u1`, `u2`, …) |
 | `augmented/clips.jsonl` and WAVs | Matching clip index with an `augmentation` record on each changed WAV. Required with `--augmented`. |
 
@@ -181,6 +181,7 @@ WAVs in `audios`, and reserves 100 matched rows by stable ID hash with clean aud
 `assembly-audit.json` records the input manifest hashes, counts, and held-out IDs.
 
 ```bash
+modal run --profile gnvr29 competition/tools/modal_pack_self_distill.py::check_answers
 modal run --profile gnvr29 competition/tools/modal_pack_self_distill.py::smoke
 modal run --profile gnvr29 competition/tools/modal_pack_self_distill.py::prepare \
   --inputs /mnt/halo/final/round2-inputs --version <data-version> --augmented

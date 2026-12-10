@@ -26,7 +26,8 @@ IMAGE = (
     .add_local_dir(str(COMPETITION / "data/phrases"), str(DATA / "phrases"))
 )
 for batch in BATCHES:
-    IMAGE = IMAGE.add_local_file(str(COMPETITION / f"data/{batch}.jsonl"), str(DATA / f"{batch}.jsonl"))
+    for filename in (f"{batch}.jsonl", f"{batch}-reading-answers.jsonl"):
+        IMAGE = IMAGE.add_local_file(str(COMPETITION / "data" / filename), str(DATA / filename))
 APP = modal.App("halo-pack-self-distill", image=IMAGE)
 
 
@@ -40,6 +41,25 @@ def index_jsonl(path, key):
                 raise ValueError(f"{path}: duplicate key {row_key}")
             items[row_key] = item
     return items
+
+
+def reading_batch(data, batch):
+    request_path = data / f"{batch}.jsonl"
+    answer_path = data / f"{batch}-reading-answers.jsonl"
+    requests = index_jsonl(request_path, lambda row: row["id"])
+    answers = index_jsonl(answer_path, lambda row: row["id"])
+    if requests.keys() != answers.keys():
+        raise ValueError(f"{batch}: reading answers must cover the exact request IDs")
+    for row_id, answer in answers.items():
+        matched = answer["matches_known"]
+        if type(matched) is not bool or answer["teacher"] != "google/gemma-4-E2B-it":
+            raise ValueError(f"{row_id}: expected a finalized base E2B reading answer")
+        if matched and not (answer["answer"].get("tool_calls") or answer["answer"].get("text")):
+            raise ValueError(f"{row_id}: accepted reading answer has no completion")
+    return requests, answers, {
+        "requests_sha256": hashlib.sha256(request_path.read_bytes()).hexdigest(),
+        "answers_sha256": hashlib.sha256(answer_path.read_bytes()).hexdigest(),
+    }
 
 
 def clips(folder, *, clean=False):
@@ -154,12 +174,7 @@ def prepare_remote(inputs: str, version: str, augmented: bool, held_out: int):
     candidates, replacements = {}, {}
     for batch in BATCHES:
         folder = root / batch
-        request_path = DATA / f"{batch}.jsonl"
-        answer_path = folder / "reading-answers.jsonl"
-        requests = index_jsonl(request_path, lambda row: row["id"])
-        answers = index_jsonl(answer_path, lambda row: row["id"])
-        if requests.keys() != answers.keys():
-            raise ValueError(f"{batch}: reading answers must cover the exact request IDs")
+        requests, answers, hashes = reading_batch(DATA, batch)
         clean = clips(folder / "clips", clean=True)
         aug = clips(folder / "augmented") if augmented else {}
         if augmented and clean.keys() != aug.keys():
@@ -167,15 +182,9 @@ def prepare_remote(inputs: str, version: str, augmented: bool, held_out: int):
         unmatched = missing = retained = 0
         for row_id, request in requests.items():
             answer = answers[row_id]
-            matched = answer["matches_known"]
-            if type(matched) is not bool or answer["teacher"] != "google/gemma-4-E2B-it":
-                raise ValueError(f"{row_id}: expected a finalized base E2B reading answer")
-            if not matched:
+            if not answer["matches_known"]:
                 unmatched += 1
                 continue
-            completion = answer["answer"]
-            if not (completion.get("tool_calls") or completion.get("text")):
-                raise ValueError(f"{row_id}: accepted reading answer has no completion")
             users = sum(turn["role"] == "user" for turn in request["turns"])
             keys = [(row_id, f"u{turn}") for turn in range(1, users + 1)]
             if not users or any(key not in clean for key in keys):
@@ -190,8 +199,7 @@ def prepare_remote(inputs: str, version: str, augmented: bool, held_out: int):
             raise ValueError(f"{batch}: no matched requests with complete audio")
         metadata["batches"][batch] = {
             "retained": retained, "unmatched": unmatched, "missing_audio": missing,
-            "requests_sha256": hashlib.sha256(request_path.read_bytes()).hexdigest(),
-            "answers_sha256": hashlib.sha256(answer_path.read_bytes()).hexdigest(),
+            **hashes,
             "clip_manifest_sha256": hashlib.sha256((folder / "clips/clips.jsonl").read_bytes()).hexdigest(),
         }
         if augmented:
@@ -231,6 +239,15 @@ def prepare_remote(inputs: str, version: str, augmented: bool, held_out: int):
 @APP.local_entrypoint()
 def smoke():
     print(json.dumps(smoke_remote.remote(), indent=2))  # noqa: T201
+
+
+@APP.local_entrypoint()
+def check_answers():
+    counts = {}
+    for batch in BATCHES:
+        requests, answers, _ = reading_batch(COMPETITION / "data", batch)
+        counts[batch] = {"requests": len(requests), "matched": sum(row["matches_known"] for row in answers.values())}
+    print(json.dumps(counts, indent=2))  # noqa: T201
 
 
 @APP.local_entrypoint()
