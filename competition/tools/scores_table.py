@@ -4,7 +4,8 @@
 
 One line per run, way of asking, measure and group of requests. A run is named as its result files are: ``e2b``
 is the base model. The development-set lines come from ``results/devset/<run>-<mode>-e002-<harness>-score.json``
-(devset_score.py), with a bootstrap 95% interval over requests. The AudioFC lines come from
+(devset_score.py), with a bootstrap 95% interval over requests. The same scorer supplies the
+reviewed real-voice results for listening runs. The AudioFC lines come from
 ``results/audiofc/<run>-<mode>-judged-summary.json``, the benchmark's own scorer and judge.
 """
 
@@ -30,10 +31,18 @@ COLUMNS = ("run", "mode", "measure", "group", "requests", "score", "low", "high"
 
 
 def devset_lines():
-    # Only <run>-<mode>-e002-<harness>-score.json: a score on other rows, such as e002-heard-e2b, is not this table's.
-    paths = [path for harness in HARNESSES for path in (RESULTS / "devset").glob(f"*-{DEVSET}-{harness}-score.json")]
+    for subset, label, pattern in (
+        (DEVSET, f"development set {DEVSET}", "*"),
+        ("real1-reviewed", "reviewed real voices real1-reviewed", "*-listening"),
+    ):
+        yield from score_file_lines(subset, label, pattern)
+
+
+def score_file_lines(subset, label, pattern):
+    paths = [path for harness in HARNESSES for path in (RESULTS / "devset").glob(f"{pattern}-{subset}-{harness}-score.json")]
     for path in sorted(paths):
-        run, mode, _, harness = path.name.removesuffix("-score.json").rsplit("-", 3)
+        stem, harness = path.name.removesuffix("-score.json").rsplit("-", 1)
+        run, mode = stem.removesuffix(f"-{subset}").rsplit("-", 1)
         report = json.loads(path.read_text())
         if report["answers_waiting_for_the_judge"]:
             raise SystemExit(f"{path.name}: answers still wait for the judge")
@@ -46,7 +55,7 @@ def devset_lines():
                 yield {
                     "run": run,
                     "mode": mode,
-                    "measure": f"development set {DEVSET}, {HARNESSES[harness]}, {name}",
+                    "measure": f"{label}, {HARNESSES[harness]}, {name}",
                     "group": group,
                     "requests": cell["requests"],
                     "score": f"{cell['pass_rate']:.4f}",
