@@ -25,7 +25,10 @@ import modal
 
 ROOT = Path("/mnt/halo")
 SOURCE = ROOT / "final/b002/run-b-c611e187"
-DATASET = ROOT / "final/b002/run-b-sd-c611e187"
+# The transcript is given only where the answer is a call. Hearing and reading, base E2B makes up a value where it
+# should ask (e002 clarification: 30.0% against 83.9% reading), so a row whose answer is a question or a refusal has a
+# blank transcript: Halo then gives its teacher no hint, the teacher is the student, and the OPD term there is zero.
+DATASET = ROOT / "final/b002/run-b-sd-calls-c611e187"
 COUNTS = {"train": 3695, "test": 70}
 REQUESTS = "/work-data/b002.jsonl"
 CONFIG = "competition/project/configs/e2b-self-distill-audio-only.yaml"
@@ -81,18 +84,21 @@ def prepare_remote() -> dict:
                           if message["role"] == "user" for part in message["content"])
         if not (users == audio_parts == len(row["audios"])):
             raise ValueError(f"{row['id']}: {users} user turns, {audio_parts} audio parts, {len(row['audios'])} clips")
-        return {"transcript": transcript(request)}
+        last_user = max(index for index, message in enumerate(messages) if message["role"] == "user")
+        answer_is_call = bool(messages[last_user + 1].get("tool_calls"))
+        return {"transcript": transcript(request) if answer_is_call else "", "answer_is_call": answer_is_call}
 
     prepared = source.map(add)
-    blank = [row_id for split in prepared for row_id, text in zip(prepared[split]["id"], prepared[split]["transcript"],
-                                                                     strict=True) if not text.strip()]
-    if blank:
-        raise ValueError(f"blank transcripts: {blank[:5]}")
+    wrong = [row["id"] for split in prepared for row in prepared[split]
+             if bool(row["transcript"].strip()) != row["answer_is_call"]]
+    if wrong:
+        raise ValueError(f"transcript given where the answer is not a call, or missing where it is: {wrong[:5]}")
     prepared.save_to_disk(str(DATASET))
     volume.commit()
     sample = prepared["train"][0]
     return {"path": str(DATASET), "counts": {split: len(prepared[split]) for split in prepared},
-            "columns": prepared["train"].column_names, "example": {"id": sample["id"], "transcript": sample["transcript"]}}
+            "columns": prepared["train"].column_names,
+            "hinted": {split: sum(prepared[split]["answer_is_call"]) for split in prepared}, "example": {"id": sample["id"], "transcript": sample["transcript"]}}
 
 
 @app.function(image=image, gpu="H100", volumes={str(ROOT): volume}, secrets=[modal.Secret.from_name("huggingface")],

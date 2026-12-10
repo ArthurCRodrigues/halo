@@ -11,9 +11,10 @@ model_revision: 3e22461f65e89153144f8adb70e3b8c2cc9845a7
 attn_implementation: sdpa
 
 # Run B's b002 rows (the model's own reading answers, kept where they match the known answer) plus a string column
-# `transcript`, built by modal_self_distill.py::prepare. Raw rows: the self-distill script cannot read pre-tokenized data.
+# `transcript`, built by modal_self_distill.py::prepare, blank where the answer is a question or a refusal. Raw rows:
+# the self-distill script cannot read pre-tokenized data.
 dataset:
-- /mnt/halo/final/b002/run-b-sd-c611e187
+- /mnt/halo/final/b002/run-b-sd-calls-c611e187
 # The self-distill script defaults conversation_field to "prompt"; the team's rows use "messages".
 conversation_field: messages
 # Tool schemas render into the system turn exactly as in SFT (same prepare_vlm_dataset / tools_json path).
