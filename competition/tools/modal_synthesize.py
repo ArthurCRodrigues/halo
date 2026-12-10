@@ -4,8 +4,8 @@
         --requests competition/data/fifty.jsonl --voices ../data/voices/libritts_r/refs/voices.jsonl \
         --out ../data/clips/fifty-qwen3
     To fetch the team's pinned LibriTTS-R references inside Modal, use --libritts instead of --voices.
-    For Portuguese-accented voices, use --common-voice with --synthesizer chatterbox (or qwen3): one reference
-    clip per speaker of Common Voice 17.0's Portuguese dev and test splits, built once on the volume.
+    For Portuguese-accented voices, use --common-voice (with qwen3, or chatterbox): one reference clip per
+    speaker of Common Voice 17.0's Portuguese dev and test splits, built once on the volume.
     modal run --profile <the speech workspace> competition/tools/modal_synthesize.py::check \
         --clips ../data/clips/fifty-qwen3
 
@@ -77,7 +77,8 @@ kokoro_image = (
 chatterbox_image = (
     modal.Image.debian_slim(python_version="3.12")
     .apt_install("ffmpeg", "libsndfile1")
-    .pip_install("chatterbox-tts==0.1.7", "scipy", "soundfile")
+    # Its watermarker imports pkg_resources, which setuptools 81 dropped; without it Chatterbox does not load.
+    .pip_install("chatterbox-tts==0.1.7", "setuptools<81", "scipy", "soundfile")
     .env({"HF_HOME": f"{ROOT}/hf", "PYTHONPATH": "/tools"})
     .add_local_file(str(TOOLS / "synthesize_clips.py"), "/tools/synthesize_clips.py")
     .add_local_file(str(TOOLS / "request_values.py"), "/tools/request_values.py")
@@ -342,26 +343,32 @@ def benchmark(requests: str, out: str):
 
 
 @app.local_entrypoint()
-def synthesize_shards(requests_dir: str, synthesizer: str = "qwen3"):
+def synthesize_shards(requests_dir: str, synthesizer: str = "qwen3", common_voice: bool = False):
     """Generate independent request shards on Modal, one GPU each, keeping the WAVs in the shared volume.
 
-    qwen3 copies the LibriTTS-R voices 24 turns at a time, into runs named ``<shard>-qwen24``; chatterbox
-    copies the Common Voice Portuguese voices, into runs named ``<shard>-cvpt``."""
+    qwen3 copies the LibriTTS-R voices 24 turns at a time, into runs named ``<shard>-qwen24``. With
+    --common-voice it copies the Common Voice Portuguese voices instead, into ``<shard>-cvpt-qwen24``;
+    chatterbox copies those only, one turn at a time, into ``<shard>-cvpt-chatterbox``."""
+    if synthesizer not in ("qwen3", "chatterbox") or (synthesizer == "chatterbox" and not common_voice):
+        raise ValueError("Use qwen3, with or without --common-voice, or chatterbox with --common-voice")
     files = sorted(Path(requests_dir).glob("*.jsonl"))
     if not files:
         raise ValueError(f"No request shards in {requests_dir}")
-    suffix = {"qwen3": "qwen24", "chatterbox": "cvpt"}[synthesizer]
-    runs = [f"{file.stem}-{suffix}" for file in files]
+    suffix = {"qwen3": "qwen24", "chatterbox": "chatterbox"}[synthesizer]
+    runs = [f"{file.stem}-{'cvpt-' if common_voice else ''}{suffix}" for file in files]
     for file, run in zip(files, runs, strict=True):
         with volume.batch_upload(force=True) as upload:
             upload.put_file(str(file), f"runs/{run}/requests.jsonl")
-    if synthesizer == "qwen3":
-        list(fetch_libritts.map(runs))
-        arguments = [(run, "qwen3", "", f"{ROOT}/runs/{run}/voices/voices.jsonl", 0, 24) for run in runs]
-        summaries = synthesize.starmap(arguments)
-    else:
+    if common_voice:
         print(json.dumps(fetch_common_voice.remote()))  # noqa: T201
-        summaries = synthesize_chatterbox.starmap([(run, "", f"{CV_VOICES}/voices.jsonl", 0) for run in runs])
+        references = [f"{CV_VOICES}/voices.jsonl"] * len(runs)
+    else:
+        list(fetch_libritts.map(runs))
+        references = [f"{ROOT}/runs/{run}/voices/voices.jsonl" for run in runs]
+    if synthesizer == "qwen3":
+        summaries = synthesize.starmap([(run, "qwen3", "", voices, 0, 24) for run, voices in zip(runs, references, strict=True)])
+    else:
+        summaries = synthesize_chatterbox.starmap([(run, "", voices, 0) for run, voices in zip(runs, references, strict=True)])
     for run, summary in zip(runs, summaries, strict=True):
         print(f"{run}: {summary}")  # noqa: T201
 
@@ -410,11 +417,13 @@ def augment_shard(run: str) -> str:
 
 
 @app.local_entrypoint()
-def validate_shards(requests_dir: str, reports_dir: str):
+def validate_shards(requests_dir: str, reports_dir: str, suffix: str = "qwen24"):
+    """Augment each shard's clips and have the recognizer listen to the augmented copies; --suffix names the
+    runs ``synthesize_shards`` made, such as cvpt-qwen24."""
     files = sorted(Path(requests_dir).glob("*.jsonl"))
     if not files:
         raise ValueError(f"No request shards in {requests_dir}")
-    runs = [f"{file.stem}-qwen24" for file in files]
+    runs = [f"{file.stem}-{suffix}" for file in files]
     augmented = list(augment_shard.map(runs))
     reports = Path(reports_dir)
     reports.mkdir(parents=True, exist_ok=True)
