@@ -30,7 +30,9 @@ COLUMNS = ("run", "mode", "measure", "group", "requests", "score", "low", "high"
 
 
 def devset_lines():
-    for path in sorted((RESULTS / "devset").glob(f"*-{DEVSET}-*-score.json")):
+    # Only <run>-<mode>-e002-<harness>-score.json: a score on other rows, such as e002-heard-e2b, is not this table's.
+    paths = [path for harness in HARNESSES for path in (RESULTS / "devset").glob(f"*-{DEVSET}-{harness}-score.json")]
+    for path in sorted(paths):
         run, mode, _, harness = path.name.removesuffix("-score.json").rsplit("-", 3)
         report = json.loads(path.read_text())
         if report["answers_waiting_for_the_judge"]:

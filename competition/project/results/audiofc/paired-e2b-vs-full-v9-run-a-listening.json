@@ -1,0 +1,252 @@
+{
+  "limited": {
+    "all": {
+      "n": 1000,
+      "a_pass_rate": 54.2,
+      "b_pass_rate": 54.7,
+      "difference_points": 0.5,
+      "interval_95": [
+        -2.73,
+        3.73
+      ],
+      "only_a_passes": 133,
+      "only_b_passes": 138,
+      "mcnemar_p": 0.8080735743898722
+    },
+    "not_final": {
+      "a": 0,
+      "b": 0
+    },
+    "per_task": {
+      "clarification_required": {
+        "n": 60,
+        "a_pass_rate": 30.0,
+        "b_pass_rate": 51.67,
+        "difference_points": 21.67,
+        "interval_95": [
+          6.87,
+          36.47
+        ],
+        "only_a_passes": 5,
+        "only_b_passes": 18,
+        "mcnemar_p": 0.010622024536132812
+      },
+      "confirmation_required": {
+        "n": 40,
+        "a_pass_rate": 20.0,
+        "b_pass_rate": 50.0,
+        "difference_points": 30.0,
+        "interval_95": [
+          8.71,
+          51.29
+        ],
+        "only_a_passes": 5,
+        "only_b_passes": 17,
+        "mcnemar_p": 0.01690053939819336
+      },
+      "multi_turn_parallel_calls": {
+        "n": 101,
+        "a_pass_rate": 44.55,
+        "b_pass_rate": 46.53,
+        "difference_points": 1.98,
+        "interval_95": [
+          -7.57,
+          11.53
+        ],
+        "only_a_passes": 11,
+        "only_b_passes": 13,
+        "mcnemar_p": 0.8388197422027588
+      },
+      "multi_turn_single_call": {
+        "n": 199,
+        "a_pass_rate": 58.29,
+        "b_pass_rate": 54.27,
+        "difference_points": -4.02,
+        "interval_95": [
+          -11.12,
+          3.08
+        ],
+        "only_a_passes": 30,
+        "only_b_passes": 22,
+        "mcnemar_p": 0.3317497633694906
+      },
+      "no_applicable_tool": {
+        "n": 40,
+        "a_pass_rate": 85.0,
+        "b_pass_rate": 100.0,
+        "difference_points": 15.0,
+        "interval_95": [
+          3.79,
+          26.21
+        ],
+        "only_a_passes": 0,
+        "only_b_passes": 6,
+        "mcnemar_p": 0.03125
+      },
+      "sequential_dependent_calls": {
+        "n": 100,
+        "a_pass_rate": 43.0,
+        "b_pass_rate": 33.0,
+        "difference_points": -10.0,
+        "interval_95": [
+          -20.61,
+          0.61
+        ],
+        "only_a_passes": 20,
+        "only_b_passes": 10,
+        "mcnemar_p": 0.09873714670538902
+      },
+      "single_turn_parallel_calls": {
+        "n": 140,
+        "a_pass_rate": 51.43,
+        "b_pass_rate": 46.43,
+        "difference_points": -5.0,
+        "interval_95": [
+          -13.51,
+          3.51
+        ],
+        "only_a_passes": 22,
+        "only_b_passes": 15,
+        "mcnemar_p": 0.3240086000878364
+      },
+      "single_turn_single_call": {
+        "n": 320,
+        "a_pass_rate": 64.38,
+        "b_pass_rate": 63.44,
+        "difference_points": -0.94,
+        "interval_95": [
+          -6.32,
+          4.44
+        ],
+        "only_a_passes": 40,
+        "only_b_passes": 37,
+        "mcnemar_p": 0.8198929037490487
+      }
+    }
+  },
+  "continued": {
+    "all": {
+      "n": 1000,
+      "a_pass_rate": 53.8,
+      "b_pass_rate": 54.5,
+      "difference_points": 0.7,
+      "interval_95": [
+        -2.54,
+        3.94
+      ],
+      "only_a_passes": 133,
+      "only_b_passes": 140,
+      "mcnemar_p": 0.716575227114625
+    },
+    "not_final": {
+      "a": 0,
+      "b": 0
+    },
+    "per_task": {
+      "clarification_required": {
+        "n": 60,
+        "a_pass_rate": 30.0,
+        "b_pass_rate": 51.67,
+        "difference_points": 21.67,
+        "interval_95": [
+          6.87,
+          36.47
+        ],
+        "only_a_passes": 5,
+        "only_b_passes": 18,
+        "mcnemar_p": 0.010622024536132812
+      },
+      "confirmation_required": {
+        "n": 40,
+        "a_pass_rate": 7.5,
+        "b_pass_rate": 47.5,
+        "difference_points": 40.0,
+        "interval_95": [
+          21.7,
+          58.3
+        ],
+        "only_a_passes": 2,
+        "only_b_passes": 18,
+        "mcnemar_p": 0.0004024505615234375
+      },
+      "multi_turn_parallel_calls": {
+        "n": 101,
+        "a_pass_rate": 44.55,
+        "b_pass_rate": 46.53,
+        "difference_points": 1.98,
+        "interval_95": [
+          -7.57,
+          11.53
+        ],
+        "only_a_passes": 11,
+        "only_b_passes": 13,
+        "mcnemar_p": 0.8388197422027588
+      },
+      "multi_turn_single_call": {
+        "n": 199,
+        "a_pass_rate": 57.79,
+        "b_pass_rate": 54.27,
+        "difference_points": -3.52,
+        "interval_95": [
+          -10.69,
+          3.65
+        ],
+        "only_a_passes": 30,
+        "only_b_passes": 23,
+        "mcnemar_p": 0.4101027163746913
+      },
+      "no_applicable_tool": {
+        "n": 40,
+        "a_pass_rate": 85.0,
+        "b_pass_rate": 100.0,
+        "difference_points": 15.0,
+        "interval_95": [
+          3.79,
+          26.21
+        ],
+        "only_a_passes": 0,
+        "only_b_passes": 6,
+        "mcnemar_p": 0.03125
+      },
+      "sequential_dependent_calls": {
+        "n": 100,
+        "a_pass_rate": 43.0,
+        "b_pass_rate": 33.0,
+        "difference_points": -10.0,
+        "interval_95": [
+          -20.61,
+          0.61
+        ],
+        "only_a_passes": 20,
+        "only_b_passes": 10,
+        "mcnemar_p": 0.09873714670538902
+      },
+      "single_turn_parallel_calls": {
+        "n": 140,
+        "a_pass_rate": 52.86,
+        "b_pass_rate": 46.43,
+        "difference_points": -6.43,
+        "interval_95": [
+          -15.14,
+          2.28
+        ],
+        "only_a_passes": 24,
+        "only_b_passes": 15,
+        "mcnemar_p": 0.19959086691960692
+      },
+      "single_turn_single_call": {
+        "n": 320,
+        "a_pass_rate": 64.38,
+        "b_pass_rate": 63.12,
+        "difference_points": -1.25,
+        "interval_95": [
+          -6.67,
+          4.17
+        ],
+        "only_a_passes": 41,
+        "only_b_passes": 37,
+        "mcnemar_p": 0.7343420330298468
+      }
+    }
+  }
+}
