@@ -1,0 +1,429 @@
+{
+  "model": "google/gemma-4-E2B-it",
+  "label": "29c75405f83c02fa95231714121b1c973886e5f0",
+  "suite": "halo-text-v1",
+  "suite_sha256": "65d687fcf36208e0363fa958765d60bb0d1e2062c6103695805a5bb42407d00c",
+  "settings": {
+    "temperature": 0,
+    "seed": 0,
+    "max_tokens": 128
+  },
+  "scores": {
+    "instruction": {
+      "passed": 5,
+      "items": 10,
+      "accuracy": 0.5
+    },
+    "knowledge": {
+      "passed": 10,
+      "items": 10,
+      "accuracy": 1.0
+    },
+    "math": {
+      "passed": 5,
+      "items": 10,
+      "accuracy": 0.5
+    },
+    "tools": {
+      "passed": 10,
+      "items": 10,
+      "accuracy": 1.0
+    }
+  },
+  "cases": [
+    {
+      "id": "i01",
+      "category": "instruction",
+      "passed": true,
+      "content": "READY FOR REVIEW",
+      "tool_calls": null
+    },
+    {
+      "id": "i02",
+      "category": "instruction",
+      "passed": true,
+      "content": "apple\ngrape\npear",
+      "tool_calls": null
+    },
+    {
+      "id": "i03",
+      "category": "instruction",
+      "passed": true,
+      "content": "[ORCHID]",
+      "tool_calls": null
+    },
+    {
+      "id": "i04",
+      "category": "instruction",
+      "passed": false,
+      "content": "```json\n[4, 12, 7]\n```",
+      "tool_calls": null
+    },
+    {
+      "id": "i05",
+      "category": "instruction",
+      "passed": false,
+      "content": "```json\n{\n  \"city\": \"Recife\",\n  \"nights\": 4\n}\n```",
+      "tool_calls": null
+    },
+    {
+      "id": "i06",
+      "category": "instruction",
+      "passed": true,
+      "content": "north/west/south",
+      "tool_calls": null
+    },
+    {
+      "id": "i07",
+      "category": "instruction",
+      "passed": true,
+      "content": "red,blue,green",
+      "tool_calls": null
+    },
+    {
+      "id": "i08",
+      "category": "instruction",
+      "passed": false,
+      "content": "```json\n{\n  \"accepted\": false,\n  \"notes\": []\n}\n```",
+      "tool_calls": null
+    },
+    {
+      "id": "i09",
+      "category": "instruction",
+      "passed": false,
+      "content": "MINT",
+      "tool_calls": null
+    },
+    {
+      "id": "i10",
+      "category": "instruction",
+      "passed": false,
+      "content": "Dusk dawn dusk dawn",
+      "tool_calls": null
+    },
+    {
+      "id": "k01",
+      "category": "knowledge",
+      "passed": true,
+      "content": "B",
+      "tool_calls": null
+    },
+    {
+      "id": "k02",
+      "category": "knowledge",
+      "passed": true,
+      "content": "D",
+      "tool_calls": null
+    },
+    {
+      "id": "k03",
+      "category": "knowledge",
+      "passed": true,
+      "content": "A",
+      "tool_calls": null
+    },
+    {
+      "id": "k04",
+      "category": "knowledge",
+      "passed": true,
+      "content": "C",
+      "tool_calls": null
+    },
+    {
+      "id": "k05",
+      "category": "knowledge",
+      "passed": true,
+      "content": "B",
+      "tool_calls": null
+    },
+    {
+      "id": "k06",
+      "category": "knowledge",
+      "passed": true,
+      "content": "D",
+      "tool_calls": null
+    },
+    {
+      "id": "k07",
+      "category": "knowledge",
+      "passed": true,
+      "content": "A",
+      "tool_calls": null
+    },
+    {
+      "id": "k08",
+      "category": "knowledge",
+      "passed": true,
+      "content": "C",
+      "tool_calls": null
+    },
+    {
+      "id": "k09",
+      "category": "knowledge",
+      "passed": true,
+      "content": "A",
+      "tool_calls": null
+    },
+    {
+      "id": "k10",
+      "category": "knowledge",
+      "passed": true,
+      "content": "D",
+      "tool_calls": null
+    },
+    {
+      "id": "m01",
+      "category": "math",
+      "passed": false,
+      "content": "393",
+      "tool_calls": null
+    },
+    {
+      "id": "m02",
+      "category": "math",
+      "passed": false,
+      "content": "121",
+      "tool_calls": null
+    },
+    {
+      "id": "m03",
+      "category": "math",
+      "passed": true,
+      "content": "48",
+      "tool_calls": null
+    },
+    {
+      "id": "m04",
+      "category": "math",
+      "passed": true,
+      "content": "7",
+      "tool_calls": null
+    },
+    {
+      "id": "m05",
+      "category": "math",
+      "passed": true,
+      "content": "36",
+      "tool_calls": null
+    },
+    {
+      "id": "m06",
+      "category": "math",
+      "passed": false,
+      "content": "Let $P$ be the perimeter of the rectangle, $l$ be the length, and $w$ be the width.\nThe formula for the perimeter of a rectangle is $P = 2(l + w)$.\nWe are given that the perimeter is 46, so $46 = 2(l + w)$.\nDividing both sides by 2 gives $23 = l + w$.\nWe are given that the length is 15, so $l = 15$.\nSubstitute the value of $l$ into the equation for the sum of length and width:\n$",
+      "tool_calls": null
+    },
+    {
+      "id": "m07",
+      "category": "math",
+      "passed": true,
+      "content": "11",
+      "tool_calls": null
+    },
+    {
+      "id": "m08",
+      "category": "math",
+      "passed": false,
+      "content": "1",
+      "tool_calls": null
+    },
+    {
+      "id": "m09",
+      "category": "math",
+      "passed": true,
+      "content": "155",
+      "tool_calls": null
+    },
+    {
+      "id": "m10",
+      "category": "math",
+      "passed": false,
+      "content": "28",
+      "tool_calls": null
+    },
+    {
+      "id": "t01",
+      "category": "tools",
+      "passed": true,
+      "content": null,
+      "tool_calls": [
+        {
+          "id": "chatcmpl-tool-b01be72ff374a2c2",
+          "type": "function",
+          "function": {
+            "name": "lookup_order",
+            "arguments": "{\"order_id\": \"AX-701\"}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "t02",
+      "category": "tools",
+      "passed": true,
+      "content": null,
+      "tool_calls": [
+        {
+          "id": "chatcmpl-tool-ac268c3ebeb127af",
+          "type": "function",
+          "function": {
+            "name": "reserve_room",
+            "arguments": "{\"minutes\": 45, \"room\": \"Cedar\"}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "t03",
+      "category": "tools",
+      "passed": true,
+      "content": null,
+      "tool_calls": [
+        {
+          "id": "chatcmpl-tool-98e14d04f92b1b17",
+          "type": "function",
+          "function": {
+            "name": "set_reminder",
+            "arguments": "{\"delay_minutes\": 25, \"text\": \"water the plants\"}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "t04",
+      "category": "tools",
+      "passed": true,
+      "content": null,
+      "tool_calls": [
+        {
+          "id": "chatcmpl-tool-aa20535642492e21",
+          "type": "function",
+          "function": {
+            "name": "lookup_order",
+            "arguments": "{\"order_id\": \"BG-002\"}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "t05",
+      "category": "tools",
+      "passed": true,
+      "content": null,
+      "tool_calls": [
+        {
+          "id": "chatcmpl-tool-9796322d4dd2f23e",
+          "type": "function",
+          "function": {
+            "name": "reserve_room",
+            "arguments": "{\"minutes\": 30, \"room\": \"Orchid\"}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "t06",
+      "category": "tools",
+      "passed": true,
+      "content": null,
+      "tool_calls": [
+        {
+          "id": "chatcmpl-tool-85396580e7bbb066",
+          "type": "function",
+          "function": {
+            "name": "set_reminder",
+            "arguments": "{\"delay_minutes\": 10, \"text\": \"send the draft\"}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "t07",
+      "category": "tools",
+      "passed": true,
+      "content": null,
+      "tool_calls": [
+        {
+          "id": "chatcmpl-tool-98ead4f0ea3d462e",
+          "type": "function",
+          "function": {
+            "name": "lookup_order",
+            "arguments": "{\"order_id\": \"YQ-155\"}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "t08",
+      "category": "tools",
+      "passed": true,
+      "content": null,
+      "tool_calls": [
+        {
+          "id": "chatcmpl-tool-b37ad7c10a3213b5",
+          "type": "function",
+          "function": {
+            "name": "reserve_room",
+            "arguments": "{\"minutes\": 15, \"room\": \"Birch\"}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "t09",
+      "category": "tools",
+      "passed": true,
+      "content": null,
+      "tool_calls": [
+        {
+          "id": "chatcmpl-tool-a4630d356c4aef11",
+          "type": "function",
+          "function": {
+            "name": "set_reminder",
+            "arguments": "{\"delay_minutes\": 60, \"text\": \"check the oven\"}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "t10",
+      "category": "tools",
+      "passed": true,
+      "content": null,
+      "tool_calls": [
+        {
+          "id": "chatcmpl-tool-8b235090797c1240",
+          "type": "function",
+          "function": {
+            "name": "lookup_order",
+            "arguments": "{\"order_id\": \"MR-404\"}"
+          }
+        }
+      ]
+    }
+  ],
+  "comparison": {
+    "instruction": {
+      "delta_points": -10.0,
+      "regressions": [
+        "i10"
+      ],
+      "improvements": []
+    },
+    "knowledge": {
+      "delta_points": 0.0,
+      "regressions": [],
+      "improvements": []
+    },
+    "math": {
+      "delta_points": 0.0,
+      "regressions": [],
+      "improvements": []
+    },
+    "tools": {
+      "delta_points": 0.0,
+      "regressions": [],
+      "improvements": []
+    }
+  }
+}

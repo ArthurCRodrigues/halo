@@ -45,23 +45,49 @@ counts for each category, since a gain in one can hide a drop in another.
 | Math | Correct integer alone |
 | Tool use | Exactly one parsed call with the expected function and typed arguments |
 
-Start the server with the [Gemma vLLM launch settings](../eval/README.md#settings),
-including its tool-call parser. Record the base or merged checkpoint revision as
-the label. Run the first command with base E2B served, then reload the server
-with the selected merged checkpoint and run the second command.
+The paired Modal runner serves base E2B and the selected merged checkpoint in
+turn on the same L40S, using the same Halo vLLM image and tool-call parser. The
+base revision is pinned to `3e22461f65e89153144f8adb70e3b8c2cc9845a7`; use the
+full-v9 Run A checkpoint and revision recorded above:
 
 ```bash
-python competition/eval/text_regression.py --label base-e2b-3e22461f \
-  --out /tmp/halo-text/base.json
-python competition/eval/text_regression.py --label "<merged-checkpoint-revision>" \
-  --out /tmp/halo-text/run-a.json --compare-to /tmp/halo-text/base.json
+modal run --profile arthurcrodrigues competition/eval/modal_text_regression.py \
+  --checkpoint /mnt/halo/shared-models/checkpoints/run-full-v9-20261209T173436Z-34f9be35-checkpoint-17450-merged-df481635 \
+  --revision 29c75405f83c02fa95231714121b1c973886e5f0
 ```
 
-The report stores case IDs, responses, pass counts, score differences, and the
-input suite checksum. The comparison requires the same suite and decoding
-settings. Each category has ten small smoke checks and one miss changes its
-score by ten points. Examine the failed cases before drawing conclusions. Use
-the organizers' fixed text suite separately when its inputs are available.
+Keep the terminal attached until it finishes. The runner saves both per-case
+reports and vLLM server logs under `eval/checks/`; the trained report also
+contains the category-by-category comparison against base. The report stores
+case IDs, responses, pass counts, score differences, and the input suite
+checksum. The comparison requires the same suite and decoding settings. Each
+category has ten small smoke checks and one miss changes its score by ten
+points. Examine the failed cases before drawing conclusions. Use the organizers'
+fixed text suite separately when its inputs are available.
+
+### Full v9 Run A results (10 Dec 2026)
+
+Both models were served in the same Modal workspace, Halo vLLM image and L40S.
+The suite checksum and decoding settings match. Reports are saved as
+[`text-regression-base-e2b.json`](../eval/checks/text-regression-base-e2b.json)
+and
+[`text-regression-full-v9-run-a.json`](../eval/checks/text-regression-full-v9-run-a.json).
+
+| Category | Base E2B | Full v9 Run A | Change |
+|---|---:|---:|---:|
+| Instruction following | 6/10 (60%) | 5/10 (50%) | -10 pp |
+| General knowledge | 10/10 (100%) | 10/10 (100%) | 0 pp |
+| Math | 5/10 (50%) | 5/10 (50%) | 0 pp |
+| Tool use | 10/10 (100%) | 10/10 (100%) | 0 pp |
+| **Overall** | **31/40 (77.5%)** | **30/40 (75%)** | **-2.5 pp** |
+
+The only changed case is `i10`. Base returned `dusk dawn dusk dawn`; Run A
+returned `Dusk dawn dusk dawn`. The words and order are correct, but the first
+letter's capitalization differs, so the suite's exact-string check marks it as
+a miss. The result table therefore shows one mechanical instruction-following
+regression; the small suite does not show a broader drop in text skills. Keep
+this limitation in mind when interpreting the 10-case category scores.
+
 For a larger tool-use check, repeat the written e002 evaluation under matched
 settings. The earlier local base E2B reading score was 73.64% over 985 requests.
 
