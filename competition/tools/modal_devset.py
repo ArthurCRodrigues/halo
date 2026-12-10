@@ -79,9 +79,10 @@ def predict_remote(
     inputs = ["--rows", f"/data/{rows}.jsonl", "--tools", "/data/tools.json", "--harness", harness]
     out = Path(f"{ROOT}/devset/{name}-{mode}-{rows}-{harness}" + (f"-first{limit}" if limit else ""))
     settings = ["--limit", str(limit), "--samples", str(samples), "--base-seed", str(base_seed)]
-    if mode == "listening":
+    if mode in ("listening", "hinted"):
         volume.reload()
         settings += ["--clips", clips if clips.startswith("/") else f"{ROOT}/clips/{clips}"]
+        settings += ["--hint"] if mode == "hinted" else []
     with serving(size, max_num_seqs=BATCH, ready_within=900 if size in MODELS else 1800, checkpoint=checkpoint):
         seeds = {part for part in Path("/tmp/server.log").read_text().split() if part.startswith("seed=")}
         print(f"engine {' '.join(sorted(seeds)) or 'seed not logged'}", flush=True)  # noqa: T201
@@ -146,9 +147,9 @@ def predict(
         raise SystemExit(f"unknown rows {rows!r}: one of {', '.join(ROWS)}")
     if harness not in HARNESSES:
         raise SystemExit(f"unknown harness {harness!r}: one of {', '.join(HARNESSES)}")
-    if mode not in ("reading", "listening"):
-        raise SystemExit(f"unknown mode {mode!r}: reading or listening")
-    if mode == "listening" and size not in MODELS:
+    if mode not in ("reading", "listening", "hinted"):
+        raise SystemExit(f"unknown mode {mode!r}: reading, listening or hinted (hears the clips and reads the words)")
+    if mode != "reading" and size not in MODELS:
         raise SystemExit(f"{size} has no audio tower: it can only read")
     timeout = (1200 if limit else 5400) if size in MODELS else (2400 if limit else 5400)
     run = predict_remote.with_options(gpu=GPUS[size], timeout=timeout)

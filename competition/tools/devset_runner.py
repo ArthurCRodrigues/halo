@@ -11,7 +11,9 @@ training rows carry, so a model is scored under what it was trained under. ``--h
 own: its system message, the opening sentence and constraint notes of its Gemma 4 client, and its
 acknowledgement. It shows what a model does under the exam's wording on requests that are not the exam's.
 
-With ``--clips`` every user turn carries its recording where it would carry its text. Requests go to the server
+With ``--clips`` every user turn carries its recording where it would carry its text. ``--hint`` adds, after the
+last recording, the written words of every user turn so far (``TRANSCRIPT_HINT``): the model hears and reads, as the
+teacher of self-distillation does. Requests go to the server
 with the settings of AudioFC's Gemma 4 client (``examples/gemma4/model.py``). Runs in the benchmark's
 ``examples/gemma4`` environment with its checkout on ``PYTHONPATH``.
 
@@ -46,6 +48,8 @@ HARNESSES = ("ours", "audiofc")
 # What an action's tool answers under our harness; the training rows use this and five more of its kind.
 ACKNOWLEDGED = '{"status": "ok"}'
 NOTHING_FOUND = '{"error": "No match found."}'
+# Appended to the last user turn in hinted mode, the same text the self-distillation teacher reads.
+TRANSCRIPT_HINT = "\n\nWritten transcript of what the user said: {transcript}"
 # Responses asked of the model for one answer. AudioFC stops at its call limit; this bounds a model that keeps
 # making lookups that find nothing.
 MAX_RESPONSES = 6
@@ -55,9 +59,17 @@ def clip_path(clips: Path, row: dict, turn: int) -> Path:
     return clips / f"{row['id']}-u{turn}.wav"
 
 
-def opening_messages(row: dict, clips: Path | None, harness: str) -> list[dict]:
+def transcript_hint(row: dict) -> str:
+    """The written words of every user turn up to the last, quoted in order."""
+    last_user = max(index for index, turn in enumerate(row["turns"]) if turn["role"] == "user")
+    spoken = [turn["written"] for turn in row["turns"][: last_user + 1] if turn["role"] == "user"]
+    return TRANSCRIPT_HINT.format(transcript=" / ".join(json.dumps(words, ensure_ascii=False) for words in spoken))
+
+
+def opening_messages(row: dict, clips: Path | None, harness: str, hint: bool = False) -> list[dict]:
     """The conversation up to the user's last turn: in reading mode without ``clips``, in listening mode with
-    them. Calls and results stored after that turn are the model's own to make."""
+    them, and with ``hint`` the last turn also carries the transcript. Calls and results stored after that turn are
+    the model's own to make."""
     if harness == "ours":
         system = system_message(row["context"])
     else:
@@ -80,6 +92,10 @@ def opening_messages(row: dict, clips: Path | None, harness: str) -> list[dict]:
             messages.append({"role": "assistant", "content": turn["text"]})
         else:
             raise ValueError(f"{row['id']}: a {turn['role']} turn without text before the user's last turn")
+    if hint:
+        if clips is None:
+            raise ValueError("a transcript hint goes with clips: it is the hinted listening mode")
+        messages[-1]["content"].append({"type": "text", "text": transcript_hint(row)})
     return messages
 
 
@@ -194,10 +210,10 @@ class RecordingClient:
         )
 
 
-async def interact(row: dict, tools: Tools, clips: Path | None, harness: str, ask) -> dict:
+async def interact(row: dict, tools: Tools, clips: Path | None, harness: str, ask, hint: bool = False) -> dict:
     """One answer: every response of the model, with what each of its calls was answered. ``ask(messages, offered,
     response_index)`` returns one response."""
-    messages = opening_messages(row, clips, harness)
+    messages = opening_messages(row, clips, harness, hint)
     library = {name: {"type": "function", "function": tools.functions[name]} for name in row["tools"]}
     schemas = shown_tools(row, library)
     # AudioFC's client adds its own constraint notes to the schemas it is given; ours are added here.
@@ -258,7 +274,9 @@ def asker(client, model: str, harness: str, seeds):
     return ask
 
 
-async def run_build(rows: list[dict], tools: Tools, show: str | None, clips: Path | None, harness: str) -> None:
+async def run_build(  # noqa: PLR0913 - each argument is a command-line option
+    rows: list[dict], tools: Tools, show: str | None, clips: Path | None, harness: str, hint: bool = False
+) -> None:
     shown = {}
     for row in rows:
         chain = stored_chain(row)
@@ -266,7 +284,7 @@ async def run_build(rows: list[dict], tools: Tools, show: str | None, clips: Pat
         steps += [row["known_answer"]["tool_calls"]] if row["known_answer"]["decision"] == "tool_call" else []
         recorder = RecordingClient(steps)
         ask = asker(recorder, "cpu-check", harness, lambda index, row=row: request_seed(0, row["id"], 0, index))
-        answer = await interact(row, tools, clips, harness, ask)
+        answer = await interact(row, tools, clips, harness, ask, hint)
         for request in recorder.requests:
             for message in request["messages"]:
                 for part in message["content"] if isinstance(message["content"], list) else []:
@@ -311,9 +329,8 @@ async def run_predict(rows: list[dict], tools: Tools, out: Path, key: str, setti
                     return request_seed(settings["base_seed"], row["id"], sample, index)
 
                 async with gate:
-                    result = await interact(
-                        row, tools, clips, settings["harness"], asker(client, model, settings["harness"], seeds)
-                    )
+                    ask = asker(client, model, settings["harness"], seeds)
+                    result = await interact(row, tools, clips, settings["harness"], ask, settings["mode"] == "hinted")
                 heard = {"synthesizer": synthesizers[row["id"]]} if clips else {}
                 record = {
                     "id": row["id"],
@@ -354,13 +371,16 @@ def main() -> None:
     parser.add_argument("--base-seed", type=int, default=0)
     parser.add_argument("--concurrency", type=int, default=1)
     parser.add_argument("--clips", type=Path, help="a folder of <id>-u<n>.wav clips and clips.jsonl: listening mode")
+    parser.add_argument("--hint", action="store_true", help="with --clips: the last turn also carries the transcript")
     parser.add_argument("--show", help="id of the request to print in full (build); the first one by default")
     args = parser.parse_args()
     rows, tools = load_inputs(args.rows, args.tools, args.limit or None)
     if args.action == "build":
-        asyncio.run(run_build(rows, tools, args.show, args.clips, args.harness))
+        asyncio.run(run_build(rows, tools, args.show, args.clips, args.harness, args.hint))
         return
-    mode = "listening" if args.clips else "reading"
+    if args.hint and not args.clips:
+        raise SystemExit("--hint needs --clips: it is the hinted listening mode")
+    mode = ("hinted" if args.hint else "listening") if args.clips else "reading"
     inputs = [args.rows, args.tools, *([args.clips / "clips.jsonl"] if args.clips else [])]
     key = run_key(inputs, args.base_seed, args.samples, mode, args.harness)
     settings = {
