@@ -37,9 +37,9 @@ RESULTS = TOOLS.parent / "project" / "results" / "devset"
 PYTHON = "/bench/examples/gemma4/.venv/bin/python"
 CLIENT = [PYTHON, "/ops/devset_runner.py"]
 # The development set, the one it replaced, the training batch whose reading answers run B learns from, and the
-# development requests people recorded (real_voice_rows.py), and the development set as untrained E2B heard it
-# (devset_transcribe.py).
-ROWS = ("e002", "e001", "b002", "real1", "e002-heard-e2b")
+# development requests people recorded (real_voice_rows.py), the development set as untrained E2B heard it
+# (devset_transcribe.py), and the batches whose reading answers round two of self-distillation learns from.
+ROWS = ("e002", "e001", "b002", "real1", "e002-heard-e2b", *(f"b{number:03d}" for number in range(3, 10)))
 # Mount the reviewed set only after its rows have been rebuilt locally.
 if (DATA / "real1-reviewed.jsonl").is_file():
     ROWS += ("real1-reviewed",)
