@@ -163,7 +163,7 @@ def train_remote(steps: int, beta: float, learning_rate: float) -> dict:
             "log": [item for item in trainer.state.log_history if "loss" in item or "sft_loss" in item],
         })
         if steps == 0:
-            final = output / "final"
+            final = ROOT / "models" / name  # where modal_run_ab.py::upload takes a servable model from
             trainer.save_model(str(final))
             trainer.processing_class.save_pretrained(str(final))
             audit["saved"] = str(final)
