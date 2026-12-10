@@ -82,6 +82,31 @@ with the higher judged `e002` listening score, or to the one higher on the real-
 within a point; the control is the `beta = 0` run at the same rate. Only the chosen model sits AudioFC's judged exam.
 AudioFC never chooses between runs.
 
+### Pilot results
+
+Listening, judged with 3 samples per request; `e002` without its 15 reviewed requests:
+
+| Run | `e002` (985) | `real1`, real voices (240) |
+|---|---:|---:|
+| Base E2B | 50.2% (47.2 to 53.2) | 29.2% (23.8 to 35.0) |
+| `beta = 1`, lr 3e-5 | 55.4% (52.5 to 58.3) | 28.5% (23.2 to 34.0) |
+| `beta = 0`, lr 3e-5 | 54.1% (51.2 to 57.0) | 25.1% (20.1 to 30.4) |
+| `beta = 1`, lr 1e-4 | 44.3% (41.4 to 47.3) | 14.4% (10.6 to 18.8) |
+| `beta = 0`, lr 1e-4 | 44.3% (41.5 to 47.2) | 12.6% (9.0 to 16.5) |
+
+The rule picks lr 3e-5. There the teacher adds 1.3 points on `e002` and 3.4 on `real1` over the control; at 1e-4
+it adds 0 and 1.8. Each difference is inside the noise of one comparison, but all point the same way.
+
+The free exact check shows where the `e002` gain comes from. With the right tools chosen, the control at 3e-5
+hears digit strings right 95.7% of the time against base's 67.8%, codes 91.0% against 76.3%, phone numbers 84.8%
+against 67.2%. Calls that break a tool's schema, mostly codes heard wrong, fall from 332 to 83. Two kinds get
+worse: emails, 17.5% to 7.8%, and spelled-out names, 85.4% to 71.4%. They are rare in the training rows (111 and
+59 of about 3,900 values, against 1,124 codes).
+
+No run beats base on real voices. Every training clip comes from one synthesizer, Kokoro, and so do `e002`'s,
+in voices training never used: the audio encoder improves on that synthesizer and does not carry it to people. At
+1e-4 it loses more than half of base's real-voice score.
+
 ## Round 2
 
 The augmentation runner exports the 3,695 b002 Run B training rows’ embedded WAVs by request ID and user turn. It
@@ -119,3 +144,4 @@ modal run --profile gnvr29 competition/tools/modal_self_distill.py::train \
 ```
 
 Package the saved checkpoint and compare it on e002 and reviewed real1 with base E2B, the pilot and full-v9 Run A.
+||||||| parent of fb446f2c (Pilot results: beta 1 at lr 3e-5 is best, 55.4% on e002 and 28.5% on real voices)

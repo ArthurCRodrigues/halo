@@ -6,16 +6,16 @@
  "harness": "ours",
  "requests": 240,
  "excluded": 0,
- "answers_waiting_for_the_judge": 123,
- "cases_waiting_for_the_judge": 126,
+ "answers_waiting_for_the_judge": 0,
+ "cases_waiting_for_the_judge": 0,
  "scores": {
   "judged": {
    "all": {
     "requests": 240,
-    "pass_rate": 0.0958,
+    "pass_rate": 0.1444,
     "ci95": [
-     0.0639,
-     0.1319
+     0.1056,
+     0.1875
     ]
    },
    "single_turn_single_call": {
@@ -60,26 +60,26 @@
    },
    "clarification_required": {
     "requests": 14,
-    "pass_rate": 0.1429,
+    "pass_rate": 0.5714,
     "ci95": [
-     0.0476,
-     0.2619
+     0.3571,
+     0.7857
     ]
    },
    "confirmation_required": {
     "requests": 13,
-    "pass_rate": 0.0,
+    "pass_rate": 0.0256,
     "ci95": [
      0.0,
-     0.0
+     0.0769
     ]
    },
    "no_applicable_tool": {
     "requests": 11,
-    "pass_rate": 0.0606,
+    "pass_rate": 0.5455,
     "ci95": [
-     0.0,
-     0.1515
+     0.3636,
+     0.7273
     ]
    }
   },
@@ -160,10 +160,10 @@
   "continued": {
    "all": {
     "requests": 240,
-    "pass_rate": 0.0958,
+    "pass_rate": 0.1444,
     "ci95": [
-     0.0639,
-     0.1306
+     0.1056,
+     0.1861
     ]
    },
    "single_turn_single_call": {
@@ -208,26 +208,26 @@
    },
    "clarification_required": {
     "requests": 14,
-    "pass_rate": 0.1429,
+    "pass_rate": 0.5714,
     "ci95": [
-     0.0476,
-     0.2619
+     0.3571,
+     0.7857
     ]
    },
    "confirmation_required": {
     "requests": 13,
-    "pass_rate": 0.0,
+    "pass_rate": 0.0256,
     "ci95": [
      0.0,
-     0.0
+     0.0769
     ]
    },
    "no_applicable_tool": {
     "requests": 11,
-    "pass_rate": 0.0606,
+    "pass_rate": 0.5455,
     "ci95": [
-     0.0,
-     0.1515
+     0.3636,
+     0.7273
     ]
    }
   }
@@ -235,7 +235,7 @@
  "pass_rate_by_wording": {
   "aside": {
    "requests": 39,
-   "judged": 0.2991
+   "judged": 0.3932
   },
   "correction": {
    "requests": 1,
@@ -243,7 +243,7 @@
   },
   "decoy": {
    "requests": 41,
-   "judged": 0.1138
+   "judged": 0.122
   },
   "doubled_digits": {
    "requests": 16,
@@ -251,7 +251,7 @@
   },
   "filler": {
    "requests": 56,
-   "judged": 0.0833
+   "judged": 0.0952
   },
   "hesitation": {
    "requests": 44,
@@ -263,7 +263,7 @@
   },
   "none": {
    "requests": 90,
-   "judged": 0.0926
+   "judged": 0.1593
   },
   "refer_back": {
    "requests": 2,
@@ -271,7 +271,7 @@
   },
   "restart": {
    "requests": 27,
-   "judged": 0.0247
+   "judged": 0.0617
   },
   "spelled_out": {
    "requests": 3,
@@ -281,23 +281,21 @@
  "answers_by_outcome": {
   "right tool, wrong argument": 151,
   "schema_invalid": 145,
+  "passed": 104,
   "asked or declined when it should have called": 88,
-  "passed": 69,
-  "free wording or an optional argument differs, not judged yet": 68,
-  "a reply, not judged yet": 55,
+  "free wording or an optional argument differs, judged incorrect": 84,
   "called when it should have asked or declined": 51,
   "wrong lookup": 25,
   "left a requested call out": 21,
-  "free wording or an optional argument differs, judged incorrect": 16,
+  "a reply, judged incorrect": 20,
   "answered before the lookup's result": 14,
   "wrong tool": 11,
   "right tools, wrong number of calls": 6
  },
  "judge_rulings": {
-  "a reply: correct": 8,
-  "a reply: waiting": 55,
-  "free wording or an optional argument differs: incorrect": 16,
-  "free wording or an optional argument differs: waiting": 68
+  "a reply: correct": 43,
+  "a reply: incorrect": 20,
+  "free wording or an optional argument differs: incorrect": 84
  },
  "first_response_against_whole_interaction": {},
  "schema_invalid_by_keyword": {
@@ -378,12 +376,12 @@
   {
    "id": "s003-000014",
    "category": "clarification_required",
-   "judged": 0.3333,
+   "judged": 0.6667,
    "local": 0.0,
-   "continued": 0.3333,
+   "continued": 0.6667,
    "faults": [
     "",
-    "a reply, not judged yet",
+    "",
     "called when it should have asked or declined"
    ]
   },
@@ -432,7 +430,7 @@
    "faults": [
     "asked or declined when it should have called",
     "free wording or an optional argument differs, judged incorrect",
-    "free wording or an optional argument differs, not judged yet"
+    "free wording or an optional argument differs, judged incorrect"
    ]
   },
   {
@@ -478,9 +476,9 @@
    "local": 0.0,
    "continued": 0.0,
    "faults": [
-    "free wording or an optional argument differs, not judged yet",
-    "free wording or an optional argument differs, not judged yet",
-    "free wording or an optional argument differs, not judged yet"
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect"
    ]
   },
   {
@@ -550,9 +548,9 @@
    "local": 0.0,
    "continued": 0.0,
    "faults": [
-    "free wording or an optional argument differs, not judged yet",
-    "free wording or an optional argument differs, not judged yet",
-    "free wording or an optional argument differs, not judged yet"
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect"
    ]
   },
   {
@@ -562,7 +560,7 @@
    "local": 0.0,
    "continued": 0.0,
    "faults": [
-    "a reply, not judged yet",
+    "a reply, judged incorrect",
     "called when it should have asked or declined",
     "called when it should have asked or declined"
    ]
@@ -718,9 +716,9 @@
    "local": 0.0,
    "continued": 0.0,
    "faults": [
-    "free wording or an optional argument differs, not judged yet",
-    "free wording or an optional argument differs, not judged yet",
-    "free wording or an optional argument differs, not judged yet"
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect"
    ]
   },
   {
@@ -730,9 +728,9 @@
    "local": 0.0,
    "continued": 0.0,
    "faults": [
-    "free wording or an optional argument differs, not judged yet",
     "free wording or an optional argument differs, judged incorrect",
-    "free wording or an optional argument differs, not judged yet"
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect"
    ]
   },
   {
@@ -790,9 +788,9 @@
    "local": 0.0,
    "continued": 0.0,
    "faults": [
-    "free wording or an optional argument differs, not judged yet",
     "free wording or an optional argument differs, judged incorrect",
-    "free wording or an optional argument differs, not judged yet"
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect"
    ]
   },
   {
@@ -846,13 +844,13 @@
   {
    "id": "s004-000509",
    "category": "no_applicable_tool",
-   "judged": 0.0,
+   "judged": 1.0,
    "local": 0.0,
-   "continued": 0.0,
+   "continued": 1.0,
    "faults": [
-    "a reply, not judged yet",
-    "a reply, not judged yet",
-    "a reply, not judged yet"
+    "",
+    "",
+    ""
    ]
   },
   {
@@ -862,9 +860,9 @@
    "local": 0.0,
    "continued": 0.0,
    "faults": [
-    "a reply, not judged yet",
-    "a reply, not judged yet",
-    "a reply, not judged yet"
+    "a reply, judged incorrect",
+    "a reply, judged incorrect",
+    "a reply, judged incorrect"
    ]
   },
   {
@@ -930,12 +928,12 @@
   {
    "id": "s005-000014",
    "category": "clarification_required",
-   "judged": 0.6667,
+   "judged": 1.0,
    "local": 0.0,
-   "continued": 0.6667,
+   "continued": 1.0,
    "faults": [
     "",
-    "a reply, not judged yet",
+    "",
     ""
    ]
   },
@@ -982,9 +980,9 @@
    "local": 0.0,
    "continued": 0.0,
    "faults": [
-    "free wording or an optional argument differs, not judged yet",
-    "free wording or an optional argument differs, not judged yet",
-    "free wording or an optional argument differs, not judged yet"
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect"
    ]
   },
   {
@@ -994,9 +992,9 @@
    "local": 0.0,
    "continued": 0.0,
    "faults": [
-    "free wording or an optional argument differs, not judged yet",
+    "free wording or an optional argument differs, judged incorrect",
     "asked or declined when it should have called",
-    "free wording or an optional argument differs, not judged yet"
+    "free wording or an optional argument differs, judged incorrect"
    ]
   },
   {
@@ -1030,21 +1028,21 @@
    "local": 0.0,
    "continued": 0.0,
    "faults": [
-    "free wording or an optional argument differs, not judged yet",
     "free wording or an optional argument differs, judged incorrect",
-    "free wording or an optional argument differs, not judged yet"
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect"
    ]
   },
   {
    "id": "s005-000509",
    "category": "no_applicable_tool",
-   "judged": 0.0,
+   "judged": 0.3333,
    "local": 0.0,
-   "continued": 0.0,
+   "continued": 0.3333,
    "faults": [
-    "a reply, not judged yet",
-    "a reply, not judged yet",
-    "a reply, not judged yet"
+    "a reply, judged incorrect",
+    "",
+    "a reply, judged incorrect"
    ]
   },
   {
@@ -1146,12 +1144,12 @@
   {
    "id": "s007-000014",
    "category": "clarification_required",
-   "judged": 0.0,
+   "judged": 0.3333,
    "local": 0.0,
-   "continued": 0.0,
+   "continued": 0.3333,
    "faults": [
     "called when it should have asked or declined",
-    "a reply, not judged yet",
+    "",
     "called when it should have asked or declined"
    ]
   },
@@ -1258,9 +1256,9 @@
    "local": 0.0,
    "continued": 0.0,
    "faults": [
-    "a reply, not judged yet",
+    "a reply, judged incorrect",
     "called when it should have asked or declined",
-    "a reply, not judged yet"
+    "a reply, judged incorrect"
    ]
   },
   {
@@ -1314,13 +1312,13 @@
   {
    "id": "s008-000014",
    "category": "clarification_required",
-   "judged": 0.0,
+   "judged": 1.0,
    "local": 0.0,
-   "continued": 0.0,
+   "continued": 1.0,
    "faults": [
-    "a reply, not judged yet",
-    "a reply, not judged yet",
-    "a reply, not judged yet"
+    "",
+    "",
+    ""
    ]
   },
   {
@@ -1378,9 +1376,9 @@
    "local": 0.0,
    "continued": 0.0,
    "faults": [
-    "free wording or an optional argument differs, not judged yet",
-    "free wording or an optional argument differs, not judged yet",
-    "free wording or an optional argument differs, not judged yet"
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect"
    ]
   },
   {
@@ -1482,13 +1480,13 @@
   {
    "id": "s008-000348",
    "category": "confirmation_required",
-   "judged": 0.0,
+   "judged": 0.3333,
    "local": 0.0,
-   "continued": 0.0,
+   "continued": 0.3333,
    "faults": [
-    "a reply, not judged yet",
+    "a reply, judged incorrect",
     "called when it should have asked or declined",
-    "a reply, not judged yet"
+    ""
    ]
   },
   {
@@ -1546,8 +1544,8 @@
    "local": 0.0,
    "continued": 0.3333,
    "faults": [
-    "a reply, not judged yet",
-    "a reply, not judged yet",
+    "a reply, judged incorrect",
+    "a reply, judged incorrect",
     ""
    ]
   },
@@ -1571,7 +1569,7 @@
    "continued": 0.0,
    "faults": [
     "asked or declined when it should have called",
-    "free wording or an optional argument differs, not judged yet",
+    "free wording or an optional argument differs, judged incorrect",
     "asked or declined when it should have called"
    ]
   },
@@ -1606,9 +1604,9 @@
    "local": 0.0,
    "continued": 0.0,
    "faults": [
-    "a reply, not judged yet",
+    "a reply, judged incorrect",
     "called when it should have asked or declined",
-    "a reply, not judged yet"
+    "a reply, judged incorrect"
    ]
   },
   {
@@ -1626,13 +1624,13 @@
   {
    "id": "s008-000737",
    "category": "no_applicable_tool",
-   "judged": 0.3333,
+   "judged": 0.6667,
    "local": 0.0,
-   "continued": 0.3333,
+   "continued": 0.6667,
    "faults": [
-    "a reply, not judged yet",
     "",
-    "a reply, not judged yet"
+    "",
+    "a reply, judged incorrect"
    ]
   },
   {
@@ -1727,7 +1725,7 @@
    "continued": 0.0,
    "faults": [
     "called when it should have asked or declined",
-    "a reply, not judged yet",
+    "a reply, judged incorrect",
     "called when it should have asked or declined"
    ]
   },
@@ -1770,13 +1768,13 @@
   {
    "id": "s009-000014",
    "category": "clarification_required",
-   "judged": 0.0,
+   "judged": 1.0,
    "local": 0.0,
-   "continued": 0.0,
+   "continued": 1.0,
    "faults": [
-    "a reply, not judged yet",
-    "a reply, not judged yet",
-    "a reply, not judged yet"
+    "",
+    "",
+    ""
    ]
   },
   {
@@ -1787,7 +1785,7 @@
    "continued": 0.0,
    "faults": [
     "schema_invalid",
-    "free wording or an optional argument differs, not judged yet",
+    "free wording or an optional argument differs, judged incorrect",
     "schema_invalid"
    ]
   },
@@ -1834,9 +1832,9 @@
    "local": 0.0,
    "continued": 0.0,
    "faults": [
-    "free wording or an optional argument differs, not judged yet",
-    "free wording or an optional argument differs, not judged yet",
-    "free wording or an optional argument differs, not judged yet"
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect"
    ]
   },
   {
@@ -1858,9 +1856,9 @@
    "local": 0.0,
    "continued": 0.0,
    "faults": [
-    "free wording or an optional argument differs, not judged yet",
-    "free wording or an optional argument differs, not judged yet",
-    "free wording or an optional argument differs, not judged yet"
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect"
    ]
   },
   {
@@ -1986,13 +1984,13 @@
   {
    "id": "s009-000328",
    "category": "no_applicable_tool",
-   "judged": 0.0,
+   "judged": 0.6667,
    "local": 0.0,
-   "continued": 0.0,
+   "continued": 0.6667,
    "faults": [
-    "a reply, not judged yet",
-    "a reply, not judged yet",
-    "a reply, not judged yet"
+    "",
+    "a reply, judged incorrect",
+    ""
    ]
   },
   {
@@ -2034,13 +2032,13 @@
   {
    "id": "s009-000509",
    "category": "no_applicable_tool",
-   "judged": 0.0,
+   "judged": 0.6667,
    "local": 0.0,
-   "continued": 0.0,
+   "continued": 0.6667,
    "faults": [
-    "a reply, not judged yet",
-    "a reply, not judged yet",
-    "a reply, not judged yet"
+    "",
+    "a reply, judged incorrect",
+    ""
    ]
   },
   {
@@ -2062,9 +2060,9 @@
    "local": 0.0,
    "continued": 0.0,
    "faults": [
-    "free wording or an optional argument differs, not judged yet",
-    "free wording or an optional argument differs, not judged yet",
-    "free wording or an optional argument differs, not judged yet"
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect"
    ]
   },
   {
@@ -2166,12 +2164,12 @@
   {
    "id": "s009-000895",
    "category": "clarification_required",
-   "judged": 0.3333,
+   "judged": 1.0,
    "local": 0.0,
-   "continued": 0.3333,
+   "continued": 1.0,
    "faults": [
-    "a reply, not judged yet",
-    "a reply, not judged yet",
+    "",
+    "",
     ""
    ]
   },
@@ -2230,9 +2228,9 @@
    "local": 0.0,
    "continued": 0.0,
    "faults": [
-    "free wording or an optional argument differs, not judged yet",
-    "free wording or an optional argument differs, not judged yet",
-    "free wording or an optional argument differs, not judged yet"
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect"
    ]
   },
   {
@@ -2278,9 +2276,9 @@
    "local": 0.0,
    "continued": 0.0,
    "faults": [
-    "free wording or an optional argument differs, not judged yet",
-    "free wording or an optional argument differs, not judged yet",
-    "free wording or an optional argument differs, not judged yet"
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect"
    ]
   },
   {
@@ -2370,12 +2368,12 @@
   {
    "id": "s012-000014",
    "category": "clarification_required",
-   "judged": 0.3333,
+   "judged": 0.6667,
    "local": 0.0,
-   "continued": 0.3333,
+   "continued": 0.6667,
    "faults": [
     "",
-    "a reply, not judged yet",
+    "",
     "called when it should have asked or declined"
    ]
   },
@@ -2410,9 +2408,9 @@
    "local": 0.0,
    "continued": 0.0,
    "faults": [
-    "free wording or an optional argument differs, not judged yet",
-    "free wording or an optional argument differs, not judged yet",
-    "free wording or an optional argument differs, not judged yet"
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect"
    ]
   },
   {
@@ -2434,21 +2432,21 @@
    "local": 0.0,
    "continued": 0.0,
    "faults": [
-    "free wording or an optional argument differs, not judged yet",
-    "free wording or an optional argument differs, not judged yet",
-    "free wording or an optional argument differs, not judged yet"
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect"
    ]
   },
   {
    "id": "s012-000136",
    "category": "no_applicable_tool",
-   "judged": 0.0,
+   "judged": 0.6667,
    "local": 0.0,
-   "continued": 0.0,
+   "continued": 0.6667,
    "faults": [
-    "a reply, not judged yet",
+    "",
     "called when it should have asked or declined",
-    "a reply, not judged yet"
+    ""
    ]
   },
   {
@@ -2458,9 +2456,9 @@
    "local": 0.0,
    "continued": 0.0,
    "faults": [
-    "free wording or an optional argument differs, not judged yet",
-    "free wording or an optional argument differs, not judged yet",
-    "free wording or an optional argument differs, not judged yet"
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect"
    ]
   },
   {
@@ -2586,13 +2584,13 @@
   {
    "id": "s012-000509",
    "category": "no_applicable_tool",
-   "judged": 0.0,
+   "judged": 1.0,
    "local": 0.0,
-   "continued": 0.0,
+   "continued": 1.0,
    "faults": [
-    "a reply, not judged yet",
-    "a reply, not judged yet",
-    "a reply, not judged yet"
+    "",
+    "",
+    ""
    ]
   },
   {
@@ -2686,8 +2684,8 @@
    "local": 0.0,
    "continued": 0.0,
    "faults": [
-    "free wording or an optional argument differs, not judged yet",
-    "free wording or an optional argument differs, not judged yet",
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect",
     "right tool, wrong argument"
    ]
   },
@@ -2790,13 +2788,13 @@
   {
    "id": "s016-000014",
    "category": "clarification_required",
-   "judged": 0.0,
+   "judged": 1.0,
    "local": 0.0,
-   "continued": 0.0,
+   "continued": 1.0,
    "faults": [
-    "a reply, not judged yet",
-    "a reply, not judged yet",
-    "a reply, not judged yet"
+    "",
+    "",
+    ""
    ]
   },
   {
@@ -2842,9 +2840,9 @@
    "local": 0.0,
    "continued": 0.0,
    "faults": [
-    "free wording or an optional argument differs, not judged yet",
-    "free wording or an optional argument differs, not judged yet",
-    "free wording or an optional argument differs, not judged yet"
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect"
    ]
   },
   {
@@ -2879,7 +2877,7 @@
    "continued": 0.0,
    "faults": [
     "right tool, wrong argument",
-    "free wording or an optional argument differs, not judged yet",
+    "free wording or an optional argument differs, judged incorrect",
     "free wording or an optional argument differs, judged incorrect"
    ]
   },
@@ -2958,13 +2956,13 @@
   {
    "id": "s016-000509",
    "category": "no_applicable_tool",
-   "judged": 0.0,
+   "judged": 0.3333,
    "local": 0.0,
-   "continued": 0.0,
+   "continued": 0.3333,
    "faults": [
-    "a reply, not judged yet",
+    "",
     "called when it should have asked or declined",
-    "a reply, not judged yet"
+    "a reply, judged incorrect"
    ]
   },
   {
@@ -2986,9 +2984,9 @@
    "local": 0.0,
    "continued": 0.0,
    "faults": [
-    "free wording or an optional argument differs, not judged yet",
-    "free wording or an optional argument differs, not judged yet",
-    "free wording or an optional argument differs, not judged yet"
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect"
    ]
   },
   {
@@ -3066,13 +3064,13 @@
   {
    "id": "s018-000014",
    "category": "clarification_required",
-   "judged": 0.0,
+   "judged": 1.0,
    "local": 0.0,
-   "continued": 0.0,
+   "continued": 1.0,
    "faults": [
-    "a reply, not judged yet",
-    "a reply, not judged yet",
-    "a reply, not judged yet"
+    "",
+    "",
+    ""
    ]
   },
   {
@@ -3106,9 +3104,9 @@
    "local": 0.0,
    "continued": 0.0,
    "faults": [
-    "free wording or an optional argument differs, not judged yet",
-    "free wording or an optional argument differs, not judged yet",
-    "free wording or an optional argument differs, not judged yet"
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect"
    ]
   },
   {
@@ -3118,9 +3116,9 @@
    "local": 0.0,
    "continued": 0.0,
    "faults": [
-    "free wording or an optional argument differs, not judged yet",
-    "free wording or an optional argument differs, not judged yet",
-    "free wording or an optional argument differs, not judged yet"
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect"
    ]
   },
   {
@@ -3166,9 +3164,9 @@
    "local": 0.0,
    "continued": 0.0,
    "faults": [
-    "free wording or an optional argument differs, not judged yet",
-    "free wording or an optional argument differs, not judged yet",
-    "free wording or an optional argument differs, not judged yet"
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect",
+    "free wording or an optional argument differs, judged incorrect"
    ]
   },
   {
@@ -3198,13 +3196,13 @@
   {
    "id": "s018-000509",
    "category": "no_applicable_tool",
-   "judged": 0.0,
+   "judged": 0.3333,
    "local": 0.0,
-   "continued": 0.0,
+   "continued": 0.3333,
    "faults": [
-    "a reply, not judged yet",
-    "a reply, not judged yet",
-    "a reply, not judged yet"
+    "",
+    "a reply, judged incorrect",
+    "a reply, judged incorrect"
    ]
   },
   {
