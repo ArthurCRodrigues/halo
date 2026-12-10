@@ -49,7 +49,7 @@ check_image = (
 )
 augment_image = (
     modal.Image.debian_slim(python_version="3.12")
-    .pip_install("numpy", "soundfile")
+    .pip_install("numpy", "soundfile", "scipy")
     .add_local_file(str(TOOLS / "augment_clips.py"), "/tools/augment_clips.py")
 )
 app = modal.App("halo-synthesize", image=image)

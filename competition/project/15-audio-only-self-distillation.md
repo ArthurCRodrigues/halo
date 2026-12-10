@@ -125,11 +125,32 @@ contains one original and augmented pair per effect. All eight previews decoded 
 The noise preview measured 28 dB SNR, and the speed preview changed from 4.22 s to 4.45 s. A human listening
 check is still pending.
 
-For the larger run, prepare distinct train and test splits under
-`/mnt/halo/final/self-distill-round2/<data-version>` with `id`, `messages`, `tools`, `audios` and `transcript`.
-Use independently generated b003–b009 reading answers paired with their audio, and preserve the call-only
-transcript rule. Pack the chosen augmented training WAVs into the binary `audios` field by request ID and user
-turn. A folder of WAVs by itself has no effect on a previously packed dataset. Keep held-out audio clean.
+Use [the CPU packer](../tools/modal_pack_self_distill.py) to build the larger dataset. Place the inputs on
+`halo-runs-v2`, in one folder per batch from `b003` to `b009`, with the following contents.
+
+| Path in each batch | Contents |
+|---|---|
+| `reading-answers.jsonl` | Final `teacher_answers.py` output, including rejected answers, so IDs cover the whole batch |
+| `clips/clips.jsonl` and WAVs | Clean source clips, indexed by request `id` and `turn` (`u1`, `u2`, …) |
+| `augmented/clips.jsonl` and WAVs | Matching clip index with an `augmentation` record on each changed WAV. Required with `--augmented`. |
+
+Use the clean synthesis output for `clips/`. The full-v9 Qwen clip upload already contains augmentation and
+cannot serve as the clean source. The packer retains accepted reading answers with complete audio, stores
+WAVs in `audios`, and reserves 100 matched rows by stable ID hash with clean audio. The saved
+`assembly-audit.json` records the input manifest hashes, counts, and held-out IDs.
+
+```bash
+modal run --profile gnvr29 competition/tools/modal_pack_self_distill.py::smoke
+modal run --profile gnvr29 competition/tools/modal_pack_self_distill.py::prepare \
+  --inputs /mnt/halo/final/round2-inputs --version <data-version> --augmented
+```
+
+The resulting dataset is `/mnt/halo/final/self-distill-round2/<data-version>`. The b002 smoke reloads the
+saved dataset and compares its WAV bytes by ID and turn against the augmented train files and original test
+rows. It also compares the reading targets and transcript metadata against the source rows.
+The [b002 smoke run](https://modal.com/apps/gnvr29/main/ap-cjy9148APv1k3iZt3NwHik) verified 15
+augmented WAVs across 32 training rows and byte-identical audio across all 70 held-out rows.
+
 Check the dataset provenance and render the longest rows before scaling: the 8,192-token bound was based on
 b003 estimates, so wider batch coverage and slower clips need a fresh check.
 
@@ -144,4 +165,3 @@ modal run --profile gnvr29 competition/tools/modal_self_distill.py::train \
 ```
 
 Package the saved checkpoint and compare it on e002 and reviewed real1 with base E2B, the pilot and full-v9 Run A.
-||||||| parent of fb446f2c (Pilot results: beta 1 at lr 3e-5 is best, 55.4% on e002 and 28.5% on real voices)
