@@ -4,6 +4,8 @@
         --requests competition/data/fifty.jsonl --voices ../data/voices/libritts_r/refs/voices.jsonl \
         --out ../data/clips/fifty-qwen3
     To fetch the team's pinned LibriTTS-R references inside Modal, use --libritts instead of --voices.
+    For Portuguese-accented voices, use --common-voice with --synthesizer chatterbox (or qwen3): one reference
+    clip per speaker of Common Voice 17.0's Portuguese dev and test splits, built once on the volume.
     modal run --profile <the speech workspace> competition/tools/modal_synthesize.py::check \
         --clips ../data/clips/fifty-qwen3
 
@@ -14,9 +16,12 @@ starts sooner. A run that stops can be started again with the same --out: clips 
 desktop, add --requests and --upload so they go up first. The folder's name is the run's name on the volume.
 """
 
+import csv
+import hashlib
 import json
 import subprocess
 import sys
+import tarfile
 import time
 from pathlib import Path
 from shutil import copyfile, copytree
@@ -69,8 +74,23 @@ kokoro_image = (
     .add_local_file(str(TOOLS / "synthesize_clips.py"), "/tools/synthesize_clips.py")
     .add_local_file(str(TOOLS / "request_values.py"), "/tools/request_values.py")
 )
+chatterbox_image = (
+    modal.Image.debian_slim(python_version="3.12")
+    .apt_install("ffmpeg", "libsndfile1")
+    .pip_install("chatterbox-tts==0.1.7", "scipy", "soundfile")
+    .env({"HF_HOME": f"{ROOT}/hf", "PYTHONPATH": "/tools"})
+    .add_local_file(str(TOOLS / "synthesize_clips.py"), "/tools/synthesize_clips.py")
+    .add_local_file(str(TOOLS / "request_values.py"), "/tools/request_values.py")
+)
+voices_image = modal.Image.debian_slim(python_version="3.12").apt_install("ffmpeg").pip_install("huggingface_hub")
 LIBRITTS_REPO = "ArthurCRodrigues/halo-spoken-tool-calls"
 LIBRITTS_REVISION = "c03fe1e6023d81acf049337a1458a0200079e294"
+# A CC0 copy of Mozilla Common Voice 17.0 (Mozilla took its own copy off the Hub). Its Portuguese dev and test
+# splits hold about 2,300 speakers in 600 MB of audio, recorded in their browsers on phones and laptops.
+CV_REPO = "fsicoli/common_voice_17_0"
+CV_REVISION = "8262c16bf297c87a9cd88c51997c4758ed7a8ba2"
+CV_SPLITS = ("dev", "test")
+CV_VOICES = f"{ROOT}/voices/cv17-pt"
 
 
 @app.function(
@@ -96,19 +116,104 @@ def fetch_libritts(run: str) -> None:
     volume.commit()
 
 
+def pick_common_voice(rows, durations, excluded):
+    """Each speaker's usable clips, in a fixed order: two listeners or more said yes and none said no, 4 to 12
+    seconds long, from a speaker not in ``excluded``."""
+    usable = {}
+    for row in rows:
+        seconds = durations.get(row["path"], 0) / 1000
+        if row["client_id"] in excluded or int(row["up_votes"]) < 2 or int(row["down_votes"]) or not 4 <= seconds <= 12:
+            continue
+        usable.setdefault(row["client_id"], []).append(row)
+    return {
+        speaker: sorted(clips, key=lambda row: hashlib.sha256(row["path"].encode()).digest())
+        for speaker, clips in sorted(usable.items())
+    }
+
+
+def read_table(path):
+    with open(path, newline="") as file:
+        yield from csv.DictReader(file, delimiter="\t", quoting=csv.QUOTE_NONE)
+
+
+@app.function(image=voices_image, volumes={ROOT: volume}, cpu=4, memory=8192, timeout=3600)
+def fetch_common_voice() -> dict:
+    """Build the reference clips once: the first usable clip of each speaker, as 24 kHz mono WAV with the
+    silence at both ends cut, kept if 3 seconds or more remain. A speaker with any English clip in the release
+    is left out, which keeps out the Common Voice English speakers AudioFC's clips copy."""
+    from huggingface_hub import hf_hub_download  # noqa: PLC0415
+
+    volume.reload()
+    target = Path(CV_VOICES)
+    if (target / "summary.json").exists():
+        return json.loads((target / "summary.json").read_text())
+
+    def table(name):
+        return read_table(hf_hub_download(CV_REPO, name, repo_type="dataset", revision=CV_REVISION))
+
+    excluded = {row["client_id"] for name in ("validated", "other", "invalidated") for row in table(f"transcript/en/{name}.tsv")}
+    durations = {row["clip"]: int(row["duration[ms]"]) for row in table("transcript/pt/clip_durations.tsv")}
+    target.mkdir(parents=True, exist_ok=True)
+    trim = "silenceremove=start_periods=1:start_silence=0.1:start_threshold=-45dB"
+    voices, summary = [], {"source": f"{CV_REPO}@{CV_REVISION}", "splits": {}}
+    for split in CV_SPLITS:
+        rows = list(table(f"transcript/pt/{split}.tsv"))
+        everyone = {row["client_id"] for row in rows}
+        speakers = pick_common_voice(rows, durations, excluded)
+        tar = hf_hub_download(CV_REPO, f"audio/pt/{split}/pt_{split}_0.tar", repo_type="dataset", revision=CV_REVISION)
+        with tarfile.open(tar) as archive:
+            members = {Path(member.name).name: member for member in archive.getmembers()}
+            for speaker, clips in speakers.items():
+                voice = f"cvpt-{speaker[:12]}"
+                for clip in clips:
+                    if clip["path"] not in members:
+                        continue
+                    wav = target / f"{voice}.wav"
+                    command = ["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-i", "pipe:0", "-ac", "1"]
+                    command += ["-ar", "24000", "-af", f"{trim},areverse,{trim},areverse", str(wav)]
+                    subprocess.run(command, input=archive.extractfile(members[clip["path"]]).read(), check=True)
+                    if wav.stat().st_size >= 44 + 2 * 24000 * 3:
+                        voices.append({
+                            "voice": voice, "audio": wav.name, "text": clip["sentence"], "gender": clip["gender"],
+                            "accents": clip["accents"], "source": f"pt/{split}/{clip['path']}",
+                        })
+                        break
+                    wav.unlink()
+        summary["splits"][split] = {
+            "speakers": len(everyone), "excluded_english": len(everyone & excluded), "usable": len(speakers),
+            "voices": sum(voice["source"].startswith(f"pt/{split}/") for voice in voices),
+        }
+    if len({voice["voice"] for voice in voices}) != len(voices):
+        raise ValueError("Two speakers share a voice name; lengthen the client_id prefix")
+    with (target / "voices.jsonl").open("w") as listing:
+        listing.writelines(json.dumps(voice, ensure_ascii=False) + "\n" for voice in voices)
+    summary["voices"] = len(voices)
+    genders = sorted({voice["gender"] for voice in voices})
+    summary["gender"] = {gender or "unknown": sum(v["gender"] == gender for v in voices) for gender in genders}
+    (target / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+    volume.commit()
+    return summary
+
+
 @app.function(gpu="L4", volumes={ROOT: volume}, timeout=7200)
-def synthesize(run: str, synthesizer: str, model: str, has_voices: bool, seed: int, batch_size: int = 1) -> str:
-    return run_synthesis(run, synthesizer, model, has_voices, seed, batch_size, "cuda:0")
+def synthesize(run: str, synthesizer: str, model: str, voices: str, seed: int, batch_size: int = 1) -> str:
+    return run_synthesis(run, synthesizer, model, voices, seed, batch_size, "cuda:0")
+
+
+@app.function(image=chatterbox_image, gpu="L4", volumes={ROOT: volume}, timeout=7200)
+def synthesize_chatterbox(run: str, model: str, voices: str, seed: int) -> str:
+    return run_synthesis(run, "chatterbox", model, voices, seed, 1, "cuda")
 
 
 @app.function(image=kokoro_image, volumes={ROOT: volume}, timeout=1800)
 def synthesize_kokoro(run: str, model: str, seed: int) -> str:
-    return run_synthesis(run, "kokoro", model, False, seed, 1, "cpu")
+    return run_synthesis(run, "kokoro", model, "", seed, 1, "cpu")
 
 
 def run_synthesis(
-    run: str, synthesizer: str, model: str, has_voices: bool, seed: int, batch_size: int, device: str,
+    run: str, synthesizer: str, model: str, voices: str, seed: int, batch_size: int, device: str,
 ) -> str:
+    """``voices`` is the path of a reference listing on the volume, or empty for a synthesizer with its own."""
     volume.reload()
     folder = f"{ROOT}/runs/{run}"
     command = [sys.executable, "/tools/synthesize_clips.py", f"{folder}/requests.jsonl"]
@@ -116,8 +221,8 @@ def run_synthesis(
     command += ["--batch-size", str(batch_size)]
     if model:
         command += ["--model", model]
-    if has_voices:
-        command += ["--voices", f"{folder}/voices/voices.jsonl"]
+    if voices:
+        command += ["--voices", voices]
     done = subprocess.run(command, capture_output=True, text=True)
     volume.commit()
     if done.returncode != 0:
@@ -134,24 +239,35 @@ def main(
     voices: str = "",
     seed: int = 0,
     libritts: bool = False,
+    common_voice: bool = False,
     batch_size: int = 1,
     download: bool = True,
 ):
-    if libritts and (voices or synthesizer != "qwen3"):
-        raise ValueError("--libritts requires qwen3 and replaces --voices")
-    if synthesizer == "kokoro" and (voices or batch_size != 1):
+    if libritts + common_voice + bool(voices) > 1:
+        raise ValueError("--voices, --libritts and --common-voice each choose the reference voices; give one")
+    if libritts and synthesizer != "qwen3":
+        raise ValueError("--libritts requires qwen3")
+    if synthesizer == "kokoro" and (voices or common_voice or batch_size != 1):
         raise ValueError("Kokoro uses its built-in voices and synthesizes one turn at a time")
+    if synthesizer == "chatterbox" and batch_size != 1:
+        raise ValueError("Chatterbox synthesizes one turn at a time")
     run = Path(out).name
     with volume.batch_upload(force=True) as upload:
         upload.put_file(requests, f"runs/{run}/requests.jsonl")
         if voices:
             upload.put_directory(str(Path(voices).parent), f"runs/{run}/voices")
+    references = f"{ROOT}/runs/{run}/voices/voices.jsonl" if voices or libritts else ""
     if libritts:
         fetch_libritts.remote(run)
+    if common_voice:
+        print(json.dumps(fetch_common_voice.remote()))  # noqa: T201
+        references = f"{CV_VOICES}/voices.jsonl"
     if synthesizer == "kokoro":
         summary = synthesize_kokoro.remote(run, model, seed)
+    elif synthesizer == "chatterbox":
+        summary = synthesize_chatterbox.remote(run, model, references, seed)
     else:
-        summary = synthesize.remote(run, synthesizer, model, bool(voices) or libritts, seed, batch_size)
+        summary = synthesize.remote(run, synthesizer, model, references, seed, batch_size)
     print(summary)  # noqa: T201
     if not download:
         print(f"clips are in halo-clips:/runs/{run}/clips")  # noqa: T201
@@ -226,18 +342,27 @@ def benchmark(requests: str, out: str):
 
 
 @app.local_entrypoint()
-def synthesize_shards(requests_dir: str):
-    """Generate independent request shards on Modal, keeping the WAVs in the shared volume."""
+def synthesize_shards(requests_dir: str, synthesizer: str = "qwen3"):
+    """Generate independent request shards on Modal, one GPU each, keeping the WAVs in the shared volume.
+
+    qwen3 copies the LibriTTS-R voices 24 turns at a time, into runs named ``<shard>-qwen24``; chatterbox
+    copies the Common Voice Portuguese voices, into runs named ``<shard>-cvpt``."""
     files = sorted(Path(requests_dir).glob("*.jsonl"))
     if not files:
         raise ValueError(f"No request shards in {requests_dir}")
-    runs = [f"{file.stem}-qwen24" for file in files]
+    suffix = {"qwen3": "qwen24", "chatterbox": "cvpt"}[synthesizer]
+    runs = [f"{file.stem}-{suffix}" for file in files]
     for file, run in zip(files, runs, strict=True):
         with volume.batch_upload(force=True) as upload:
             upload.put_file(str(file), f"runs/{run}/requests.jsonl")
-    list(fetch_libritts.map(runs))
-    arguments = [(run, "qwen3", "", True, 0, 24) for run in runs]
-    for run, summary in zip(runs, synthesize.starmap(arguments), strict=True):
+    if synthesizer == "qwen3":
+        list(fetch_libritts.map(runs))
+        arguments = [(run, "qwen3", "", f"{ROOT}/runs/{run}/voices/voices.jsonl", 0, 24) for run in runs]
+        summaries = synthesize.starmap(arguments)
+    else:
+        print(json.dumps(fetch_common_voice.remote()))  # noqa: T201
+        summaries = synthesize_chatterbox.starmap([(run, "", f"{CV_VOICES}/voices.jsonl", 0) for run in runs])
+    for run, summary in zip(runs, summaries, strict=True):
         print(f"{run}: {summary}")  # noqa: T201
 
 
@@ -330,6 +455,9 @@ def merge_checks(reports):
         said = sum(clip["characters_said"] for r in reports for clip in r["by_clip"])
         changed = sum(clip["characters_changed"] for r in reports for clip in r["by_clip"])
         merged["characters_changed_per_100"] = round(100 * changed / max(said, 1), 2)
+        if all("english_mean" in r for r in reports):
+            clips = [clip for r in reports for clip in r["by_clip"]]
+            merged["english_mean"] = round(sum(clip["english"] for clip in clips) / max(len(clips), 1), 4)
         kinds = sorted({kind for r in reports for kind in r["values"]})
         merged["values"] = {
             kind: {key: sum(r["values"].get(kind, {}).get(key, 0) for r in reports) for key in ("said", "heard")}

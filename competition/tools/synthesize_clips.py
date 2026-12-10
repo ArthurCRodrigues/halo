@@ -13,10 +13,12 @@ a dev or fresh request is spoken by a voice no training request has.
         competition/data/fifty.jsonl --synthesizer kokoro --out ../data/clips/fifty-kokoro
 
 The synthesizer's own package comes with ``--with``: ``kokoro`` (and spaCy's ``en_core_web_sm`` wheel, here
-``$SPACY_EN``) for ``kokoro``, ``qwen-tts`` for ``qwen3``. ``qwen3`` copies the voices of ``--voices``, a
-JSON-lines file of reference clips: voice, audio (a path beside the file), text (what the clip says). A run
+``$SPACY_EN``) for ``kokoro``, ``qwen-tts`` for ``qwen3``, ``chatterbox-tts`` for ``chatterbox``. ``qwen3`` and
+``chatterbox`` copy the voices of ``--voices``, a JSON-lines file of reference clips: voice, audio (a path
+beside the file), text (what the clip says, in any language; the clips always speak English). A run
 that stops can be started again: clips already listed in ``clips.jsonl`` are kept. A clip that comes out over
-30 seconds is made again, up to twice: Kokoro speaks it 10% and then 20% faster, Qwen3 draws it again.
+30 seconds is made again, up to twice: Kokoro speaks it 10% and then 20% faster, Qwen3 and Chatterbox draw it
+again.
 """
 
 import argparse
@@ -130,7 +132,44 @@ class Qwen3:
         return first + second
 
 
-SYNTHESIZERS = {synthesizer.name: synthesizer for synthesizer in (Kokoro, Qwen3)}
+class Chatterbox:
+    """Chatterbox Multilingual: copies the voice of a reference clip, and its accent when the reference is in
+    another language than the text. It samples, so each clip gets its own seed. Each voice gets its own
+    expressiveness (``exaggeration`` from 0.35 to 0.75), so the voices differ in pace and emphasis too."""
+
+    name = "chatterbox"
+    revision = "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18"
+    files = ("ve.pt", "t3_mtl23ls_v2.safetensors", "s3gen.pt", "grapheme_mtl_merged_expanded_v1.json", "conds.pt")
+
+    def __init__(self, model, device, references):
+        import torch  # noqa: PLC0415
+        from chatterbox.mtl_tts import ChatterboxMultilingualTTS  # noqa: PLC0415
+        from huggingface_hub import snapshot_download  # noqa: PLC0415
+
+        if not references:
+            raise SystemExit("chatterbox needs --voices, a JSON-lines file of reference clips")
+        self.torch = torch
+        self.model = model or f"ResembleAI/chatterbox@{self.revision}"
+        repo, _, revision = self.model.partition("@")
+        folder = snapshot_download(repo, revision=revision or None, allow_patterns=list(self.files))
+        self.tts = ChatterboxMultilingualTTS.from_local(folder, device)
+        self.references = references
+        self.voices = sorted(references)
+        self.voice = None
+
+    def exaggeration(self, voice):
+        return 0.35 + 0.4 * (number_from("exaggeration", voice) % 1000) / 999
+
+    def say(self, text, voice, seed, attempt):
+        if voice != self.voice:
+            self.tts.prepare_conditionals(self.references[voice]["audio"], exaggeration=self.exaggeration(voice))
+            self.voice = voice
+        self.torch.manual_seed(seed + attempt)
+        wave = self.tts.generate(text, language_id="en", exaggeration=self.exaggeration(voice))
+        return wave.squeeze(0).numpy(), self.tts.sr
+
+
+SYNTHESIZERS = {synthesizer.name: synthesizer for synthesizer in (Kokoro, Qwen3, Chatterbox)}
 
 
 def load_references(path):

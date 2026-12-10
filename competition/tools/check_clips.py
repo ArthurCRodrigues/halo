@@ -11,7 +11,8 @@ that is not Gemma, transcribes each clip twice: once as it likes, and once with 
 so that it writes "nine one seven two" as the spoken turn does. The spoken turn and the second transcript are
 read by the generator's ``spoken_stream`` and compared character by character. For a code, a digit string, a
 phone number, an email or a spelled name, the stored argument must be in one of the two transcripts. A miss is
-the synthesizer's mistake or the recognizer's: listen to the clip to tell.
+the synthesizer's mistake or the recognizer's: listen to the clip to tell. Each clip also gets ``english``, the
+probability Whisper's language detector gives English, a rough measure of accent: native voices score near 1.
 
 Writes ``check.json`` in the folder and exits 1 on a file Halo would refuse. --no-listen checks the files only.
 The recognizer runs on the CPU unless --device cuda is given, which needs the CUDA 12 cuBLAS and cuDNN 9
@@ -87,15 +88,17 @@ def load_recognizer(device, precision):
     ]
 
     def transcribe(path):
-        """What the recognizer writes for a clip: as it likes, and with number words spelled out."""
+        """What the recognizer writes for a clip, as it likes and with number words spelled out, and how sure
+        its language detector is that the clip is English: a strong foreign accent lowers it."""
         wave, _ = soundfile.read(path, dtype="float32")
+        english = dict(model.detect_language(audio=wave)[2]).get("en", 0.0)
         texts = []
         for suppressed in ([-1], [-1, *numerals]):
             segments, _ = model.transcribe(
                 wave, language="en", beam_size=5, condition_on_previous_text=False, suppress_tokens=suppressed
             )
             texts.append(" ".join(segment.text.strip() for segment in segments))
-        return texts
+        return *texts, round(english, 4)
 
     return transcribe
 
@@ -161,13 +164,13 @@ def main():
         for clip in clips:
             row = rows[clip["id"]]
             spoken = [t["spoken"] for t in row["turns"] if t["role"] == "user"][int(clip["turn"][1:]) - 1]
-            written, worded = transcribe(folder / clip["path"])
+            written, worded, english = transcribe(folder / clip["path"])
             said, heard = heard_stream(spoken), heard_stream(worded)
             distance = edits(said, heard)
             changed, length, same = changed + distance, length + len(said), same + (said == heard)
             for n, transcript in enumerate((written, worded)):
                 heard_by_row[clip["id"]][n] += heard_stream(transcript)
-            line = {**clip, "spoken": spoken, "heard": written, "heard_in_words": worded}
+            line = {**clip, "spoken": spoken, "heard": written, "heard_in_words": worded, "english": english}
             details.append({**line, "characters_said": len(said), "characters_changed": distance})
         values = collections.Counter()
         missed = []
@@ -181,6 +184,7 @@ def main():
         kinds = sorted({kind for kind, _ in values})
         report["turns_heard_exactly"] = same
         report["characters_changed_per_100"] = round(100 * changed / max(length, 1), 2)
+        report["english_mean"] = round(sum(d["english"] for d in details) / max(len(details), 1), 4)
         report["values"] = {kind: {"said": values[kind, "said"], "heard": values[kind, "heard"]} for kind in kinds}
         report["values_missed"] = missed
         report["by_clip"] = details
