@@ -107,6 +107,47 @@ No run beats base on real voices. Every training clip comes from one synthesizer
 in voices training never used: the audio encoder improves on that synthesizer and does not carry it to people. At
 1e-4 it loses more than half of base's real-voice score.
 
+### Training less, the bridge alone or a gentler rate
+
+Two attacks on the real-voice loss, each with the teacher on and off, on the same rows and seed. One trains only
+the bridge, `model.embed_audio`, the projection from the audio encoder into the language model: 2.4 million
+parameters instead of 307 million, at lr 1e-4. The other trains the whole encoder at lr 1e-5. The selection rule
+of the pilot applies unchanged: the `beta = 1` runs are ranked by `e002`, and `real1` decides only within a point.
+
+| Run | `e002` (985) | Paired with base | `real1` (240) | Paired with base |
+|---|---:|---:|---:|---:|
+| Base E2B | 50.2% (47.2 to 53.2) | | 29.2% (23.8 to 35.0) | |
+| Bridge, `beta = 1` | 61.5% (58.7 to 64.4) | +11.3 (+8.9 to +13.8) | 31.1% (25.8 to 36.5) | +1.9 (-2.0 to +5.9) |
+| Bridge, `beta = 0` | 58.2% (55.4 to 61.1) | +8.0 (+5.7 to +10.3) | 28.7% (23.8 to 34.0) | -0.4 (-4.5 to +3.7) |
+| Encoder lr 1e-5, `beta = 1` | 59.7% (56.8 to 62.6) | +9.5 (+7.0 to +12.0) | 28.1% (22.6 to 33.8) | -1.1 (-5.5 to +3.3) |
+| Encoder lr 1e-5, `beta = 0` | 57.4% (54.6 to 60.3) | +7.2 (+4.8 to +9.7) | 28.1% (22.8 to 33.5) | -1.1 (-5.4 to +3.2) |
+
+"Paired" is the mean difference per request against base, with its 95% interval. The rule picks the bridge with
+the teacher, by 1.8 points on `e002`. Every tensor of its served model was compared with base's: 1 of 2,011
+differs, the bridge, and the configuration is identical.
+
+Training less removes most of the forgetting. On `e002` the bridge alone keeps the gains on digits, codes and
+phone numbers, and spelled names (88.5%) and emails (14.5% without the teacher, 17.1% with it) return to base's
+level. The teacher adds between 2 and 3 points on `e002` at every setting, the same direction as in the pilot.
+
+On real voices the gain is small, and its interval includes zero. The categories show why it is small. On
+`real1` the bridge with the teacher gains on requests that need calls (one call in one turn: 26.6% to 35.6%;
+dependent calls: 19.4% to 26.4%) and loses on requests no tool can serve (87.9% to 51.5%) and on clarifications
+(85.7% to 73.8%). On `e002` its score on requests no tool can serve, 40.4% without the teacher, falls to the
+reading model's own, 39.5%. Base listening declines often because it hears badly, and on those requests declining
+is right. Taught to answer as it does when reading, the model loses that accidental gain along with the
+mishearing. With the language weights frozen, the reading model is the ceiling, including its weaknesses.
+
+### Where the gap to reading is
+
+Answers on `e002`, 3 per request, for base listening, the bridge without the teacher, and base reading:
+1,483, 1,720 and 2,176 pass, so the bridge closes 237 of the 693, about a third. The largest remaining kind is the
+right tool with a wrong argument (448, 388, 96). Among the arguments of failed answers, emails lead (165), then
+dates (121), phone numbers (60) and spoken words such as titles, pet names and medications (about 130). Emails are
+heard right 14% of the time by the bridge against 99% when reading, and they are 3% of b002's values. Batches
+b003 to b009 have them at 11%, and spelled names and phone numbers about four times as often: round two trains on
+those.
+
 ## Round 2
 
 The augmentation runner exports the 3,695 b002 Run B training rows' embedded WAVs by request ID and user turn. It
