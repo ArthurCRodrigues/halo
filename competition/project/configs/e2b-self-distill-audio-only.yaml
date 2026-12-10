@@ -1,0 +1,110 @@
+# Self-distillation of Gemma 4 E2B, audio side only. Student hears the request; the privileged teacher is the
+# same model hearing it AND reading its written transcript; both score the same response (the model's own answer to
+# the written request). L = L_sft + beta * L_OPD (no reference term).
+# Launched by competition/tools/modal_self_distill.py, which sets the output folder, steps and beta per run.
+
+# Same checkpoint and revision as the team's SFT runs (e2b-tool-calling-audio-full.yaml), so results compare.
+model_name_or_path: google/gemma-4-E2B-it
+# Pinned revision; its chat template is the one the CPU branch check rendered on CPU.
+model_revision: 3e22461f65e89153144f8adb70e3b8c2cc9845a7
+# As in the team config: Halo redirects Gemma 4 to SDPA anyway (wide global heads); stating it skips the warning.
+attn_implementation: sdpa
+
+# Run B's b002 rows (the model's own reading answers, kept where they match the known answer) plus a string column
+# `transcript`, built by modal_self_distill.py::prepare. Raw rows: the self-distill script cannot read pre-tokenized data.
+dataset:
+- /mnt/halo/final/b002/run-b-sd-c611e187
+# The self-distill script defaults conversation_field to "prompt"; the team's rows use "messages".
+conversation_field: messages
+# Tool schemas render into the system turn exactly as in SFT (same prepare_vlm_dataset / tools_json path).
+tools_field: tools
+
+# Column whose text fills {answer} in the hint: the written words of every user turn up to the last, each JSON-quoted,
+# joined by " / " (devset_runner.transcript_hint), so the trained teacher is the one `modal_devset.py --mode hinted`
+# measures.
+sdpg_answer_field: transcript
+# Byte-identical to devset_runner.TRANSCRIPT_HINT. Appended as a text part to the LAST user turn, teacher branch only.
+# The Gemma 4 template trims each user text part, so the leading newlines vanish and the text follows the audio span
+# directly; kept anyway so the string matches the dev-set hinted mode exactly.
+sdpg_hint_template: "\n\nWritten transcript of what the user said: {answer}"
+
+# Reverse KL D(student || stop-grad teacher) is the SDPG objective and Halo's default; mode-seeking, so the student
+# moves its mass to where the hinted teacher puts it. Alternative to try later: jensen_shannon (sdpg_jsd_beta 0.5).
+sdpg_loss: reverse_kl
+# T = 1 keeps the teacher's distribution as it is; Halo rescales by T^2, so raising T later keeps the term's weight.
+sdpg_temperature: 1.0
+# L_sft cannot be switched off, so beta sets how much OPD adds on top of plain SFT on the same rows. The launcher
+# overrides it per run; 0 is the control, audio-only SFT on the same rows.
+sdpg_beta_base: 1.0
+# No ramp: the teacher (the frozen language model reading the transcript) is already good at step 0, unlike SDPG's
+# setting where OPD waits for SFT to settle. The LR warmup below already softens the first steps.
+sdpg_beta_warmup_steps: 0
+# No decay: nothing here argues for phasing OPD out at the end. Try 10% of steps if late training drifts.
+sdpg_beta_decay_steps: 0
+# Default, stated: stop tokens (<turn|>, <eos>, and <|tool_response>, which ends a call) stay out of OPD and are still
+# trained by SFT, so the hard "stop after the call" signal is not softened by the teacher.
+opd_exclude_eos: true
+# No anchor: the language model is frozen, so the text path cannot drift; a reference would load a second model.
+reference_kl_coef: 0.0
+# Full-logits path. At the longest row (4,937 tokens on b003) three bf16 planes of 262,144 logits are about 7.8 GB,
+# which fits an H100 beside the run the SFT audio-only test already fit. The chunked path is untested with audio.
+use_chunked_distillation_loss: false
+
+# Required while beta > 0: OPD pairs the k-th supervised token of each branch, so only completions may train.
+train_on_completions_only: true
+# Must byte-match the rendered model-turn prefix; it is the same marker the team's SFT config uses.
+assistant_message_template: "<|turn>model\n"
+# As in the team config.
+pad_token: <pad>
+# As in the team config. Measured on all 4,966 b003 Run A rows (text tokens + estimated audio tokens): student max
+# 4,839, teacher max 4,937 (hint adds 15 to 170 tokens). Headroom is ample; no row would be dropped or raise.
+max_length: 8192
+
+# Full fine-tune, no adapters: the same switch the audio-only SFT test used (modal_audio_only.py).
+use_peft: false
+# Freeze everything, then unfreeze these modules by full module name (fnmatch). In the SFT test this left exactly
+# 272 tensors / 307,183,904 parameters trainable (audio_tower 304,824,608 + embed_audio 2,359,296), no LoRA, and the
+# language model's weights unchanged after training (results/training-tests/audio-only-switch-20-step.json).
+unfreeze_layers_patterns:
+- model.audio_tower
+- model.embed_audio
+# Do NOT set freeze_vision_tower: it freezes every media module (audio tower and embed_audio included) after the
+# unfreeze above, leaving nothing to train.
+
+# As in the team config: one row per forward. The self-distill collators pad one row per conversation per branch.
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+# As in the team config: 4 rows per optimizer step.
+gradient_accumulation_steps: 4
+# As the team's full SFT runs, so an audio-only SFT run on the same rows is the matched control.
+num_train_epochs: 2
+# The LR of the audio-only SFT test, kept equal so SD vs SFT isolates the OPD term. 1e-4 is a LoRA-style rate and
+# high for a full fine-tune of a 300M-parameter encoder: settle it on the dev set (try 3e-5) before the long run.
+learning_rate: 1.0e-4
+# As in the team config.
+lr_scheduler_type: cosine
+# As in the team config.
+warmup_steps: 5
+# Off, as in the SFT audio-only test, which fit an H100 without it. Turn on only if the 20-step test runs out of memory.
+gradient_checkpointing: false
+
+# As in the team config: dev-set scoring runs separately (modal_devset.py), never AudioFC during training.
+eval_strategy: "no"
+# As in the team config. A full fine-tune saves the whole model (about 10 GB) each time, which serves directly
+# with no merge step; keep the 20-step test at save_strategy=no.
+save_strategy: steps
+save_steps: 100
+save_total_limit: 3
+# Every 10 steps logs sft_loss, opd_loss and opd_beta, the three signals to watch.
+logging_steps: 10
+# The launcher replaces it with a folder per run.
+output_dir: /mnt/halo/checkpoints/self-distill-e2b-audio-only
+# As in the team config.
+report_to: none
+# As in the team config. The VLM collator runs the processor (feature extraction) at collation, twice per row here
+# (student and teacher branch); with clips of a few seconds this is cheap.
+dataloader_num_workers: 0
+# The script forces this off anyway (teacher branch and raw VLM columns are not forward kwargs); stated for clarity.
+remove_unused_columns: false
+# As in the team config.
+seed: 42
