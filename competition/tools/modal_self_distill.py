@@ -109,7 +109,9 @@ def prepare_remote() -> dict:
 
 @app.function(image=image, gpu="H100", volumes={str(ROOT): volume}, secrets=[modal.Secret.from_name("huggingface")],
               timeout=24 * 3600)
-def train_remote(steps: int, beta: float, learning_rate: float, save: bool, modules: str, dataset: str) -> dict:
+def train_remote(
+    steps: int, beta: float, learning_rate: float, save: bool, modules: str, dataset: str, epochs: float, save_steps: int,
+) -> dict:
     import hashlib  # noqa: PLC0415
 
     import torch  # noqa: PLC0415
@@ -135,10 +137,15 @@ def train_remote(steps: int, beta: float, learning_rate: float, save: bool, modu
     config["dataset"] = [str(dataset_path)]
     run_id = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:8]
     trained_modules = TRAINED[modules]
-    name = f"sd-{modules}-beta{beta:g}-lr{learning_rate:g}-{'full' if steps == 0 else f'{steps}step'}-{run_id}"
+    stem = "sd" if dataset_path == DATASET else "sd2"
+    name = f"{stem}-{modules}-beta{beta:g}-lr{learning_rate:g}-{'full' if steps == 0 else f'{steps}step'}-{run_id}"
     output = ROOT / "checkpoints" / name
     config.update({"output_dir": str(output), "sdpg_beta_base": beta, "learning_rate": learning_rate,
                    "unfreeze_layers_patterns": list(trained_modules)})
+    if epochs:
+        config["num_train_epochs"] = epochs
+    if save_steps:
+        config["save_steps"] = save_steps
     if beta == 0:  # the control: the script refuses the hint fields when the OPD term is off
         for key in SDPG_KEYS:
             config.pop(key, None)
@@ -284,10 +291,13 @@ def train(
     save: bool = False,
     modules: str = "audio",
     dataset: str = str(DATASET),
+    epochs: float = 0,
+    save_steps: int = 0,
 ) -> None:
+    """--epochs and --save-steps replace the config's values when given."""
     if modules not in TRAINED:
         raise SystemExit(f"--modules is one of {', '.join(TRAINED)}")
-    result = train_remote.remote(steps, beta, learning_rate, save, modules, dataset)
+    result = train_remote.remote(steps, beta, learning_rate, save, modules, dataset, epochs, save_steps)
     RESULTS.mkdir(parents=True, exist_ok=True)
     (RESULTS / f"{result['run']}.json").write_text(json.dumps(result, indent=2, default=str) + "\n")
     print(json.dumps({k: v for k, v in result.items() if k != "config"}, indent=2, default=str))  # noqa: T201
