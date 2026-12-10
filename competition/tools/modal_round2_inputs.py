@@ -1,18 +1,21 @@
 """Move round two's clips from the speech workspace to the training workspace, through the team's private repository.
 
     modal run --profile <the speech workspace> competition/tools/modal_round2_inputs.py::publish
-    modal run --profile <the training workspace> competition/tools/modal_round2_inputs.py::fetch --revision <commit>
+    ROUND2_STEP=fetch modal run --profile <the training workspace> competition/tools/modal_round2_inputs.py::fetch \
+        --revision <commit>
 
 ``publish`` reads each batch's synthesized parts on the volume halo-clips: the Common Voice Portuguese voices for
 the batches in PORTUGUESE, the LibriTTS-R voices for the rest. It keeps the requests whose reading answer matches
 the known answer and whose every value the recognizer heard in the augmented clips, and uploads one archive per
 batch to round2-inputs/ in the repository: reading-answers.jsonl, clips/ (clean) and augmented/, the layout
 modal_pack_self_distill.py::prepare reads. ``fetch`` unpacks the archives into final/round2-inputs on halo-runs-v2.
+Each workspace holds only its own volume, so ROUND2_STEP names the step and with it the volume to mount.
 """
 
 import hashlib
 import io
 import json
+import os
 import tarfile
 from pathlib import Path
 
@@ -28,6 +31,9 @@ for batch in BATCHES:
     image = image.add_local_file(str(DATA / f"{batch}-reading-answers.jsonl"), f"/answers/{batch}.jsonl")
 app = modal.App("halo-round2-inputs", image=image)
 secrets = [modal.Secret.from_name("huggingface")]
+VOLUMES = {"publish": ("halo-clips", "/clips"), "fetch": ("halo-runs-v2", "/mnt/halo")}
+volume_name, mount = VOLUMES[os.environ.get("ROUND2_STEP", "publish")]
+volume = modal.Volume.from_name(volume_name, version=2)
 
 
 def lines(path: Path) -> list[dict]:
@@ -83,7 +89,7 @@ def pack(batch: str, root: Path, answers: Path, out: Path) -> dict:
 
 
 @app.function(
-    volumes={"/clips": modal.Volume.from_name("halo-clips", version=2)}, secrets=secrets,
+    volumes={mount: volume}, secrets=secrets,
     cpu=4, memory=16384, ephemeral_disk=200 * 1024, timeout=7200,
 )
 def publish_batch(batch: str) -> dict:
@@ -100,7 +106,7 @@ def publish_batch(batch: str) -> dict:
 
 
 @app.function(
-    volumes={"/mnt/halo": modal.Volume.from_name("halo-runs-v2", version=2)}, secrets=secrets,
+    volumes={mount: volume}, secrets=secrets,
     cpu=4, memory=16384, ephemeral_disk=200 * 1024, timeout=7200,
 )
 def fetch_batch(batch: str, revision: str, sha256: str) -> dict:
@@ -116,7 +122,7 @@ def fetch_batch(batch: str, revision: str, sha256: str) -> dict:
     target.mkdir(parents=True, exist_ok=True)
     with tarfile.open(path) as archive:
         archive.extractall(target, filter="data")
-    modal.Volume.from_name("halo-runs-v2", version=2).commit()
+    volume.commit()
     return {"batch": batch, "sha256": digest, "files": sum(1 for _ in (target / batch).rglob("*") if _.is_file())}
 
 
