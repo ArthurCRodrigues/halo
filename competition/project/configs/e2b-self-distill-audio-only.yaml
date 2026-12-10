@@ -1,5 +1,5 @@
 # Self-distillation of Gemma 4 E2B, audio side only. Student hears the request; the privileged teacher is the
-# same model hearing it AND reading its written transcript; both score the same response (the model's own answer to
+# current model (eval mode, no gradients) hearing it AND reading its written transcript; both score the same response (the model's own answer to
 # the written request). L = L_sft + beta * L_OPD (no reference term).
 # Launched by competition/tools/modal_self_distill.py, which sets the output folder, steps and beta per run.
 
@@ -79,9 +79,8 @@ per_device_eval_batch_size: 1
 gradient_accumulation_steps: 4
 # As the team's full SFT runs, so an audio-only SFT run on the same rows is the matched control.
 num_train_epochs: 2
-# The LR of the audio-only SFT test, kept equal so SD vs SFT isolates the OPD term. 1e-4 is a LoRA-style rate and
-# high for a full fine-tune of a 300M-parameter encoder: settle it on the dev set (try 3e-5) before the long run.
-learning_rate: 1.0e-4
+# The lower learning rate from the b002 pilot. Use the same rate for the matched beta=0 control.
+learning_rate: 3.0e-5
 # As in the team config.
 lr_scheduler_type: cosine
 # As in the team config.

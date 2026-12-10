@@ -1,10 +1,10 @@
 """Audio-only self-distillation of Gemma 4 E2B in Gabigol's Modal workspace.
 
-    modal run --profile gabigol competition/tools/modal_self_distill.py::prepare
-    modal run --profile gabigol competition/tools/modal_self_distill.py::train --steps 20 --beta 1.0
-    modal run --profile gabigol competition/tools/modal_self_distill.py::train --steps 20 --beta 0
+    modal run --profile gnvr29 competition/tools/modal_self_distill.py::prepare
+    modal run --profile gnvr29 competition/tools/modal_self_distill.py::train --steps 20 --beta 1.0
+    modal run --profile gnvr29 competition/tools/modal_self_distill.py::train --steps 20 --beta 0
 
-The student hears the request. The teacher is the same frozen model hearing it and reading its written transcript.
+The student hears the request. The teacher is the current model, in eval mode with gradients off, hearing it and reading its written transcript.
 Both score the model's own reading answer (Run B's b002 rows). Only ``model.audio_tower`` and ``model.embed_audio``
 train, so the language model, and with it every reading answer, stays the base model's. ``--beta 0`` is the control:
 audio-only SFT on the same rows. ``--modules bridge`` trains ``model.embed_audio`` alone. ``--steps 0`` runs the config's two epochs and saves a servable model; ``--save``
@@ -29,8 +29,9 @@ ROOT = Path("/mnt/halo")
 SOURCE = ROOT / "final/b002/run-b-c611e187"
 # The transcript is given only where the answer is a call. Hearing and reading, base E2B makes up a value where it
 # should ask (e002 clarification: 30.0% against 83.9% reading), so a row whose answer is a question or a refusal has a
-# blank transcript: Halo then gives its teacher no hint, the teacher is the student, and the OPD term there is zero.
+# blank transcript: Halo then gives its teacher no hint, the teacher uses the current weights, and both branches receive the same prompt.
 DATASET = ROOT / "final/b002/run-b-sd-calls-c611e187"
+ROUND2_ROOT = ROOT / "final/self-distill-round2"
 COUNTS = {"train": 3695, "test": 70}
 BASE_REVISION = "3e22461f65e89153144f8adb70e3b8c2cc9845a7"
 REQUESTS = "/work-data/b002.jsonl"
@@ -107,20 +108,31 @@ def prepare_remote() -> dict:
 
 
 @app.function(image=image, gpu="H100", volumes={str(ROOT): volume}, secrets=[modal.Secret.from_name("huggingface")],
-              timeout=6 * 3600)
-def train_remote(steps: int, beta: float, learning_rate: float, save: bool, modules: str) -> dict:
+              timeout=24 * 3600)
+def train_remote(steps: int, beta: float, learning_rate: float, save: bool, modules: str, dataset: str) -> dict:
     import hashlib  # noqa: PLC0415
 
     import torch  # noqa: PLC0415
     import yaml  # noqa: PLC0415
+    from datasets import load_from_disk  # noqa: PLC0415
 
     sys.path.insert(0, "/work")
     from halo.trainers.distillation.self_distillation import DistributedSelfDistillationTrainer  # noqa: PLC0415
 
     os.chdir("/work")
     config = yaml.safe_load(Path(CONFIG).read_text())
-    if config["dataset"] != [str(DATASET)]:
-        raise ValueError(f"config reads {config['dataset']}, expected {DATASET}")
+    dataset_path = Path(dataset).resolve()
+    if dataset_path != DATASET and not dataset_path.is_relative_to(ROUND2_ROOT):
+        raise ValueError(f"Expected the b002 dataset or a prepared dataset under {ROUND2_ROOT}")
+    prepared = load_from_disk(str(dataset_path))
+    required = {"id", "messages", "tools", "audios", "transcript"}
+    for split in ("train", "test"):
+        if split not in prepared or not len(prepared[split]) or not required.issubset(prepared[split].column_names):
+            raise ValueError(f"{dataset_path}: expected a nonempty {split} split with {sorted(required)}")
+    counts = {split: len(prepared[split]) for split in ("train", "test")}
+    if dataset_path != DATASET and counts["train"] <= COUNTS["train"]:
+        raise ValueError(f"Round 2 train split must be larger than b002, got {counts}")
+    config["dataset"] = [str(dataset_path)]
     run_id = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:8]
     trained_modules = TRAINED[modules]
     name = f"sd-{modules}-beta{beta:g}-lr{learning_rate:g}-{'full' if steps == 0 else f'{steps}step'}-{run_id}"
@@ -140,15 +152,16 @@ def train_remote(steps: int, beta: float, learning_rate: float, save: bool, modu
         return hashlib.sha256(parameter.detach().contiguous().cpu().view(torch.uint8).numpy().tobytes()).hexdigest()
 
     audit: dict = {"run": name, "modules": list(trained_modules), "beta": beta, "learning_rate": learning_rate, "steps": steps,
-                   "config": config, "dataset": str(DATASET)}
+                   "config": config, "dataset": str(dataset_path), "split_counts": counts}
     original_train = DistributedSelfDistillationTrainer.train
 
     def checked_train(trainer, *args, **kwargs):
         named = list(trainer.model.named_parameters())
         trainable = [(n, p) for n, p in named if p.requires_grad]
         stray = [n for n, _ in trainable if not n.startswith(tuple(f"{m}." for m in trained_modules))]
-        if stray or not trainable:
-            raise RuntimeError(f"trainable check failed: {len(trainable)} trainable, outside {modules}: {stray[:10]}")
+        missing = [m for m in trained_modules if not any(n.startswith(f"{m}.") for n, _ in trainable)]
+        if stray or missing:
+            raise RuntimeError(f"trainable check failed: {len(trainable)} trainable, outside {modules}: {stray[:10]}, missing: {missing}")
         before = {n: digest(p) for n, p in trainable}
         language = [(n, p) for n, p in named if "language_model" in n and not p.requires_grad]
         probes = [language[0], language[len(language) // 2], language[-1]]
@@ -160,6 +173,8 @@ def train_remote(steps: int, beta: float, learning_rate: float, save: bool, modu
         result = original_train(trainer, *args, **kwargs)
         after = dict(trainer.model.named_parameters())
         changed = [n for n in before if digest(after[n]) != before[n]]
+        if not changed:
+            raise RuntimeError("Training completed without changing audio weights")
         moved = [n for n, d in probes_before.items() if digest(after[n]) != d]
         if moved:
             raise RuntimeError(f"frozen language weights changed: {moved}")
@@ -262,10 +277,17 @@ def prepare() -> None:
 
 
 @app.local_entrypoint()
-def train(steps: int = 20, beta: float = 1.0, learning_rate: float = 1e-4, save: bool = False, modules: str = "audio") -> None:
+def train(
+    steps: int = 20,
+    beta: float = 1.0,
+    learning_rate: float = 3e-5,
+    save: bool = False,
+    modules: str = "audio",
+    dataset: str = str(DATASET),
+) -> None:
     if modules not in TRAINED:
         raise SystemExit(f"--modules is one of {', '.join(TRAINED)}")
-    result = train_remote.remote(steps, beta, learning_rate, save, modules)
+    result = train_remote.remote(steps, beta, learning_rate, save, modules, dataset)
     RESULTS.mkdir(parents=True, exist_ok=True)
     (RESULTS / f"{result['run']}.json").write_text(json.dumps(result, indent=2, default=str) + "\n")
     print(json.dumps({k: v for k, v in result.items() if k != "config"}, indent=2, default=str))  # noqa: T201

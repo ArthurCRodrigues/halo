@@ -1,21 +1,19 @@
 # Audio-only self-distillation
 
-The second attempt changes what the model hears and nothing in how it answers. Only Gemma 4 E2B's audio encoder
+The second attempt updates only the audio path. Only Gemma 4 E2B's audio encoder
 and the layer that feeds it into the language model train. The language model stays frozen, so every answer the
 model gives to a written request stays the base model's own. The target is the model's own behaviour when it reads:
 the listening model learns to answer as it would if it had read the request.
 
 ## Why this design
 
-[The AudioFC exam](14-the-audiofc-exam.md) showed that full v9 Run A learned the generator's style: its short
-values, fixed formats and stock sentences. Its hearing did not change. Each part of the new design closes one way
-that can happen:
+[The AudioFC exam](14-the-audiofc-exam.md) showed that the gain on e002 transferred poorly to AudioFC. The training generator’s style is one possible cause. The new design tests whether changing only the audio path improves listening across datasets.
 
 | What went wrong | What changes |
 |---|---|
-| Training changed the language model, so the answer style moved toward the generator's | The language model is frozen. Only `model.audio_tower` and `model.embed_audio` train, 307,183,904 parameters, and the launcher checks that no language weight moved. |
+| Training changed the language model, so the answer style moved toward the generator's | The language model is frozen. Only `model.audio_tower` and `model.embed_audio` train, 307,183,904 parameters, and the launcher verifies the trainable module names and checks three frozen language tensors. |
 | The targets were written by the generator | The targets are base E2B's own answers to the written requests (Run B's rows), kept where they match the known answer. |
-| The check, `e002`, shared the generator's style | With the language model frozen, a gain can only come from hearing. The reading score cannot change, so a gain in listening is a gain in hearing. |
+| The check, `e002`, shared the generator's style | The frozen text path isolates changes to audio processing. Evaluate real voices separately to measure transfer beyond e002. |
 
 ## How it trains
 
@@ -27,7 +25,7 @@ Halo's self-distillation trainer runs the same model twice on each training row:
 
 The loss is the usual next-token loss on that answer plus `beta` times the reverse KL divergence from the student's
 next-token distribution to the teacher's. The divergence is a measure of how far apart the two are at every token
-of the answer. The teacher gets no gradient. At `beta = 0` the run is plain audio-only SFT on the same rows, the
+of the answer. The teacher uses the current model in evaluation mode with gradients off, so its audio weights track the student updates. In a multi-turn row, the hint at the last user turn can influence only later tokens. At `beta = 0` the run is plain audio-only SFT on the same rows, the
 control.
 
 The launcher is [modal_self_distill.py](../tools/modal_self_distill.py) and the config
@@ -56,8 +54,7 @@ modes:
 The teacher matches or beats reading wherever the answer is a call. Where a detail is missing, it makes one up:
 for "get me a data pass" with no size or length, it buys 1 GB for 7 days, where reading alone asks. So the teacher is
 used only on rows whose answer is a call. A row whose answer is a question or a refusal carries a blank transcript.
-Halo then gives that row's teacher no hint, the teacher sees what the student sees, and the divergence there is
-zero. 3,312 of the 3,695 training rows keep the transcript.
+Halo omits the hint for that row. Both branches see the same input, but the trainer does not explicitly mask its divergence to zero. 3,312 of the 3,695 training rows keep the transcript.
 
 ### Does it run, and does the teacher reach the audio encoder?
 
@@ -84,3 +81,41 @@ choosing between them was written on the quest map before any result: the learni
 with the higher judged `e002` listening score, or to the one higher on the real-voice set `real1` when the two are
 within a point; the control is the `beta = 0` run at the same rate. Only the chosen model sits AudioFC's judged exam.
 AudioFC never chooses between runs.
+
+## Round 2
+
+The augmentation runner exports the 3,695 b002 Run B training rows’ embedded WAVs by request ID and user turn. It
+keeps 75% of clips clean in expectation and samples one of four effects for the rest with seed 42: colored noise
+at 28 dB SNR, a 5% speed change by resampling (which also changes pitch), room reflections, or a 300–3,400 Hz
+phone bandpass. It stores the manifest and paired previews on `halo-runs-v2`. The test split stays outside the copy.
+
+```bash
+modal run --profile gnvr29 competition/tools/modal_augment_clips.py
+```
+
+
+The CPU run wrote `final/b002/run-b-c611e187-augmented-seed42` on `halo-runs-v2` in `gnvr29`:
+4,838 clips, including 315 noise, 305 speed, 320 room, 327 phone, and 3,571 unchanged. The `preview/` folder
+contains one original and augmented pair per effect. All eight previews decoded as mono PCM at 16 kHz.
+The noise preview measured 28 dB SNR, and the speed preview changed from 4.22 s to 4.45 s. A human listening
+check is still pending.
+
+For the larger run, prepare distinct train and test splits under
+`/mnt/halo/final/self-distill-round2/<data-version>` with `id`, `messages`, `tools`, `audios` and `transcript`.
+Use independently generated b003–b009 reading answers paired with their audio, and preserve the call-only
+transcript rule. Pack the chosen augmented training WAVs into the binary `audios` field by request ID and user
+turn. A folder of WAVs by itself has no effect on a previously packed dataset. Keep held-out audio clean.
+Check the dataset provenance and render the longest rows before scaling: the 8,192-token bound was based on
+b003 estimates, so wider batch coverage and slower clips need a fresh check.
+
+Once the prepared data and recipe are ready, use the same launcher for a 20-step smoke run, then replace
+`--steps 20` with `--steps 0` for both epochs. The six-hour pilot timeout was too short for the projected
+larger run at the observed throughput. The launcher now allows up to 24 hours per call.
+
+```bash
+modal run --profile gnvr29 competition/tools/modal_self_distill.py::train \
+  --dataset /mnt/halo/final/self-distill-round2/<data-version> \
+  --steps 20 --learning-rate 3e-5 --beta 1 --modules audio
+```
+
+Package the saved checkpoint and compare it on e002 and reviewed real1 with base E2B, the pilot and full-v9 Run A.
