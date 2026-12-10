@@ -7,7 +7,7 @@ the listening model learns to answer as it would if it had read the request.
 
 ## Why this design
 
-[The AudioFC exam](14-the-audiofc-exam.md) showed that the gain on e002 transferred poorly to AudioFC. The training generator’s style is one possible cause. The new design tests whether changing only the audio path improves listening across datasets.
+[The AudioFC exam](14-the-audiofc-exam.md) showed that the gain on e002 transferred poorly to AudioFC. The training generator's style is one possible cause. The new design tests whether changing only the audio path improves listening across datasets.
 
 | What went wrong | What changes |
 |---|---|
@@ -109,7 +109,7 @@ in voices training never used: the audio encoder improves on that synthesizer an
 
 ## Round 2
 
-The augmentation runner exports the 3,695 b002 Run B training rows’ embedded WAVs by request ID and user turn. It
+The augmentation runner exports the 3,695 b002 Run B training rows' embedded WAVs by request ID and user turn. It
 keeps 75% of clips clean in expectation and samples one of four effects for the rest with seed 42: colored noise
 at 28 dB SNR, a 5% speed change by resampling (which also changes pitch), room reflections, or a 300–3,400 Hz
 phone bandpass. It stores the manifest and paired previews on `halo-runs-v2`. The test split stays outside the copy.
