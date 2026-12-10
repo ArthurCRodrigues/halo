@@ -90,7 +90,7 @@ def pack(batch: str, root: Path, answers: Path, out: Path) -> dict:
 
 @app.function(
     volumes={mount: volume}, secrets=secrets,
-    cpu=4, memory=16384, ephemeral_disk=200 * 1024, timeout=7200,
+    cpu=4, memory=16384, timeout=7200,
 )
 def publish_batch(batch: str) -> dict:
     from huggingface_hub import HfApi  # noqa: PLC0415
@@ -107,7 +107,7 @@ def publish_batch(batch: str) -> dict:
 
 @app.function(
     volumes={mount: volume}, secrets=secrets,
-    cpu=4, memory=16384, ephemeral_disk=200 * 1024, timeout=7200,
+    cpu=4, memory=16384, timeout=7200,
 )
 def fetch_batch(batch: str, revision: str, sha256: str) -> dict:
     from huggingface_hub import hf_hub_download  # noqa: PLC0415
