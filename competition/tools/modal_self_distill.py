@@ -7,7 +7,9 @@
 The student hears the request. The teacher is the same frozen model hearing it and reading its written transcript.
 Both score the model's own reading answer (Run B's b002 rows). Only ``model.audio_tower`` and ``model.embed_audio``
 train, so the language model, and with it every reading answer, stays the base model's. ``--beta 0`` is the control:
-audio-only SFT on the same rows. ``--steps 0`` runs the config's two epochs and saves a servable model.
+audio-only SFT on the same rows. ``--steps 0`` runs the config's two epochs and saves a servable model; ``--save``
+saves one after a short run too. ``package`` turns a saved model into the base release's files with the trained audio
+tensors, the folder that modal_run_ab.py::upload sends to Hugging Face.
 """
 
 from __future__ import annotations
@@ -30,6 +32,7 @@ SOURCE = ROOT / "final/b002/run-b-c611e187"
 # blank transcript: Halo then gives its teacher no hint, the teacher is the student, and the OPD term there is zero.
 DATASET = ROOT / "final/b002/run-b-sd-calls-c611e187"
 COUNTS = {"train": 3695, "test": 70}
+BASE_REVISION = "3e22461f65e89153144f8adb70e3b8c2cc9845a7"
 REQUESTS = "/work-data/b002.jsonl"
 CONFIG = "competition/project/configs/e2b-self-distill-audio-only.yaml"
 AUDIO_MODULES = ("model.audio_tower", "model.embed_audio")
@@ -103,7 +106,7 @@ def prepare_remote() -> dict:
 
 @app.function(image=image, gpu="H100", volumes={str(ROOT): volume}, secrets=[modal.Secret.from_name("huggingface")],
               timeout=6 * 3600)
-def train_remote(steps: int, beta: float, learning_rate: float) -> dict:
+def train_remote(steps: int, beta: float, learning_rate: float, save: bool) -> dict:
     import hashlib  # noqa: PLC0415
 
     import torch  # noqa: PLC0415
@@ -162,7 +165,7 @@ def train_remote(steps: int, beta: float, learning_rate: float) -> dict:
             "metrics": result.metrics,
             "log": [item for item in trainer.state.log_history if "loss" in item or "sft_loss" in item],
         })
-        if steps == 0:
+        if steps == 0 or save:
             final = ROOT / "models" / name  # where modal_run_ab.py::upload takes a servable model from
             trainer.save_model(str(final))
             trainer.processing_class.save_pretrained(str(final))
@@ -193,14 +196,75 @@ def train_remote(steps: int, beta: float, learning_rate: float) -> dict:
         volume.commit()
 
 
+@app.function(image=image, volumes={str(ROOT): volume}, secrets=[modal.Secret.from_name("huggingface")], cpu=4,
+              memory=32768, timeout=3600)
+def package_remote(saved: str) -> dict:
+    """The base model's own files at its pinned revision, with only the audio tensors taken from ``saved``.
+
+    Halo's save writes its own config and drops the key and value weights that E2B's shared-cache layers never read;
+    this keeps every file the base release serves, so the result differs from base in audio weights alone."""
+    import hashlib  # noqa: PLC0415
+    import shutil  # noqa: PLC0415
+
+    from huggingface_hub import snapshot_download  # noqa: PLC0415
+    from safetensors import safe_open  # noqa: PLC0415
+    from safetensors.torch import save_file  # noqa: PLC0415
+
+    source = Path(saved)
+    if not source.is_relative_to(ROOT / "models") or not (source / "model.safetensors").is_file():
+        raise ValueError(f"{source} is not a saved model under {ROOT / 'models'}")
+    base = Path(snapshot_download("google/gemma-4-E2B-it", revision=BASE_REVISION))
+    target = source.with_name(source.name + "-served")
+    if target.exists():
+        raise FileExistsError(f"{target} exists")
+    target.mkdir()
+    with safe_open(str(source / "model.safetensors"), "pt") as trained_file:
+        trained = {key: trained_file.get_tensor(key) for key in trained_file.keys()  # noqa: SIM118 (safe_open has no __iter__)
+                   if key.startswith(tuple(f"{module}." for module in AUDIO_MODULES))}
+    replaced = set()
+    for path in sorted(base.iterdir()):
+        if path.suffix != ".safetensors":
+            if path.is_file():
+                shutil.copyfile(path, target / path.name)
+            continue
+        with safe_open(str(path), "pt") as shard:
+            keys = list(shard.keys())
+            metadata = shard.metadata()
+            if not any(key in trained for key in keys):
+                shutil.copyfile(path, target / path.name)
+                continue
+            tensors = {}
+            for key in keys:
+                tensor = shard.get_tensor(key)
+                if key in trained:
+                    if (trained[key].dtype, trained[key].shape) != (tensor.dtype, tensor.shape):
+                        raise ValueError(f"{key}: trained {trained[key].dtype} {tuple(trained[key].shape)} against "
+                                         f"base {tensor.dtype} {tuple(tensor.shape)}")
+                    tensor = trained[key]
+                    replaced.add(key)
+                tensors[key] = tensor.contiguous()
+        save_file(tensors, str(target / path.name), metadata=metadata)
+    if replaced != set(trained):
+        raise RuntimeError(f"audio tensors with no place in the base shards: {sorted(set(trained) - replaced)[:5]}")
+    volume.commit()
+    files = {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in sorted(target.iterdir())}
+    return {"served": str(target), "audio_tensors_replaced": len(replaced), "base_revision": BASE_REVISION,
+            "sha256": files}
+
+
 @app.local_entrypoint()
 def prepare() -> None:
     print(json.dumps(prepare_remote.remote(), indent=2))  # noqa: T201
 
 
 @app.local_entrypoint()
-def train(steps: int = 20, beta: float = 1.0, learning_rate: float = 1e-4) -> None:
-    result = train_remote.remote(steps, beta, learning_rate)
+def train(steps: int = 20, beta: float = 1.0, learning_rate: float = 1e-4, save: bool = False) -> None:
+    result = train_remote.remote(steps, beta, learning_rate, save)
     RESULTS.mkdir(parents=True, exist_ok=True)
     (RESULTS / f"{result['run']}.json").write_text(json.dumps(result, indent=2, default=str) + "\n")
     print(json.dumps({k: v for k, v in result.items() if k != "config"}, indent=2, default=str))  # noqa: T201
+
+
+@app.local_entrypoint()
+def package(saved: str) -> None:
+    print(json.dumps(package_remote.remote(saved), indent=2))  # noqa: T201
