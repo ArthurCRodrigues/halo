@@ -6,9 +6,17 @@ Cost order: everything that can fail is checked on CPU first; the GPU starts onl
     modal run competition/tools/modal_audiofc.py::trial --size e2b               # GPU, 25-minute cap: 5 scenarios, both modes
     modal run competition/tools/modal_audiofc.py::score --size e2b --limit 5     # CPU: judge through OpenRouter, prints its cost
     modal run competition/tools/modal_audiofc.py::full --size e2b                # GPU, capped: 1,000 scenarios, both modes, resumable
+
+A trained model is examined the same way: ``--checkpoint`` names its merged folder on the volume, served under the
+base model's name with serve.sh's settings, and ``--name`` names its output folder, audiofc/<name>/<mode>. Give the
+same ``--name`` to ``local`` and ``score``. ``--repeat 3`` adds two more listening passes (``listening-r2``,
+``listening-r3``): sampling runs at temperature 1 without a seed, so repeats show how far one pass moves by chance.
+
+    modal run competition/tools/modal_audiofc.py::full --checkpoint <folder> --name <name> --revision <HF revision>
 """
 
 import contextlib
+import json
 import os
 import subprocess
 import threading
@@ -69,8 +77,13 @@ image = built.env({"HALO_VOLUME": VOLUME_NAME}).add_local_file(
 app = modal.App("audiofc-baseline", image=image)
 
 
-def _out(size: str, mode: str, limit: int) -> str:
-    return f"{ROOT}/audiofc/{size}/{mode}" + (f"-first{limit}" if limit else "")
+def _out(name: str, mode: str, limit: int) -> str:
+    return f"{ROOT}/audiofc/{name}/{mode}" + (f"-first{limit}" if limit else "")
+
+
+def _passes(modes: tuple, repeat: int) -> list:
+    """Each mode once, then the extra listening passes, each with its own folder name."""
+    return [*modes, *(f"listening-r{n}" for n in range(2, repeat + 1) if "listening" in modes)]
 
 
 @app.function(volumes={ROOT: volume}, cpu=4, memory=16384, timeout=3600)
@@ -150,10 +163,25 @@ def serving(size: str, max_num_seqs: int = 1, ready_within: int = 900, checkpoin
         volume.commit()
 
 
-def _predict(size: str, limit: int, modes: tuple = MODES) -> None:
-    with serving(size):
-        for mode in modes:
-            command = [*CLIENT, "predict", "--mode", mode, "--out", _out(size, mode, limit), "--limit", str(limit)]
+def _predict(  # noqa: PLR0913 - each argument is a launch option
+    size: str,
+    limit: int,
+    modes: tuple = MODES,
+    checkpoint: str = "",
+    name: str = "",
+    revision: str = "",
+    repeat: int = 1,
+) -> None:
+    name = name or size
+    with serving(size, checkpoint=checkpoint):
+        for folder in _passes(modes, repeat):
+            out = _out(name, folder, limit)
+            # Which weights answered, so a result can always be traced to a published revision.
+            Path(out).mkdir(parents=True, exist_ok=True)
+            provenance = {"size": size, "checkpoint": checkpoint or None, "revision": revision or MODELS[size][1]}
+            Path(out, "run.json").write_text(json.dumps({**provenance, "started": time.time()}, indent=2))
+            mode = folder.split("-")[0]
+            command = [*CLIENT, "predict", "--mode", mode, "--out", out, "--limit", str(limit)]
             subprocess.run(command, cwd="/bench", check=True)
 
 
@@ -164,17 +192,24 @@ def servercheck_remote(size: str) -> None:
 
 
 @app.function(gpu="L40S", volumes={ROOT: volume}, timeout=1500)
-def trial_remote(size: str, limit: int) -> None:
-    _predict(size, limit)
+def trial_remote(size: str, limit: int, checkpoint: str = "", name: str = "", revision: str = "") -> None:
+    _predict(size, limit, checkpoint=checkpoint, name=name, revision=revision)
 
 
 @app.function(gpu="L40S", volumes={ROOT: volume}, timeout=6000)
-def full_remote(size: str) -> None:
-    _predict(size, 0)
+def full_remote(  # noqa: PLR0913 - each argument is a launch option
+    size: str,
+    checkpoint: str = "",
+    name: str = "",
+    revision: str = "",
+    modes: str = "listening,reading",
+    repeat: int = 1,
+) -> None:
+    _predict(size, 0, tuple(modes.split(",")), checkpoint=checkpoint, name=name, revision=revision, repeat=repeat)
 
 
 @app.function(volumes={ROOT: volume}, cpu=2, memory=8192, timeout=3600, secrets=[JUDGE_SECRET])
-def score_remote(size: str, limit: int, modes: str = "listening,reading") -> None:
+def score_remote(size: str, limit: int, modes: str = "listening,reading", name: str = "") -> None:
     env = {
         **os.environ,
         "OPENAI_API_KEY": os.environ["OPENROUTER_API_KEY"],
@@ -183,11 +218,11 @@ def score_remote(size: str, limit: int, modes: str = "listening,reading") -> Non
         "AFC_SCORING_CONCURRENCY": "4",
     }
     for mode in modes.split(","):
-        out = _out(size, mode, limit)
+        out = _out(name or size, mode, limit)
         if not Path(out, "predictions.jsonl").exists():
             print(f"no complete predictions in {out}: skipped", flush=True)  # noqa: T201
             continue
-        print(f"=== {size} {mode}", flush=True)  # noqa: T201
+        print(f"=== {name or size} {mode}", flush=True)  # noqa: T201
         subprocess.run([*SCORER, "score", "--out", out, "--limit", str(limit)], cwd="/bench", check=True, env=env)
     volume.commit()
 
@@ -203,18 +238,25 @@ def servercheck(size: str = "e2b") -> None:
 
 
 @app.local_entrypoint()
-def trial(size: str = "e2b", limit: int = 5) -> None:
-    trial_remote.remote(size, limit)
+def trial(size: str = "e2b", limit: int = 5, checkpoint: str = "", name: str = "", revision: str = "") -> None:
+    trial_remote.remote(size, limit, checkpoint, name, revision)
 
 
 @app.local_entrypoint()
-def full(size: str = "e2b") -> None:
-    full_remote.remote(size)
+def full(  # noqa: PLR0913 - each argument is a launch option
+    size: str = "e2b",
+    checkpoint: str = "",
+    name: str = "",
+    revision: str = "",
+    modes: str = "listening,reading",
+    repeat: int = 1,
+) -> None:
+    full_remote.remote(size, checkpoint, name, revision, modes, repeat)
 
 
 @app.local_entrypoint()
-def score(size: str = "e2b", limit: int = 0, modes: str = "listening,reading") -> None:
-    score_remote.remote(size, limit, modes)
+def score(size: str = "e2b", limit: int = 0, modes: str = "listening,reading", name: str = "") -> None:
+    score_remote.remote(size, limit, modes, name)
 
 
 @app.function(cpu=1, timeout=300)
@@ -257,18 +299,18 @@ def keyusage() -> None:
 
 
 @app.function(volumes={ROOT: volume}, cpu=2, memory=8192, timeout=1800)
-def local_remote(size: str, limit: int) -> None:
+def local_remote(size: str, limit: int, name: str = "", repeat: int = 1) -> None:
     """CPU, no judge: the benchmark's automatic checks on saved predictions, and the size of the judge's workload."""
-    for mode in MODES:
-        out = _out(size, mode, limit)
+    for mode in _passes(MODES, repeat):
+        out = _out(name or size, mode, limit)
         if not Path(out, "predictions.jsonl").exists():
             print(f"no complete predictions in {out}: skipped", flush=True)  # noqa: T201
             continue
-        print(f"=== {size} {mode}", flush=True)  # noqa: T201
+        print(f"=== {name or size} {mode}", flush=True)  # noqa: T201
         subprocess.run([*SCORER, "local", "--out", out, "--limit", str(limit)], cwd="/bench", check=True, timeout=1500)
     volume.commit()
 
 
 @app.local_entrypoint()
-def local(size: str = "e2b", limit: int = 0) -> None:
-    local_remote.remote(size, limit)
+def local(size: str = "e2b", limit: int = 0, name: str = "", repeat: int = 1) -> None:
+    local_remote.remote(size, limit, name, repeat)
