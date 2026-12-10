@@ -1,0 +1,117 @@
+{
+  "limited": {
+    "all": {
+      "survives": 851,
+      "local_fail": 149,
+      "n": 1000,
+      "upper_bound": 0.851
+    },
+    "clarification_required": {
+      "survives": 54,
+      "local_fail": 6,
+      "n": 60,
+      "upper_bound": 0.9
+    },
+    "confirmation_required": {
+      "local_fail": 17,
+      "survives": 23,
+      "n": 40,
+      "upper_bound": 0.575
+    },
+    "multi_turn_parallel_calls": {
+      "survives": 92,
+      "local_fail": 9,
+      "n": 101,
+      "upper_bound": 0.9109
+    },
+    "multi_turn_single_call": {
+      "survives": 181,
+      "local_fail": 18,
+      "n": 199,
+      "upper_bound": 0.9095
+    },
+    "no_applicable_tool": {
+      "survives": 40,
+      "n": 40,
+      "upper_bound": 1.0
+    },
+    "sequential_dependent_calls": {
+      "survives": 43,
+      "local_fail": 57,
+      "n": 100,
+      "upper_bound": 0.43
+    },
+    "single_turn_parallel_calls": {
+      "survives": 132,
+      "local_fail": 8,
+      "n": 140,
+      "upper_bound": 0.9429
+    },
+    "single_turn_single_call": {
+      "survives": 286,
+      "local_fail": 34,
+      "n": 320,
+      "upper_bound": 0.8938
+    }
+  },
+  "continued": {
+    "all": {
+      "survives": 855,
+      "local_fail": 145,
+      "n": 1000,
+      "upper_bound": 0.855
+    },
+    "clarification_required": {
+      "survives": 54,
+      "local_fail": 6,
+      "n": 60,
+      "upper_bound": 0.9
+    },
+    "confirmation_required": {
+      "local_fail": 17,
+      "survives": 23,
+      "n": 40,
+      "upper_bound": 0.575
+    },
+    "multi_turn_parallel_calls": {
+      "survives": 95,
+      "local_fail": 6,
+      "n": 101,
+      "upper_bound": 0.9406
+    },
+    "multi_turn_single_call": {
+      "survives": 181,
+      "local_fail": 18,
+      "n": 199,
+      "upper_bound": 0.9095
+    },
+    "no_applicable_tool": {
+      "survives": 40,
+      "n": 40,
+      "upper_bound": 1.0
+    },
+    "sequential_dependent_calls": {
+      "survives": 43,
+      "local_fail": 57,
+      "n": 100,
+      "upper_bound": 0.43
+    },
+    "single_turn_parallel_calls": {
+      "survives": 133,
+      "local_fail": 7,
+      "n": 140,
+      "upper_bound": 0.95
+    },
+    "single_turn_single_call": {
+      "survives": 286,
+      "local_fail": 34,
+      "n": 320,
+      "upper_bound": 0.8938
+    }
+  },
+  "judge_workload": {
+    "calls": 1706,
+    "distinct_calls": 855,
+    "input_chars": 30202229
+  }
+}
