@@ -10,13 +10,22 @@ The predictions come from modal_devset.py with one sample per request, and the s
 The answer is the model's calls without the lookups the request stores, which a training row already holds, or
 its reply where it made no call. Run B trains on the matching answers; the rest stay, so that a later run can show
 what the filter was worth.
+
+Three rules keep the judge's leniency out of the targets. A call answer matches only when its arguments match
+exactly: the judge passes an added optional argument, such as a note or a label the user never gave, which a
+listening model would learn to invent. The calls are taken from the responses the score read, the first alone
+where the request stores no lookup. A reply that demands a written format or an exact date is left out: these
+mostly ask again for what the user said.
 """
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 from devset_score import Tools, bare, read_lines, stored_chain
+
+FORMAT_REQUEST = re.compile(r"exact date|YYYY|HH:MM|MM/DD|DD/MM|in the format", re.IGNORECASE)
 
 
 def main():
@@ -44,16 +53,23 @@ def main():
     lines = []
     for answer in sorted(answers, key=lambda a: a["id"]):
         verdict = verdicts[answer["id"]]
-        looked_up = {tools.key(lookup) for lookup, _ in stored_chain(rows[answer["id"]])}
-        made = [bare(call) for event in answer["events"] for call in event.get("calls") or []]
+        chain = stored_chain(rows[answer["id"]])
+        looked_up = {tools.key(lookup) for lookup, _ in chain}
+        scored = answer["events"] if chain else answer["events"][:1]
+        made = [bare(call) for event in scored for call in event.get("calls") or []]
         calls = [call for call in made if call["name"] not in tools.functions or tools.key(call) not in looked_up]
+        fault = verdict["faults"][0]
+        if verdict["judged"] == 1.0 and made and verdict["local"] != 1.0:
+            fault = "a call the judge passed with arguments that differ"
+        elif verdict["judged"] == 1.0 and not made and FORMAT_REQUEST.search(answer["response_text"]):
+            fault = "a reply that demands a written format or an exact date"
         line = {
             "id": answer["id"],
             "teacher": answer["generation_meta"]["model"],
             "harness": answer["harness"],
             "answer": {"tool_calls": calls} if made else {"text": answer["response_text"]},
-            "matches_known": verdict["judged"] == 1.0,
-            "fault": verdict["faults"][0],
+            "matches_known": verdict["judged"] == 1.0 and not fault,
+            "fault": fault,
             "seed": answer["seed"],
         }
         lines.append(json.dumps(line, ensure_ascii=False) + "\n")

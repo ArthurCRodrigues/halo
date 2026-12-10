@@ -206,3 +206,25 @@ modal run --profile gnvr29 competition/tools/modal_self_distill.py::train \
 ```
 
 Package the saved checkpoint and compare it on e002 and reviewed real1 with base E2B, the pilot and full-v9 Run A.
+
+### Review of the round-two targets
+
+Base E2B read the 35,000 written requests of b003 to b009 once each, and the Gemma 4 31B judge ruled on its
+4,941 replies; 25,331 answers matched the known answer. An independent review read 700 of the kept answers,
+100 a batch at random, plus 100 kept replies and every call the judge had passed with arguments that differ.
+About 3% of kept targets were wrong (21 of 700, 2.0 to 4.5%); the known answers had no error in the 700.
+
+| Problem | Rows | Fix |
+|---|---:|---|
+| A call the judge passed with an argument the user never gave: a note or label invented or copied from an aside (490), a phone number, reason or date borrowed or made up (38), or a schema default (134) | 662 | A call answer is kept only when its arguments match exactly |
+| A call from a response the score never read | 1 | Calls come from the scored responses only |
+| A reply that demands a written format or an exact date, mostly asking again for what the user said | 116 | Left out |
+| Other replies that ask again for a detail already given | about 5% of the 2,490 kept replies, by the review's sample | Not fixed; about 0.5% of all targets |
+
+The three rules live in [`teacher_answers.py`](../tools/teacher_answers.py), and 24,553 answers remain. The same
+rules drop 185 of b002's 3,775 kept answers, which every model on this page trained on: 164 calls with an
+argument the judge let through, and 21 replies. Those results stand as measured, on targets about 5% noisier.
+
+Spoken forms read back to every stored value (24,618 values). The right tool's place in the list, the request's
+length and its opening words give no useful shortcut. Kept rows are uneven by category: 51 of 1,400
+confirmation requests survive, because base E2B fails them when reading, against 1,891 of 2,100 clarifications.
