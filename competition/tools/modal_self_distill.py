@@ -7,7 +7,7 @@
 The student hears the request. The teacher is the same frozen model hearing it and reading its written transcript.
 Both score the model's own reading answer (Run B's b002 rows). Only ``model.audio_tower`` and ``model.embed_audio``
 train, so the language model, and with it every reading answer, stays the base model's. ``--beta 0`` is the control:
-audio-only SFT on the same rows. ``--steps 0`` runs the config's two epochs and saves a servable model; ``--save``
+audio-only SFT on the same rows. ``--modules bridge`` trains ``model.embed_audio`` alone. ``--steps 0`` runs the config's two epochs and saves a servable model; ``--save``
 saves one after a short run too. ``package`` turns a saved model into the base release's files with the trained audio
 tensors, the folder that modal_run_ab.py::upload sends to Hugging Face.
 """
@@ -36,6 +36,8 @@ BASE_REVISION = "3e22461f65e89153144f8adb70e3b8c2cc9845a7"
 REQUESTS = "/work-data/b002.jsonl"
 CONFIG = "competition/project/configs/e2b-self-distill-audio-only.yaml"
 AUDIO_MODULES = ("model.audio_tower", "model.embed_audio")
+# What trains: the whole audio side, or only the bridge that hands the encoder's output to the language model.
+TRAINED = {"audio": AUDIO_MODULES, "bridge": ("model.embed_audio",)}
 SDPG_KEYS = ("sdpg_answer_field", "sdpg_hint_template", "sdpg_loss", "sdpg_temperature", "sdpg_beta_warmup_steps",
              "sdpg_beta_decay_steps", "opd_exclude_eos", "use_chunked_distillation_loss")
 try:
@@ -106,7 +108,7 @@ def prepare_remote() -> dict:
 
 @app.function(image=image, gpu="H100", volumes={str(ROOT): volume}, secrets=[modal.Secret.from_name("huggingface")],
               timeout=6 * 3600)
-def train_remote(steps: int, beta: float, learning_rate: float, save: bool) -> dict:
+def train_remote(steps: int, beta: float, learning_rate: float, save: bool, modules: str) -> dict:
     import hashlib  # noqa: PLC0415
 
     import torch  # noqa: PLC0415
@@ -120,9 +122,11 @@ def train_remote(steps: int, beta: float, learning_rate: float, save: bool) -> d
     if config["dataset"] != [str(DATASET)]:
         raise ValueError(f"config reads {config['dataset']}, expected {DATASET}")
     run_id = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:8]
-    name = f"sd-audio-beta{beta:g}-lr{learning_rate:g}-{'full' if steps == 0 else f'{steps}step'}-{run_id}"
+    trained_modules = TRAINED[modules]
+    name = f"sd-{modules}-beta{beta:g}-lr{learning_rate:g}-{'full' if steps == 0 else f'{steps}step'}-{run_id}"
     output = ROOT / "checkpoints" / name
-    config.update({"output_dir": str(output), "sdpg_beta_base": beta, "learning_rate": learning_rate})
+    config.update({"output_dir": str(output), "sdpg_beta_base": beta, "learning_rate": learning_rate,
+                   "unfreeze_layers_patterns": list(trained_modules)})
     if beta == 0:  # the control: the script refuses the hint fields when the OPD term is off
         for key in SDPG_KEYS:
             config.pop(key, None)
@@ -135,16 +139,16 @@ def train_remote(steps: int, beta: float, learning_rate: float, save: bool) -> d
     def digest(parameter) -> str:
         return hashlib.sha256(parameter.detach().contiguous().cpu().view(torch.uint8).numpy().tobytes()).hexdigest()
 
-    audit: dict = {"run": name, "beta": beta, "learning_rate": learning_rate, "steps": steps,
+    audit: dict = {"run": name, "modules": list(trained_modules), "beta": beta, "learning_rate": learning_rate, "steps": steps,
                    "config": config, "dataset": str(DATASET)}
     original_train = DistributedSelfDistillationTrainer.train
 
     def checked_train(trainer, *args, **kwargs):
         named = list(trainer.model.named_parameters())
         trainable = [(n, p) for n, p in named if p.requires_grad]
-        stray = [n for n, _ in trainable if not n.startswith(tuple(f"{m}." for m in AUDIO_MODULES))]
+        stray = [n for n, _ in trainable if not n.startswith(tuple(f"{m}." for m in trained_modules))]
         if stray or not trainable:
-            raise RuntimeError(f"audio-only check failed: {len(trainable)} trainable, outside audio: {stray[:10]}")
+            raise RuntimeError(f"trainable check failed: {len(trainable)} trainable, outside {modules}: {stray[:10]}")
         before = {n: digest(p) for n, p in trainable}
         language = [(n, p) for n, p in named if "language_model" in n and not p.requires_grad]
         probes = [language[0], language[len(language) // 2], language[-1]]
@@ -258,8 +262,10 @@ def prepare() -> None:
 
 
 @app.local_entrypoint()
-def train(steps: int = 20, beta: float = 1.0, learning_rate: float = 1e-4, save: bool = False) -> None:
-    result = train_remote.remote(steps, beta, learning_rate, save)
+def train(steps: int = 20, beta: float = 1.0, learning_rate: float = 1e-4, save: bool = False, modules: str = "audio") -> None:
+    if modules not in TRAINED:
+        raise SystemExit(f"--modules is one of {', '.join(TRAINED)}")
+    result = train_remote.remote(steps, beta, learning_rate, save, modules)
     RESULTS.mkdir(parents=True, exist_ok=True)
     (RESULTS / f"{result['run']}.json").write_text(json.dumps(result, indent=2, default=str) + "\n")
     print(json.dumps({k: v for k, v in result.items() if k != "config"}, indent=2, default=str))  # noqa: T201
