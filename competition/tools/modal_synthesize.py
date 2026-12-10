@@ -196,7 +196,7 @@ def fetch_common_voice() -> dict:
     return summary
 
 
-@app.function(gpu="L4", volumes={ROOT: volume}, timeout=7200)
+@app.function(gpu="L4", volumes={ROOT: volume}, timeout=14400)
 def synthesize(run: str, synthesizer: str, model: str, voices: str, seed: int, batch_size: int = 1) -> str:
     return run_synthesis(run, synthesizer, model, voices, seed, batch_size, "cuda:0")
 
