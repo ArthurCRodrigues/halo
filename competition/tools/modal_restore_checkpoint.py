@@ -30,12 +30,13 @@ def restore_remote(path: str, revision: str) -> str:
                       allow_patterns=[f"{path}/*"], local_dir=str(destination))
     model = destination / path
     index_file = model / "model.safetensors.index.json"
-    if not (model / "config.json").is_file() or not index_file.is_file():
-        raise RuntimeError(f"Missing model config or weight index in {model}")
-    index = json.loads(index_file.read_text())
-    shards = set(index.get("weight_map", {}).values())
+    if not (model / "config.json").is_file():
+        raise RuntimeError(f"Missing model config in {model}")
+    # A model small enough for one file, as E2B's release, has no index.
+    shards = set(json.loads(index_file.read_text()).get("weight_map", {}).values()) if index_file.is_file() else {
+        "model.safetensors"}
     if not shards or any(not (model / shard).is_file() for shard in shards):
-        raise RuntimeError(f"Missing model weight shards in {model}")
+        raise RuntimeError(f"Missing model weight files in {model}")
     volume.commit()
     return str(model)
 
