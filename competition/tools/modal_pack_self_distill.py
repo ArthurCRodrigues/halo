@@ -3,6 +3,7 @@
 import hashlib
 import io
 import json
+import os
 import sys
 import tempfile
 import wave
@@ -156,7 +157,8 @@ def prepare_remote(inputs: str, version: str, augmented: bool, held_out: int):
     sys.path.insert(0, "/work/tools")
     from assemble_rows import assemble  # noqa: PLC0415
 
-    root = Path(inputs).resolve()
+    # Lexical, not resolve(): Modal may mount the volume through a link that leads outside /mnt/halo.
+    root = Path(os.path.normpath(inputs))
     if not root.is_relative_to(ROOT) or Path(version).name != version or version in {"", ".", ".."}:
         raise ValueError("Use a folder on /mnt/halo and a single output version name")
     target = OUTPUT / version

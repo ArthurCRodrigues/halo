@@ -1,0 +1,44 @@
+[
+ {
+  "batch": "b003",
+  "sha256": "a4c06c5cca21817ba5dc03663b8c3604bec38552e0241039250303a86c83c06e",
+  "bytes": 2519511040,
+  "commit": "afea3fc067273fbdd6c2e31cf55311d47e2caed5",
+  "parts": 4,
+  "voices": "cvpt-qwen24",
+  "requests_with_clips": 3524,
+  "matched": 3524,
+  "recognizer_missed": 297,
+  "kept_requests": 3227,
+  "kept_turns": 4181,
+  "changed_by_augmentation": 1085
+ },
+ {
+  "batch": "b008",
+  "sha256": "3bee9d2dd28c67b621b1c87df803c9f3d248ab2e9659e4c3f4e19d6f3c37813a",
+  "bytes": 2489149440,
+  "commit": "f853f903e854a8336304a1a4fb2278becad98f4d",
+  "parts": 4,
+  "voices": "cvpt-qwen24",
+  "requests_with_clips": 3471,
+  "matched": 3471,
+  "recognizer_missed": 296,
+  "kept_requests": 3175,
+  "kept_turns": 4115,
+  "changed_by_augmentation": 1030
+ },
+ {
+  "batch": "b009",
+  "sha256": "9fa1996c4ad6d5fa2dc41acfb22616fafaeb798227e3be6e557eb869101d8e68",
+  "bytes": 2570516480,
+  "commit": "785c2236667a500826ffb9aadf5b007a87735d6e",
+  "parts": 4,
+  "voices": "cvpt-qwen24",
+  "requests_with_clips": 3530,
+  "matched": 3530,
+  "recognizer_missed": 273,
+  "kept_requests": 3257,
+  "kept_turns": 4237,
+  "changed_by_augmentation": 1072
+ }
+]
