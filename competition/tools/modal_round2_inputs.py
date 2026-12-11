@@ -63,11 +63,13 @@ def pack(batch: str, root: Path, answers: Path, out: Path, voices: str = "") -> 
     if not parts:
         raise ValueError(f"{batch}: no parts named {batch}-partNN-{suffix}")
     matched = {answer["id"] for answer in lines(answers) if answer["matches_known"]}
-    clean, augmented, missed = {}, {}, set()
+    clean, augmented, missed, incomplete = {}, {}, set(), set()
     for part in parts:
         twin = part.with_name(f"{part.name}-augmented") / "clips"
         report = json.loads((twin / "check.json").read_text())
         missed |= {value["id"] for value in report["values_missed"] if value["kind"] != "email"}
+        # A turn the synthesizer left out (over 30 s after three tries) leaves its request incomplete.
+        incomplete |= {path.rsplit("-u", 1)[0] for path in report["missing_clips"]}
         for folder, listing in ((part / "clips", clean), (twin, augmented)):
             for clip in lines(folder / "clips.jsonl"):
                 key = (clip["id"], clip["turn"])
@@ -76,7 +78,7 @@ def pack(batch: str, root: Path, answers: Path, out: Path, voices: str = "") -> 
                 listing[key] = (folder, clip)
     if clean.keys() != augmented.keys():
         raise ValueError(f"{batch}: clean and augmented parts cover different turns")
-    kept = {row_id for row_id, _ in clean} & matched - missed
+    kept = {row_id for row_id, _ in clean} & matched - missed - incomplete
     with tarfile.open(out, mode="w") as archive:
         archive.add(answers, f"{batch}/reading-answers.jsonl")
         for kind, listing in (("clips", clean), ("augmented", augmented)):
@@ -90,7 +92,7 @@ def pack(batch: str, root: Path, answers: Path, out: Path, voices: str = "") -> 
                 archive.add(folder / clip["path"], f"{batch}/{kind}/{clip['path']}")
     counts = {
         "parts": len(parts), "voices": suffix, "requests_with_clips": len({row_id for row_id, _ in clean}),
-        "matched": len(matched), "recognizer_missed": len(missed), "kept_requests": len(kept),
+        "matched": len(matched), "recognizer_missed": len(missed), "incomplete": len(incomplete), "kept_requests": len(kept),
         "kept_turns": sum(row_id in kept for row_id, _ in clean),
         "changed_by_augmentation": sum(bool(augmented[key][1].get("augmentation")) for key in augmented if key[0] in kept),
     }

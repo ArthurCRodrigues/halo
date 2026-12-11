@@ -37,6 +37,10 @@ from scipy.signal import resample_poly
 
 CLIP_RATE = 16000
 MAX_SECONDS = 30.0
+# Qwen3-TTS writes 12.5 sound frames a second (24,000 Hz / 1,920). Its default limit, 2,048 frames, lets a
+# turn that never says stop run for 164 s while the rest of its batch waits; 400 frames is 32 s, past
+# MAX_SECONDS, so every clip that could be kept comes out the same and a runaway costs a fifth as much.
+QWEN3_MAX_FRAMES = 400
 KOKORO_VOICES = (
     "af_alloy af_aoede af_bella af_heart af_jessica af_kore af_nicole af_nova af_river af_sarah af_sky "
     "am_adam am_echo am_eric am_fenrir am_liam am_michael am_onyx am_puck am_santa "
@@ -109,7 +113,7 @@ class Qwen3:
         prompt = self.prompt_for(voice)
         self.torch.manual_seed(seed + attempt)
         waves, rate = self.tts.generate_voice_clone(
-            text=text, language="English", voice_clone_prompt=prompt
+            text=text, language="English", voice_clone_prompt=prompt, max_new_tokens=QWEN3_MAX_FRAMES
         )
         return np.asarray(waves[0]), rate
 
@@ -118,7 +122,8 @@ class Qwen3:
         self.torch.manual_seed(seed)
         try:
             waves, rate = self.tts.generate_voice_clone(
-                text=texts, language=["English"] * len(texts), voice_clone_prompt=prompts
+                text=texts, language=["English"] * len(texts), voice_clone_prompt=prompts,
+                max_new_tokens=QWEN3_MAX_FRAMES,
             )
             return [(wave, rate) for wave in waves]
         except self.torch.OutOfMemoryError:
@@ -272,9 +277,13 @@ def main():
                 manifest.flush()
                 spoken_seconds += seconds
     took = time.time() - started
-    print(f"{spoken_seconds:.0f} s of speech in {took:.0f} s, model load included, on {args.device}")  # noqa: T201
+    # A turn still over MAX_SECONDS after three tries is left out and listed; the clip check reports it as
+    # missing, and a request with a missing turn is never used.
     if too_long:
-        raise SystemExit(f"{len(too_long)} clips are over {MAX_SECONDS:.0f} s, which Halo refuses: {too_long[:10]}")
+        with (out / "too-long.txt").open("a") as listed:
+            listed.writelines(f"{path}\n" for path in too_long)
+    dropped = f", {len(too_long)} turns over {MAX_SECONDS:.0f} s left out" if too_long else ""
+    print(f"{spoken_seconds:.0f} s of speech in {took:.0f} s, model load included, on {args.device}{dropped}")  # noqa: T201
 
 
 if __name__ == "__main__":
