@@ -355,3 +355,28 @@ confirmation requests, and only 51 of the 1,400 confirmation requests kept a rea
 
 Files: `results/audiofc/sd2-bridge-b1-listening-*` and `paired-e2b-vs-sd2-bridge-b1-listening.json`; the model
 is revision `36cb1770` of the private `ArthurCRodrigues/halo-spoken-tool-calls` repository.
+
+### Round two with the teacher off
+
+The control trains the same bridge on the same 23,393 rows, at the same rate and seed, with the teacher term
+switched off (`beta = 0`), so only the supervised term on the reading answers remains. It ran one epoch in 1.6
+hours; its audit (`results/training-tests/sd2-bridge-beta0-lr0.0001-full-20261211T042536Z-d251f499.json`) shows
+one changed tensor, the bridge, and a final supervised loss of 0.22. It was scored like the others: judged
+listening, three samples per request.
+
+| Model | e002 | real1 | real1-reviewed |
+|---|---:|---:|---:|
+| Base E2B | 50.2 | 29.2 | 28.3 |
+| Round two, bridge, teacher off | 61.7 (58.9–64.4) | 33.7 (28.5–39.2) | 34.1 (29.5–38.7) |
+| Round two, bridge, teacher on | 64.4 (61.6–67.1) | 32.5 (27.2–38.1) | 34.5 (29.8–39.2) |
+| Teacher on minus off, paired | +2.7 (+1.3 to +4.1) | -1.2 (-4.6 to +2.1) | +0.4 (-2.4 to +3.3) |
+
+The teacher adds 2.7 points on e002, and the range excludes zero. Round one measured +3.3 and the pilot +1.3, in
+the same direction. On e002 the gain is spread over the request kinds: no applicable tool +8.8, clarification
++5.0, one call over several turns +4.6, dependent calls +3.7.
+
+On real voices the teacher adds nothing that can be measured, and the control alone beats base by 4.6 points on
+real1 (0.0 to +9.3) and 5.8 on real1-reviewed (+1.9 to +9.7). Round one's control scored 28.7 on real1, so most
+of the gain on people's voices comes from the round-two clips, not the teacher. The teacher's gain stays on the
+synthetic voices of e002. The control did not sit AudioFC, so which part of the 6.9-point AudioFC gain the
+teacher brings is not measured.
