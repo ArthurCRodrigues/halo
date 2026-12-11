@@ -380,3 +380,81 @@ real1 (0.0 to +9.3) and 5.8 on real1-reviewed (+1.9 to +9.7). Round one's contro
 of the gain on people's voices comes from the round-two clips, not the teacher. The teacher's gain stays on the
 synthetic voices of e002. The control did not sit AudioFC, so which part of the 6.9-point AudioFC gain the
 teacher brings is not measured.
+
+## Round 3
+
+Round two's control showed that the gain on people's voices comes from the round-two clips. Those clips speak in
+LibriTTS-R voices for b004 to b007 and in Common Voice Portuguese voices for b003, b008 and b009, and real1's
+speakers are mostly Brazilian, so part of round two's real1 gain may come from matching their accent. Round three
+tests the number of voices on its own: it keeps every round-two row and adds a second voicing of b004 to b007.
+
+- Voices: Qwen3-TTS copies 1,335 Common Voice 17 speakers of ten languages: es, fr, de, it, ru, zh-CN, ja,
+  ko, hi and ar, at most 80 per language and Common Voice split, none with an English clip, so no AudioFC
+  speaker. A voice belongs to the train, dev
+  or fresh split by a hash of its name, as before.
+- Clips: 18,326 user turns of the 14,028 b004 to b007 requests whose reading answer matched, with the same
+  augmentation and recognizer filter as round two.
+- Training: The bridge alone, teacher on (`beta = 1`), rate 1e-4, one epoch, the same seed, from base E2B,
+  on 36,086 rows: round two's 23,393 and 12,693 second voicings. The 100 held-out requests are round two's.
+- The rule, written before training: Round three replaces the round-two bridge only if its judged e002
+  listening score beats 64.4 by more than one point; within one point, real1 decides. real1-reviewed and an
+  accented copy of e002 are reported and decide nothing. Only the chosen model sits AudioFC.
+
+### Making the clips
+
+The first launch ran at about a sixth of round two's speed. Some turns in the new voices never ended: each ran to
+Qwen3-TTS's default limit of 2,048 frames, 164 seconds, while the other 23 turns of its batch waited, and was then
+tried twice more alone. The synthesizer now stops at 400 frames (32 s; the model writes 12.5 frames a second), past
+the 30-second limit, so every clip that could be kept comes out the same. A turn still over 30 s after three
+tries is listed and its request left out. 80 of 18,406 turns were.
+
+### Review of the round-three clips
+
+The recognizer's check per language, after augmentation, beside round two's Portuguese voices:
+
+| Voices | Clips | Heard exactly | Characters changed per 100 | Requests with a missed value |
+|---|---:|---:|---:|---:|
+| Round two, Portuguese | 13,837 | 42.4% | 4.39 | 21.5% |
+| fr | 2,424 | 43.1% | 5.91 | 19.5% |
+| it | 2,318 | 43.1% | 4.15 | 21.7% |
+| de | 2,267 | 53.2% | 3.66 | 19.3% |
+| ru | 2,225 | 47.6% | 3.84 | 17.8% |
+| ja | 2,221 | 47.2% | 4.71 | 20.2% |
+| zh-CN | 2,078 | 50.6% | 5.05 | 16.7% |
+| es | 1,905 | 40.9% | 4.39 | 23.6% |
+| ar | 1,677 | 48.3% | 5.23 | 17.7% |
+| hi | 906 | 46.4% | 6.52 | 17.8% |
+| ko | 305 | 43.0% | 4.30 | 26.8% |
+
+No language falls outside round two's range, so none was dropped. The last column counts every missed value,
+emails included; the publisher drops a request for a missed value other than an email, 914 in all.
+
+Reading the clips that the recognizer heard worst found a fault the value check does not catch. Qwen3-TTS copies a
+voice from a reference clip and its transcript, and sometimes speaks part of that transcript before the request:
+one French voice opens its clips with "Dans cette hypothèse, la base U est donc ancestrale, la base T dérivée",
+its reference sentence, then says "Search my saved payees". Others say a word or two of it, such as "Medicina"
+or "Heinz", or a translation of it. It also sometimes skips the request's first words. The request's answer
+stays right, but the clip says more, or less, than the request.
+
+[The leak check](../tools/analysis/clip_leaks.py) lists voices with a word the request never had heard in
+several of their requests. Reading each listed voice confirmed 14 leaking voices of 800, and set aside the rest
+as accents ("rolls" heard as "rows" in three requests of one Mandarin voice) or spelling. It also finds clips
+that start with four or more words that are not the request's opening. The publisher left out 388 requests: the
+219 of the 14 voices and the 251 with such a start, some counted in both
+(`results/training-tests/round3-excluded.json`). In all, 12,745 of the 14,028 requests were kept.
+
+The same check on round two's Portuguese clips finds the same fault, which the round-two review missed: 9 leaking
+voices of 1,207 ("Ramos Marques", "Silva", "eventos esportivos" before the request) and 148 requests with a bad
+start, about 1% of round two's rows. Round two's rows stay as trained, so round three differs from round two by
+the second voicing only.
+
+### The accented copy of e002
+
+The same ten languages voice e002 again in held-out speakers: 267 voices of the dev split, which no training row
+uses. Two turns over 30 s and the eight requests of a Hindi voice that leaked "service commission vacancy" were
+made again with another voice; one turn of 1,326 still starts with stray words. The recognizer hears 50.2% of its
+turns exactly, against 73.9% for the Kokoro voices of the usual e002, and misses a value in 95 requests against 49.
+
+### Round three results
+
+Pending: training started at about 15:45 (Brasília) on 11 December.
