@@ -1,0 +1,18 @@
+{
+  "batch": "b010",
+  "rows": 480,
+  "seed": 10,
+  "minimum_long_text_words": 12,
+  "counts": {
+    "spelled_name": 480,
+    "email": 480,
+    "long_free_text": 480,
+    "top_level_arguments": 1920,
+    "scalar_values": 2400,
+    "arrays": 240,
+    "objects": 240
+  },
+  "rows_sha256": "decea6aef62ce9aab9f7b819baec81a283a7e8a6d962cce175560d983d75f843",
+  "tools_sha256": "f750e6147093f4ed9f201a5f8647ac908db049362ace37428159d9377dd24303",
+  "base_tools_sha256": "2cef748089b3272f126a555acc366038be03bab0ad22bc86170db5641ffb147a"
+}

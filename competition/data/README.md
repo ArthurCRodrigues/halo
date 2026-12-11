@@ -715,6 +715,25 @@ go-ahead. Run B's rows are the 3,765 of them that have clips. 3,200 are the same
 differ in the wording of a reply (393) or in a call the judge accepted, most often with a note of the model's
 own (172). The lookup of a request that needs one and the closing turn are run A's in both.
 
+## The round-two hard batch
+
+`b010.jsonl` contains 480 training requests with four new tool schemas. Its matching library is
+`b010-tools.json`. Use that library when validating the requests, assembling the audio rows or
+generating reading answers. The old library remains the input for reproducing earlier batches.
+
+Every request includes an e-mail, a spelled contact name and a dictated brief of at least 12 words.
+Half include a two-item list and half include a two-field object. Each priority value type accounts
+for 480 of 2,400 scalar argument values, counting each list element and object field separately.
+The e-mail domains use the reserved `.example` suffix. While preparing the clips, use varied
+training voices from the selected recipe and keep held-out evaluation voices separate.
+
+Reproduce the files in an empty output directory and compare their checksums with
+`b010-manifest.json`:
+
+```bash
+python competition/tools/generate_hard_batch.py --base-tools competition/data/tools.json --out /tmp/halo-b010
+```
+
 ## What is sealed
 
 The team sealed the row format on 6 December 2026, and the development set was frozen the same day. From
