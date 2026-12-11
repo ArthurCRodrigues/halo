@@ -286,3 +286,64 @@ round-two rows full v9 already gives the target answers when it listens (supervi
 for base E2B), because it trained on the same b003 to b009 requests. On b002, which full v9 never saw, its
 listening already agrees with its own reading: the teacher term stays mostly under 0.01. The large losses in both
 tests come from replies worded as base E2B words them, which would pull full v9 toward base.
+
+### Round two on AudioFC
+
+Only the rule's pick sat the exam, with the settings of [the full v9 exam](14-the-audiofc-exam.md#how-it-was-run):
+AudioFC v1.0's Gemma 4 client, `serve.sh`'s settings, the checkpoint served under the base model's name, GPT-5.4
+through OpenRouter as judge ($11.20), and one listening pass, graded. The served model differs from base E2B in
+`model.embed_audio` alone (2,359,296 parameters, checked tensor by tensor); its reading answers are base E2B's.
+
+| Model | Limited | Continued | Free automatic checks |
+|---|---:|---:|---:|
+| Base E2B listening | 54.2% | 53.8% | 79.9% (control of 10 Dec) |
+| full v9 Run A listening | 54.7% | 54.5% | 82.0% |
+| Round-two bridge listening | **61.1%** | **60.9%** | 84.0% |
+| Base E2B reading | 67.9% | 67.8% | |
+
+Paired over the 1,000 scenarios against base, the bridge gains 6.9 points (95% +4.2 to +9.6): 128 scenarios pass
+only for the bridge and 59 only for base (McNemar p = 5e-7). Against full v9 the gain is 6.4 points (+3.3 to
++9.5). Half the gap between listening and reading closes.
+
+| Task | Scenarios | Base | Bridge | Change |
+|---|---:|---:|---:|---:|
+| Clarification required | 60 | 30.0 | 48.3 | +18.3 |
+| Multi-turn parallel calls | 101 | 44.5 | 57.4 | +12.9 |
+| Multi-turn single call | 199 | 58.3 | 67.3 | +9.1 |
+| Sequential calls | 100 | 43.0 | 49.0 | +6.0 |
+| Single-turn parallel calls | 140 | 51.4 | 57.1 | +5.7 |
+| Single-turn single call | 320 | 64.4 | 69.4 | +5.0 |
+| Confirmation required | 40 | 20.0 | 17.5 | -2.5 |
+| No applicable tool | 40 | 85.0 | 80.0 | -5.0 |
+
+A large share of the gain is the year. Listening, base E2B fails 51 scenarios because a date lands in the wrong
+year, "October 12th" as 2024-10-12 where the scenario's context says 2026. Reading, it fails 25 that way. The
+bridge fails 2, and full v9 1. Of the 128 scenarios only the bridge passes, 31 are base failures on the year.
+Leaving out the 51 scenarios where either model fails on the year, the bridge still gains 4.0 points (95% +1.5 to
++6.5, bootstrap over scenarios). So about 3 of the 6.9 points come from using the date the context gives while
+listening, and about 4 from the rest. Both are what the model should do with a spoken request. The year is not
+hearing in the narrow sense, and the claim should say so.
+
+Sorted by who failed the scenario: the judge, the scorer's call-set check, the schema check, or the scorer's
+other checks (mostly an identifier used before the lookup that returns it). Page 14 sorted base and full v9 by a
+different rule, so its counts differ from these.
+
+| Failures | Base E2B | full v9 Run A | Round-two bridge |
+|---|---:|---:|---:|
+| Arguments or wording the judge rejected | 254 | 273 | 229 |
+| Wrong set of calls | 146 | 104 | 98 |
+| Schema break | 18 | 29 | 21 |
+| Other scorer checks | 40 | 47 | 41 |
+| All failures | 458 | 453 | 389 |
+
+Of the 128 scenarios only the bridge passes, the judge had rejected base's arguments in 83 and base had made the
+wrong set of calls in 38. Words saying an argument "omits", "drops" or "misses" something appear in 58 of base's
+failures, 66 of the bridge's and 113 of full v9's. Full v9 learned the generator's way of filling arguments and
+lost detail on AudioFC; the bridge leaves the language model as it was, so its arguments are base E2B's, heard
+better.
+
+The two tasks that fall are the two the teacher cannot do: base E2B reading asks for confirmation on 0% of e002's
+confirmation requests, and only 51 of the 1,400 confirmation requests kept a reading answer before the audio filter.
+
+Files: `results/audiofc/sd2-bridge-b1-listening-*` and `paired-e2b-vs-sd2-bridge-b1-listening.json`; the model
+is revision `36cb1770` of the private `ArthurCRodrigues/halo-spoken-tool-calls` repository.
