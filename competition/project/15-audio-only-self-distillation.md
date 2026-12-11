@@ -325,7 +325,10 @@ listening, and about 4 from the rest. Both are what the model should do with a s
 hearing in the narrow sense, and the claim should say so. Our own harness never shows it: on e002 no model puts a
 date in the wrong year (0 of 801 base listening answers with a date, 0 of 887 for the bridge). It appears only
 under AudioFC's client and prompt, and training the bridge removed it there although no training row came from
-that prompt. Why is untested; one guess is that base E2B's audio embeddings crowd out the date in the system turn.
+that prompt. Why is not known. The simplest guess, that base E2B's audio embeddings are too large and crowd out the system
+turn, finds no support in the weights: the bridge's Frobenius norm goes from 53.5 to 54.2 and its largest singular
+value from 6.80 to 6.87, while the change itself is 18% of the weights' norm. Training turned the projection more
+than it scaled it.
 
 Sorted by who failed the scenario: the judge, the scorer's call-set check, the schema check, or the scorer's
 other checks (mostly an identifier used before the lookup that returns it). Page 14 sorted base and full v9 by a
