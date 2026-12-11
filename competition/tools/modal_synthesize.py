@@ -428,7 +428,12 @@ def augment_shard(run: str) -> str:
         for index, _ in enumerate((t for t in row["turns"] if t["role"] == "user"), 1)
     }
     manifest = [json.loads(line) for line in (source / "clips" / "clips.jsonl").read_text().splitlines()]
-    if len(manifest) != len(expected) or {clip["path"] for clip in manifest} != expected:
+    # The only turns allowed to be absent are those the synthesizer listed as still over 30 s; the clip check
+    # reports them as missing, and the publisher leaves their requests out.
+    listed = source / "clips" / "too-long.txt"
+    too_long = set(listed.read_text().split()) if listed.exists() else set()
+    paths = {clip["path"] for clip in manifest}
+    if len(manifest) != len(paths) or not paths <= expected or expected - paths != too_long - paths:
         raise ValueError(f"{run} does not contain exactly the expected clips")
     if not (target / "clips" / "clips.jsonl").exists():
         with TemporaryDirectory(dir=target) as staging:
