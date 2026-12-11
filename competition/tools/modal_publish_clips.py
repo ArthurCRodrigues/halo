@@ -10,6 +10,7 @@ the size that one L4 synthesizes in about 40 minutes. modal_synthesize.py::synth
 (runs/<batch>-partNN-qwen24-augmented/clips) into clips/<batch>/ in the repository, flat like clips/b002: the
 WAV files, one clips.jsonl and each part's recognizer report as checks/partNN.json, with requests/<batch>.jsonl
 beside it. It refuses a batch whose clips do not match its requests one for one.
+Pass ``--suffix cvpt-qwen24`` to publish Qwen3 parts made with Portuguese Common Voice references.
 """
 
 import json
@@ -57,13 +58,15 @@ def split(requests: Path, out: Path) -> list[int]:
     cpu=4,
     memory=8192,
 )
-def publish(batch: str, requests: str) -> dict:
+def publish(batch: str, requests: str, suffix: str = "qwen24") -> dict:
     from huggingface_hub import HfApi  # noqa: PLC0415
 
+    if suffix not in ("qwen24", "cvpt-qwen24"):
+        raise ValueError(f"Unsupported Qwen3 run suffix: {suffix!r}")
     volume.reload()
     rows = [json.loads(line) for line in requests.splitlines() if line.strip()]
     expected = {f"{row['id']}-u{index}.wav" for row in rows for index in range(1, user_turns(row) + 1)}
-    parts = sorted(Path(ROOT, "runs").glob(f"{batch}-part[0-9][0-9]-qwen24-augmented"))
+    parts = sorted(Path(ROOT, "runs").glob(f"{batch}-part[0-9][0-9]-{suffix}-augmented"))
     stage = Path("/tmp/stage")
     out = stage / "clips" / batch
     (out / "checks").mkdir(parents=True)
@@ -89,8 +92,8 @@ def publish(batch: str, requests: str) -> dict:
 
 
 @app.local_entrypoint()
-def main(batch: str, requests: str):
-    print(publish.remote(batch, Path(requests).read_text()))  # noqa: T201
+def main(batch: str, requests: str, suffix: str = "qwen24"):
+    print(publish.remote(batch, Path(requests).read_text(), suffix))  # noqa: T201
 
 
 if __name__ == "__main__" and len(sys.argv) == 4 and sys.argv[1] == "split":
