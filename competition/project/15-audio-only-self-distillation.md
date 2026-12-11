@@ -303,7 +303,9 @@ through OpenRouter as judge ($11.20), and one listening pass, graded. The served
 
 Paired over the 1,000 scenarios against base, the bridge gains 6.9 points (95% +4.2 to +9.6): 128 scenarios pass
 only for the bridge and 59 only for base (McNemar p = 5e-7). Against full v9 the gain is 6.4 points (+3.3 to
-+9.5). Half the gap between listening and reading closes.
++9.5). Half the gap between listening and reading closes. Two more listening passes, checked by the free
+automatic checks only, pass 84.1% and 84.4% against the graded pass's 84.0%, so the graded pass is the lowest of
+three; full v9's was the highest of its three (82.0%, 81.5%, 80.8%).
 
 | Task | Scenarios | Base | Bridge | Change |
 |---|---:|---:|---:|---:|
