@@ -107,10 +107,19 @@ def prepare_remote() -> dict:
             "hinted": {split: sum(prepared[split]["answer_is_call"]) for split in prepared}, "example": {"id": sample["id"], "transcript": sample["transcript"]}}
 
 
+
+def require_saved_model(path: str) -> Path:
+    """A merged model folder under /mnt/halo/models, checked lexically (the volume's mount is a link)."""
+    folder = Path(os.path.normpath(path))
+    if not folder.is_relative_to(ROOT / "models") or not (folder / "config.json").is_file():
+        raise ValueError(f"{folder} is not a merged model under {ROOT / 'models'}")
+    return folder
+
 @app.function(image=image, gpu="H100", volumes={str(ROOT): volume}, secrets=[modal.Secret.from_name("huggingface")],
               timeout=24 * 3600)
 def train_remote(
     steps: int, beta: float, learning_rate: float, save: bool, modules: str, dataset: str, epochs: float, save_steps: int,
+    base: str = "",
 ) -> dict:
     import hashlib  # noqa: PLC0415
 
@@ -139,6 +148,12 @@ def train_remote(
     run_id = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:8]
     trained_modules = TRAINED[modules]
     stem = "sd" if dataset_path == DATASET else "sd2"
+    if base:
+        # Another merged model as student and teacher, such as full v9 Run A; its language model stays as trained.
+        start = require_saved_model(base)
+        config["model_name_or_path"] = str(start)
+        config.pop("model_revision", None)
+        stem += "x"
     name = f"{stem}-{modules}-beta{beta:g}-lr{learning_rate:g}-{'full' if steps == 0 else f'{steps}step'}-{run_id}"
     output = ROOT / "checkpoints" / name
     config.update({"output_dir": str(output), "sdpg_beta_base": beta, "learning_rate": learning_rate,
@@ -159,7 +174,8 @@ def train_remote(
     def digest(parameter) -> str:
         return hashlib.sha256(parameter.detach().contiguous().cpu().view(torch.uint8).numpy().tobytes()).hexdigest()
 
-    audit: dict = {"run": name, "modules": list(trained_modules), "beta": beta, "learning_rate": learning_rate, "steps": steps,
+    audit: dict = {"run": name, "base": base or f"google/gemma-4-E2B-it@{BASE_REVISION}", "modules": list(trained_modules),
+                   "beta": beta, "learning_rate": learning_rate, "steps": steps,
                    "config": config, "dataset": str(dataset_path), "split_counts": counts}
     original_train = DistributedSelfDistillationTrainer.train
 
@@ -225,8 +241,9 @@ def train_remote(
 
 @app.function(image=image, volumes={str(ROOT): volume}, secrets=[modal.Secret.from_name("huggingface")], cpu=4,
               memory=32768, timeout=3600)
-def package_remote(saved: str) -> dict:
-    """The base model's own files at its pinned revision, with only the audio tensors taken from ``saved``.
+def package_remote(saved: str, base: str = "") -> dict:
+    """The base model's own files at its pinned revision, or those of the merged model ``base`` the run started
+    from, with only the audio tensors taken from ``saved``.
 
     Halo's save writes its own config and drops the key and value weights that E2B's shared-cache layers never read;
     this keeps every file the base release serves, so the result differs from base in audio weights alone."""
@@ -240,7 +257,7 @@ def package_remote(saved: str) -> dict:
     source = Path(saved)
     if not source.is_relative_to(ROOT / "models") or not (source / "model.safetensors").is_file():
         raise ValueError(f"{source} is not a saved model under {ROOT / 'models'}")
-    base = Path(snapshot_download("google/gemma-4-E2B-it", revision=BASE_REVISION))
+    start = require_saved_model(base) if base else Path(snapshot_download("google/gemma-4-E2B-it", revision=BASE_REVISION))
     target = source.with_name(source.name + "-served")
     if target.exists():
         raise FileExistsError(f"{target} exists")
@@ -249,7 +266,7 @@ def package_remote(saved: str) -> dict:
         trained = {key: trained_file.get_tensor(key) for key in trained_file.keys()  # noqa: SIM118 (safe_open has no __iter__)
                    if key.startswith(tuple(f"{module}." for module in AUDIO_MODULES))}
     replaced = set()
-    for path in sorted(base.iterdir()):
+    for path in sorted(start.iterdir()):
         if path.suffix != ".safetensors":
             if path.is_file():
                 shutil.copyfile(path, target / path.name)
@@ -275,7 +292,7 @@ def package_remote(saved: str) -> dict:
         raise RuntimeError(f"audio tensors with no place in the base shards: {sorted(set(trained) - replaced)[:5]}")
     volume.commit()
     files = {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in sorted(target.iterdir())}
-    return {"served": str(target), "audio_tensors_replaced": len(replaced), "base_revision": BASE_REVISION,
+    return {"served": str(target), "audio_tensors_replaced": len(replaced), "base": base or BASE_REVISION,
             "sha256": files}
 
 
@@ -294,16 +311,18 @@ def train(
     dataset: str = str(DATASET),
     epochs: float = 0,
     save_steps: int = 0,
+    base: str = "",
 ) -> None:
-    """--epochs and --save-steps replace the config's values when given."""
+    """--epochs and --save-steps replace the config's values when given; --base starts from a merged model under
+    /mnt/halo/models instead of base E2B."""
     if modules not in TRAINED:
         raise SystemExit(f"--modules is one of {', '.join(TRAINED)}")
-    result = train_remote.remote(steps, beta, learning_rate, save, modules, dataset, epochs, save_steps)
+    result = train_remote.remote(steps, beta, learning_rate, save, modules, dataset, epochs, save_steps, base)
     RESULTS.mkdir(parents=True, exist_ok=True)
     (RESULTS / f"{result['run']}.json").write_text(json.dumps(result, indent=2, default=str) + "\n")
     print(json.dumps({k: v for k, v in result.items() if k != "config"}, indent=2, default=str))  # noqa: T201
 
 
 @app.local_entrypoint()
-def package(saved: str) -> None:
-    print(json.dumps(package_remote.remote(saved), indent=2))  # noqa: T201
+def package(saved: str, base: str = "") -> None:
+    print(json.dumps(package_remote.remote(saved, base), indent=2))  # noqa: T201
