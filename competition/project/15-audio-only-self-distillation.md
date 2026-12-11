@@ -457,4 +457,28 @@ turns exactly, against 73.9% for the Kokoro voices of the usual e002, and misses
 
 ### Round three results
 
-Pending: training started at about 15:45 (Brasília) on 11 December.
+The bridge trained 9,022 steps in 3.4 hours on one H100, final training loss 0.34 against round two's 0.343; its
+audit (`results/training-tests/sd2-bridge-beta1-lr0.0001-full-20261211T185105Z-19f597a4.json`) shows the bridge as
+the one changed tensor and the language probes unchanged. It was scored like the others: judged listening, three
+samples per request, and on the accented copy of e002 beside base and round two.
+
+| Model | e002 | real1 | real1-reviewed | e002, accented |
+|---|---:|---:|---:|---:|
+| Base E2B | 50.2 | 29.2 | 28.3 | 38.5 |
+| Round two, bridge | 64.4 (61.6–67.1) | 32.5 (27.2–38.1) | 34.5 (29.8–39.2) | 52.5 (49.6–55.4) |
+| Round three, bridge | 65.5 (62.6–68.3) | 34.9 (29.3–40.6) | 36.3 (31.5–41.2) | 53.1 (50.1–56.1) |
+| Round three minus round two, paired | +1.1 (-0.4 to +2.7) | +2.4 (-1.1 to +5.8) | +1.9 (-1.2 to +4.9) | +0.6 (-1.0 to +2.3) |
+| Round three minus base, paired | +15.3 (+12.7 to +17.9) | +5.7 (+1.0 to +10.4) | +8.0 (+3.9 to +12.2) | +14.6 (+11.9 to +17.3) |
+
+By the rule written before training, round three replaces round two: its e002 score beats 64.4 by 1.1 points.
+The margin is small, and no paired range excludes zero. All four sets move the same way, and round three is the
+first bridge whose real-voice gain over base clears zero on both real1 sets.
+
+Round two's gain over base is the same on the accented copy of e002 as on the usual one: +14.0 (+11.4 to +16.6)
+against +14.2. Speakers of ten languages it never heard cost round two no more than they cost base, which leaves
+round three's extra voices little to add there, and they add 0.6. Where round three gains, it gains on phone
+numbers and spelled names in the accented voices: 91.0% of phones exact against 83.1%, and 75.6% of spelled
+names against 68.3%, when the right tool is called.
+
+Files: `results/devset/sd3-bridge-b1-listening-*`; the model is revision `88417fac` of the private
+`ArthurCRodrigues/halo-spoken-tool-calls` repository.
