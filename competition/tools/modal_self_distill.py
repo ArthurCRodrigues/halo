@@ -123,7 +123,8 @@ def train_remote(
 
     os.chdir("/work")
     config = yaml.safe_load(Path(CONFIG).read_text())
-    dataset_path = Path(dataset).resolve()
+    # Lexical, not resolve(): Modal may mount the volume through a link that leads outside /mnt/halo.
+    dataset_path = Path(os.path.normpath(dataset))
     if dataset_path != DATASET and not dataset_path.is_relative_to(ROUND2_ROOT):
         raise ValueError(f"Expected the b002 dataset or a prepared dataset under {ROUND2_ROOT}")
     prepared = load_from_disk(str(dataset_path))
