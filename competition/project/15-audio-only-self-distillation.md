@@ -230,7 +230,7 @@ Spoken forms read back to every stored value (24,618 values). The right tool's p
 length and its opening words give no useful shortcut. Kept rows are uneven by category: 51 of 1,400
 confirmation requests survive, because base E2B fails them when reading, against 1,891 of 2,100 clarifications.
 
-### Round two: data, training and results
+### Round two results
 
 The packer kept 23,493 of the 24,553 reading answers: 23,393 train and 100 held out
 (`/mnt/halo/final/self-distill-round2/r2-v1` on `halo-runs-v2`). b004 to b007 use the Qwen3-TTS clones of
