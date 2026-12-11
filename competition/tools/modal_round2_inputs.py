@@ -55,8 +55,9 @@ def sha256_of(path: Path) -> str:
     return digest.hexdigest()
 
 
-def pack(batch: str, root: Path, answers: Path, out: Path, voices: str = "") -> dict:
-    """Write one batch's archive to ``out`` and return its counts, from the parts on the speech volume."""
+def pack(batch: str, root: Path, answers: Path, out: Path, voices: str = "", excluded: tuple = ()) -> dict:
+    """Write one batch's archive to ``out`` and return its counts, from the parts on the speech volume.
+    ``excluded`` holds request ids a review of the clips left out."""
     default = "cvpt-qwen24" if batch in PORTUGUESE else "qwen24"
     suffix = f"{voices}-qwen24" if voices else default
     parts = sorted(root.glob(f"{batch}-part[0-9][0-9]-{suffix}"))
@@ -78,7 +79,8 @@ def pack(batch: str, root: Path, answers: Path, out: Path, voices: str = "") -> 
                 listing[key] = (folder, clip)
     if clean.keys() != augmented.keys():
         raise ValueError(f"{batch}: clean and augmented parts cover different turns")
-    kept = {row_id for row_id, _ in clean} & matched - missed - incomplete
+    reviewed_out = {row_id for row_id, _ in clean} & set(excluded)
+    kept = {row_id for row_id, _ in clean} & matched - missed - incomplete - reviewed_out
     with tarfile.open(out, mode="w") as archive:
         archive.add(answers, f"{batch}/reading-answers.jsonl")
         for kind, listing in (("clips", clean), ("augmented", augmented)):
@@ -92,7 +94,7 @@ def pack(batch: str, root: Path, answers: Path, out: Path, voices: str = "") -> 
                 archive.add(folder / clip["path"], f"{batch}/{kind}/{clip['path']}")
     counts = {
         "parts": len(parts), "voices": suffix, "requests_with_clips": len({row_id for row_id, _ in clean}),
-        "matched": len(matched), "recognizer_missed": len(missed), "incomplete": len(incomplete), "kept_requests": len(kept),
+        "matched": len(matched), "recognizer_missed": len(missed), "incomplete": len(incomplete), "excluded_by_review": len(reviewed_out), "kept_requests": len(kept),
         "kept_turns": sum(row_id in kept for row_id, _ in clean),
         "changed_by_augmentation": sum(bool(augmented[key][1].get("augmentation")) for key in augmented if key[0] in kept),
     }
@@ -103,11 +105,11 @@ def pack(batch: str, root: Path, answers: Path, out: Path, voices: str = "") -> 
     volumes={mount: volume}, secrets=secrets,
     cpu=4, memory=16384, timeout=7200,
 )
-def publish_batch(batch: str, voices: str = "") -> dict:
+def publish_batch(batch: str, voices: str = "", excluded: tuple = ()) -> dict:
     from huggingface_hub import HfApi  # noqa: PLC0415
 
     path = Path(f"/tmp/{batch}.tar")
-    counts = pack(batch, Path("/clips/runs"), Path(f"/answers/{batch}.jsonl"), path, voices)
+    counts = pack(batch, Path("/clips/runs"), Path(f"/answers/{batch}.jsonl"), path, voices, tuple(excluded))
     digest = sha256_of(path)
     commit = HfApi().upload_file(
         path_or_fileobj=str(path), path_in_repo=f"{INPUTS[voices]}/{batch}.tar", repo_id=REPO, repo_type="dataset",
@@ -141,11 +143,13 @@ def fetch_batch(batch: str, revision: str, sha256: str, inputs: str = INPUTS[""]
 
 
 @app.local_entrypoint()
-def publish(batches: str = ",".join(BATCHES), voices: str = ""):
+def publish(batches: str = ",".join(BATCHES), voices: str = "", exclude: str = ""):
+    """``exclude`` is a JSON file whose ``requests`` list holds request ids a review of the clips left out."""
     if voices not in INPUTS:
         raise ValueError(f"--voices is one of {sorted(INPUTS)}")
     chosen = batches.split(",")
-    results = list(publish_batch.starmap([(batch, voices) for batch in chosen]))
+    excluded = tuple(json.loads(Path(exclude).read_text())["requests"]) if exclude else ()
+    results = list(publish_batch.starmap([(batch, voices, excluded) for batch in chosen]))
     Path(f"{INPUTS[voices]}.json").write_text(json.dumps(results, indent=1) + "\n")
     print(json.dumps(results, indent=1))  # noqa: T201
 
