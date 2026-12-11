@@ -229,3 +229,60 @@ argument the judge let through, and 21 replies. Those results stand as measured,
 Spoken forms read back to every stored value (24,618 values). The right tool's place in the list, the request's
 length and its opening words give no useful shortcut. Kept rows are uneven by category: 51 of 1,400
 confirmation requests survive, because base E2B fails them when reading, against 1,891 of 2,100 clarifications.
+
+### Round two: data, training and results
+
+The packer kept 23,493 of the 24,553 reading answers: 23,393 train and 100 held out
+(`/mnt/halo/final/self-distill-round2/r2-v1` on `halo-runs-v2`). b004 to b007 use the Qwen3-TTS clones of
+LibriTTS-R voices from the full-v9 synthesis. b003, b008 and b009 use new clips: Qwen3-TTS-12Hz-1.7B-Base cloning
+1,207 Common Voice 17 Portuguese speakers (13,837 clips, 36.4 hours). A request is left out when Whisper, hearing
+the augmented clip, misses one of its codes, digits, phone numbers or spelled names. Emails are exempt: on b004 the
+recognizer missed 534 of 826, and eight examples read aloud correctly in the clip while Whisper misspelled the name
+or domain.
+
+| Batch | Voices | Kept requests | Matched answers left out by the recognizer |
+|---|---|---:|---:|
+| b003 | Common Voice pt | 3,227 | 297 |
+| b004 | LibriTTS-R | 3,486 | 49 |
+| b005 | LibriTTS-R | 3,425 | 54 |
+| b006 | LibriTTS-R | 3,469 | 42 |
+| b007 | LibriTTS-R | 3,454 | 49 |
+| b008 | Common Voice pt | 3,175 | 296 |
+| b009 | Common Voice pt | 3,257 | 273 |
+
+On the Portuguese-accented clips the recognizer heard 85.6% of codes, 95.7% of digit strings, 94.9% of phone
+numbers and 27.3% of emails. Code misses read like accent confusions ("Y" heard as "E", "Z" as "C", "A L" as "RL"),
+so the filter also drops some correct clips; nobody has listened to them.
+
+Training ran one epoch (5,849 steps) for each arm, on one H100: the bridge alone at learning rate 1e-4 (2.6 hours)
+and the whole audio side at 1e-5 (2.4 hours). Each passed a 20-step test first. The audits in
+`results/training-tests/` show one changed tensor for the bridge and 272 for the audio side, and unchanged language
+weights in both.
+
+Judged listening, three samples per request; 95% ranges in brackets.
+
+| Model | e002 | real1 | real1-reviewed |
+|---|---:|---:|---:|
+| Base E2B | 50.2 (47.2–53.2) | 29.2 (23.8–35.0) | 28.3 (23.7–33.1) |
+| Round one, bridge | 61.5 (58.7–64.4) | 31.1 (25.8–36.5) | 33.1 (28.6–37.9) |
+| Round two, bridge | 64.4 (61.6–67.1) | 32.5 (27.2–38.1) | 34.5 (29.8–39.2) |
+| Round two, audio side | 63.3 (60.5–66.2) | 34.9 (29.4–40.6) | 36.4 (31.8–41.3) |
+| full v9 Run A | 79.6 (77.2–82.0) | 43.5 (37.5–49.6) | 45.2 (40.1–50.3) |
+| Base E2B reading | 73.6 (70.9–76.3) | | |
+| full v9 Run A reading | 92.0 (90.5–93.6) | | |
+
+The pre-registered rule picks the round-two bridge: it leads the audio side by 1.1 points on e002, outside the
+one-point band where real1 would decide. The real recordings lean the other way, by 2.4 and 1.9 points, inside
+both ranges. Round two beats round one on every set, by 2.9, 1.4 and 1.4 points.
+
+full v9 is far ahead on the real recordings, and most of its lead is in two kinds of request. It asks for
+confirmation where the request needs one (real1-reviewed 86%, round-two bridge 0%) and declines when no tool fits
+(100% against 36%). Base E2B reading asks for confirmation on 0% of e002's confirmation requests, so a model
+trained toward base E2B's own reading answers cannot learn it. On calls alone full v9 also leads on real voices.
+
+Could full v9 be the starting point instead? A new launcher option, `--base`, trains the bridge of another merged model with
+that model as its own teacher, so its language model stays as trained. Two 20-step tests stopped the idea. On the
+round-two rows full v9 already gives the target answers when it listens (supervised loss about 0.04, against 0.9
+for base E2B), because it trained on the same b003 to b009 requests. On b002, which full v9 never saw, its
+listening already agrees with its own reading: the teacher term stays mostly under 0.01. The large losses in both
+tests come from replies worded as base E2B words them, which would pull full v9 toward base.
