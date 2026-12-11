@@ -1,0 +1,58 @@
+[
+ {
+  "batch": "b004",
+  "sha256": "679261598002bb603ad33aa06274bdfe54386ed177269a1fc477384d52a16ebb",
+  "bytes": 2601553920,
+  "commit": "10680f721acc303feb96946f3d2f5a88f5c191b0",
+  "parts": 8,
+  "voices": "qwen24",
+  "requests_with_clips": 5000,
+  "matched": 3535,
+  "recognizer_missed": 73,
+  "kept_requests": 3486,
+  "kept_turns": 4588,
+  "changed_by_augmentation": 1151
+ },
+ {
+  "batch": "b005",
+  "sha256": "1aa81c04578d37d904b25875827b27d3e36c6bc4ae17e677e6804fa245a3d2d4",
+  "bytes": 2559252480,
+  "commit": "4816719a7e56ba1409b7542713511a2dfc3d7abc",
+  "parts": 8,
+  "voices": "qwen24",
+  "requests_with_clips": 5000,
+  "matched": 3479,
+  "recognizer_missed": 83,
+  "kept_requests": 3425,
+  "kept_turns": 4489,
+  "changed_by_augmentation": 1122
+ },
+ {
+  "batch": "b006",
+  "sha256": "28dbd48e7c8732f968e3edeb8a8574bd72bb7d0f015fd088c8e8e7209911f428",
+  "bytes": 2600335360,
+  "commit": "0ec4c0c559d5db100cdea2ba06d19970bd7e6124",
+  "parts": 8,
+  "voices": "qwen24",
+  "requests_with_clips": 5000,
+  "matched": 3511,
+  "recognizer_missed": 60,
+  "kept_requests": 3469,
+  "kept_turns": 4554,
+  "changed_by_augmentation": 1136
+ },
+ {
+  "batch": "b007",
+  "sha256": "6398075616c692a87ee311d8190420c6f564c5927c59f9e5211dab74bd969402",
+  "bytes": 2580131840,
+  "commit": "cb4eb917cf36539591cd2eb97fcfdbc87c8ec458",
+  "parts": 8,
+  "voices": "qwen24",
+  "requests_with_clips": 5000,
+  "matched": 3503,
+  "recognizer_missed": 66,
+  "kept_requests": 3454,
+  "kept_turns": 4502,
+  "changed_by_augmentation": 1089
+ }
+]

@@ -1,4 +1,7 @@
-"""Build self-distillation DatasetDicts from finalized reading answers and WAV manifests."""
+"""Build self-distillation DatasetDicts from finalized reading answers and WAV manifests.
+
+A second voicing (``--second``) adds, for the batches it holds, one more training row per request spoken by
+other voices, under the ID ``<request>-v2``; a request held out keeps its second voicing out of training too."""
 
 import hashlib
 import io
@@ -150,17 +153,31 @@ def smoke_remote():
     return {**result, "changed_train_clips": changed, "test_clips_byte_identical": True}
 
 
+def lexical_input(path: str) -> Path:
+    # Lexical, not resolve(): Modal may mount the volume through a link that leads outside /mnt/halo.
+    root = Path(os.path.normpath(path))
+    if not root.is_relative_to(ROOT):
+        raise ValueError("Use a folder on /mnt/halo")
+    return root
+
+
 @APP.function(volumes={str(ROOT): VOLUME}, cpu=4, memory=16384, timeout=7200)
-def prepare_remote(inputs: str, version: str, augmented: bool, held_out: int):
+def prepare_remote(inputs: str, version: str, augmented: bool, held_out: int, second: str = ""):
     from datasets import Features, List, Value  # noqa: PLC0415
 
     sys.path.insert(0, "/work/tools")
     from assemble_rows import assemble  # noqa: PLC0415
 
-    # Lexical, not resolve(): Modal may mount the volume through a link that leads outside /mnt/halo.
-    root = Path(os.path.normpath(inputs))
-    if not root.is_relative_to(ROOT) or Path(version).name != version or version in {"", ".", ".."}:
-        raise ValueError("Use a folder on /mnt/halo and a single output version name")
+    root = lexical_input(inputs)
+    if Path(version).name != version or version in {"", ".", ".."}:
+        raise ValueError("Use a single output version name")
+    sources = [(root, "", BATCHES)]
+    if second:
+        second_root = lexical_input(second)
+        voiced = tuple(batch for batch in BATCHES if (second_root / batch).is_dir())
+        if not voiced:
+            raise ValueError(f"{second_root} holds no batch folder")
+        sources.append((second_root, "-v2", voiced))
     target = OUTPUT / version
     if target.exists():
         raise FileExistsError(target)
@@ -172,56 +189,63 @@ def prepare_remote(inputs: str, version: str, augmented: bool, held_out: int):
         "id": Value("string"), "category": Value("string"), "messages": Value("string"), "tools": Value("string"),
         "audios": List(Value("binary")), "transcript": Value("string"), "answer_is_call": Value("bool"),
     })
-    metadata = {"inputs": str(root), "augmented": augmented, "batches": {}}
+    metadata = {"inputs": str(root), "second": second, "augmented": augmented, "batches": {}}
     candidates, replacements = {}, {}
-    for batch in BATCHES:
-        folder = root / batch
-        requests, answers, hashes = reading_batch(DATA, batch)
-        clean = clips(folder / "clips", clean=True)
-        aug = clips(folder / "augmented") if augmented else {}
-        if augmented and clean.keys() != aug.keys():
-            raise ValueError(f"{batch}: clean and augmented manifests cover different turns")
-        unmatched = missing = retained = 0
-        for row_id, request in requests.items():
-            answer = answers[row_id]
-            if not answer["matches_known"]:
-                unmatched += 1
-                continue
-            users = sum(turn["role"] == "user" for turn in request["turns"])
-            keys = [(row_id, f"u{turn}") for turn in range(1, users + 1)]
-            if not users or any(key not in clean for key in keys):
-                missing += 1
-                continue
-            if row_id in candidates:
-                raise ValueError(f"Duplicate request across batches: {row_id}")
-            candidates[row_id] = (request, answer, [clean[key][0] for key in keys])
-            replacements.update((key, aug[key]) for key in keys if key in aug)
-            retained += 1
-        if not retained:
-            raise ValueError(f"{batch}: no matched requests with complete audio")
-        metadata["batches"][batch] = {
-            "retained": retained, "unmatched": unmatched, "missing_audio": missing,
-            **hashes,
-            "clip_manifest_sha256": hashlib.sha256((folder / "clips/clips.jsonl").read_bytes()).hexdigest(),
-        }
-        if augmented:
-            metadata["batches"][batch]["augmented_manifest_sha256"] = hashlib.sha256(
-                (folder / "augmented/clips.jsonl").read_bytes()
-            ).hexdigest()
-    if not 0 < held_out < len(candidates):
-        raise ValueError(f"Invalid holdout size {held_out} for {len(candidates)} retained rows")
-    ranked = sorted(candidates, key=lambda key: hashlib.sha256(f"halo-self-distill-round2-v1:{key}".encode()).digest())
+    for source, suffix, batches in sources:
+        for batch in batches:
+            folder = source / batch
+            requests, answers, hashes = reading_batch(DATA, batch)
+            clean = clips(folder / "clips", clean=True)
+            aug = clips(folder / "augmented") if augmented else {}
+            if augmented and clean.keys() != aug.keys():
+                raise ValueError(f"{batch}: clean and augmented manifests cover different turns")
+            unmatched = missing = retained = 0
+            for row_id, request in requests.items():
+                answer = answers[row_id]
+                if not answer["matches_known"]:
+                    unmatched += 1
+                    continue
+                users = sum(turn["role"] == "user" for turn in request["turns"])
+                keys = [(row_id, f"u{turn}") for turn in range(1, users + 1)]
+                if not users or any(key not in clean for key in keys):
+                    missing += 1
+                    continue
+                key = row_id + suffix
+                if key in candidates:
+                    raise ValueError(f"Duplicate request across batches: {key}")
+                candidates[key] = (request, answer, [clean[clip][0] for clip in keys])
+                replacements.update(((key, turn), aug[(row_id, turn)]) for _, turn in keys if (row_id, turn) in aug)
+                retained += 1
+            if not retained:
+                raise ValueError(f"{batch}: no matched requests with complete audio")
+            metadata["batches"][batch + suffix] = {
+                "retained": retained, "unmatched": unmatched, "missing_audio": missing,
+                **hashes,
+                "clip_manifest_sha256": hashlib.sha256((folder / "clips/clips.jsonl").read_bytes()).hexdigest(),
+            }
+            if augmented:
+                metadata["batches"][batch + suffix]["augmented_manifest_sha256"] = hashlib.sha256(
+                    (folder / "augmented/clips.jsonl").read_bytes()
+                ).hexdigest()
+    # The holdout is drawn from first voicings only, so it is the same with or without a second voicing.
+    firsts = [key for key, (request, _, _) in candidates.items() if key == request["id"]]
+    if not 0 < held_out < len(firsts):
+        raise ValueError(f"Invalid holdout size {held_out} for {len(firsts)} retained rows")
+    ranked = sorted(firsts, key=lambda key: hashlib.sha256(f"halo-self-distill-round2-v1:{key}".encode()).digest())
     test = set(ranked[:held_out])
     metadata["held_out_ids"] = sorted(test)
-    if augmented and not any(changed for (row_id, _), (_, changed) in replacements.items() if row_id not in test):
+    dropped = {key for key, (request, _, _) in candidates.items() if key != request["id"] and request["id"] in test}
+    metadata["second_voicings_dropped_with_holdout"] = len(dropped)
+    if augmented and not any(changed for (key, _), (_, changed) in replacements.items() if key not in test):
         raise ValueError("The training split has no augmented clips")
 
     def generate(split):
-        for row_id, (request, answer, paths) in candidates.items():
-            if (row_id in test) != (split == "test"):
+        for key, (request, answer, paths) in candidates.items():
+            if key in dropped or (key in test) != (split == "test"):
                 continue
-            mapping = {(row_id, f"u{turn}"): path.name for turn, path in enumerate(paths, 1)}
+            mapping = {(request["id"], f"u{turn}"): path.name for turn, path in enumerate(paths, 1)}
             row, _ = assemble(request, mapping, "", schemas, lookups, answer)
+            row["id"] = key
             call = bool(answer["answer"].get("tool_calls"))
             written = (json.dumps(turn["written"], ensure_ascii=False)
                        for turn in request["turns"] if turn["role"] == "user")
@@ -253,5 +277,5 @@ def check_answers():
 
 
 @APP.local_entrypoint()
-def prepare(inputs: str, version: str, augmented: bool = False, held_out: int = 100):
-    print(json.dumps(prepare_remote.remote(inputs, version, augmented, held_out), indent=2))  # noqa: T201
+def prepare(inputs: str, version: str, augmented: bool = False, held_out: int = 100, second: str = ""):
+    print(json.dumps(prepare_remote.remote(inputs, version, augmented, held_out, second), indent=2))  # noqa: T201

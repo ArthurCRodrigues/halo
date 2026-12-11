@@ -4,8 +4,10 @@
         --requests competition/data/fifty.jsonl --voices ../data/voices/libritts_r/refs/voices.jsonl \
         --out ../data/clips/fifty-qwen3
     To fetch the team's pinned LibriTTS-R references inside Modal, use --libritts instead of --voices.
-    For Portuguese-accented voices, use --common-voice (with qwen3, or chatterbox): one reference clip per
-    speaker of Common Voice 17.0's Portuguese dev and test splits, built once on the volume.
+    For accented voices, use --common-voice with Common Voice language codes (with qwen3, or chatterbox): one
+    reference clip per speaker of Common Voice 17.0's dev and test splits in those languages, built once on the
+    volume. ``pt`` alone gives the Portuguese voices of round two; several codes give at most
+    PER_LANGUAGE_SPLIT speakers per language and split, so a large language does not crowd out a small one.
     modal run --profile <the speech workspace> competition/tools/modal_synthesize.py::check \
         --clips ../data/clips/fifty-qwen3
 
@@ -91,7 +93,19 @@ LIBRITTS_REVISION = "c03fe1e6023d81acf049337a1458a0200079e294"
 CV_REPO = "fsicoli/common_voice_17_0"
 CV_REVISION = "8262c16bf297c87a9cd88c51997c4758ed7a8ba2"
 CV_SPLITS = ("dev", "test")
-CV_VOICES = f"{ROOT}/voices/cv17-pt"
+PER_LANGUAGE_SPLIT = 80
+
+
+def common_voice_folder(languages: tuple[str, ...]) -> str:
+    """Where the reference clips of ``languages`` live on the volume; Portuguese alone keeps round two's folder."""
+    return f"{ROOT}/voices/cv17-{'-'.join(languages)}"
+
+
+def common_voice_languages(codes: str) -> tuple[str, ...]:
+    languages = tuple(code.strip() for code in codes.split(",") if code.strip())
+    if not languages or len(set(languages)) != len(languages) or "en" in languages:
+        raise ValueError("--common-voice takes distinct non-English Common Voice language codes, such as pt or es,fr")
+    return languages
 
 
 @app.function(
@@ -137,15 +151,15 @@ def read_table(path):
         yield from csv.DictReader(file, delimiter="\t", quoting=csv.QUOTE_NONE)
 
 
-@app.function(image=voices_image, volumes={ROOT: volume}, cpu=4, memory=8192, timeout=3600)
-def fetch_common_voice() -> dict:
+@app.function(image=voices_image, volumes={ROOT: volume}, cpu=4, memory=16384, timeout=7200)
+def fetch_common_voice(languages: tuple[str, ...] = ("pt",)) -> dict:
     """Build the reference clips once: the first usable clip of each speaker, as 24 kHz mono WAV with the
     silence at both ends cut, kept if 3 seconds or more remain. A speaker with any English clip in the release
     is left out, which keeps out the Common Voice English speakers AudioFC's clips copy."""
     from huggingface_hub import hf_hub_download  # noqa: PLC0415
 
     volume.reload()
-    target = Path(CV_VOICES)
+    target = Path(common_voice_folder(languages))
     if (target / "summary.json").exists():
         return json.loads((target / "summary.json").read_text())
 
@@ -153,37 +167,46 @@ def fetch_common_voice() -> dict:
         return read_table(hf_hub_download(CV_REPO, name, repo_type="dataset", revision=CV_REVISION))
 
     excluded = {row["client_id"] for name in ("validated", "other", "invalidated") for row in table(f"transcript/en/{name}.tsv")}
-    durations = {row["clip"]: int(row["duration[ms]"]) for row in table("transcript/pt/clip_durations.tsv")}
     target.mkdir(parents=True, exist_ok=True)
     trim = "silenceremove=start_periods=1:start_silence=0.1:start_threshold=-45dB"
     voices, summary = [], {"source": f"{CV_REPO}@{CV_REVISION}", "splits": {}}
-    for split in CV_SPLITS:
-        rows = list(table(f"transcript/pt/{split}.tsv"))
-        everyone = {row["client_id"] for row in rows}
-        speakers = pick_common_voice(rows, durations, excluded)
-        tar = hf_hub_download(CV_REPO, f"audio/pt/{split}/pt_{split}_0.tar", repo_type="dataset", revision=CV_REVISION)
-        with tarfile.open(tar) as archive:
-            members = {Path(member.name).name: member for member in archive.getmembers()}
-            for speaker, clips in speakers.items():
-                voice = f"cvpt-{speaker[:12]}"
-                for clip in clips:
-                    if clip["path"] not in members:
-                        continue
-                    wav = target / f"{voice}.wav"
-                    command = ["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-i", "pipe:0", "-ac", "1"]
-                    command += ["-ar", "24000", "-af", f"{trim},areverse,{trim},areverse", str(wav)]
-                    subprocess.run(command, input=archive.extractfile(members[clip["path"]]).read(), check=True)
-                    if wav.stat().st_size >= 44 + 2 * 24000 * 3:
-                        voices.append({
-                            "voice": voice, "audio": wav.name, "text": clip["sentence"], "gender": clip["gender"],
-                            "accents": clip["accents"], "source": f"pt/{split}/{clip['path']}",
-                        })
-                        break
-                    wav.unlink()
-        summary["splits"][split] = {
-            "speakers": len(everyone), "excluded_english": len(everyone & excluded), "usable": len(speakers),
-            "voices": sum(voice["source"].startswith(f"pt/{split}/") for voice in voices),
-        }
+    for language in languages:
+        durations = {row["clip"]: int(row["duration[ms]"]) for row in table(f"transcript/{language}/clip_durations.tsv")}
+        prefix = f"cv{language.replace('-', '').lower()}"
+        for split in CV_SPLITS:
+            rows = list(table(f"transcript/{language}/{split}.tsv"))
+            everyone = {row["client_id"] for row in rows}
+            speakers = pick_common_voice(rows, durations, excluded)
+            if len(languages) > 1:
+                ranked = sorted(speakers, key=lambda speaker: hashlib.sha256(speaker.encode()).digest())
+                speakers = {speaker: speakers[speaker] for speaker in sorted(ranked[:PER_LANGUAGE_SPLIT])}
+            tar = hf_hub_download(
+                CV_REPO, f"audio/{language}/{split}/{language}_{split}_0.tar", repo_type="dataset", revision=CV_REVISION
+            )
+            source = f"{language}/{split}/"
+            with tarfile.open(tar) as archive:
+                members = {Path(member.name).name: member for member in archive.getmembers()}
+                for speaker, clips in speakers.items():
+                    voice = f"{prefix}-{speaker[:12]}"
+                    for clip in clips:
+                        if clip["path"] not in members:
+                            continue
+                        wav = target / f"{voice}.wav"
+                        command = ["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-i", "pipe:0", "-ac", "1"]
+                        command += ["-ar", "24000", "-af", f"{trim},areverse,{trim},areverse", str(wav)]
+                        subprocess.run(command, input=archive.extractfile(members[clip["path"]]).read(), check=True)
+                        if wav.stat().st_size >= 44 + 2 * 24000 * 3:
+                            voices.append({
+                                "voice": voice, "audio": wav.name, "text": clip["sentence"], "gender": clip["gender"],
+                                "accents": clip["accents"], "source": f"{source}{clip['path']}",
+                            })
+                            break
+                        wav.unlink()
+            key = split if languages == ("pt",) else f"{language}/{split}"
+            summary["splits"][key] = {
+                "speakers": len(everyone), "excluded_english": len(everyone & excluded), "usable": len(speakers),
+                "voices": sum(voice["source"].startswith(source) for voice in voices),
+            }
     if len({voice["voice"] for voice in voices}) != len(voices):
         raise ValueError("Two speakers share a voice name; lengthen the client_id prefix")
     with (target / "voices.jsonl").open("w") as listing:
@@ -240,11 +263,11 @@ def main(
     voices: str = "",
     seed: int = 0,
     libritts: bool = False,
-    common_voice: bool = False,
+    common_voice: str = "",
     batch_size: int = 1,
     download: bool = True,
 ):
-    if libritts + common_voice + bool(voices) > 1:
+    if libritts + bool(common_voice) + bool(voices) > 1:
         raise ValueError("--voices, --libritts and --common-voice each choose the reference voices; give one")
     if libritts and synthesizer != "qwen3":
         raise ValueError("--libritts requires qwen3")
@@ -261,8 +284,9 @@ def main(
     if libritts:
         fetch_libritts.remote(run)
     if common_voice:
-        print(json.dumps(fetch_common_voice.remote()))  # noqa: T201
-        references = f"{CV_VOICES}/voices.jsonl"
+        languages = common_voice_languages(common_voice)
+        print(json.dumps(fetch_common_voice.remote(languages)))  # noqa: T201
+        references = f"{common_voice_folder(languages)}/voices.jsonl"
     if synthesizer == "kokoro":
         summary = synthesize_kokoro.remote(run, model, seed)
     elif synthesizer == "chatterbox":
@@ -343,25 +367,28 @@ def benchmark(requests: str, out: str):
 
 
 @app.local_entrypoint()
-def synthesize_shards(requests_dir: str, synthesizer: str = "qwen3", common_voice: bool = False):
+def synthesize_shards(requests_dir: str, synthesizer: str = "qwen3", common_voice: str = ""):
     """Generate independent request shards on Modal, one GPU each, keeping the WAVs in the shared volume.
 
     qwen3 copies the LibriTTS-R voices 24 turns at a time, into runs named ``<shard>-qwen24``. With
-    --common-voice it copies the Common Voice Portuguese voices instead, into ``<shard>-cvpt-qwen24``;
-    chatterbox copies those only, one turn at a time, into ``<shard>-cvpt-chatterbox``."""
+    --common-voice pt it copies the Common Voice Portuguese voices instead, into ``<shard>-cvpt-qwen24``, and
+    with several languages into ``<shard>-cvmulti-qwen24``; chatterbox copies those only, one turn at a time,
+    into ``<shard>-cvpt-chatterbox`` or ``<shard>-cvmulti-chatterbox``."""
     if synthesizer not in ("qwen3", "chatterbox") or (synthesizer == "chatterbox" and not common_voice):
         raise ValueError("Use qwen3, with or without --common-voice, or chatterbox with --common-voice")
     files = sorted(Path(requests_dir).glob("*.jsonl"))
     if not files:
         raise ValueError(f"No request shards in {requests_dir}")
     suffix = {"qwen3": "qwen24", "chatterbox": "chatterbox"}[synthesizer]
-    runs = [f"{file.stem}-{'cvpt-' if common_voice else ''}{suffix}" for file in files]
+    languages = common_voice_languages(common_voice) if common_voice else ()
+    tag = {(): "", ("pt",): "cvpt-"}.get(languages, "cvmulti-")
+    runs = [f"{file.stem}-{tag}{suffix}" for file in files]
     for file, run in zip(files, runs, strict=True):
         with volume.batch_upload(force=True) as upload:
             upload.put_file(str(file), f"runs/{run}/requests.jsonl")
-    if common_voice:
-        print(json.dumps(fetch_common_voice.remote()))  # noqa: T201
-        references = [f"{CV_VOICES}/voices.jsonl"] * len(runs)
+    if languages:
+        print(json.dumps(fetch_common_voice.remote(languages)))  # noqa: T201
+        references = [f"{common_voice_folder(languages)}/voices.jsonl"] * len(runs)
     else:
         list(fetch_libritts.map(runs))
         references = [f"{ROOT}/runs/{run}/voices/voices.jsonl" for run in runs]

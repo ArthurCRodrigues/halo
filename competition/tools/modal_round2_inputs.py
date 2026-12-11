@@ -12,6 +12,9 @@ modal_pack_self_distill.py::prepare reads. ``fetch`` unpacks the archives into f
 Emails are exempt from the recognizer's test: it misses 65% of them in b004, mostly by writing a spelled name its own
 way or mishearing a made-up domain while the clip says it right, against 0 to 3% for codes, phones, digits and
 spelled names. Each workspace holds only its own volume, so ROUND2_STEP names the step and with it the volume to mount.
+
+Round three's second voicing goes the same way with ``--voices cvmulti``: the parts voiced by Common Voice speakers
+of several languages, into round3-inputs/ in the repository and final/round3-inputs on the volume.
 """
 
 import hashlib
@@ -26,6 +29,8 @@ import modal
 REPO = "ArthurCRodrigues/halo-spoken-tool-calls"
 BATCHES = tuple(f"b{number:03d}" for number in range(3, 10))
 PORTUGUESE = ("b003", "b008", "b009")
+# The repository folder, and the volume folder, of each voicing: "" is round two's.
+INPUTS = {"": "round2-inputs", "cvmulti": "round3-inputs"}
 DATA = Path(__file__).resolve().parents[1] / "data"
 
 image = modal.Image.debian_slim(python_version="3.12").pip_install("huggingface_hub>=0.30")
@@ -50,9 +55,10 @@ def sha256_of(path: Path) -> str:
     return digest.hexdigest()
 
 
-def pack(batch: str, root: Path, answers: Path, out: Path) -> dict:
+def pack(batch: str, root: Path, answers: Path, out: Path, voices: str = "") -> dict:
     """Write one batch's archive to ``out`` and return its counts, from the parts on the speech volume."""
-    suffix = "cvpt-qwen24" if batch in PORTUGUESE else "qwen24"
+    default = "cvpt-qwen24" if batch in PORTUGUESE else "qwen24"
+    suffix = f"{voices}-qwen24" if voices else default
     parts = sorted(root.glob(f"{batch}-part[0-9][0-9]-{suffix}"))
     if not parts:
         raise ValueError(f"{batch}: no parts named {batch}-partNN-{suffix}")
@@ -95,31 +101,34 @@ def pack(batch: str, root: Path, answers: Path, out: Path) -> dict:
     volumes={mount: volume}, secrets=secrets,
     cpu=4, memory=16384, timeout=7200,
 )
-def publish_batch(batch: str) -> dict:
+def publish_batch(batch: str, voices: str = "") -> dict:
     from huggingface_hub import HfApi  # noqa: PLC0415
 
     path = Path(f"/tmp/{batch}.tar")
-    counts = pack(batch, Path("/clips/runs"), Path(f"/answers/{batch}.jsonl"), path)
+    counts = pack(batch, Path("/clips/runs"), Path(f"/answers/{batch}.jsonl"), path, voices)
     digest = sha256_of(path)
     commit = HfApi().upload_file(
-        path_or_fileobj=str(path), path_in_repo=f"round2-inputs/{batch}.tar", repo_id=REPO, repo_type="dataset",
-        commit_message=f"Round two inputs, {batch}: {counts['kept_requests']} requests, {counts['voices']} voices",
+        path_or_fileobj=str(path), path_in_repo=f"{INPUTS[voices]}/{batch}.tar", repo_id=REPO, repo_type="dataset",
+        commit_message=f"{INPUTS[voices]}, {batch}: {counts['kept_requests']} requests, {counts['voices']} voices",
     )
-    return {"batch": batch, "sha256": digest, "bytes": path.stat().st_size, "commit": commit.oid, **counts}
+    return {"batch": batch, "inputs": INPUTS[voices], "sha256": digest, "bytes": path.stat().st_size,
+            "commit": commit.oid, **counts}
 
 
 @app.function(
     volumes={mount: volume}, secrets=secrets,
     cpu=4, memory=16384, timeout=7200,
 )
-def fetch_batch(batch: str, revision: str, sha256: str) -> dict:
+def fetch_batch(batch: str, revision: str, sha256: str, inputs: str = INPUTS[""]) -> dict:
     from huggingface_hub import hf_hub_download  # noqa: PLC0415
 
-    path = hf_hub_download(REPO, f"round2-inputs/{batch}.tar", repo_type="dataset", revision=revision)
+    if inputs not in INPUTS.values():
+        raise ValueError(f"Unknown inputs folder {inputs}")
+    path = hf_hub_download(REPO, f"{inputs}/{batch}.tar", repo_type="dataset", revision=revision)
     digest = sha256_of(Path(path))
     if sha256 and digest != sha256:
         raise ValueError(f"{batch}: archive sha256 {digest} is not the published {sha256}")
-    target = Path("/mnt/halo/final/round2-inputs")
+    target = Path("/mnt/halo/final") / inputs
     if (target / batch).exists():
         raise FileExistsError(target / batch)
     target.mkdir(parents=True, exist_ok=True)
@@ -130,9 +139,12 @@ def fetch_batch(batch: str, revision: str, sha256: str) -> dict:
 
 
 @app.local_entrypoint()
-def publish(batches: str = ",".join(BATCHES)):
-    results = list(publish_batch.map(batches.split(",")))
-    Path("round2-inputs.json").write_text(json.dumps(results, indent=1) + "\n")
+def publish(batches: str = ",".join(BATCHES), voices: str = ""):
+    if voices not in INPUTS:
+        raise ValueError(f"--voices is one of {sorted(INPUTS)}")
+    chosen = batches.split(",")
+    results = list(publish_batch.starmap([(batch, voices) for batch in chosen]))
+    Path(f"{INPUTS[voices]}.json").write_text(json.dumps(results, indent=1) + "\n")
     print(json.dumps(results, indent=1))  # noqa: T201
 
 
@@ -140,5 +152,5 @@ def publish(batches: str = ",".join(BATCHES)):
 def fetch(revision: str, published: str = "round2-inputs.json"):
     """Each archive must match the sha256 ``publish`` recorded, at a commit at or after the last upload."""
     results = json.loads(Path(published).read_text())
-    calls = [(result["batch"], revision, result["sha256"]) for result in results]
+    calls = [(result["batch"], revision, result["sha256"], result.get("inputs", INPUTS[""])) for result in results]
     print(json.dumps(list(fetch_batch.starmap(calls)), indent=1))  # noqa: T201

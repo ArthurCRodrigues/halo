@@ -154,7 +154,10 @@ def predict(
     timeout = (1200 if limit else 5400) if size in MODELS else (2400 if limit else 5400)
     run = predict_remote.with_options(gpu=GPUS[size], timeout=timeout)
     written, text = run.remote(size, mode, limit, samples, base_seed, clips, rows, harness, checkpoint, name)
-    stem = f"{name}-{mode}-{rows}-{harness}" + (f"-first{limit}" if limit else "")
+    # Clips other than the rows' usual ones name the file too, so a second voicing never overwrites the first.
+    usual = "e002-kokoro" if rows == "e002" else rows
+    heard = "" if mode == "reading" or clips == usual else f"-{Path(clips).name}"
+    stem = f"{name}-{mode}-{rows}{heard}-{harness}" + (f"-first{limit}" if limit else "")
     path = RESULTS / f"{stem}-predictions.jsonl.gz"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(gzip.compress(text.encode(), mtime=0))
