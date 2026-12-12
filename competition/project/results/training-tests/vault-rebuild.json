@@ -1,0 +1,62 @@
+{
+  "repo": "ArthurCRodrigues/halo-spoken-tool-calls",
+  "revision": "668a627dac4f310f965f675969dbfede8be11a6b",
+  "batches": [
+    {
+      "batch": "b003",
+      "requests": 5000,
+      "wavs": 6610,
+      "remakes": 84,
+      "files": 6704,
+      "bytes": 1810164036
+    },
+    {
+      "batch": "b004",
+      "requests": 5000,
+      "wavs": 6602,
+      "remakes": 0,
+      "files": 6612,
+      "bytes": 1912967051
+    },
+    {
+      "batch": "b005",
+      "requests": 5000,
+      "wavs": 6611,
+      "remakes": 0,
+      "files": 6621,
+      "bytes": 1909476576
+    },
+    {
+      "batch": "b006",
+      "requests": 5000,
+      "wavs": 6594,
+      "remakes": 0,
+      "files": 6604,
+      "bytes": 1924166995
+    },
+    {
+      "batch": "b007",
+      "requests": 5000,
+      "wavs": 6596,
+      "remakes": 0,
+      "files": 6606,
+      "bytes": 1916332046
+    },
+    {
+      "batch": "b008",
+      "requests": 5000,
+      "wavs": 6616,
+      "remakes": 0,
+      "files": 6626,
+      "bytes": 1918532957
+    },
+    {
+      "batch": "b009",
+      "requests": 5000,
+      "wavs": 6620,
+      "remakes": 0,
+      "files": 6630,
+      "bytes": 1927424710
+    }
+  ]
+}
