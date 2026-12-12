@@ -115,7 +115,8 @@ def require_saved_model(path: str) -> Path:
         raise ValueError(f"{folder} is not a merged model under {ROOT / 'models'}")
     return folder
 
-@app.function(image=image, gpu="H100", volumes={str(ROOT): volume}, secrets=[modal.Secret.from_name("huggingface")],
+@app.function(image=image, gpu=os.environ.get("HALO_SELF_DISTILL_GPU", "H100"),
+              volumes={str(ROOT): volume}, secrets=[modal.Secret.from_name("huggingface")],
               timeout=24 * 3600)
 def train_remote(
     steps: int, beta: float, learning_rate: float, save: bool, modules: str, dataset: str, epochs: float, save_steps: int,

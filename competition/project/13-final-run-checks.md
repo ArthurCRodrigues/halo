@@ -173,20 +173,47 @@ modal run --profile "$HALO_REPRO_PROFILE" competition/tools/modal_self_distill.p
   --dataset /mnt/halo/final/self-distill-round2/r3-v1
 ```
 
-For the short reproduction check, use the selected variant with `--steps 20`.
-The smoke option changes the cosine schedule horizon to 20 steps and logs
-every step. Compare averages for steps 1–10 and 11–20 with the corresponding
-entries in the full audit, including SFT and OPD losses and the learning rate.
-Treat that comparison as a smoke check. A matched loss trace requires the same
-full-run schedule and data order.
+For the bridge reproduction check, pack with `--version r3-v1-repro`, then
+run the following command. The H100 selector prevents Modal from assigning
+an H200. The 20-step cap matches the reference audit, which used the YAML's
+default epoch setting.
+
+```bash
+HALO_SELF_DISTILL_GPU='H100!' modal run --profile "$HALO_REPRO_PROFILE" \
+  competition/tools/modal_self_distill.py::train \
+  --modules bridge --beta 1 --learning-rate 1e-4 --steps 20 \
+  --dataset /mnt/halo/final/self-distill-round2/r3-v1-repro
+```
+
+Compare all 20 entries with the [original bridge smoke audit](results/training-tests/sd2-bridge-beta1-lr0.0001-20step-20261211T184518Z-ff7c381a.json).
+Both smoke runs use a 20-step cosine schedule. Compare the learning rate,
+supervised loss and distillation loss by step. The full-run loss values below
+are useful context and use a longer schedule.
 
 | Candidate | Original loss at step 10 | Original loss at step 20 | Original audit |
 |---|---:|---:|---|
 | Bridge | 1.26249 | 1.22235 | [Bridge audit](results/training-tests/sd2-bridge-beta1-lr0.0001-full-20261211T185105Z-19f597a4.json) |
 | Audio tower + bridge | 1.26960 | 1.23404 | [Audio side audit](results/training-tests/sd2-audio-beta1-lr1e-05-full-20261212T140115Z-d2a8c4ae.json) |
 
-The selected candidate, its final checkpoint revision and the short rerun
-result will be recorded after `d4-pick`.
+**Reproduction result (12 Dec).** In `gnvr29`, the four Round 3 archives
+matched their published SHA-256 values at their individual revisions. The
+[packing run](https://modal.com/apps/gnvr29/main/ap-MI9k7K5xeOKXnteOvk1lvV)
+reused the seven existing Round 2 batch inputs and produced 36,086 training
+rows and the same 100 held-out IDs as Round 2. It excluded 52 second voicings
+of held-out requests from training.
+
+The [exact H100 rerun](https://modal.com/apps/gnvr29/main/ap-70jyoCuLuLBEWmPPm5LEMr)
+matched all 20 logged steps of the original H100 smoke run exactly for total
+loss, supervised loss, distillation loss, learning rate, gradient norm and
+cumulative unmasked output tokens. Step 20 loss was 1.3379936218261719 in
+both runs. The resolved configs differed only in dataset and output paths.
+The rerun changed one audio tensor and its three frozen language probes
+retained their hashes. See the [H100 audit](results/training-tests/sd2-bridge-beta1-lr0.0001-20step-20261212T190724Z-e3c34acf.json).
+
+An earlier `gpu="H100"` request was assigned an H200 by Modal. Its loss
+differed by up to 0.03375 per step under the same 20-step learning-rate
+schedule. See the [H200 audit](results/training-tests/sd2-bridge-beta1-lr0.0001-20step-20261212T190303Z-023b7e97.json).
+The submitted checkpoint revision will be recorded after `d4-pick`.
 
 ## Halo source review (g5-weigh)
 
