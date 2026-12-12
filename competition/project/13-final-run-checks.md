@@ -109,29 +109,59 @@ after the model is chosen.
 
 ## Halo source review (g5-weigh)
 
-The submission base is `b33183ca`. Relative to it, the reviewed snapshot has
-456 added and 93 removed lines across 11 files under `halo/`, 36 added and 18
-removed lines across 12 training scripts, and 1,134 added and 34 removed lines
-across 22 test files. Those changes entered through the project's audio support
-merge `b241772b` from White Circle's PR #345 and its audio fixes. The project
-recipes and evaluation scripts are under `competition/`. The reviewed
-snapshot adds no further edits under `halo/`, `scripts/training/` or
-`tests/` after `b241772b`.
+Reviewed `e0a567d3` against the submission base `b33183ca`. Every change
+outside `competition/` entered through `b241772b`, the import of White Circle's
+audio-support PR #345 and its fixes.
+
+| Area | Files | Lines added | Lines removed |
+|---|---:|---:|---:|
+| `halo/` | 11 | 456 | 93 |
+| `scripts/training/` | 12 | 36 | 18 |
+| `tests/` | 22 | 1,134 | 34 |
+| `agent-docs/` | 6 | 37 | 14 |
+| Total | 51 | 1,663 | 159 |
+
+The self-distillation launcher overlays the checkout onto the Hopper image
+and runs `scripts/training/distillation/self_distill.py`. The imported audio
+path detects audio rows, resolves embedded WAVs, renders the Gemma audio
+inputs, and routes the student and teacher batches through the multimodal
+processor. The one-GPU recipe does not exercise the import's multi-rank and
+other training-method guards. Keep the upstream patch together so the fork
+uses the supported audio path without a custom framework variant. The team
+adds its recipes and evaluation code under `competition/`.
 
 Recreate the line inventory and rerun the relevant CPU tests in the Halo image:
 
 ```bash
-git diff --numstat b33183ca HEAD -- halo scripts/training tests
-git diff b33183ca HEAD -- halo scripts/training
-git diff --exit-code b241772b HEAD -- halo scripts/training tests
+git diff --numstat b33183ca e0a567d3 -- . ':!competition'
+git diff b33183ca e0a567d3 -- . ':!competition'
+git diff --exit-code b241772b e0a567d3 -- . ':!competition'
 
 # Inside the Halo training image:
 pytest -m cpu tests/cpu/conventions \
   tests/cpu/data/test_vlm_audio_rows.py \
   tests/cpu/data/test_gemma4_unified_audio_collator.py \
-  tests/cpu/config/test_sft_modality_dispatch.py
+  tests/cpu/config/test_sft_modality_dispatch.py \
+  tests/cpu/data/test_distillation_audio_rows.py \
+  tests/cpu/data/test_self_distill_collator.py \
+  tests/cpu/data/test_self_distill_span_miss.py \
+  tests/cpu/models/test_gemma4_unified_audio.py \
+  tests/cpu/models/test_muse_glimmer_image_rows.py \
+  tests/cpu/models/test_muse_glimmer_support.py \
+  tests/cpu/trainers/test_self_distillation_trainer.py \
+  tests/cpu/trainers/test_self_distillation_chunked_loss.py
 ```
 
-After the full run, use its saved config and logs to confirm which audio paths
-it exercised before proposing a smaller patch. The CPU suite still needs to
-run in a working Halo container.
+The [focused CPU rerun](https://modal.com/apps/gnvr29/main/ap-cQRB03wUuZWAOOhAdecqFR)
+in the Hopper 1.3.0 image passed 133 tests, with 29 skipped because optional
+tokenizers and processors were absent from its local cache. The teacher-length
+test fixture now supplies the empty `audios` lists that the row mapper emits.
+
+The [broader CPU run](https://modal.com/apps/gnvr29/main/ap-6SJD9UyrivqfsQJTDj0lQQ)
+ran before the fixture correction and reported 891 passed, 39 skipped, 29 failed,
+and 19 errors. Modal's port range blocked several Gloo tests. Its `/proc`
+environment also blocked the peak RSS test. Two Muse image tests compared the
+change in loss from swapping pixels against a fixed threshold. They passed on
+the [submission base](https://modal.com/apps/gnvr29/main/ap-uwh6VTNDeN7uYwFTLECSxh)
+and fell below the threshold on the reviewed checkout. The broader checks
+remain open. The focused run covers Gemma audio and self-distillation.

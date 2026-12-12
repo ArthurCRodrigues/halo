@@ -547,6 +547,7 @@ def test_the_vlm_length_filter_measures_the_hinted_teacher_branch():
     """A row only its hint pushes over would otherwise raise in one rank's collator and hang the peers."""
     rows = {
         "history": [[{"role": "user", "content": "q q"}, {"role": "assistant", "content": "a"}]] * 2,
+        "audios": [[], []],
         "tools_json": [None, None],
         "answer": ["x", "x y z w"],
     }
