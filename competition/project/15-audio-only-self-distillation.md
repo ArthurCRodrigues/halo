@@ -482,3 +482,29 @@ names against 68.3%, when the right tool is called.
 
 Files: `results/devset/sd3-bridge-b1-listening-*`; the model is revision `88417fac` of the private
 `ArthurCRodrigues/halo-spoken-tool-calls` repository.
+
+### Round three on AudioFC
+
+Round three sat AudioFC as round two did: one judged listening pass over the 1,000 scenarios, GPT-5.4 as judge
+($11.78), and two more passes checked only by the benchmark's automatic checks.
+
+| Model | Judged | Paired against base | Paired against round two |
+|---|---:|---:|---:|
+| Base E2B | 54.2% | | |
+| Round two, bridge | 61.1% | +6.9 (+4.2 to +9.6) | |
+| Round three, bridge | 60.5% | +6.3 (+3.6 to +9.0) | -0.6 (-3.0 to +1.8), McNemar p = 0.69 |
+
+The two bridges tie on the exam. Of the 1,000 scenarios, round two alone passes 79 and round three alone 73. The
+automatic checks agree over the three passes each: round three's let 85.7%, 84.3% and 84.8% of the scenarios
+through to the judge, round two's 84.0%, 84.1% and 84.4%, and base's single pass 79.6%. Round three gains on
+clarification (+6.7), confirmation (+5.0) and no applicable tool (+10.0) and loses on the multi-turn kinds (-4.0
+and -3.0), each on 40 to 199 scenarios.
+
+The rule written before training chose round three on the development set, and AudioFC was not used to choose:
+round three is the model the rule names, and its exam score is 60.5%. Twelve thousand more clips in ten more
+languages moved the development set by 1.1 points, real voices by about 2, and AudioFC by nothing that can be
+measured. Round two's gain over base was already as large on accents it never heard as on its own voices, so the
+extra voices had little left to add.
+
+Files: `results/audiofc/sd3-bridge-b1-listening-*`, `paired-e2b-vs-sd3-bridge-b1-listening.json` and
+`paired-sd2-bridge-b1-vs-sd3-bridge-b1-listening.json`.

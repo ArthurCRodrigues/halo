@@ -1,0 +1,252 @@
+{
+  "limited": {
+    "all": {
+      "n": 1000,
+      "a_pass_rate": 61.1,
+      "b_pass_rate": 60.5,
+      "difference_points": -0.6,
+      "interval_95": [
+        -3.02,
+        1.82
+      ],
+      "only_a_passes": 79,
+      "only_b_passes": 73,
+      "mcnemar_p": 0.6852087510703423
+    },
+    "not_final": {
+      "a": 0,
+      "b": 0
+    },
+    "per_task": {
+      "clarification_required": {
+        "n": 60,
+        "a_pass_rate": 48.33,
+        "b_pass_rate": 55.0,
+        "difference_points": 6.67,
+        "interval_95": [
+          -7.21,
+          20.54
+        ],
+        "only_a_passes": 7,
+        "only_b_passes": 11,
+        "mcnemar_p": 0.480682373046875
+      },
+      "confirmation_required": {
+        "n": 40,
+        "a_pass_rate": 17.5,
+        "b_pass_rate": 22.5,
+        "difference_points": 5.0,
+        "interval_95": [
+          -4.8,
+          14.8
+        ],
+        "only_a_passes": 1,
+        "only_b_passes": 3,
+        "mcnemar_p": 0.625
+      },
+      "multi_turn_parallel_calls": {
+        "n": 101,
+        "a_pass_rate": 57.43,
+        "b_pass_rate": 54.46,
+        "difference_points": -2.97,
+        "interval_95": [
+          -10.99,
+          5.05
+        ],
+        "only_a_passes": 10,
+        "only_b_passes": 7,
+        "mcnemar_p": 0.629058837890625
+      },
+      "multi_turn_single_call": {
+        "n": 199,
+        "a_pass_rate": 67.34,
+        "b_pass_rate": 63.32,
+        "difference_points": -4.02,
+        "interval_95": [
+          -9.58,
+          1.54
+        ],
+        "only_a_passes": 20,
+        "only_b_passes": 12,
+        "mcnemar_p": 0.21532714972272515
+      },
+      "no_applicable_tool": {
+        "n": 40,
+        "a_pass_rate": 80.0,
+        "b_pass_rate": 90.0,
+        "difference_points": 10.0,
+        "interval_95": [
+          0.58,
+          19.42
+        ],
+        "only_a_passes": 0,
+        "only_b_passes": 4,
+        "mcnemar_p": 0.125
+      },
+      "sequential_dependent_calls": {
+        "n": 100,
+        "a_pass_rate": 49.0,
+        "b_pass_rate": 49.0,
+        "difference_points": 0.0,
+        "interval_95": [
+          -7.88,
+          7.88
+        ],
+        "only_a_passes": 8,
+        "only_b_passes": 8,
+        "mcnemar_p": 1.0
+      },
+      "single_turn_parallel_calls": {
+        "n": 140,
+        "a_pass_rate": 57.14,
+        "b_pass_rate": 57.14,
+        "difference_points": 0.0,
+        "interval_95": [
+          -5.62,
+          5.62
+        ],
+        "only_a_passes": 8,
+        "only_b_passes": 8,
+        "mcnemar_p": 1.0
+      },
+      "single_turn_single_call": {
+        "n": 320,
+        "a_pass_rate": 69.38,
+        "b_pass_rate": 67.81,
+        "difference_points": -1.56,
+        "interval_95": [
+          -5.67,
+          2.55
+        ],
+        "only_a_passes": 25,
+        "only_b_passes": 20,
+        "mcnemar_p": 0.5514843298025198
+      }
+    }
+  },
+  "continued": {
+    "all": {
+      "n": 1000,
+      "a_pass_rate": 60.9,
+      "b_pass_rate": 60.4,
+      "difference_points": -0.5,
+      "interval_95": [
+        -2.93,
+        1.93
+      ],
+      "only_a_passes": 79,
+      "only_b_passes": 74,
+      "mcnemar_p": 0.7465275303369354
+    },
+    "not_final": {
+      "a": 0,
+      "b": 0
+    },
+    "per_task": {
+      "clarification_required": {
+        "n": 60,
+        "a_pass_rate": 48.33,
+        "b_pass_rate": 55.0,
+        "difference_points": 6.67,
+        "interval_95": [
+          -7.21,
+          20.54
+        ],
+        "only_a_passes": 7,
+        "only_b_passes": 11,
+        "mcnemar_p": 0.480682373046875
+      },
+      "confirmation_required": {
+        "n": 40,
+        "a_pass_rate": 12.5,
+        "b_pass_rate": 17.5,
+        "difference_points": 5.0,
+        "interval_95": [
+          -4.8,
+          14.8
+        ],
+        "only_a_passes": 1,
+        "only_b_passes": 3,
+        "mcnemar_p": 0.625
+      },
+      "multi_turn_parallel_calls": {
+        "n": 101,
+        "a_pass_rate": 57.43,
+        "b_pass_rate": 55.45,
+        "difference_points": -1.98,
+        "interval_95": [
+          -10.25,
+          6.29
+        ],
+        "only_a_passes": 10,
+        "only_b_passes": 8,
+        "mcnemar_p": 0.8145294189453125
+      },
+      "multi_turn_single_call": {
+        "n": 199,
+        "a_pass_rate": 67.34,
+        "b_pass_rate": 63.32,
+        "difference_points": -4.02,
+        "interval_95": [
+          -9.58,
+          1.54
+        ],
+        "only_a_passes": 20,
+        "only_b_passes": 12,
+        "mcnemar_p": 0.21532714972272515
+      },
+      "no_applicable_tool": {
+        "n": 40,
+        "a_pass_rate": 80.0,
+        "b_pass_rate": 90.0,
+        "difference_points": 10.0,
+        "interval_95": [
+          0.58,
+          19.42
+        ],
+        "only_a_passes": 0,
+        "only_b_passes": 4,
+        "mcnemar_p": 0.125
+      },
+      "sequential_dependent_calls": {
+        "n": 100,
+        "a_pass_rate": 49.0,
+        "b_pass_rate": 49.0,
+        "difference_points": 0.0,
+        "interval_95": [
+          -7.88,
+          7.88
+        ],
+        "only_a_passes": 8,
+        "only_b_passes": 8,
+        "mcnemar_p": 1.0
+      },
+      "single_turn_parallel_calls": {
+        "n": 140,
+        "a_pass_rate": 57.14,
+        "b_pass_rate": 57.14,
+        "difference_points": 0.0,
+        "interval_95": [
+          -5.62,
+          5.62
+        ],
+        "only_a_passes": 8,
+        "only_b_passes": 8,
+        "mcnemar_p": 1.0
+      },
+      "single_turn_single_call": {
+        "n": 320,
+        "a_pass_rate": 69.38,
+        "b_pass_rate": 67.81,
+        "difference_points": -1.56,
+        "interval_95": [
+          -5.67,
+          2.55
+        ],
+        "only_a_passes": 25,
+        "only_b_passes": 20,
+        "mcnemar_p": 0.5514843298025198
+      }
+    }
+  }
+}
