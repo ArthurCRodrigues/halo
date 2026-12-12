@@ -715,6 +715,21 @@ go-ahead. Run B's rows are the 3,765 of them that have clips. 3,200 are the same
 differ in the wording of a reply (393) or in a call the judge accepted, most often with a note of the model's
 own (172). The lookup of a request that needs one and the closing turn are run A's in both.
 
+## Rebuild the published v9 source corpus
+
+From a clean checkout with access to the speech workspace and its `huggingface` secret, run:
+
+```bash
+modal run --profile julia competition/tools/modal_rebuild_vault.py --report /tmp/halo-vault-rebuild.json
+```
+
+The command builds `b003`–`b009` in empty scratch directories. It regenerates the request JSONL from
+the v9 generator inputs and batch seeds, then assembles the WAVs, manifests, and reports from
+the original synthesis runs in the `halo-clips` volume. It compares every file with the published
+private vault revision `668a627dac4f310f965f675969dbfede8be11a6b`. The local JSON report records the
+counts and sizes after all checks pass. The WAVs are the original synthesized bytes, and the
+temporary copies are removed when the check finishes.
+
 ## The round-two hard batch
 
 `b010.jsonl` contains 480 training requests with four new tool schemas. Its matching library is
