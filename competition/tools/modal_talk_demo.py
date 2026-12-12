@@ -1,16 +1,19 @@
-"""Talk to base Gemma 4 E2B / E4B from a browser, and compare what it does when it hears you with what it does when
-it reads the same words.
+"""Compare base and trained Gemma 4 on the same recording, or explore hearing versus reading.
 
-    modal run competition/tools/modal_talk_demo.py::selftest        # one clip from the smoke set through every mode
+    modal run competition/tools/modal_talk_demo.py::selftest        # one clip through both models
     TALK_PASSWORD=<pick one> modal serve competition/tools/modal_talk_demo.py   # browser demo while the command runs
 """
 
 import os
+import tempfile
+from pathlib import Path
 
 import modal
 
 ROOT = "/mnt/halo"
 MODELS = {"E2B": "google/gemma-4-E2B-it", "E4B": "google/gemma-4-E4B-it"}
+BASE_REVISION = "3e22461f65e89153144f8adb70e3b8c2cc9845a7"
+ROUND_THREE = f"{ROOT}/shared-models/checkpoints/sd2-bridge-beta1-lr0.0001-full-20261211T185105Z-19f597a4-served"
 MAX_SECONDS = 30
 TASKS = {
     "Transcribe": "Transcribe the following speech segment in its original language. Only output the transcription.",
@@ -56,7 +59,7 @@ TOOLS = [
 volume = modal.Volume.from_name("halo-runs", create_if_missing=True, version=2)
 image = (
     modal.Image.debian_slim(python_version="3.12")
-    .apt_install("ffmpeg")
+    .apt_install("ffmpeg", "espeak-ng")
     .pip_install(
         "torch",
         "torchvision",
@@ -68,7 +71,7 @@ image = (
         "gradio",
         "fastapi[standard]",
     )
-    .env({"HF_HOME": f"{ROOT}/hf", "TALK_PASSWORD": os.environ.get("TALK_PASSWORD", "")})
+    .env({"HF_HOME": f"{ROOT}/hf", "TALK_CHECKPOINT": os.environ.get("TALK_CHECKPOINT", ROUND_THREE)})
 )
 app = modal.App("gemma-talk-demo", image=image)
 
@@ -84,19 +87,22 @@ def _load(size: str):
         _loaded.clear()
         torch.cuda.empty_cache()
         auto = getattr(transformers, "AutoModelForMultimodalLM", transformers.AutoModelForImageTextToText)
-        processor = transformers.AutoProcessor.from_pretrained(MODELS[size])
-        model = auto.from_pretrained(MODELS[size], dtype=torch.bfloat16, device_map="cuda").eval()
+        source = os.environ["TALK_CHECKPOINT"] if size == "trained" else MODELS[size]
+        if size == "trained" and not Path(source, "config.json").is_file():
+            raise FileNotFoundError(f"No trained checkpoint at {source}")
+        revision = {"revision": BASE_REVISION} if size == "E2B" else {}
+        processor = transformers.AutoProcessor.from_pretrained(source, **revision)
+        model = auto.from_pretrained(source, dtype=torch.bfloat16, device_map="cuda", **revision).eval()
         _loaded[size] = (processor, model)
     return _loaded[size]
 
 
-def _clip(path: str) -> str:
+def _clip(path: str, out: str) -> str:
     """The recording as mono 16 kHz PCM16 WAV, cut at the model's 30-second limit."""
     import librosa  # noqa: PLC0415
     import soundfile as sf  # noqa: PLC0415
 
     samples, _ = librosa.load(path, sr=16000, mono=True, duration=MAX_SECONDS)
-    out = f"{path}.16k.wav"
     sf.write(out, samples, 16000, subtype="PCM_16", format="WAV")
     return out
 
@@ -130,49 +136,79 @@ def respond(size: str, task: str, recording: str | None, typed: str):
     """What the model heard, what it did hearing you, and what it did reading the same words."""
     if not recording:
         return "Record or upload a clip first.", "", ""
-    clip = _clip(recording)
-    heard = _generate(size, "Transcribe", audio=clip)
-    if task == "Transcribe":
-        return heard, "(same as the transcript)", "(nothing to compare: reading the words is the answer)"
-    from_audio = _generate(size, task, audio=clip)
-    reference = typed.strip() or heard
-    from_text = _generate(size, task, text=reference)
-    return heard, from_audio, from_text
+    with tempfile.TemporaryDirectory() as tmp:
+        clip = _clip(recording, str(Path(tmp) / "input.wav"))
+        heard = _generate(size, "Transcribe", audio=clip)
+        if task == "Transcribe":
+            return heard, "(same as the transcript)", "(nothing to compare: reading the words is the answer)"
+        from_audio = _generate(size, task, audio=clip)
+        reference = typed.strip() or heard
+        from_text = _generate(size, task, text=reference)
+        return heard, from_audio, from_text
+
+
+def compare(recording: str | None):
+    """Send the same normalized audio and tool schemas to both models."""
+    if not recording:
+        return "Record or upload a clip first.", ""
+    with tempfile.TemporaryDirectory() as tmp:
+        clip = _clip(recording, str(Path(tmp) / "input.wav"))
+        replies = (_generate(size, "Call a tool", audio=clip) for size in ("E2B", "trained"))
+        return tuple(
+            reply.replace("<|tool_call>call:", "").replace("<tool_call|>", "").replace('<|"|>', '"').strip()
+            for reply in replies
+        )
 
 
 @app.function(gpu="L4", volumes={ROOT: volume}, timeout=1800)
-def selftest_remote(size: str = "E2B") -> dict:
+def selftest_remote(size: str = "") -> dict:
+    if not size:
+        import subprocess  # noqa: PLC0415
+
+        with tempfile.TemporaryDirectory() as tmp:
+            clip = str(Path(tmp) / "timer.wav")
+            subprocess.run(["espeak-ng", "-v", "en-us", "-w", clip, "Set a timer for seven minutes."], check=True)
+            base, trained = compare(clip)
+        if not base or not trained:
+            raise ValueError("Both models must return a nonempty response")
+        return {"base": base, "trained": trained}
     clip = f"{ROOT}/smoke/clips/00000.wav"
     return {task: respond(size, task, clip, "") for task in TASKS}
 
 
-@app.function(gpu="L4", volumes={ROOT: volume}, timeout=3600, scaledown_window=300, max_containers=1)
+@app.function(
+    gpu="L4", volumes={ROOT: volume}, timeout=3600, scaledown_window=60, max_containers=1,
+    secrets=[modal.Secret.from_dict({"TALK_PASSWORD": os.environ.get("TALK_PASSWORD", "")})],
+)
 @modal.concurrent(max_inputs=8)
 @modal.asgi_app()
 def ui():
     import gradio as gr  # noqa: PLC0415
     from fastapi import FastAPI  # noqa: PLC0415
 
-    with gr.Blocks(title="Gemma 4: hearing vs reading") as demo:
-        gr.Markdown(
-            "## Does small Gemma understand you as well when it listens as when it reads?\n"
-            "Record up to 30 seconds. The first reply to a model takes about a minute while it loads."
-        )
-        with gr.Row():
-            size = gr.Radio(list(MODELS), value="E2B", label="Model")
-            task = gr.Radio(list(TASKS), value="Call a tool", label="Task")
+    with gr.Blocks(title="Gemma 4 spoken tool calls") as demo:
+        gr.Markdown("## Compare spoken tool calls\nRecord or upload up to 30 seconds in English.")
         recording = gr.Audio(sources=["microphone", "upload"], type="filepath", label="Your voice")
-        typed = gr.Textbox(
-            label="What you actually said (optional)",
-            info="Leave empty to compare against the model's own transcript.",
-        )
-        run = gr.Button("Run", variant="primary")
-        heard = gr.Textbox(label="What it heard (its transcript)")
+        run = gr.Button("Compare models", variant="primary")
         with gr.Row():
-            from_audio = gr.Textbox(label="Its reply when it LISTENS (audio only)", lines=6)
-            from_text = gr.Textbox(label="Its reply when it READS the words", lines=6)
+            base = gr.Textbox(label="Base Gemma 4 E2B", lines=6, interactive=False)
+            trained = gr.Textbox(label="Trained Gemma 4 E2B", lines=6, interactive=False)
+        run.click(compare, recording, [base, trained], concurrency_id="model", concurrency_limit=1)
         gr.Markdown("Tools available in 'Call a tool': " + ", ".join(t["function"]["name"] for t in TOOLS))
-        run.click(respond, [size, task, recording, typed], [heard, from_audio, from_text])
+        with gr.Accordion("Explore hearing versus reading", open=False):
+            with gr.Row():
+                size = gr.Radio(list(MODELS), value="E2B", label="Model")
+                task = gr.Radio(list(TASKS), value="Call a tool", label="Task")
+            typed = gr.Textbox(label="Reference transcript (optional)")
+            explore = gr.Button("Run audio and text")
+            heard = gr.Textbox(label="Transcription", interactive=False)
+            with gr.Row():
+                from_audio = gr.Textbox(label="Audio response", lines=6, interactive=False)
+                from_text = gr.Textbox(label="Text response", lines=6, interactive=False)
+            explore.click(
+                respond, [size, task, recording, typed], [heard, from_audio, from_text],
+                concurrency_id="model", concurrency_limit=1,
+            )
 
     password = os.environ.get("TALK_PASSWORD")
     if not password:
@@ -181,6 +217,6 @@ def ui():
 
 
 @app.local_entrypoint()
-def selftest(size: str = "E2B") -> None:
-    for task, (heard, from_audio, from_text) in selftest_remote.remote(size).items():
-        print(f"--- {task}\n heard:      {heard}\n from audio: {from_audio}\n from text:  {from_text}")  # noqa: T201
+def selftest(size: str = "") -> None:
+    for label, result in selftest_remote.remote(size).items():
+        print(f"{label}: {result}")  # noqa: T201
