@@ -508,3 +508,32 @@ extra voices had little left to add.
 
 Files: `results/audiofc/sd3-bridge-b1-listening-*`, `paired-e2b-vs-sd3-bridge-b1-listening.json` and
 `paired-sd2-bridge-b1-vs-sd3-bridge-b1-listening.json`.
+
+### The audio side, trained after the exam
+
+After the exam, one more run trained the whole audio side, the audio tower and the bridge (307 million weights in
+272 tensors), on round three's rows. Learning rate 1e-5, one epoch, the same seed and teacher. The language model
+stayed frozen; the run's audit shows all 272 audio tensors changed and the language probes unchanged. Training took
+4.15 hours and ended at loss 0.358, against 0.340 for the bridge alone.
+
+The rule was written before training: the audio side replaces the round-three bridge only if its judged e002
+listening score beats 65.5 by more than one point; within one point, real1 decides.
+
+| Set | Audio side | Minus round-three bridge | Minus round two | Minus base |
+|---|---:|---:|---:|---:|
+| e002 | 63.7 | -1.8 (-3.7 to +0.1) | -0.7 (-2.6 to +1.2) | +13.5 (+10.9 to +16.2) |
+| real1 | 39.2 | +4.3 (-0.0 to +8.8) | +6.7 (+2.4 to +11.1) | +10.0 (+5.0 to +15.3) |
+| real1-reviewed | 40.6 | +4.2 (+0.4 to +8.2) | +6.1 (+2.2 to +10.0) | +12.3 (+7.7 to +16.8) |
+| accented e002 | 54.0 | +0.9 (-1.2 to +3.2) | +1.6 (-0.6 to +3.7) | +15.5 (+12.8 to +18.3) |
+
+The rule keeps the round-three bridge: the audio side falls 1.8 points short on e002, outside the band where real1
+would decide. AudioFC was not run on the audio side, since the rule names a model already examined.
+
+The two sets disagree. On e002, whose voices are Kokoro's, the audio side loses most on parallel calls (-7.3) and on
+requests no tool fits (-7.9). On the real recordings it gains most on the multi-turn kinds (+13.3 and +16.7 on
+real1-reviewed, 65 and 26 requests) and loses on requests no tool fits (-21.4, 14 requests). It is the first model
+whose lead over both bridges clears zero on a set of real voices. The real sets are small, 240 and 323 requests
+read by a few speakers, so this is a lead to test on more people, not a settled result.
+
+Files: `results/training-tests/sd2-audio-beta1-lr1e-05-full-20261212T140115Z-d2a8c4ae.json` and
+`results/devset/sd3-audio-b1-listening-*`. Model: revision `78e12714` of the private repository.
