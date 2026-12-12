@@ -179,5 +179,14 @@ including both Muse cases and Gemma audio/self-distillation tests, reported
 867 passed, 33 skipped, 24 failed and 19 errors across 4,197 subtests
 ([run](https://modal.com/apps/gnvr29/main/ap-qsoOkLAxeckWC2MX0JIqK7)); no Muse,
 Gemma audio or self-distillation tests failed. Remaining failures are in the
-broader distributed/convention checks and still need classification before
-closing g5-weigh.
+broader distributed/convention checks.
+
+To check whether those failures came from the audio import, the same
+`tests/cpu/conventions` selection ran on submission base `b33183ca` in the same
+Hopper 1.3.0 image and CPU allocation. It reported 723 passed, 4 skipped, 24
+failed, 19 errors and 4,176 subtests ([base run](https://modal.com/apps/gnvr29/main/ap-2v8nB66Vepde7UxXUy2vVq)).
+All 24 failed test names and all 19 error names matched the current-checkout
+run; none was unique to the audio-import checkout. The audio-specific tests and
+both Muse image modes passed after the fixture correction. The 51 changed Halo
+paths in the source inventory are the upstream audio-support import; this
+review found no extra team-specific Halo code to remove.
