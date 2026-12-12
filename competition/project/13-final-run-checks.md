@@ -107,6 +107,87 @@ row order, warmup and hardware fixed. The one-step projector check verifies
 initialization and trainable modules. Loss reproduction remains to be measured
 after the model is chosen.
 
+### Round 3 self-distillation candidates (pending `d4-pick`)
+
+Use source revision `0096d34f` and the pinned `hopper-1.3.0` Halo image. Both
+candidates trained from `google/gemma-4-E2B-it` at
+`3e22461f65e89153144f8adb70e3b8c2cc9845a7` with seed 42 on one H100 80 GB.
+The launcher reads [the Halo YAML](configs/e2b-self-distill-audio-only.yaml)
+and records the resolved config in each run audit.
+
+**Rebuild the training rows.** Use the exact published WAV archives to reproduce
+the input audio. They contain clean and augmented clips, with the recognizer
+filter and the Round 3 [manual exclusions](results/training-tests/round3-excluded.json)
+already applied. A separate synthesis would produce a new input corpus. The
+private Hugging Face dataset requires access via the `huggingface` Modal secret.
+Use a workspace with a version 2 `halo-runs-v2` volume. For a clean rebuild,
+the archived batch directories and `r3-v1` destination must be absent.
+
+From the checkout root, fetch each archive at the commit and SHA-256 recorded
+in its tracked manifest. Run attached so the commands can report completion.
+
+```bash
+export HALO_REPRO_PROFILE=gnvr29
+python - <<'PY'
+import json
+import os
+import subprocess
+import tempfile
+from pathlib import Path
+
+manifests = Path('competition/project/results/training-tests')
+files = ('round2-inputs-b003-b008-b009.json', 'round2-inputs-b004-b007.json', 'round3-inputs.json')
+with tempfile.TemporaryDirectory() as scratch:
+    batch = Path(scratch) / 'batch.json'
+    for name in files:
+        for record in json.loads((manifests / name).read_text()):
+            batch.write_text(json.dumps([record]))
+            subprocess.run([
+                'modal', 'run', '--profile', os.environ['HALO_REPRO_PROFILE'],
+                'competition/tools/modal_round2_inputs.py::fetch',
+                '--revision', record['commit'], '--published', str(batch),
+            ], env={**os.environ, 'ROUND2_STEP': 'fetch'}, check=True)
+PY
+
+modal run --profile "$HALO_REPRO_PROFILE" competition/tools/modal_pack_self_distill.py::prepare \
+  --inputs /mnt/halo/final/round2-inputs --second /mnt/halo/final/round3-inputs \
+  --version r3-v1 --augmented --held-out 100
+```
+
+`r3-v1` should contain 36,086 training rows and 100 held-out rows. The training
+split combines 23,393 Round 2 rows and 12,693 second voicings from b004–b007.
+The packer keeps the held-out audio clean and excludes second voicings of those
+requests from training. Save `assembly-audit.json` to compare batch manifests,
+reading-answer hashes and holdout IDs with the original pack.
+
+**Train.** Set `modules=bridge` and `lr=1e-4` for the bridge candidate, or
+`modules=audio` and `lr=1e-5` for the audio tower plus bridge. In both runs,
+the student gets the audio and the teacher also gets the written hint on tool
+call rows. Both start from the same base checkpoint.
+
+```bash
+modules=bridge
+lr=1e-4
+modal run --profile "$HALO_REPRO_PROFILE" competition/tools/modal_self_distill.py::train \
+  --modules "$modules" --beta 1 --learning-rate "$lr" --epochs 1 --steps 0 \
+  --dataset /mnt/halo/final/self-distill-round2/r3-v1
+```
+
+For the short reproduction check, use the selected variant with `--steps 20`.
+The smoke option changes the cosine schedule horizon to 20 steps and logs
+every step. Compare averages for steps 1–10 and 11–20 with the corresponding
+entries in the full audit, including SFT and OPD losses and the learning rate.
+Treat that comparison as a smoke check. A matched loss trace requires the same
+full-run schedule and data order.
+
+| Candidate | Original loss at step 10 | Original loss at step 20 | Original audit |
+|---|---:|---:|---|
+| Bridge | 1.26249 | 1.22235 | [Bridge audit](results/training-tests/sd2-bridge-beta1-lr0.0001-full-20261211T185105Z-19f597a4.json) |
+| Audio tower + bridge | 1.26960 | 1.23404 | [Audio side audit](results/training-tests/sd2-audio-beta1-lr1e-05-full-20261212T140115Z-d2a8c4ae.json) |
+
+The selected candidate, its final checkpoint revision and the short rerun
+result will be recorded after `d4-pick`.
+
 ## Halo source review (g5-weigh)
 
 Reviewed `e0a567d3` against the submission base `b33183ca`. Every change
