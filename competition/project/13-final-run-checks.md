@@ -160,8 +160,24 @@ test fixture now supplies the empty `audios` lists that the row mapper emits.
 The [broader CPU run](https://modal.com/apps/gnvr29/main/ap-6SJD9UyrivqfsQJTDj0lQQ)
 ran before the fixture correction and reported 891 passed, 39 skipped, 29 failed,
 and 19 errors. Modal's port range blocked several Gloo tests. Its `/proc`
-environment also blocked the peak RSS test. Two Muse image tests compared the
-change in loss from swapping pixels against a fixed threshold. They passed on
-the [submission base](https://modal.com/apps/gnvr29/main/ap-uwh6VTNDeN7uYwFTLECSxh)
-and fell below the threshold on the reviewed checkout. The broader checks
-remain open. The focused run covers Gemma audio and self-distillation.
+environment also blocked the peak RSS test.
+
+Arthur requested an isolated rerun of the two Muse Glimmer image-sensitivity
+cases, three times each, on `b33183ca` and `b70f6f48`, in the same Hopper 1.3.0
+image. The base passed 6/6 and the checkout initially failed 6/6 at the
+`loss_delta > 0.001` assertion ([run](https://modal.com/apps/gnvr29/main/ap-okUCa64ynyZsApZitm0QWe)).
+Batch diagnostics showed identical pixel tensors (same SHA-256, shape and image
+grid) and semantically identical labels. The cause was shared test-fixture
+vocabulary drift: adding `audio` globally in `tests/common/tiny_processors.py`
+changed the tiny Muse model's vocabulary size and seeded initialization, making
+the loss-delta threshold fail. Reverting only the image-only loss mask did not
+help ([control](https://modal.com/apps/gnvr29/main/ap-2y5iBgMIU2FCXkFrFU8tJE));
+using the original image-only words with the current Halo code passed both
+checkpointing modes ([control](https://modal.com/apps/gnvr29/main/ap-TNGUO1yyhY82RmfjAIjK7V)).
+The fixture now adds `audio` only for Gemma 4. The follow-up focused run,
+including both Muse cases and Gemma audio/self-distillation tests, reported
+867 passed, 33 skipped, 24 failed and 19 errors across 4,197 subtests
+([run](https://modal.com/apps/gnvr29/main/ap-qsoOkLAxeckWC2MX0JIqK7)); no Muse,
+Gemma audio or self-distillation tests failed. Remaining failures are in the
+broader distributed/convention checks and still need classification before
+closing g5-weigh.

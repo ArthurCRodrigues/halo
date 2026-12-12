@@ -32,7 +32,7 @@ from transformers import (
 
 from tests.common.tiny_models import word_level_tokenizer
 
-_WORDS = "user assistant Describe the image . A square of noise audio".split()
+_WORDS = "user assistant Describe the image . A square of noise".split()
 _IMAGE_SIDE = 56
 
 
@@ -106,7 +106,9 @@ TINY_PROCESSOR_MODEL_TYPES = tuple(sorted(name for name in _RECIPES if name != "
 
 def tiny_processor(model_type: str) -> ProcessorMixin:
     recipe = _RECIPES[model_type]
-    tokenizer = word_level_tokenizer(_WORDS)
+    # Keep unrelated tiny models' seeded weights stable as the audio-only recipe adds its vocabulary entry.
+    words = _WORDS + (["audio"] if model_type == "gemma4_unified" else [])
+    tokenizer = word_level_tokenizer(words)
     tokenizer.add_special_tokens({"additional_special_tokens": list(recipe.tokens)})
     if model_type == "gemma4_unified":
         for name, token in zip(("image", "video", "boi", "eoi", "audio", "boa", "eoa"), recipe.tokens, strict=True):
