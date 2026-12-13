@@ -27,13 +27,15 @@ model, 2,359,296 weights. The audio encoder and the language model are base Gemm
 so everything the model does with text and images is unchanged.
 
 Base E2B passes 67.9% of AudioFC's scenarios when it reads the request and 54.2% when it hears it. The bridge
-was trained to close that gap: the student hears a synthetic recording of a request, and the teacher is base
-E2B reading the same request in writing. The loss is supervised learning on base E2B's own reading answers plus
-distillation toward the teacher's token probabilities (weight 1). No person labelled any answer.
+was trained to close that gap by self-distillation in Halo, which runs the model twice on each row. The student
+hears a synthetic recording of a request. The teacher, the same model with gradients off, hears it and also reads
+its transcript, on rows whose answer is a tool call. The loss is the next-token loss on base E2B's own reading
+answer plus the reverse KL divergence from student to teacher (weight 1). No person labelled any answer.
 
 ## Results
 
-Judged pass rate, listening, first response; 95% intervals from a paired bootstrap over requests.
+Judged pass rate, listening, first response. 95% intervals: on AudioFC the paired normal interval over
+scenarios; on our own sets a paired bootstrap over requests or recordings.
 
 | Benchmark | Base E2B | This model | Difference |
 |---|---:|---:|---:|

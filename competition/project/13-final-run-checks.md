@@ -107,7 +107,7 @@ row order, warmup and hardware fixed. The one-step projector check verifies
 initialization and trainable modules. Loss reproduction remains to be measured
 after the model is chosen.
 
-### Round 3 self-distillation candidates (pending `d4-pick`)
+### The submitted round 3 run
 
 Use source revision `0096d34f` and the pinned `hopper-1.3.0` Halo image. Both
 candidates trained from `google/gemma-4-E2B-it` at
@@ -213,7 +213,10 @@ retained their hashes. See the [H100 audit](results/training-tests/sd2-bridge-be
 An earlier `gpu="H100"` request was assigned an H200 by Modal. Its loss
 differed by up to 0.03375 per step under the same 20-step learning-rate
 schedule. See the [H200 audit](results/training-tests/sd2-bridge-beta1-lr0.0001-20step-20261212T190303Z-023b7e97.json).
-The submitted checkpoint revision will be recorded after `d4-pick`.
+The submitted model is the round-three bridge: checkpoint
+`sd2-bridge-beta1-lr0.0001-full-20261211T185105Z-19f597a4-served` at revision
+`88417fac578e7730222eaf3cb996377ca4daf538` of the data repository, published as
+[ArthurCRodrigues/gemma-4-E2B-it-spoken-tool-calls](https://huggingface.co/ArthurCRodrigues/gemma-4-E2B-it-spoken-tool-calls).
 
 ## Halo source review (g5-weigh)
 

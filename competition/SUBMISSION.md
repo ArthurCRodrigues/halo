@@ -15,9 +15,10 @@ update this file in the same commit as the manifest, and state no number here th
 
 Gemma 4 E2B passes 67.9% of AudioFC's spoken tool-calling scenarios when it reads the request and 54.2% when it
 hears it. We retrain only its audio bridge, `model.embed_audio` (2.4 million weights), by self-distillation in
-Halo: the student hears a synthetic recording, the teacher is base E2B reading the same request, and the loss is
-base E2B's own written answer plus the teacher's token probabilities. The language model stays frozen, so the
-model's text behaviour is unchanged and no person labels an answer. The training data is 36,086 requests generated
+Halo, which runs the model twice on each row. The student hears a synthetic recording; the teacher, the same
+model with gradients off, hears it and also reads its transcript, on rows whose answer is a tool call. The loss is
+the next-token loss on base E2B's own reading answer plus the reverse KL divergence from student to teacher. The
+language model stays frozen, so text-only behaviour is unchanged, and no person labels an answer. The training data is 36,086 requests generated
 by a program over 70 tools, spoken by Qwen3-TTS cloning LibriTTS-R and Common Voice speakers. All of it lives
 under `competition/`: data generation, synthesis, training launchers and the exam.
 
@@ -53,7 +54,7 @@ is `finetune.command` in the manifest, and `competition/project/13-final-run-che
 
 ## Limits
 
-The method learns to hear what base E2B already does when reading, so it cannot pass base E2B reading (67.9% on AudioFC); it closes 6.3 of those 13.7 points. Requests that need confirmation before acting stay weak (22.5%; base reading 27.5%). Only English requests were tested. Our real-voice test set is small: 323 requests from 17 speakers, mostly Brazilian, on phones. Training audio is synthetic.
+It closes 6.3 of the 13.7 points between listening and base E2B reading on AudioFC (67.9%). Requests that need confirmation before acting stay weak (22.5%; base reading 27.5%). Only English requests were tested. Our real-voice test set is small: 323 requests from 17 speakers, mostly Brazilian, on phones. Training audio is synthetic.
 
 ## Acknowledgment
 
