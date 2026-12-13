@@ -241,8 +241,50 @@ def training_tests() -> None:
     save(figure, "training-tests")
 
 
+def submission_by_task() -> None:
+    """Base E2B listening and reading, and the submitted model listening, per kind of AudioFC scenario."""
+    judged = {
+        name: json.loads((RESULTS / "audiofc" / f"{name}-judged-summary.json").read_text())["limited"]
+        for name in ("e2b-listening", "e2b-reading", "sd3-bridge-b1-listening")
+    }
+    figure, axis = plt.subplots(figsize=(9.6, 0.52 * len(TASKS) + 1.9))
+    figure.subplots_adjust(left=0.40, right=0.96, top=0.80, bottom=0.14)
+    titled(
+        figure,
+        "Retraining the audio bridge closes 46% of the listening gap",
+        "AudioFC v1.0, share of scenarios passed, GPT-5.4 judge, one judged run per model",
+    )
+    points = (
+        ("e2b-listening", SECONDARY, "Base E2B listening"),
+        ("sd3-bridge-b1-listening", LISTENING, "Our model listening"),
+        ("e2b-reading", READING, "Base E2B reading"),
+    )
+    for position, (key, _label) in enumerate(TASKS):
+        y = len(TASKS) - 1 - position
+        values = [judged[name][key]["pass_rate"] * 100 for name, _, _ in points]
+        axis.plot([min(values), max(values)], [y, y], color=CONTEXT, linewidth=2, zorder=1, solid_capstyle="round")
+        for value, (_, colour, _) in zip(values, points, strict=True):
+            axis.scatter([value], [y], s=90, color=colour, zorder=2, edgecolors=SURFACE, linewidths=2)
+        axis.text(max(values) + 2.2, y, f"{values[1]:.1f}", ha="left", va="center", fontsize=10, color=LISTENING)
+    axis.set_yticks(range(len(TASKS)))
+    axis.set_yticklabels([label for _, label in reversed(TASKS)])
+    axis.set_ylim(-0.7, len(TASKS) - 0.3)
+    percent_axis(axis)
+    handles = [
+        plt.Line2D(
+            [], [], marker="o", color="none", markerfacecolor=colour, markeredgecolor="none", markersize=9, label=label
+        )
+        for _, colour, label in points
+    ]
+    axis.legend(
+        handles=handles, loc="lower center", bbox_to_anchor=(0.5, -0.02 - 1.1 / len(TASKS)), ncol=3, frameon=False
+    )
+    save(figure, "submission-by-task")
+
+
 if __name__ == "__main__":
     scoreboard()
     by_task()
     by_kind_of_value()
     training_tests()
+    submission_by_task()
