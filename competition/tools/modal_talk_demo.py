@@ -177,7 +177,7 @@ def selftest_remote(size: str = "") -> dict:
 
 
 @app.function(
-    gpu="L4", volumes={ROOT: volume}, timeout=3600, scaledown_window=60, max_containers=1,
+    gpu="L4", volumes={ROOT: volume}, timeout=3600, scaledown_window=900, max_containers=1,
     secrets=[modal.Secret.from_dict({"TALK_PASSWORD": os.environ.get("TALK_PASSWORD", "")})],
 )
 @modal.concurrent(max_inputs=8)
