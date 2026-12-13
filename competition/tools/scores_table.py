@@ -5,7 +5,7 @@
 One line per run, way of asking, measure and group of requests. A run is named as its result files are: ``e2b``
 is the base model. The development-set lines come from ``results/devset/<run>-<mode>-e002-<harness>-score.json``
 (devset_score.py), with a bootstrap 95% interval over requests. The same scorer supplies the
-reviewed real-voice results for listening runs. The AudioFC lines come from
+real-voice results (real1 as recorded, and real1-reviewed) and the accented copy of e002 for listening runs. The AudioFC lines come from
 ``results/audiofc/<run>-<mode>-judged-summary.json``, the benchmark's own scorer and judge.
 """
 
@@ -34,6 +34,8 @@ def devset_lines():
     for subset, label, pattern in (
         (DEVSET, f"development set {DEVSET}", "*"),
         ("real1-reviewed", "reviewed real voices real1-reviewed", "*-listening"),
+        ("real1", "real voices real1, as recorded", "*-listening"),
+        (f"{DEVSET}-e002-cvmulti", f"development set {DEVSET} in Common Voice accents", "*-listening"),
     ):
         yield from score_file_lines(subset, label, pattern)
 

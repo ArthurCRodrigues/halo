@@ -485,6 +485,42 @@ sd2-bridge-b1	listening	development set e002, our instructions, all calls	sequen
 sd2-bridge-b1	listening	development set e002, our instructions, all calls	clarification_required	60	0.6889	0.5889	0.7833	0	3	devset/sd2-bridge-b1-listening-e002-ours-score.json
 sd2-bridge-b1	listening	development set e002, our instructions, all calls	confirmation_required	40	0.0583	0.0167	0.1167	0	3	devset/sd2-bridge-b1-listening-e002-ours-score.json
 sd2-bridge-b1	listening	development set e002, our instructions, all calls	no_applicable_tool	38	0.4561	0.3158	0.6053	0	3	devset/sd2-bridge-b1-listening-e002-ours-score.json
+sd3-audio-b1	listening	development set e002, our instructions, first response	all	985	0.6369	0.6085	0.6653	0	3	devset/sd3-audio-b1-listening-e002-ours-score.json
+sd3-audio-b1	listening	development set e002, our instructions, first response	single_turn_single_call	319	0.7262	0.6782	0.7732	0	3	devset/sd3-audio-b1-listening-e002-ours-score.json
+sd3-audio-b1	listening	development set e002, our instructions, first response	single_turn_parallel_calls	138	0.5773	0.4976	0.6546	0	3	devset/sd3-audio-b1-listening-e002-ours-score.json
+sd3-audio-b1	listening	development set e002, our instructions, first response	multi_turn_single_call	196	0.7874	0.7330	0.8418	0	3	devset/sd3-audio-b1-listening-e002-ours-score.json
+sd3-audio-b1	listening	development set e002, our instructions, first response	multi_turn_parallel_calls	94	0.4504	0.3546	0.5496	0	3	devset/sd3-audio-b1-listening-e002-ours-score.json
+sd3-audio-b1	listening	development set e002, our instructions, first response	sequential_dependent_calls	100	0.6967	0.6067	0.7800	0	3	devset/sd3-audio-b1-listening-e002-ours-score.json
+sd3-audio-b1	listening	development set e002, our instructions, first response	clarification_required	60	0.5833	0.4667	0.6944	0	3	devset/sd3-audio-b1-listening-e002-ours-score.json
+sd3-audio-b1	listening	development set e002, our instructions, first response	confirmation_required	40	0.0167	0.0000	0.0417	0	3	devset/sd3-audio-b1-listening-e002-ours-score.json
+sd3-audio-b1	listening	development set e002, our instructions, first response	no_applicable_tool	38	0.3684	0.2456	0.5000	0	3	devset/sd3-audio-b1-listening-e002-ours-score.json
+sd3-audio-b1	listening	development set e002, our instructions, all calls	all	985	0.6430	0.6146	0.6707	0	3	devset/sd3-audio-b1-listening-e002-ours-score.json
+sd3-audio-b1	listening	development set e002, our instructions, all calls	single_turn_single_call	319	0.7262	0.6761	0.7732	0	3	devset/sd3-audio-b1-listening-e002-ours-score.json
+sd3-audio-b1	listening	development set e002, our instructions, all calls	single_turn_parallel_calls	138	0.5990	0.5217	0.6763	0	3	devset/sd3-audio-b1-listening-e002-ours-score.json
+sd3-audio-b1	listening	development set e002, our instructions, all calls	multi_turn_single_call	196	0.7874	0.7313	0.8401	0	3	devset/sd3-audio-b1-listening-e002-ours-score.json
+sd3-audio-b1	listening	development set e002, our instructions, all calls	multi_turn_parallel_calls	94	0.4823	0.3830	0.5816	0	3	devset/sd3-audio-b1-listening-e002-ours-score.json
+sd3-audio-b1	listening	development set e002, our instructions, all calls	sequential_dependent_calls	100	0.6967	0.6100	0.7800	0	3	devset/sd3-audio-b1-listening-e002-ours-score.json
+sd3-audio-b1	listening	development set e002, our instructions, all calls	clarification_required	60	0.5833	0.4667	0.6944	0	3	devset/sd3-audio-b1-listening-e002-ours-score.json
+sd3-audio-b1	listening	development set e002, our instructions, all calls	confirmation_required	40	0.0167	0.0000	0.0417	0	3	devset/sd3-audio-b1-listening-e002-ours-score.json
+sd3-audio-b1	listening	development set e002, our instructions, all calls	no_applicable_tool	38	0.3684	0.2456	0.5000	0	3	devset/sd3-audio-b1-listening-e002-ours-score.json
+sd3-bridge-b1	listening	development set e002, our instructions, first response	all	985	0.6548	0.6264	0.6826	0	3	devset/sd3-bridge-b1-listening-e002-ours-score.json
+sd3-bridge-b1	listening	development set e002, our instructions, first response	single_turn_single_call	319	0.7273	0.6803	0.7722	0	3	devset/sd3-bridge-b1-listening-e002-ours-score.json
+sd3-bridge-b1	listening	development set e002, our instructions, first response	single_turn_parallel_calls	138	0.6498	0.5725	0.7246	0	3	devset/sd3-bridge-b1-listening-e002-ours-score.json
+sd3-bridge-b1	listening	development set e002, our instructions, first response	multi_turn_single_call	196	0.7874	0.7330	0.8401	0	3	devset/sd3-bridge-b1-listening-e002-ours-score.json
+sd3-bridge-b1	listening	development set e002, our instructions, first response	multi_turn_parallel_calls	94	0.4894	0.3936	0.5851	0	3	devset/sd3-bridge-b1-listening-e002-ours-score.json
+sd3-bridge-b1	listening	development set e002, our instructions, first response	sequential_dependent_calls	100	0.6700	0.5800	0.7567	0	3	devset/sd3-bridge-b1-listening-e002-ours-score.json
+sd3-bridge-b1	listening	development set e002, our instructions, first response	clarification_required	60	0.6278	0.5278	0.7278	0	3	devset/sd3-bridge-b1-listening-e002-ours-score.json
+sd3-bridge-b1	listening	development set e002, our instructions, first response	confirmation_required	40	0.0333	0.0000	0.0750	0	3	devset/sd3-bridge-b1-listening-e002-ours-score.json
+sd3-bridge-b1	listening	development set e002, our instructions, first response	no_applicable_tool	38	0.4474	0.3070	0.5877	0	3	devset/sd3-bridge-b1-listening-e002-ours-score.json
+sd3-bridge-b1	listening	development set e002, our instructions, all calls	all	985	0.6585	0.6301	0.6860	0	3	devset/sd3-bridge-b1-listening-e002-ours-score.json
+sd3-bridge-b1	listening	development set e002, our instructions, all calls	single_turn_single_call	319	0.7273	0.6803	0.7722	0	3	devset/sd3-bridge-b1-listening-e002-ours-score.json
+sd3-bridge-b1	listening	development set e002, our instructions, all calls	single_turn_parallel_calls	138	0.6643	0.5894	0.7391	0	3	devset/sd3-bridge-b1-listening-e002-ours-score.json
+sd3-bridge-b1	listening	development set e002, our instructions, all calls	multi_turn_single_call	196	0.7840	0.7279	0.8367	0	3	devset/sd3-bridge-b1-listening-e002-ours-score.json
+sd3-bridge-b1	listening	development set e002, our instructions, all calls	multi_turn_parallel_calls	94	0.5142	0.4184	0.6099	0	3	devset/sd3-bridge-b1-listening-e002-ours-score.json
+sd3-bridge-b1	listening	development set e002, our instructions, all calls	sequential_dependent_calls	100	0.6700	0.5800	0.7600	0	3	devset/sd3-bridge-b1-listening-e002-ours-score.json
+sd3-bridge-b1	listening	development set e002, our instructions, all calls	clarification_required	60	0.6278	0.5278	0.7278	0	3	devset/sd3-bridge-b1-listening-e002-ours-score.json
+sd3-bridge-b1	listening	development set e002, our instructions, all calls	confirmation_required	40	0.0333	0.0000	0.0750	0	3	devset/sd3-bridge-b1-listening-e002-ours-score.json
+sd3-bridge-b1	listening	development set e002, our instructions, all calls	no_applicable_tool	38	0.4474	0.3070	0.5877	0	3	devset/sd3-bridge-b1-listening-e002-ours-score.json
 tune-lr-half	listening	development set e002, our instructions, first response	all	985	0.6562	0.6291	0.6836	0	3	devset/tune-lr-half-listening-e002-ours-score.json
 tune-lr-half	listening	development set e002, our instructions, first response	single_turn_single_call	319	0.6959	0.6479	0.7440	0	3	devset/tune-lr-half-listening-e002-ours-score.json
 tune-lr-half	listening	development set e002, our instructions, first response	single_turn_parallel_calls	138	0.5870	0.5145	0.6594	0	3	devset/tune-lr-half-listening-e002-ours-score.json
@@ -647,6 +683,456 @@ sd2-bridge-b1	listening	reviewed real voices real1-reviewed, our instructions, a
 sd2-bridge-b1	listening	reviewed real voices real1-reviewed, our instructions, all calls	clarification_required	20	0.7833	0.6167	0.9167	0	3	devset/sd2-bridge-b1-listening-real1-reviewed-ours-score.json
 sd2-bridge-b1	listening	reviewed real voices real1-reviewed, our instructions, all calls	confirmation_required	17	0.0000	0.0000	0.0000	0	3	devset/sd2-bridge-b1-listening-real1-reviewed-ours-score.json
 sd2-bridge-b1	listening	reviewed real voices real1-reviewed, our instructions, all calls	no_applicable_tool	14	0.3571	0.1905	0.5238	0	3	devset/sd2-bridge-b1-listening-real1-reviewed-ours-score.json
+sd3-audio-b1	listening	reviewed real voices real1-reviewed, our instructions, first response	all	323	0.4056	0.3560	0.4561	0	3	devset/sd3-audio-b1-listening-real1-reviewed-ours-score.json
+sd3-audio-b1	listening	reviewed real voices real1-reviewed, our instructions, first response	single_turn_single_call	98	0.3707	0.2823	0.4626	0	3	devset/sd3-audio-b1-listening-real1-reviewed-ours-score.json
+sd3-audio-b1	listening	reviewed real voices real1-reviewed, our instructions, first response	single_turn_parallel_calls	48	0.2708	0.1597	0.3889	0	3	devset/sd3-audio-b1-listening-real1-reviewed-ours-score.json
+sd3-audio-b1	listening	reviewed real voices real1-reviewed, our instructions, first response	multi_turn_single_call	65	0.5949	0.4769	0.7077	0	3	devset/sd3-audio-b1-listening-real1-reviewed-ours-score.json
+sd3-audio-b1	listening	reviewed real voices real1-reviewed, our instructions, first response	multi_turn_parallel_calls	26	0.2692	0.1154	0.4359	0	3	devset/sd3-audio-b1-listening-real1-reviewed-ours-score.json
+sd3-audio-b1	listening	reviewed real voices real1-reviewed, our instructions, first response	sequential_dependent_calls	35	0.4476	0.2857	0.6095	0	3	devset/sd3-audio-b1-listening-real1-reviewed-ours-score.json
+sd3-audio-b1	listening	reviewed real voices real1-reviewed, our instructions, first response	clarification_required	20	0.7333	0.5667	0.8833	0	3	devset/sd3-audio-b1-listening-real1-reviewed-ours-score.json
+sd3-audio-b1	listening	reviewed real voices real1-reviewed, our instructions, first response	confirmation_required	17	0.0784	0.0196	0.1569	0	3	devset/sd3-audio-b1-listening-real1-reviewed-ours-score.json
+sd3-audio-b1	listening	reviewed real voices real1-reviewed, our instructions, first response	no_applicable_tool	14	0.3095	0.1429	0.4762	0	3	devset/sd3-audio-b1-listening-real1-reviewed-ours-score.json
+sd3-audio-b1	listening	reviewed real voices real1-reviewed, our instructions, all calls	all	323	0.4087	0.3602	0.4592	0	3	devset/sd3-audio-b1-listening-real1-reviewed-ours-score.json
+sd3-audio-b1	listening	reviewed real voices real1-reviewed, our instructions, all calls	single_turn_single_call	98	0.3707	0.2823	0.4626	0	3	devset/sd3-audio-b1-listening-real1-reviewed-ours-score.json
+sd3-audio-b1	listening	reviewed real voices real1-reviewed, our instructions, all calls	single_turn_parallel_calls	48	0.2986	0.1875	0.4167	0	3	devset/sd3-audio-b1-listening-real1-reviewed-ours-score.json
+sd3-audio-b1	listening	reviewed real voices real1-reviewed, our instructions, all calls	multi_turn_single_call	65	0.5897	0.4769	0.7026	0	3	devset/sd3-audio-b1-listening-real1-reviewed-ours-score.json
+sd3-audio-b1	listening	reviewed real voices real1-reviewed, our instructions, all calls	multi_turn_parallel_calls	26	0.2692	0.1154	0.4359	0	3	devset/sd3-audio-b1-listening-real1-reviewed-ours-score.json
+sd3-audio-b1	listening	reviewed real voices real1-reviewed, our instructions, all calls	sequential_dependent_calls	35	0.4476	0.2857	0.6095	0	3	devset/sd3-audio-b1-listening-real1-reviewed-ours-score.json
+sd3-audio-b1	listening	reviewed real voices real1-reviewed, our instructions, all calls	clarification_required	20	0.7333	0.5667	0.8833	0	3	devset/sd3-audio-b1-listening-real1-reviewed-ours-score.json
+sd3-audio-b1	listening	reviewed real voices real1-reviewed, our instructions, all calls	confirmation_required	17	0.0784	0.0196	0.1569	0	3	devset/sd3-audio-b1-listening-real1-reviewed-ours-score.json
+sd3-audio-b1	listening	reviewed real voices real1-reviewed, our instructions, all calls	no_applicable_tool	14	0.3095	0.1429	0.4762	0	3	devset/sd3-audio-b1-listening-real1-reviewed-ours-score.json
+sd3-bridge-b1	listening	reviewed real voices real1-reviewed, our instructions, first response	all	323	0.3633	0.3148	0.4118	0	3	devset/sd3-bridge-b1-listening-real1-reviewed-ours-score.json
+sd3-bridge-b1	listening	reviewed real voices real1-reviewed, our instructions, first response	single_turn_single_call	98	0.3707	0.2857	0.4626	0	3	devset/sd3-bridge-b1-listening-real1-reviewed-ours-score.json
+sd3-bridge-b1	listening	reviewed real voices real1-reviewed, our instructions, first response	single_turn_parallel_calls	48	0.2569	0.1528	0.3681	0	3	devset/sd3-bridge-b1-listening-real1-reviewed-ours-score.json
+sd3-bridge-b1	listening	reviewed real voices real1-reviewed, our instructions, first response	multi_turn_single_call	65	0.4615	0.3436	0.5744	0	3	devset/sd3-bridge-b1-listening-real1-reviewed-ours-score.json
+sd3-bridge-b1	listening	reviewed real voices real1-reviewed, our instructions, first response	multi_turn_parallel_calls	26	0.1026	0.0000	0.2308	0	3	devset/sd3-bridge-b1-listening-real1-reviewed-ours-score.json
+sd3-bridge-b1	listening	reviewed real voices real1-reviewed, our instructions, first response	sequential_dependent_calls	35	0.4000	0.2476	0.5524	0	3	devset/sd3-bridge-b1-listening-real1-reviewed-ours-score.json
+sd3-bridge-b1	listening	reviewed real voices real1-reviewed, our instructions, first response	clarification_required	20	0.7000	0.5333	0.8500	0	3	devset/sd3-bridge-b1-listening-real1-reviewed-ours-score.json
+sd3-bridge-b1	listening	reviewed real voices real1-reviewed, our instructions, first response	confirmation_required	17	0.0392	0.0000	0.0980	0	3	devset/sd3-bridge-b1-listening-real1-reviewed-ours-score.json
+sd3-bridge-b1	listening	reviewed real voices real1-reviewed, our instructions, first response	no_applicable_tool	14	0.5238	0.3333	0.6905	0	3	devset/sd3-bridge-b1-listening-real1-reviewed-ours-score.json
+sd3-bridge-b1	listening	reviewed real voices real1-reviewed, our instructions, all calls	all	323	0.3653	0.3179	0.4149	0	3	devset/sd3-bridge-b1-listening-real1-reviewed-ours-score.json
+sd3-bridge-b1	listening	reviewed real voices real1-reviewed, our instructions, all calls	single_turn_single_call	98	0.3707	0.2823	0.4592	0	3	devset/sd3-bridge-b1-listening-real1-reviewed-ours-score.json
+sd3-bridge-b1	listening	reviewed real voices real1-reviewed, our instructions, all calls	single_turn_parallel_calls	48	0.2708	0.1667	0.3889	0	3	devset/sd3-bridge-b1-listening-real1-reviewed-ours-score.json
+sd3-bridge-b1	listening	reviewed real voices real1-reviewed, our instructions, all calls	multi_turn_single_call	65	0.4615	0.3487	0.5744	0	3	devset/sd3-bridge-b1-listening-real1-reviewed-ours-score.json
+sd3-bridge-b1	listening	reviewed real voices real1-reviewed, our instructions, all calls	multi_turn_parallel_calls	26	0.1026	0.0000	0.2179	0	3	devset/sd3-bridge-b1-listening-real1-reviewed-ours-score.json
+sd3-bridge-b1	listening	reviewed real voices real1-reviewed, our instructions, all calls	sequential_dependent_calls	35	0.4000	0.2476	0.5619	0	3	devset/sd3-bridge-b1-listening-real1-reviewed-ours-score.json
+sd3-bridge-b1	listening	reviewed real voices real1-reviewed, our instructions, all calls	clarification_required	20	0.7000	0.5333	0.8500	0	3	devset/sd3-bridge-b1-listening-real1-reviewed-ours-score.json
+sd3-bridge-b1	listening	reviewed real voices real1-reviewed, our instructions, all calls	confirmation_required	17	0.0392	0.0000	0.0980	0	3	devset/sd3-bridge-b1-listening-real1-reviewed-ours-score.json
+sd3-bridge-b1	listening	reviewed real voices real1-reviewed, our instructions, all calls	no_applicable_tool	14	0.5238	0.3333	0.7143	0	3	devset/sd3-bridge-b1-listening-real1-reviewed-ours-score.json
+e2b	listening	real voices real1, as recorded, our instructions, first response	all	240	0.2917	0.2375	0.3500	0	3	devset/e2b-listening-real1-ours-score.json
+e2b	listening	real voices real1, as recorded, our instructions, first response	single_turn_single_call	74	0.2658	0.1667	0.3649	0	3	devset/e2b-listening-real1-ours-score.json
+e2b	listening	real voices real1, as recorded, our instructions, first response	single_turn_parallel_calls	36	0.0463	0.0000	0.1111	0	3	devset/e2b-listening-real1-ours-score.json
+e2b	listening	real voices real1, as recorded, our instructions, first response	multi_turn_single_call	47	0.3972	0.2695	0.5319	0	3	devset/e2b-listening-real1-ours-score.json
+e2b	listening	real voices real1, as recorded, our instructions, first response	multi_turn_parallel_calls	21	0.1746	0.0317	0.3492	0	3	devset/e2b-listening-real1-ours-score.json
+e2b	listening	real voices real1, as recorded, our instructions, first response	sequential_dependent_calls	24	0.1944	0.0556	0.3611	0	3	devset/e2b-listening-real1-ours-score.json
+e2b	listening	real voices real1, as recorded, our instructions, first response	clarification_required	14	0.8571	0.6429	1.0000	0	3	devset/e2b-listening-real1-ours-score.json
+e2b	listening	real voices real1, as recorded, our instructions, first response	confirmation_required	13	0.0000	0.0000	0.0000	0	3	devset/e2b-listening-real1-ours-score.json
+e2b	listening	real voices real1, as recorded, our instructions, first response	no_applicable_tool	11	0.8788	0.6970	1.0000	0	3	devset/e2b-listening-real1-ours-score.json
+e2b	listening	real voices real1, as recorded, our instructions, all calls	all	240	0.2917	0.2375	0.3486	0	3	devset/e2b-listening-real1-ours-score.json
+e2b	listening	real voices real1, as recorded, our instructions, all calls	single_turn_single_call	74	0.2658	0.1757	0.3649	0	3	devset/e2b-listening-real1-ours-score.json
+e2b	listening	real voices real1, as recorded, our instructions, all calls	single_turn_parallel_calls	36	0.0463	0.0000	0.1111	0	3	devset/e2b-listening-real1-ours-score.json
+e2b	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_single_call	47	0.3972	0.2695	0.5319	0	3	devset/e2b-listening-real1-ours-score.json
+e2b	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_parallel_calls	21	0.1746	0.0476	0.3492	0	3	devset/e2b-listening-real1-ours-score.json
+e2b	listening	real voices real1, as recorded, our instructions, all calls	sequential_dependent_calls	24	0.1944	0.0556	0.3472	0	3	devset/e2b-listening-real1-ours-score.json
+e2b	listening	real voices real1, as recorded, our instructions, all calls	clarification_required	14	0.8571	0.6429	1.0000	0	3	devset/e2b-listening-real1-ours-score.json
+e2b	listening	real voices real1, as recorded, our instructions, all calls	confirmation_required	13	0.0000	0.0000	0.0000	0	3	devset/e2b-listening-real1-ours-score.json
+e2b	listening	real voices real1, as recorded, our instructions, all calls	no_applicable_tool	11	0.8788	0.6970	1.0000	0	3	devset/e2b-listening-real1-ours-score.json
+full-v9	listening	real voices real1, as recorded, our instructions, first response	all	240	0.4347	0.3750	0.4958	0	3	devset/full-v9-listening-real1-ours-score.json
+full-v9	listening	real voices real1, as recorded, our instructions, first response	single_turn_single_call	74	0.4189	0.3108	0.5270	0	3	devset/full-v9-listening-real1-ours-score.json
+full-v9	listening	real voices real1, as recorded, our instructions, first response	single_turn_parallel_calls	36	0.2130	0.0926	0.3426	0	3	devset/full-v9-listening-real1-ours-score.json
+full-v9	listening	real voices real1, as recorded, our instructions, first response	multi_turn_single_call	47	0.3759	0.2553	0.5106	0	3	devset/full-v9-listening-real1-ours-score.json
+full-v9	listening	real voices real1, as recorded, our instructions, first response	multi_turn_parallel_calls	21	0.3333	0.1429	0.5238	0	3	devset/full-v9-listening-real1-ours-score.json
+full-v9	listening	real voices real1, as recorded, our instructions, first response	sequential_dependent_calls	24	0.3194	0.1528	0.5000	0	3	devset/full-v9-listening-real1-ours-score.json
+full-v9	listening	real voices real1, as recorded, our instructions, first response	clarification_required	14	0.8095	0.5952	1.0000	0	3	devset/full-v9-listening-real1-ours-score.json
+full-v9	listening	real voices real1, as recorded, our instructions, first response	confirmation_required	13	0.8462	0.6667	1.0000	0	3	devset/full-v9-listening-real1-ours-score.json
+full-v9	listening	real voices real1, as recorded, our instructions, first response	no_applicable_tool	11	1.0000	1.0000	1.0000	0	3	devset/full-v9-listening-real1-ours-score.json
+full-v9	listening	real voices real1, as recorded, our instructions, all calls	all	240	0.4347	0.3764	0.4944	0	3	devset/full-v9-listening-real1-ours-score.json
+full-v9	listening	real voices real1, as recorded, our instructions, all calls	single_turn_single_call	74	0.4189	0.3108	0.5270	0	3	devset/full-v9-listening-real1-ours-score.json
+full-v9	listening	real voices real1, as recorded, our instructions, all calls	single_turn_parallel_calls	36	0.2130	0.1019	0.3426	0	3	devset/full-v9-listening-real1-ours-score.json
+full-v9	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_single_call	47	0.3759	0.2553	0.5035	0	3	devset/full-v9-listening-real1-ours-score.json
+full-v9	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_parallel_calls	21	0.3333	0.1429	0.5238	0	3	devset/full-v9-listening-real1-ours-score.json
+full-v9	listening	real voices real1, as recorded, our instructions, all calls	sequential_dependent_calls	24	0.3194	0.1528	0.5000	0	3	devset/full-v9-listening-real1-ours-score.json
+full-v9	listening	real voices real1, as recorded, our instructions, all calls	clarification_required	14	0.8095	0.5952	1.0000	0	3	devset/full-v9-listening-real1-ours-score.json
+full-v9	listening	real voices real1, as recorded, our instructions, all calls	confirmation_required	13	0.8462	0.6667	1.0000	0	3	devset/full-v9-listening-real1-ours-score.json
+full-v9	listening	real voices real1, as recorded, our instructions, all calls	no_applicable_tool	11	1.0000	1.0000	1.0000	0	3	devset/full-v9-listening-real1-ours-score.json
+run-a	listening	real voices real1, as recorded, our instructions, first response	all	240	0.3542	0.3014	0.4111	0	3	devset/run-a-listening-real1-ours-score.json
+run-a	listening	real voices real1, as recorded, our instructions, first response	single_turn_single_call	74	0.4054	0.3018	0.5090	0	3	devset/run-a-listening-real1-ours-score.json
+run-a	listening	real voices real1, as recorded, our instructions, first response	single_turn_parallel_calls	36	0.1389	0.0463	0.2500	0	3	devset/run-a-listening-real1-ours-score.json
+run-a	listening	real voices real1, as recorded, our instructions, first response	multi_turn_single_call	47	0.3688	0.2482	0.4894	0	3	devset/run-a-listening-real1-ours-score.json
+run-a	listening	real voices real1, as recorded, our instructions, first response	multi_turn_parallel_calls	21	0.1746	0.0635	0.3175	0	3	devset/run-a-listening-real1-ours-score.json
+run-a	listening	real voices real1, as recorded, our instructions, first response	sequential_dependent_calls	24	0.3056	0.1667	0.4583	0	3	devset/run-a-listening-real1-ours-score.json
+run-a	listening	real voices real1, as recorded, our instructions, first response	clarification_required	14	0.8810	0.7143	1.0000	0	3	devset/run-a-listening-real1-ours-score.json
+run-a	listening	real voices real1, as recorded, our instructions, first response	confirmation_required	13	0.1538	0.0256	0.3333	0	3	devset/run-a-listening-real1-ours-score.json
+run-a	listening	real voices real1, as recorded, our instructions, first response	no_applicable_tool	11	0.6667	0.4242	0.8788	0	3	devset/run-a-listening-real1-ours-score.json
+run-a	listening	real voices real1, as recorded, our instructions, all calls	all	240	0.3542	0.3000	0.4097	0	3	devset/run-a-listening-real1-ours-score.json
+run-a	listening	real voices real1, as recorded, our instructions, all calls	single_turn_single_call	74	0.4054	0.3018	0.5090	0	3	devset/run-a-listening-real1-ours-score.json
+run-a	listening	real voices real1, as recorded, our instructions, all calls	single_turn_parallel_calls	36	0.1389	0.0463	0.2500	0	3	devset/run-a-listening-real1-ours-score.json
+run-a	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_single_call	47	0.3688	0.2482	0.4965	0	3	devset/run-a-listening-real1-ours-score.json
+run-a	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_parallel_calls	21	0.1746	0.0635	0.3175	0	3	devset/run-a-listening-real1-ours-score.json
+run-a	listening	real voices real1, as recorded, our instructions, all calls	sequential_dependent_calls	24	0.3056	0.1667	0.4583	0	3	devset/run-a-listening-real1-ours-score.json
+run-a	listening	real voices real1, as recorded, our instructions, all calls	clarification_required	14	0.8810	0.7143	1.0000	0	3	devset/run-a-listening-real1-ours-score.json
+run-a	listening	real voices real1, as recorded, our instructions, all calls	confirmation_required	13	0.1538	0.0256	0.3333	0	3	devset/run-a-listening-real1-ours-score.json
+run-a	listening	real voices real1, as recorded, our instructions, all calls	no_applicable_tool	11	0.6667	0.4242	0.8788	0	3	devset/run-a-listening-real1-ours-score.json
+run-b003-heard	listening	real voices real1, as recorded, our instructions, first response	all	240	0.4083	0.3514	0.4653	0	3	devset/run-b003-heard-listening-real1-ours-score.json
+run-b003-heard	listening	real voices real1, as recorded, our instructions, first response	single_turn_single_call	74	0.4324	0.3243	0.5405	0	3	devset/run-b003-heard-listening-real1-ours-score.json
+run-b003-heard	listening	real voices real1, as recorded, our instructions, first response	single_turn_parallel_calls	36	0.2037	0.1019	0.3148	0	3	devset/run-b003-heard-listening-real1-ours-score.json
+run-b003-heard	listening	real voices real1, as recorded, our instructions, first response	multi_turn_single_call	47	0.3830	0.2624	0.5106	0	3	devset/run-b003-heard-listening-real1-ours-score.json
+run-b003-heard	listening	real voices real1, as recorded, our instructions, first response	multi_turn_parallel_calls	21	0.1429	0.0317	0.2857	0	3	devset/run-b003-heard-listening-real1-ours-score.json
+run-b003-heard	listening	real voices real1, as recorded, our instructions, first response	sequential_dependent_calls	24	0.3472	0.1806	0.5278	0	3	devset/run-b003-heard-listening-real1-ours-score.json
+run-b003-heard	listening	real voices real1, as recorded, our instructions, first response	clarification_required	14	0.7143	0.5000	0.9048	0	3	devset/run-b003-heard-listening-real1-ours-score.json
+run-b003-heard	listening	real voices real1, as recorded, our instructions, first response	confirmation_required	13	0.8205	0.6667	0.9487	0	3	devset/run-b003-heard-listening-real1-ours-score.json
+run-b003-heard	listening	real voices real1, as recorded, our instructions, first response	no_applicable_tool	11	0.7879	0.5758	0.9697	0	3	devset/run-b003-heard-listening-real1-ours-score.json
+run-b003-heard	listening	real voices real1, as recorded, our instructions, all calls	all	240	0.4028	0.3458	0.4569	0	3	devset/run-b003-heard-listening-real1-ours-score.json
+run-b003-heard	listening	real voices real1, as recorded, our instructions, all calls	single_turn_single_call	74	0.4144	0.3108	0.5180	0	3	devset/run-b003-heard-listening-real1-ours-score.json
+run-b003-heard	listening	real voices real1, as recorded, our instructions, all calls	single_turn_parallel_calls	36	0.2037	0.1019	0.3148	0	3	devset/run-b003-heard-listening-real1-ours-score.json
+run-b003-heard	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_single_call	47	0.3830	0.2553	0.5106	0	3	devset/run-b003-heard-listening-real1-ours-score.json
+run-b003-heard	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_parallel_calls	21	0.1429	0.0317	0.2857	0	3	devset/run-b003-heard-listening-real1-ours-score.json
+run-b003-heard	listening	real voices real1, as recorded, our instructions, all calls	sequential_dependent_calls	24	0.3472	0.1806	0.5417	0	3	devset/run-b003-heard-listening-real1-ours-score.json
+run-b003-heard	listening	real voices real1, as recorded, our instructions, all calls	clarification_required	14	0.7143	0.5000	0.9048	0	3	devset/run-b003-heard-listening-real1-ours-score.json
+run-b003-heard	listening	real voices real1, as recorded, our instructions, all calls	confirmation_required	13	0.8205	0.6667	0.9487	0	3	devset/run-b003-heard-listening-real1-ours-score.json
+run-b003-heard	listening	real voices real1, as recorded, our instructions, all calls	no_applicable_tool	11	0.7879	0.5758	0.9697	0	3	devset/run-b003-heard-listening-real1-ours-score.json
+run-b003	listening	real voices real1, as recorded, our instructions, first response	all	240	0.4431	0.3847	0.5014	0	3	devset/run-b003-listening-real1-ours-score.json
+run-b003	listening	real voices real1, as recorded, our instructions, first response	single_turn_single_call	74	0.4234	0.3153	0.5315	0	3	devset/run-b003-listening-real1-ours-score.json
+run-b003	listening	real voices real1, as recorded, our instructions, first response	single_turn_parallel_calls	36	0.2500	0.1389	0.3704	0	3	devset/run-b003-listening-real1-ours-score.json
+run-b003	listening	real voices real1, as recorded, our instructions, first response	multi_turn_single_call	47	0.3688	0.2411	0.5035	0	3	devset/run-b003-listening-real1-ours-score.json
+run-b003	listening	real voices real1, as recorded, our instructions, first response	multi_turn_parallel_calls	21	0.2222	0.0794	0.3810	0	3	devset/run-b003-listening-real1-ours-score.json
+run-b003	listening	real voices real1, as recorded, our instructions, first response	sequential_dependent_calls	24	0.4861	0.3056	0.6667	0	3	devset/run-b003-listening-real1-ours-score.json
+run-b003	listening	real voices real1, as recorded, our instructions, first response	clarification_required	14	0.8333	0.6190	1.0000	0	3	devset/run-b003-listening-real1-ours-score.json
+run-b003	listening	real voices real1, as recorded, our instructions, first response	confirmation_required	13	0.8462	0.6923	0.9744	0	3	devset/run-b003-listening-real1-ours-score.json
+run-b003	listening	real voices real1, as recorded, our instructions, first response	no_applicable_tool	11	0.8788	0.6970	1.0000	0	3	devset/run-b003-listening-real1-ours-score.json
+run-b003	listening	real voices real1, as recorded, our instructions, all calls	all	240	0.4431	0.3847	0.5000	0	3	devset/run-b003-listening-real1-ours-score.json
+run-b003	listening	real voices real1, as recorded, our instructions, all calls	single_turn_single_call	74	0.4234	0.3153	0.5315	0	3	devset/run-b003-listening-real1-ours-score.json
+run-b003	listening	real voices real1, as recorded, our instructions, all calls	single_turn_parallel_calls	36	0.2500	0.1296	0.3704	0	3	devset/run-b003-listening-real1-ours-score.json
+run-b003	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_single_call	47	0.3688	0.2411	0.5035	0	3	devset/run-b003-listening-real1-ours-score.json
+run-b003	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_parallel_calls	21	0.2222	0.0794	0.3810	0	3	devset/run-b003-listening-real1-ours-score.json
+run-b003	listening	real voices real1, as recorded, our instructions, all calls	sequential_dependent_calls	24	0.4861	0.3056	0.6667	0	3	devset/run-b003-listening-real1-ours-score.json
+run-b003	listening	real voices real1, as recorded, our instructions, all calls	clarification_required	14	0.8333	0.6190	1.0000	0	3	devset/run-b003-listening-real1-ours-score.json
+run-b003	listening	real voices real1, as recorded, our instructions, all calls	confirmation_required	13	0.8462	0.6923	0.9744	0	3	devset/run-b003-listening-real1-ours-score.json
+run-b003	listening	real voices real1, as recorded, our instructions, all calls	no_applicable_tool	11	0.8788	0.6970	1.0000	0	3	devset/run-b003-listening-real1-ours-score.json
+sd-audio-b0-lr1e-5	listening	real voices real1, as recorded, our instructions, first response	all	240	0.2806	0.2278	0.3347	0	3	devset/sd-audio-b0-lr1e-5-listening-real1-ours-score.json
+sd-audio-b0-lr1e-5	listening	real voices real1, as recorded, our instructions, first response	single_turn_single_call	74	0.2883	0.1937	0.3829	0	3	devset/sd-audio-b0-lr1e-5-listening-real1-ours-score.json
+sd-audio-b0-lr1e-5	listening	real voices real1, as recorded, our instructions, first response	single_turn_parallel_calls	36	0.0556	0.0000	0.1296	0	3	devset/sd-audio-b0-lr1e-5-listening-real1-ours-score.json
+sd-audio-b0-lr1e-5	listening	real voices real1, as recorded, our instructions, first response	multi_turn_single_call	47	0.3404	0.2199	0.4681	0	3	devset/sd-audio-b0-lr1e-5-listening-real1-ours-score.json
+sd-audio-b0-lr1e-5	listening	real voices real1, as recorded, our instructions, first response	multi_turn_parallel_calls	21	0.1905	0.0476	0.3810	0	3	devset/sd-audio-b0-lr1e-5-listening-real1-ours-score.json
+sd-audio-b0-lr1e-5	listening	real voices real1, as recorded, our instructions, first response	sequential_dependent_calls	24	0.2361	0.0833	0.4028	0	3	devset/sd-audio-b0-lr1e-5-listening-real1-ours-score.json
+sd-audio-b0-lr1e-5	listening	real voices real1, as recorded, our instructions, first response	clarification_required	14	0.7143	0.4762	0.9286	0	3	devset/sd-audio-b0-lr1e-5-listening-real1-ours-score.json
+sd-audio-b0-lr1e-5	listening	real voices real1, as recorded, our instructions, first response	confirmation_required	13	0.0256	0.0000	0.0769	0	3	devset/sd-audio-b0-lr1e-5-listening-real1-ours-score.json
+sd-audio-b0-lr1e-5	listening	real voices real1, as recorded, our instructions, first response	no_applicable_tool	11	0.7273	0.5152	0.9091	0	3	devset/sd-audio-b0-lr1e-5-listening-real1-ours-score.json
+sd-audio-b0-lr1e-5	listening	real voices real1, as recorded, our instructions, all calls	all	240	0.2819	0.2278	0.3361	0	3	devset/sd-audio-b0-lr1e-5-listening-real1-ours-score.json
+sd-audio-b0-lr1e-5	listening	real voices real1, as recorded, our instructions, all calls	single_turn_single_call	74	0.2883	0.1982	0.3874	0	3	devset/sd-audio-b0-lr1e-5-listening-real1-ours-score.json
+sd-audio-b0-lr1e-5	listening	real voices real1, as recorded, our instructions, all calls	single_turn_parallel_calls	36	0.0648	0.0093	0.1389	0	3	devset/sd-audio-b0-lr1e-5-listening-real1-ours-score.json
+sd-audio-b0-lr1e-5	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_single_call	47	0.3404	0.2199	0.4681	0	3	devset/sd-audio-b0-lr1e-5-listening-real1-ours-score.json
+sd-audio-b0-lr1e-5	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_parallel_calls	21	0.1905	0.0476	0.3810	0	3	devset/sd-audio-b0-lr1e-5-listening-real1-ours-score.json
+sd-audio-b0-lr1e-5	listening	real voices real1, as recorded, our instructions, all calls	sequential_dependent_calls	24	0.2361	0.0833	0.4167	0	3	devset/sd-audio-b0-lr1e-5-listening-real1-ours-score.json
+sd-audio-b0-lr1e-5	listening	real voices real1, as recorded, our instructions, all calls	clarification_required	14	0.7143	0.4762	0.9048	0	3	devset/sd-audio-b0-lr1e-5-listening-real1-ours-score.json
+sd-audio-b0-lr1e-5	listening	real voices real1, as recorded, our instructions, all calls	confirmation_required	13	0.0256	0.0000	0.0769	0	3	devset/sd-audio-b0-lr1e-5-listening-real1-ours-score.json
+sd-audio-b0-lr1e-5	listening	real voices real1, as recorded, our instructions, all calls	no_applicable_tool	11	0.7273	0.5152	0.9091	0	3	devset/sd-audio-b0-lr1e-5-listening-real1-ours-score.json
+sd-audio-b1-lr1e-5	listening	real voices real1, as recorded, our instructions, first response	all	240	0.2806	0.2264	0.3375	0	3	devset/sd-audio-b1-lr1e-5-listening-real1-ours-score.json
+sd-audio-b1-lr1e-5	listening	real voices real1, as recorded, our instructions, first response	single_turn_single_call	74	0.2658	0.1712	0.3649	0	3	devset/sd-audio-b1-lr1e-5-listening-real1-ours-score.json
+sd-audio-b1-lr1e-5	listening	real voices real1, as recorded, our instructions, first response	single_turn_parallel_calls	36	0.0463	0.0000	0.1204	0	3	devset/sd-audio-b1-lr1e-5-listening-real1-ours-score.json
+sd-audio-b1-lr1e-5	listening	real voices real1, as recorded, our instructions, first response	multi_turn_single_call	47	0.4255	0.2908	0.5674	0	3	devset/sd-audio-b1-lr1e-5-listening-real1-ours-score.json
+sd-audio-b1-lr1e-5	listening	real voices real1, as recorded, our instructions, first response	multi_turn_parallel_calls	21	0.0952	0.0000	0.2381	0	3	devset/sd-audio-b1-lr1e-5-listening-real1-ours-score.json
+sd-audio-b1-lr1e-5	listening	real voices real1, as recorded, our instructions, first response	sequential_dependent_calls	24	0.2083	0.0417	0.3750	0	3	devset/sd-audio-b1-lr1e-5-listening-real1-ours-score.json
+sd-audio-b1-lr1e-5	listening	real voices real1, as recorded, our instructions, first response	clarification_required	14	0.7619	0.5238	0.9524	0	3	devset/sd-audio-b1-lr1e-5-listening-real1-ours-score.json
+sd-audio-b1-lr1e-5	listening	real voices real1, as recorded, our instructions, first response	confirmation_required	13	0.0000	0.0000	0.0000	0	3	devset/sd-audio-b1-lr1e-5-listening-real1-ours-score.json
+sd-audio-b1-lr1e-5	listening	real voices real1, as recorded, our instructions, first response	no_applicable_tool	11	0.7576	0.5455	0.9394	0	3	devset/sd-audio-b1-lr1e-5-listening-real1-ours-score.json
+sd-audio-b1-lr1e-5	listening	real voices real1, as recorded, our instructions, all calls	all	240	0.2806	0.2264	0.3375	0	3	devset/sd-audio-b1-lr1e-5-listening-real1-ours-score.json
+sd-audio-b1-lr1e-5	listening	real voices real1, as recorded, our instructions, all calls	single_turn_single_call	74	0.2658	0.1712	0.3649	0	3	devset/sd-audio-b1-lr1e-5-listening-real1-ours-score.json
+sd-audio-b1-lr1e-5	listening	real voices real1, as recorded, our instructions, all calls	single_turn_parallel_calls	36	0.0463	0.0000	0.1204	0	3	devset/sd-audio-b1-lr1e-5-listening-real1-ours-score.json
+sd-audio-b1-lr1e-5	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_single_call	47	0.4255	0.2908	0.5603	0	3	devset/sd-audio-b1-lr1e-5-listening-real1-ours-score.json
+sd-audio-b1-lr1e-5	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_parallel_calls	21	0.0952	0.0000	0.2381	0	3	devset/sd-audio-b1-lr1e-5-listening-real1-ours-score.json
+sd-audio-b1-lr1e-5	listening	real voices real1, as recorded, our instructions, all calls	sequential_dependent_calls	24	0.2083	0.0417	0.3750	0	3	devset/sd-audio-b1-lr1e-5-listening-real1-ours-score.json
+sd-audio-b1-lr1e-5	listening	real voices real1, as recorded, our instructions, all calls	clarification_required	14	0.7619	0.5476	0.9524	0	3	devset/sd-audio-b1-lr1e-5-listening-real1-ours-score.json
+sd-audio-b1-lr1e-5	listening	real voices real1, as recorded, our instructions, all calls	confirmation_required	13	0.0000	0.0000	0.0000	0	3	devset/sd-audio-b1-lr1e-5-listening-real1-ours-score.json
+sd-audio-b1-lr1e-5	listening	real voices real1, as recorded, our instructions, all calls	no_applicable_tool	11	0.7576	0.5455	0.9394	0	3	devset/sd-audio-b1-lr1e-5-listening-real1-ours-score.json
+sd-b0-lr1e-4	listening	real voices real1, as recorded, our instructions, first response	all	240	0.1264	0.0903	0.1653	0	3	devset/sd-b0-lr1e-4-listening-real1-ours-score.json
+sd-b0-lr1e-4	listening	real voices real1, as recorded, our instructions, first response	single_turn_single_call	74	0.0811	0.0315	0.1396	0	3	devset/sd-b0-lr1e-4-listening-real1-ours-score.json
+sd-b0-lr1e-4	listening	real voices real1, as recorded, our instructions, first response	single_turn_parallel_calls	36	0.0370	0.0000	0.1019	0	3	devset/sd-b0-lr1e-4-listening-real1-ours-score.json
+sd-b0-lr1e-4	listening	real voices real1, as recorded, our instructions, first response	multi_turn_single_call	47	0.2057	0.1135	0.3050	0	3	devset/sd-b0-lr1e-4-listening-real1-ours-score.json
+sd-b0-lr1e-4	listening	real voices real1, as recorded, our instructions, first response	multi_turn_parallel_calls	21	0.0000	0.0000	0.0000	0	3	devset/sd-b0-lr1e-4-listening-real1-ours-score.json
+sd-b0-lr1e-4	listening	real voices real1, as recorded, our instructions, first response	sequential_dependent_calls	24	0.0556	0.0000	0.1528	0	3	devset/sd-b0-lr1e-4-listening-real1-ours-score.json
+sd-b0-lr1e-4	listening	real voices real1, as recorded, our instructions, first response	clarification_required	14	0.6429	0.4048	0.8571	0	3	devset/sd-b0-lr1e-4-listening-real1-ours-score.json
+sd-b0-lr1e-4	listening	real voices real1, as recorded, our instructions, first response	confirmation_required	13	0.1026	0.0000	0.2308	0	3	devset/sd-b0-lr1e-4-listening-real1-ours-score.json
+sd-b0-lr1e-4	listening	real voices real1, as recorded, our instructions, first response	no_applicable_tool	11	0.1515	0.0303	0.3030	0	3	devset/sd-b0-lr1e-4-listening-real1-ours-score.json
+sd-b0-lr1e-4	listening	real voices real1, as recorded, our instructions, all calls	all	240	0.1264	0.0903	0.1653	0	3	devset/sd-b0-lr1e-4-listening-real1-ours-score.json
+sd-b0-lr1e-4	listening	real voices real1, as recorded, our instructions, all calls	single_turn_single_call	74	0.0811	0.0315	0.1396	0	3	devset/sd-b0-lr1e-4-listening-real1-ours-score.json
+sd-b0-lr1e-4	listening	real voices real1, as recorded, our instructions, all calls	single_turn_parallel_calls	36	0.0370	0.0000	0.1019	0	3	devset/sd-b0-lr1e-4-listening-real1-ours-score.json
+sd-b0-lr1e-4	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_single_call	47	0.2057	0.1135	0.3121	0	3	devset/sd-b0-lr1e-4-listening-real1-ours-score.json
+sd-b0-lr1e-4	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_parallel_calls	21	0.0000	0.0000	0.0000	0	3	devset/sd-b0-lr1e-4-listening-real1-ours-score.json
+sd-b0-lr1e-4	listening	real voices real1, as recorded, our instructions, all calls	sequential_dependent_calls	24	0.0556	0.0000	0.1528	0	3	devset/sd-b0-lr1e-4-listening-real1-ours-score.json
+sd-b0-lr1e-4	listening	real voices real1, as recorded, our instructions, all calls	clarification_required	14	0.6429	0.4048	0.8571	0	3	devset/sd-b0-lr1e-4-listening-real1-ours-score.json
+sd-b0-lr1e-4	listening	real voices real1, as recorded, our instructions, all calls	confirmation_required	13	0.1026	0.0000	0.2308	0	3	devset/sd-b0-lr1e-4-listening-real1-ours-score.json
+sd-b0-lr1e-4	listening	real voices real1, as recorded, our instructions, all calls	no_applicable_tool	11	0.1515	0.0303	0.3030	0	3	devset/sd-b0-lr1e-4-listening-real1-ours-score.json
+sd-b0-lr3e-5	listening	real voices real1, as recorded, our instructions, first response	all	240	0.2514	0.2014	0.3042	0	3	devset/sd-b0-lr3e-5-listening-real1-ours-score.json
+sd-b0-lr3e-5	listening	real voices real1, as recorded, our instructions, first response	single_turn_single_call	74	0.2748	0.1802	0.3739	0	3	devset/sd-b0-lr3e-5-listening-real1-ours-score.json
+sd-b0-lr3e-5	listening	real voices real1, as recorded, our instructions, first response	single_turn_parallel_calls	36	0.0648	0.0000	0.1481	0	3	devset/sd-b0-lr3e-5-listening-real1-ours-score.json
+sd-b0-lr3e-5	listening	real voices real1, as recorded, our instructions, first response	multi_turn_single_call	47	0.3475	0.2270	0.4752	0	3	devset/sd-b0-lr3e-5-listening-real1-ours-score.json
+sd-b0-lr3e-5	listening	real voices real1, as recorded, our instructions, first response	multi_turn_parallel_calls	21	0.0952	0.0159	0.2063	0	3	devset/sd-b0-lr3e-5-listening-real1-ours-score.json
+sd-b0-lr3e-5	listening	real voices real1, as recorded, our instructions, first response	sequential_dependent_calls	24	0.1389	0.0139	0.2917	0	3	devset/sd-b0-lr3e-5-listening-real1-ours-score.json
+sd-b0-lr3e-5	listening	real voices real1, as recorded, our instructions, first response	clarification_required	14	0.6190	0.3571	0.8571	0	3	devset/sd-b0-lr3e-5-listening-real1-ours-score.json
+sd-b0-lr3e-5	listening	real voices real1, as recorded, our instructions, first response	confirmation_required	13	0.0000	0.0000	0.0000	0	3	devset/sd-b0-lr3e-5-listening-real1-ours-score.json
+sd-b0-lr3e-5	listening	real voices real1, as recorded, our instructions, first response	no_applicable_tool	11	0.6667	0.5152	0.8182	0	3	devset/sd-b0-lr3e-5-listening-real1-ours-score.json
+sd-b0-lr3e-5	listening	real voices real1, as recorded, our instructions, all calls	all	240	0.2514	0.2014	0.3028	0	3	devset/sd-b0-lr3e-5-listening-real1-ours-score.json
+sd-b0-lr3e-5	listening	real voices real1, as recorded, our instructions, all calls	single_turn_single_call	74	0.2748	0.1802	0.3739	0	3	devset/sd-b0-lr3e-5-listening-real1-ours-score.json
+sd-b0-lr3e-5	listening	real voices real1, as recorded, our instructions, all calls	single_turn_parallel_calls	36	0.0648	0.0000	0.1481	0	3	devset/sd-b0-lr3e-5-listening-real1-ours-score.json
+sd-b0-lr3e-5	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_single_call	47	0.3475	0.2270	0.4823	0	3	devset/sd-b0-lr3e-5-listening-real1-ours-score.json
+sd-b0-lr3e-5	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_parallel_calls	21	0.0952	0.0159	0.2063	0	3	devset/sd-b0-lr3e-5-listening-real1-ours-score.json
+sd-b0-lr3e-5	listening	real voices real1, as recorded, our instructions, all calls	sequential_dependent_calls	24	0.1389	0.0278	0.2917	0	3	devset/sd-b0-lr3e-5-listening-real1-ours-score.json
+sd-b0-lr3e-5	listening	real voices real1, as recorded, our instructions, all calls	clarification_required	14	0.6190	0.3571	0.8571	0	3	devset/sd-b0-lr3e-5-listening-real1-ours-score.json
+sd-b0-lr3e-5	listening	real voices real1, as recorded, our instructions, all calls	confirmation_required	13	0.0000	0.0000	0.0000	0	3	devset/sd-b0-lr3e-5-listening-real1-ours-score.json
+sd-b0-lr3e-5	listening	real voices real1, as recorded, our instructions, all calls	no_applicable_tool	11	0.6667	0.5152	0.8182	0	3	devset/sd-b0-lr3e-5-listening-real1-ours-score.json
+sd-b1-lr1e-4	listening	real voices real1, as recorded, our instructions, first response	all	240	0.1444	0.1056	0.1875	0	3	devset/sd-b1-lr1e-4-listening-real1-ours-score.json
+sd-b1-lr1e-4	listening	real voices real1, as recorded, our instructions, first response	single_turn_single_call	74	0.1036	0.0405	0.1757	0	3	devset/sd-b1-lr1e-4-listening-real1-ours-score.json
+sd-b1-lr1e-4	listening	real voices real1, as recorded, our instructions, first response	single_turn_parallel_calls	36	0.0185	0.0000	0.0463	0	3	devset/sd-b1-lr1e-4-listening-real1-ours-score.json
+sd-b1-lr1e-4	listening	real voices real1, as recorded, our instructions, first response	multi_turn_single_call	47	0.2128	0.1064	0.3262	0	3	devset/sd-b1-lr1e-4-listening-real1-ours-score.json
+sd-b1-lr1e-4	listening	real voices real1, as recorded, our instructions, first response	multi_turn_parallel_calls	21	0.0000	0.0000	0.0000	0	3	devset/sd-b1-lr1e-4-listening-real1-ours-score.json
+sd-b1-lr1e-4	listening	real voices real1, as recorded, our instructions, first response	sequential_dependent_calls	24	0.0833	0.0000	0.1944	0	3	devset/sd-b1-lr1e-4-listening-real1-ours-score.json
+sd-b1-lr1e-4	listening	real voices real1, as recorded, our instructions, first response	clarification_required	14	0.5714	0.3571	0.7857	0	3	devset/sd-b1-lr1e-4-listening-real1-ours-score.json
+sd-b1-lr1e-4	listening	real voices real1, as recorded, our instructions, first response	confirmation_required	13	0.0256	0.0000	0.0769	0	3	devset/sd-b1-lr1e-4-listening-real1-ours-score.json
+sd-b1-lr1e-4	listening	real voices real1, as recorded, our instructions, first response	no_applicable_tool	11	0.5455	0.3636	0.7273	0	3	devset/sd-b1-lr1e-4-listening-real1-ours-score.json
+sd-b1-lr1e-4	listening	real voices real1, as recorded, our instructions, all calls	all	240	0.1444	0.1056	0.1861	0	3	devset/sd-b1-lr1e-4-listening-real1-ours-score.json
+sd-b1-lr1e-4	listening	real voices real1, as recorded, our instructions, all calls	single_turn_single_call	74	0.1036	0.0405	0.1757	0	3	devset/sd-b1-lr1e-4-listening-real1-ours-score.json
+sd-b1-lr1e-4	listening	real voices real1, as recorded, our instructions, all calls	single_turn_parallel_calls	36	0.0185	0.0000	0.0463	0	3	devset/sd-b1-lr1e-4-listening-real1-ours-score.json
+sd-b1-lr1e-4	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_single_call	47	0.2128	0.1064	0.3262	0	3	devset/sd-b1-lr1e-4-listening-real1-ours-score.json
+sd-b1-lr1e-4	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_parallel_calls	21	0.0000	0.0000	0.0000	0	3	devset/sd-b1-lr1e-4-listening-real1-ours-score.json
+sd-b1-lr1e-4	listening	real voices real1, as recorded, our instructions, all calls	sequential_dependent_calls	24	0.0833	0.0000	0.1944	0	3	devset/sd-b1-lr1e-4-listening-real1-ours-score.json
+sd-b1-lr1e-4	listening	real voices real1, as recorded, our instructions, all calls	clarification_required	14	0.5714	0.3571	0.7857	0	3	devset/sd-b1-lr1e-4-listening-real1-ours-score.json
+sd-b1-lr1e-4	listening	real voices real1, as recorded, our instructions, all calls	confirmation_required	13	0.0256	0.0000	0.0769	0	3	devset/sd-b1-lr1e-4-listening-real1-ours-score.json
+sd-b1-lr1e-4	listening	real voices real1, as recorded, our instructions, all calls	no_applicable_tool	11	0.5455	0.3636	0.7273	0	3	devset/sd-b1-lr1e-4-listening-real1-ours-score.json
+sd-b1-lr3e-5	listening	real voices real1, as recorded, our instructions, first response	all	240	0.2847	0.2319	0.3403	0	3	devset/sd-b1-lr3e-5-listening-real1-ours-score.json
+sd-b1-lr3e-5	listening	real voices real1, as recorded, our instructions, first response	single_turn_single_call	74	0.2838	0.1892	0.3874	0	3	devset/sd-b1-lr3e-5-listening-real1-ours-score.json
+sd-b1-lr3e-5	listening	real voices real1, as recorded, our instructions, first response	single_turn_parallel_calls	36	0.1296	0.0278	0.2407	0	3	devset/sd-b1-lr3e-5-listening-real1-ours-score.json
+sd-b1-lr3e-5	listening	real voices real1, as recorded, our instructions, first response	multi_turn_single_call	47	0.4113	0.2766	0.5532	0	3	devset/sd-b1-lr3e-5-listening-real1-ours-score.json
+sd-b1-lr3e-5	listening	real voices real1, as recorded, our instructions, first response	multi_turn_parallel_calls	21	0.1270	0.0000	0.2698	0	3	devset/sd-b1-lr3e-5-listening-real1-ours-score.json
+sd-b1-lr3e-5	listening	real voices real1, as recorded, our instructions, first response	sequential_dependent_calls	24	0.3056	0.1389	0.4861	0	3	devset/sd-b1-lr3e-5-listening-real1-ours-score.json
+sd-b1-lr3e-5	listening	real voices real1, as recorded, our instructions, first response	clarification_required	14	0.6667	0.4524	0.8810	0	3	devset/sd-b1-lr3e-5-listening-real1-ours-score.json
+sd-b1-lr3e-5	listening	real voices real1, as recorded, our instructions, first response	confirmation_required	13	0.0000	0.0000	0.0000	0	3	devset/sd-b1-lr3e-5-listening-real1-ours-score.json
+sd-b1-lr3e-5	listening	real voices real1, as recorded, our instructions, first response	no_applicable_tool	11	0.3636	0.1818	0.5758	0	3	devset/sd-b1-lr3e-5-listening-real1-ours-score.json
+sd-b1-lr3e-5	listening	real voices real1, as recorded, our instructions, all calls	all	240	0.2847	0.2306	0.3403	0	3	devset/sd-b1-lr3e-5-listening-real1-ours-score.json
+sd-b1-lr3e-5	listening	real voices real1, as recorded, our instructions, all calls	single_turn_single_call	74	0.2838	0.1892	0.3829	0	3	devset/sd-b1-lr3e-5-listening-real1-ours-score.json
+sd-b1-lr3e-5	listening	real voices real1, as recorded, our instructions, all calls	single_turn_parallel_calls	36	0.1296	0.0278	0.2500	0	3	devset/sd-b1-lr3e-5-listening-real1-ours-score.json
+sd-b1-lr3e-5	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_single_call	47	0.4113	0.2766	0.5532	0	3	devset/sd-b1-lr3e-5-listening-real1-ours-score.json
+sd-b1-lr3e-5	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_parallel_calls	21	0.1270	0.0000	0.2698	0	3	devset/sd-b1-lr3e-5-listening-real1-ours-score.json
+sd-b1-lr3e-5	listening	real voices real1, as recorded, our instructions, all calls	sequential_dependent_calls	24	0.3056	0.1389	0.4861	0	3	devset/sd-b1-lr3e-5-listening-real1-ours-score.json
+sd-b1-lr3e-5	listening	real voices real1, as recorded, our instructions, all calls	clarification_required	14	0.6667	0.4286	0.8810	0	3	devset/sd-b1-lr3e-5-listening-real1-ours-score.json
+sd-b1-lr3e-5	listening	real voices real1, as recorded, our instructions, all calls	confirmation_required	13	0.0000	0.0000	0.0000	0	3	devset/sd-b1-lr3e-5-listening-real1-ours-score.json
+sd-b1-lr3e-5	listening	real voices real1, as recorded, our instructions, all calls	no_applicable_tool	11	0.3636	0.1818	0.5758	0	3	devset/sd-b1-lr3e-5-listening-real1-ours-score.json
+sd-bridge-b0-lr1e-4	listening	real voices real1, as recorded, our instructions, first response	all	240	0.2875	0.2375	0.3403	0	3	devset/sd-bridge-b0-lr1e-4-listening-real1-ours-score.json
+sd-bridge-b0-lr1e-4	listening	real voices real1, as recorded, our instructions, first response	single_turn_single_call	74	0.3288	0.2297	0.4279	0	3	devset/sd-bridge-b0-lr1e-4-listening-real1-ours-score.json
+sd-bridge-b0-lr1e-4	listening	real voices real1, as recorded, our instructions, first response	single_turn_parallel_calls	36	0.1296	0.0370	0.2407	0	3	devset/sd-bridge-b0-lr1e-4-listening-real1-ours-score.json
+sd-bridge-b0-lr1e-4	listening	real voices real1, as recorded, our instructions, first response	multi_turn_single_call	47	0.3262	0.2057	0.4610	0	3	devset/sd-bridge-b0-lr1e-4-listening-real1-ours-score.json
+sd-bridge-b0-lr1e-4	listening	real voices real1, as recorded, our instructions, first response	multi_turn_parallel_calls	21	0.0635	0.0000	0.1746	0	3	devset/sd-bridge-b0-lr1e-4-listening-real1-ours-score.json
+sd-bridge-b0-lr1e-4	listening	real voices real1, as recorded, our instructions, first response	sequential_dependent_calls	24	0.2500	0.1111	0.4167	0	3	devset/sd-bridge-b0-lr1e-4-listening-real1-ours-score.json
+sd-bridge-b0-lr1e-4	listening	real voices real1, as recorded, our instructions, first response	clarification_required	14	0.7143	0.5238	0.8810	0	3	devset/sd-bridge-b0-lr1e-4-listening-real1-ours-score.json
+sd-bridge-b0-lr1e-4	listening	real voices real1, as recorded, our instructions, first response	confirmation_required	13	0.1282	0.0513	0.2051	0	3	devset/sd-bridge-b0-lr1e-4-listening-real1-ours-score.json
+sd-bridge-b0-lr1e-4	listening	real voices real1, as recorded, our instructions, first response	no_applicable_tool	11	0.5152	0.3636	0.6667	0	3	devset/sd-bridge-b0-lr1e-4-listening-real1-ours-score.json
+sd-bridge-b0-lr1e-4	listening	real voices real1, as recorded, our instructions, all calls	all	240	0.2875	0.2361	0.3403	0	3	devset/sd-bridge-b0-lr1e-4-listening-real1-ours-score.json
+sd-bridge-b0-lr1e-4	listening	real voices real1, as recorded, our instructions, all calls	single_turn_single_call	74	0.3288	0.2342	0.4279	0	3	devset/sd-bridge-b0-lr1e-4-listening-real1-ours-score.json
+sd-bridge-b0-lr1e-4	listening	real voices real1, as recorded, our instructions, all calls	single_turn_parallel_calls	36	0.1296	0.0370	0.2407	0	3	devset/sd-bridge-b0-lr1e-4-listening-real1-ours-score.json
+sd-bridge-b0-lr1e-4	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_single_call	47	0.3262	0.2057	0.4610	0	3	devset/sd-bridge-b0-lr1e-4-listening-real1-ours-score.json
+sd-bridge-b0-lr1e-4	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_parallel_calls	21	0.0635	0.0000	0.1746	0	3	devset/sd-bridge-b0-lr1e-4-listening-real1-ours-score.json
+sd-bridge-b0-lr1e-4	listening	real voices real1, as recorded, our instructions, all calls	sequential_dependent_calls	24	0.2500	0.1111	0.4167	0	3	devset/sd-bridge-b0-lr1e-4-listening-real1-ours-score.json
+sd-bridge-b0-lr1e-4	listening	real voices real1, as recorded, our instructions, all calls	clarification_required	14	0.7143	0.5238	0.8810	0	3	devset/sd-bridge-b0-lr1e-4-listening-real1-ours-score.json
+sd-bridge-b0-lr1e-4	listening	real voices real1, as recorded, our instructions, all calls	confirmation_required	13	0.1282	0.0513	0.2051	0	3	devset/sd-bridge-b0-lr1e-4-listening-real1-ours-score.json
+sd-bridge-b0-lr1e-4	listening	real voices real1, as recorded, our instructions, all calls	no_applicable_tool	11	0.5152	0.3636	0.6667	0	3	devset/sd-bridge-b0-lr1e-4-listening-real1-ours-score.json
+sd-bridge-b1-lr1e-4	listening	real voices real1, as recorded, our instructions, first response	all	240	0.3111	0.2583	0.3653	0	3	devset/sd-bridge-b1-lr1e-4-listening-real1-ours-score.json
+sd-bridge-b1-lr1e-4	listening	real voices real1, as recorded, our instructions, first response	single_turn_single_call	74	0.3559	0.2568	0.4595	0	3	devset/sd-bridge-b1-lr1e-4-listening-real1-ours-score.json
+sd-bridge-b1-lr1e-4	listening	real voices real1, as recorded, our instructions, first response	single_turn_parallel_calls	36	0.1111	0.0278	0.2130	0	3	devset/sd-bridge-b1-lr1e-4-listening-real1-ours-score.json
+sd-bridge-b1-lr1e-4	listening	real voices real1, as recorded, our instructions, first response	multi_turn_single_call	47	0.4043	0.2766	0.5390	0	3	devset/sd-bridge-b1-lr1e-4-listening-real1-ours-score.json
+sd-bridge-b1-lr1e-4	listening	real voices real1, as recorded, our instructions, first response	multi_turn_parallel_calls	21	0.1111	0.0159	0.2381	0	3	devset/sd-bridge-b1-lr1e-4-listening-real1-ours-score.json
+sd-bridge-b1-lr1e-4	listening	real voices real1, as recorded, our instructions, first response	sequential_dependent_calls	24	0.2639	0.1111	0.4306	0	3	devset/sd-bridge-b1-lr1e-4-listening-real1-ours-score.json
+sd-bridge-b1-lr1e-4	listening	real voices real1, as recorded, our instructions, first response	clarification_required	14	0.7381	0.5238	0.9048	0	3	devset/sd-bridge-b1-lr1e-4-listening-real1-ours-score.json
+sd-bridge-b1-lr1e-4	listening	real voices real1, as recorded, our instructions, first response	confirmation_required	13	0.0513	0.0000	0.1282	0	3	devset/sd-bridge-b1-lr1e-4-listening-real1-ours-score.json
+sd-bridge-b1-lr1e-4	listening	real voices real1, as recorded, our instructions, first response	no_applicable_tool	11	0.5152	0.3333	0.6667	0	3	devset/sd-bridge-b1-lr1e-4-listening-real1-ours-score.json
+sd-bridge-b1-lr1e-4	listening	real voices real1, as recorded, our instructions, all calls	all	240	0.3111	0.2583	0.3653	0	3	devset/sd-bridge-b1-lr1e-4-listening-real1-ours-score.json
+sd-bridge-b1-lr1e-4	listening	real voices real1, as recorded, our instructions, all calls	single_turn_single_call	74	0.3559	0.2613	0.4550	0	3	devset/sd-bridge-b1-lr1e-4-listening-real1-ours-score.json
+sd-bridge-b1-lr1e-4	listening	real voices real1, as recorded, our instructions, all calls	single_turn_parallel_calls	36	0.1111	0.0278	0.2130	0	3	devset/sd-bridge-b1-lr1e-4-listening-real1-ours-score.json
+sd-bridge-b1-lr1e-4	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_single_call	47	0.4043	0.2766	0.5319	0	3	devset/sd-bridge-b1-lr1e-4-listening-real1-ours-score.json
+sd-bridge-b1-lr1e-4	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_parallel_calls	21	0.1111	0.0159	0.2381	0	3	devset/sd-bridge-b1-lr1e-4-listening-real1-ours-score.json
+sd-bridge-b1-lr1e-4	listening	real voices real1, as recorded, our instructions, all calls	sequential_dependent_calls	24	0.2639	0.1111	0.4306	0	3	devset/sd-bridge-b1-lr1e-4-listening-real1-ours-score.json
+sd-bridge-b1-lr1e-4	listening	real voices real1, as recorded, our instructions, all calls	clarification_required	14	0.7381	0.5476	0.9048	0	3	devset/sd-bridge-b1-lr1e-4-listening-real1-ours-score.json
+sd-bridge-b1-lr1e-4	listening	real voices real1, as recorded, our instructions, all calls	confirmation_required	13	0.0513	0.0000	0.1282	0	3	devset/sd-bridge-b1-lr1e-4-listening-real1-ours-score.json
+sd-bridge-b1-lr1e-4	listening	real voices real1, as recorded, our instructions, all calls	no_applicable_tool	11	0.5152	0.3333	0.6970	0	3	devset/sd-bridge-b1-lr1e-4-listening-real1-ours-score.json
+sd2-audio-b1	listening	real voices real1, as recorded, our instructions, first response	all	240	0.3486	0.2944	0.4056	0	3	devset/sd2-audio-b1-listening-real1-ours-score.json
+sd2-audio-b1	listening	real voices real1, as recorded, our instructions, first response	single_turn_single_call	74	0.3018	0.2117	0.3964	0	3	devset/sd2-audio-b1-listening-real1-ours-score.json
+sd2-audio-b1	listening	real voices real1, as recorded, our instructions, first response	single_turn_parallel_calls	36	0.1574	0.0556	0.2685	0	3	devset/sd2-audio-b1-listening-real1-ours-score.json
+sd2-audio-b1	listening	real voices real1, as recorded, our instructions, first response	multi_turn_single_call	47	0.5177	0.3759	0.6596	0	3	devset/sd2-audio-b1-listening-real1-ours-score.json
+sd2-audio-b1	listening	real voices real1, as recorded, our instructions, first response	multi_turn_parallel_calls	21	0.2381	0.0476	0.4286	0	3	devset/sd2-audio-b1-listening-real1-ours-score.json
+sd2-audio-b1	listening	real voices real1, as recorded, our instructions, first response	sequential_dependent_calls	24	0.2917	0.1250	0.5000	0	3	devset/sd2-audio-b1-listening-real1-ours-score.json
+sd2-audio-b1	listening	real voices real1, as recorded, our instructions, first response	clarification_required	14	0.6905	0.5000	0.8810	0	3	devset/sd2-audio-b1-listening-real1-ours-score.json
+sd2-audio-b1	listening	real voices real1, as recorded, our instructions, first response	confirmation_required	13	0.2308	0.1026	0.3590	0	3	devset/sd2-audio-b1-listening-real1-ours-score.json
+sd2-audio-b1	listening	real voices real1, as recorded, our instructions, first response	no_applicable_tool	11	0.6061	0.3939	0.8182	0	3	devset/sd2-audio-b1-listening-real1-ours-score.json
+sd2-audio-b1	listening	real voices real1, as recorded, our instructions, all calls	all	240	0.3486	0.2944	0.4056	0	3	devset/sd2-audio-b1-listening-real1-ours-score.json
+sd2-audio-b1	listening	real voices real1, as recorded, our instructions, all calls	single_turn_single_call	74	0.3018	0.2117	0.3964	0	3	devset/sd2-audio-b1-listening-real1-ours-score.json
+sd2-audio-b1	listening	real voices real1, as recorded, our instructions, all calls	single_turn_parallel_calls	36	0.1574	0.0556	0.2778	0	3	devset/sd2-audio-b1-listening-real1-ours-score.json
+sd2-audio-b1	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_single_call	47	0.5177	0.3759	0.6525	0	3	devset/sd2-audio-b1-listening-real1-ours-score.json
+sd2-audio-b1	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_parallel_calls	21	0.2381	0.0952	0.4286	0	3	devset/sd2-audio-b1-listening-real1-ours-score.json
+sd2-audio-b1	listening	real voices real1, as recorded, our instructions, all calls	sequential_dependent_calls	24	0.2917	0.1250	0.4583	0	3	devset/sd2-audio-b1-listening-real1-ours-score.json
+sd2-audio-b1	listening	real voices real1, as recorded, our instructions, all calls	clarification_required	14	0.6905	0.5000	0.8571	0	3	devset/sd2-audio-b1-listening-real1-ours-score.json
+sd2-audio-b1	listening	real voices real1, as recorded, our instructions, all calls	confirmation_required	13	0.2308	0.1026	0.3590	0	3	devset/sd2-audio-b1-listening-real1-ours-score.json
+sd2-audio-b1	listening	real voices real1, as recorded, our instructions, all calls	no_applicable_tool	11	0.6061	0.3939	0.8182	0	3	devset/sd2-audio-b1-listening-real1-ours-score.json
+sd2-bridge-b0	listening	real voices real1, as recorded, our instructions, first response	all	240	0.3375	0.2847	0.3917	0	3	devset/sd2-bridge-b0-listening-real1-ours-score.json
+sd2-bridge-b0	listening	real voices real1, as recorded, our instructions, first response	single_turn_single_call	74	0.3378	0.2432	0.4324	0	3	devset/sd2-bridge-b0-listening-real1-ours-score.json
+sd2-bridge-b0	listening	real voices real1, as recorded, our instructions, first response	single_turn_parallel_calls	36	0.1389	0.0463	0.2407	0	3	devset/sd2-bridge-b0-listening-real1-ours-score.json
+sd2-bridge-b0	listening	real voices real1, as recorded, our instructions, first response	multi_turn_single_call	47	0.5177	0.3759	0.6596	0	3	devset/sd2-bridge-b0-listening-real1-ours-score.json
+sd2-bridge-b0	listening	real voices real1, as recorded, our instructions, first response	multi_turn_parallel_calls	21	0.1587	0.0317	0.3016	0	3	devset/sd2-bridge-b0-listening-real1-ours-score.json
+sd2-bridge-b0	listening	real voices real1, as recorded, our instructions, first response	sequential_dependent_calls	24	0.3056	0.1528	0.4722	0	3	devset/sd2-bridge-b0-listening-real1-ours-score.json
+sd2-bridge-b0	listening	real voices real1, as recorded, our instructions, first response	clarification_required	14	0.7857	0.5714	0.9524	0	3	devset/sd2-bridge-b0-listening-real1-ours-score.json
+sd2-bridge-b0	listening	real voices real1, as recorded, our instructions, first response	confirmation_required	13	0.0769	0.0000	0.1538	0	3	devset/sd2-bridge-b0-listening-real1-ours-score.json
+sd2-bridge-b0	listening	real voices real1, as recorded, our instructions, first response	no_applicable_tool	11	0.3636	0.2424	0.4848	0	3	devset/sd2-bridge-b0-listening-real1-ours-score.json
+sd2-bridge-b0	listening	real voices real1, as recorded, our instructions, all calls	all	240	0.3375	0.2833	0.3931	0	3	devset/sd2-bridge-b0-listening-real1-ours-score.json
+sd2-bridge-b0	listening	real voices real1, as recorded, our instructions, all calls	single_turn_single_call	74	0.3378	0.2477	0.4324	0	3	devset/sd2-bridge-b0-listening-real1-ours-score.json
+sd2-bridge-b0	listening	real voices real1, as recorded, our instructions, all calls	single_turn_parallel_calls	36	0.1389	0.0463	0.2407	0	3	devset/sd2-bridge-b0-listening-real1-ours-score.json
+sd2-bridge-b0	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_single_call	47	0.5177	0.3759	0.6525	0	3	devset/sd2-bridge-b0-listening-real1-ours-score.json
+sd2-bridge-b0	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_parallel_calls	21	0.1587	0.0317	0.3016	0	3	devset/sd2-bridge-b0-listening-real1-ours-score.json
+sd2-bridge-b0	listening	real voices real1, as recorded, our instructions, all calls	sequential_dependent_calls	24	0.3056	0.1528	0.4861	0	3	devset/sd2-bridge-b0-listening-real1-ours-score.json
+sd2-bridge-b0	listening	real voices real1, as recorded, our instructions, all calls	clarification_required	14	0.7857	0.5714	0.9524	0	3	devset/sd2-bridge-b0-listening-real1-ours-score.json
+sd2-bridge-b0	listening	real voices real1, as recorded, our instructions, all calls	confirmation_required	13	0.0769	0.0000	0.1538	0	3	devset/sd2-bridge-b0-listening-real1-ours-score.json
+sd2-bridge-b0	listening	real voices real1, as recorded, our instructions, all calls	no_applicable_tool	11	0.3636	0.2424	0.4848	0	3	devset/sd2-bridge-b0-listening-real1-ours-score.json
+sd2-bridge-b1	listening	real voices real1, as recorded, our instructions, first response	all	240	0.3250	0.2722	0.3806	0	3	devset/sd2-bridge-b1-listening-real1-ours-score.json
+sd2-bridge-b1	listening	real voices real1, as recorded, our instructions, first response	single_turn_single_call	74	0.2883	0.1982	0.3784	0	3	devset/sd2-bridge-b1-listening-real1-ours-score.json
+sd2-bridge-b1	listening	real voices real1, as recorded, our instructions, first response	single_turn_parallel_calls	36	0.1759	0.0741	0.2870	0	3	devset/sd2-bridge-b1-listening-real1-ours-score.json
+sd2-bridge-b1	listening	real voices real1, as recorded, our instructions, first response	multi_turn_single_call	47	0.5035	0.3688	0.6383	0	3	devset/sd2-bridge-b1-listening-real1-ours-score.json
+sd2-bridge-b1	listening	real voices real1, as recorded, our instructions, first response	multi_turn_parallel_calls	21	0.1270	0.0159	0.2698	0	3	devset/sd2-bridge-b1-listening-real1-ours-score.json
+sd2-bridge-b1	listening	real voices real1, as recorded, our instructions, first response	sequential_dependent_calls	24	0.3194	0.1528	0.5000	0	3	devset/sd2-bridge-b1-listening-real1-ours-score.json
+sd2-bridge-b1	listening	real voices real1, as recorded, our instructions, first response	clarification_required	14	0.8095	0.5952	0.9762	0	3	devset/sd2-bridge-b1-listening-real1-ours-score.json
+sd2-bridge-b1	listening	real voices real1, as recorded, our instructions, first response	confirmation_required	13	0.0000	0.0000	0.0000	0	3	devset/sd2-bridge-b1-listening-real1-ours-score.json
+sd2-bridge-b1	listening	real voices real1, as recorded, our instructions, first response	no_applicable_tool	11	0.4545	0.2727	0.6364	0	3	devset/sd2-bridge-b1-listening-real1-ours-score.json
+sd2-bridge-b1	listening	real voices real1, as recorded, our instructions, all calls	all	240	0.3250	0.2722	0.3806	0	3	devset/sd2-bridge-b1-listening-real1-ours-score.json
+sd2-bridge-b1	listening	real voices real1, as recorded, our instructions, all calls	single_turn_single_call	74	0.2883	0.1982	0.3829	0	3	devset/sd2-bridge-b1-listening-real1-ours-score.json
+sd2-bridge-b1	listening	real voices real1, as recorded, our instructions, all calls	single_turn_parallel_calls	36	0.1759	0.0741	0.2963	0	3	devset/sd2-bridge-b1-listening-real1-ours-score.json
+sd2-bridge-b1	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_single_call	47	0.5035	0.3688	0.6383	0	3	devset/sd2-bridge-b1-listening-real1-ours-score.json
+sd2-bridge-b1	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_parallel_calls	21	0.1270	0.0159	0.2698	0	3	devset/sd2-bridge-b1-listening-real1-ours-score.json
+sd2-bridge-b1	listening	real voices real1, as recorded, our instructions, all calls	sequential_dependent_calls	24	0.3194	0.1528	0.5000	0	3	devset/sd2-bridge-b1-listening-real1-ours-score.json
+sd2-bridge-b1	listening	real voices real1, as recorded, our instructions, all calls	clarification_required	14	0.8095	0.6190	0.9762	0	3	devset/sd2-bridge-b1-listening-real1-ours-score.json
+sd2-bridge-b1	listening	real voices real1, as recorded, our instructions, all calls	confirmation_required	13	0.0000	0.0000	0.0000	0	3	devset/sd2-bridge-b1-listening-real1-ours-score.json
+sd2-bridge-b1	listening	real voices real1, as recorded, our instructions, all calls	no_applicable_tool	11	0.4545	0.2727	0.6364	0	3	devset/sd2-bridge-b1-listening-real1-ours-score.json
+sd3-audio-b1	listening	real voices real1, as recorded, our instructions, first response	all	240	0.3917	0.3347	0.4514	0	3	devset/sd3-audio-b1-listening-real1-ours-score.json
+sd3-audio-b1	listening	real voices real1, as recorded, our instructions, first response	single_turn_single_call	74	0.3604	0.2568	0.4685	0	3	devset/sd3-audio-b1-listening-real1-ours-score.json
+sd3-audio-b1	listening	real voices real1, as recorded, our instructions, first response	single_turn_parallel_calls	36	0.2315	0.1111	0.3611	0	3	devset/sd3-audio-b1-listening-real1-ours-score.json
+sd3-audio-b1	listening	real voices real1, as recorded, our instructions, first response	multi_turn_single_call	47	0.6170	0.4823	0.7447	0	3	devset/sd3-audio-b1-listening-real1-ours-score.json
+sd3-audio-b1	listening	real voices real1, as recorded, our instructions, first response	multi_turn_parallel_calls	21	0.2381	0.0794	0.4127	0	3	devset/sd3-audio-b1-listening-real1-ours-score.json
+sd3-audio-b1	listening	real voices real1, as recorded, our instructions, first response	sequential_dependent_calls	24	0.4028	0.2083	0.5972	0	3	devset/sd3-audio-b1-listening-real1-ours-score.json
+sd3-audio-b1	listening	real voices real1, as recorded, our instructions, first response	clarification_required	14	0.7619	0.5714	0.9286	0	3	devset/sd3-audio-b1-listening-real1-ours-score.json
+sd3-audio-b1	listening	real voices real1, as recorded, our instructions, first response	confirmation_required	13	0.1026	0.0256	0.1795	0	3	devset/sd3-audio-b1-listening-real1-ours-score.json
+sd3-audio-b1	listening	real voices real1, as recorded, our instructions, first response	no_applicable_tool	11	0.3030	0.1212	0.5152	0	3	devset/sd3-audio-b1-listening-real1-ours-score.json
+sd3-audio-b1	listening	real voices real1, as recorded, our instructions, all calls	all	240	0.3944	0.3375	0.4542	0	3	devset/sd3-audio-b1-listening-real1-ours-score.json
+sd3-audio-b1	listening	real voices real1, as recorded, our instructions, all calls	single_turn_single_call	74	0.3604	0.2568	0.4685	0	3	devset/sd3-audio-b1-listening-real1-ours-score.json
+sd3-audio-b1	listening	real voices real1, as recorded, our instructions, all calls	single_turn_parallel_calls	36	0.2500	0.1296	0.3889	0	3	devset/sd3-audio-b1-listening-real1-ours-score.json
+sd3-audio-b1	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_single_call	47	0.6170	0.4894	0.7447	0	3	devset/sd3-audio-b1-listening-real1-ours-score.json
+sd3-audio-b1	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_parallel_calls	21	0.2381	0.0794	0.4127	0	3	devset/sd3-audio-b1-listening-real1-ours-score.json
+sd3-audio-b1	listening	real voices real1, as recorded, our instructions, all calls	sequential_dependent_calls	24	0.4028	0.2083	0.5972	0	3	devset/sd3-audio-b1-listening-real1-ours-score.json
+sd3-audio-b1	listening	real voices real1, as recorded, our instructions, all calls	clarification_required	14	0.7619	0.5714	0.9286	0	3	devset/sd3-audio-b1-listening-real1-ours-score.json
+sd3-audio-b1	listening	real voices real1, as recorded, our instructions, all calls	confirmation_required	13	0.1026	0.0256	0.1795	0	3	devset/sd3-audio-b1-listening-real1-ours-score.json
+sd3-audio-b1	listening	real voices real1, as recorded, our instructions, all calls	no_applicable_tool	11	0.3030	0.1212	0.5152	0	3	devset/sd3-audio-b1-listening-real1-ours-score.json
+sd3-bridge-b1	listening	real voices real1, as recorded, our instructions, first response	all	240	0.3486	0.2931	0.4056	0	3	devset/sd3-bridge-b1-listening-real1-ours-score.json
+sd3-bridge-b1	listening	real voices real1, as recorded, our instructions, first response	single_turn_single_call	74	0.3288	0.2297	0.4324	0	3	devset/sd3-bridge-b1-listening-real1-ours-score.json
+sd3-bridge-b1	listening	real voices real1, as recorded, our instructions, first response	single_turn_parallel_calls	36	0.1852	0.0741	0.3056	0	3	devset/sd3-bridge-b1-listening-real1-ours-score.json
+sd3-bridge-b1	listening	real voices real1, as recorded, our instructions, first response	multi_turn_single_call	47	0.4681	0.3333	0.6028	0	3	devset/sd3-bridge-b1-listening-real1-ours-score.json
+sd3-bridge-b1	listening	real voices real1, as recorded, our instructions, first response	multi_turn_parallel_calls	21	0.1429	0.0000	0.2857	0	3	devset/sd3-bridge-b1-listening-real1-ours-score.json
+sd3-bridge-b1	listening	real voices real1, as recorded, our instructions, first response	sequential_dependent_calls	24	0.4167	0.2361	0.6111	0	3	devset/sd3-bridge-b1-listening-real1-ours-score.json
+sd3-bridge-b1	listening	real voices real1, as recorded, our instructions, first response	clarification_required	14	0.7619	0.5714	0.9286	0	3	devset/sd3-bridge-b1-listening-real1-ours-score.json
+sd3-bridge-b1	listening	real voices real1, as recorded, our instructions, first response	confirmation_required	13	0.0513	0.0000	0.1282	0	3	devset/sd3-bridge-b1-listening-real1-ours-score.json
+sd3-bridge-b1	listening	real voices real1, as recorded, our instructions, first response	no_applicable_tool	11	0.5758	0.3636	0.7879	0	3	devset/sd3-bridge-b1-listening-real1-ours-score.json
+sd3-bridge-b1	listening	real voices real1, as recorded, our instructions, all calls	all	240	0.3486	0.2931	0.4069	0	3	devset/sd3-bridge-b1-listening-real1-ours-score.json
+sd3-bridge-b1	listening	real voices real1, as recorded, our instructions, all calls	single_turn_single_call	74	0.3288	0.2342	0.4324	0	3	devset/sd3-bridge-b1-listening-real1-ours-score.json
+sd3-bridge-b1	listening	real voices real1, as recorded, our instructions, all calls	single_turn_parallel_calls	36	0.1852	0.0741	0.3056	0	3	devset/sd3-bridge-b1-listening-real1-ours-score.json
+sd3-bridge-b1	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_single_call	47	0.4681	0.3333	0.6028	0	3	devset/sd3-bridge-b1-listening-real1-ours-score.json
+sd3-bridge-b1	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_parallel_calls	21	0.1429	0.0000	0.2857	0	3	devset/sd3-bridge-b1-listening-real1-ours-score.json
+sd3-bridge-b1	listening	real voices real1, as recorded, our instructions, all calls	sequential_dependent_calls	24	0.4167	0.2361	0.6111	0	3	devset/sd3-bridge-b1-listening-real1-ours-score.json
+sd3-bridge-b1	listening	real voices real1, as recorded, our instructions, all calls	clarification_required	14	0.7619	0.5714	0.9286	0	3	devset/sd3-bridge-b1-listening-real1-ours-score.json
+sd3-bridge-b1	listening	real voices real1, as recorded, our instructions, all calls	confirmation_required	13	0.0513	0.0000	0.1282	0	3	devset/sd3-bridge-b1-listening-real1-ours-score.json
+sd3-bridge-b1	listening	real voices real1, as recorded, our instructions, all calls	no_applicable_tool	11	0.5758	0.3636	0.7879	0	3	devset/sd3-bridge-b1-listening-real1-ours-score.json
+tune-passes2	listening	real voices real1, as recorded, our instructions, first response	all	240	0.4083	0.3486	0.4681	0	3	devset/tune-passes2-listening-real1-ours-score.json
+tune-passes2	listening	real voices real1, as recorded, our instructions, first response	single_turn_single_call	74	0.4054	0.2928	0.5135	0	3	devset/tune-passes2-listening-real1-ours-score.json
+tune-passes2	listening	real voices real1, as recorded, our instructions, first response	single_turn_parallel_calls	36	0.1481	0.0463	0.2685	0	3	devset/tune-passes2-listening-real1-ours-score.json
+tune-passes2	listening	real voices real1, as recorded, our instructions, first response	multi_turn_single_call	47	0.3830	0.2553	0.5106	0	3	devset/tune-passes2-listening-real1-ours-score.json
+tune-passes2	listening	real voices real1, as recorded, our instructions, first response	multi_turn_parallel_calls	21	0.3016	0.1270	0.4921	0	3	devset/tune-passes2-listening-real1-ours-score.json
+tune-passes2	listening	real voices real1, as recorded, our instructions, first response	sequential_dependent_calls	24	0.3889	0.2222	0.5556	0	3	devset/tune-passes2-listening-real1-ours-score.json
+tune-passes2	listening	real voices real1, as recorded, our instructions, first response	clarification_required	14	0.9286	0.7857	1.0000	0	3	devset/tune-passes2-listening-real1-ours-score.json
+tune-passes2	listening	real voices real1, as recorded, our instructions, first response	confirmation_required	13	0.4103	0.1795	0.6667	0	3	devset/tune-passes2-listening-real1-ours-score.json
+tune-passes2	listening	real voices real1, as recorded, our instructions, first response	no_applicable_tool	11	0.9697	0.9091	1.0000	0	3	devset/tune-passes2-listening-real1-ours-score.json
+tune-passes2	listening	real voices real1, as recorded, our instructions, all calls	all	240	0.4083	0.3500	0.4667	0	3	devset/tune-passes2-listening-real1-ours-score.json
+tune-passes2	listening	real voices real1, as recorded, our instructions, all calls	single_turn_single_call	74	0.4054	0.2973	0.5135	0	3	devset/tune-passes2-listening-real1-ours-score.json
+tune-passes2	listening	real voices real1, as recorded, our instructions, all calls	single_turn_parallel_calls	36	0.1481	0.0463	0.2685	0	3	devset/tune-passes2-listening-real1-ours-score.json
+tune-passes2	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_single_call	47	0.3830	0.2553	0.5177	0	3	devset/tune-passes2-listening-real1-ours-score.json
+tune-passes2	listening	real voices real1, as recorded, our instructions, all calls	multi_turn_parallel_calls	21	0.3016	0.1270	0.4921	0	3	devset/tune-passes2-listening-real1-ours-score.json
+tune-passes2	listening	real voices real1, as recorded, our instructions, all calls	sequential_dependent_calls	24	0.3889	0.2222	0.5694	0	3	devset/tune-passes2-listening-real1-ours-score.json
+tune-passes2	listening	real voices real1, as recorded, our instructions, all calls	clarification_required	14	0.9286	0.7857	1.0000	0	3	devset/tune-passes2-listening-real1-ours-score.json
+tune-passes2	listening	real voices real1, as recorded, our instructions, all calls	confirmation_required	13	0.4103	0.1795	0.6667	0	3	devset/tune-passes2-listening-real1-ours-score.json
+tune-passes2	listening	real voices real1, as recorded, our instructions, all calls	no_applicable_tool	11	0.9697	0.9091	1.0000	0	3	devset/tune-passes2-listening-real1-ours-score.json
+e2b	listening	development set e002 in Common Voice accents, our instructions, first response	all	985	0.3851	0.3560	0.4152	0	3	devset/e2b-listening-e002-e002-cvmulti-ours-score.json
+e2b	listening	development set e002 in Common Voice accents, our instructions, first response	single_turn_single_call	319	0.4525	0.3992	0.5057	0	3	devset/e2b-listening-e002-e002-cvmulti-ours-score.json
+e2b	listening	development set e002 in Common Voice accents, our instructions, first response	single_turn_parallel_calls	138	0.2536	0.1884	0.3237	0	3	devset/e2b-listening-e002-e002-cvmulti-ours-score.json
+e2b	listening	development set e002 in Common Voice accents, our instructions, first response	multi_turn_single_call	196	0.4099	0.3435	0.4762	0	3	devset/e2b-listening-e002-e002-cvmulti-ours-score.json
+e2b	listening	development set e002 in Common Voice accents, our instructions, first response	multi_turn_parallel_calls	94	0.2092	0.1277	0.2943	0	3	devset/e2b-listening-e002-e002-cvmulti-ours-score.json
+e2b	listening	development set e002 in Common Voice accents, our instructions, first response	sequential_dependent_calls	100	0.4533	0.3567	0.5500	0	3	devset/e2b-listening-e002-e002-cvmulti-ours-score.json
+e2b	listening	development set e002 in Common Voice accents, our instructions, first response	clarification_required	60	0.6389	0.5222	0.7500	0	3	devset/e2b-listening-e002-e002-cvmulti-ours-score.json
+e2b	listening	development set e002 in Common Voice accents, our instructions, first response	confirmation_required	40	0.0167	0.0000	0.0500	0	3	devset/e2b-listening-e002-e002-cvmulti-ours-score.json
+e2b	listening	development set e002 in Common Voice accents, our instructions, first response	no_applicable_tool	38	0.4123	0.2719	0.5614	0	3	devset/e2b-listening-e002-e002-cvmulti-ours-score.json
+e2b	listening	development set e002 in Common Voice accents, our instructions, all calls	all	985	0.3902	0.3607	0.4206	0	3	devset/e2b-listening-e002-e002-cvmulti-ours-score.json
+e2b	listening	development set e002 in Common Voice accents, our instructions, all calls	single_turn_single_call	319	0.4525	0.3992	0.5047	0	3	devset/e2b-listening-e002-e002-cvmulti-ours-score.json
+e2b	listening	development set e002 in Common Voice accents, our instructions, all calls	single_turn_parallel_calls	138	0.2850	0.2174	0.3599	0	3	devset/e2b-listening-e002-e002-cvmulti-ours-score.json
+e2b	listening	development set e002 in Common Voice accents, our instructions, all calls	multi_turn_single_call	196	0.4048	0.3401	0.4728	0	3	devset/e2b-listening-e002-e002-cvmulti-ours-score.json
+e2b	listening	development set e002 in Common Voice accents, our instructions, all calls	multi_turn_parallel_calls	94	0.2270	0.1454	0.3121	0	3	devset/e2b-listening-e002-e002-cvmulti-ours-score.json
+e2b	listening	development set e002 in Common Voice accents, our instructions, all calls	sequential_dependent_calls	100	0.4533	0.3567	0.5500	0	3	devset/e2b-listening-e002-e002-cvmulti-ours-score.json
+e2b	listening	development set e002 in Common Voice accents, our instructions, all calls	clarification_required	60	0.6389	0.5222	0.7444	0	3	devset/e2b-listening-e002-e002-cvmulti-ours-score.json
+e2b	listening	development set e002 in Common Voice accents, our instructions, all calls	confirmation_required	40	0.0167	0.0000	0.0500	0	3	devset/e2b-listening-e002-e002-cvmulti-ours-score.json
+e2b	listening	development set e002 in Common Voice accents, our instructions, all calls	no_applicable_tool	38	0.4123	0.2719	0.5526	0	3	devset/e2b-listening-e002-e002-cvmulti-ours-score.json
+sd2-bridge-b1	listening	development set e002 in Common Voice accents, our instructions, first response	all	985	0.5249	0.4958	0.5543	0	3	devset/sd2-bridge-b1-listening-e002-e002-cvmulti-ours-score.json
+sd2-bridge-b1	listening	development set e002 in Common Voice accents, our instructions, first response	single_turn_single_call	319	0.6176	0.5664	0.6688	0	3	devset/sd2-bridge-b1-listening-e002-e002-cvmulti-ours-score.json
+sd2-bridge-b1	listening	development set e002 in Common Voice accents, our instructions, first response	single_turn_parallel_calls	138	0.4372	0.3575	0.5169	0	3	devset/sd2-bridge-b1-listening-e002-e002-cvmulti-ours-score.json
+sd2-bridge-b1	listening	development set e002 in Common Voice accents, our instructions, first response	multi_turn_single_call	196	0.6310	0.5680	0.6939	0	3	devset/sd2-bridge-b1-listening-e002-e002-cvmulti-ours-score.json
+sd2-bridge-b1	listening	development set e002 in Common Voice accents, our instructions, first response	multi_turn_parallel_calls	94	0.2872	0.2057	0.3723	0	3	devset/sd2-bridge-b1-listening-e002-e002-cvmulti-ours-score.json
+sd2-bridge-b1	listening	development set e002 in Common Voice accents, our instructions, first response	sequential_dependent_calls	100	0.5767	0.4867	0.6667	0	3	devset/sd2-bridge-b1-listening-e002-e002-cvmulti-ours-score.json
+sd2-bridge-b1	listening	development set e002 in Common Voice accents, our instructions, first response	clarification_required	60	0.5889	0.4889	0.6833	0	3	devset/sd2-bridge-b1-listening-e002-e002-cvmulti-ours-score.json
+sd2-bridge-b1	listening	development set e002 in Common Voice accents, our instructions, first response	confirmation_required	40	0.0583	0.0167	0.1167	0	3	devset/sd2-bridge-b1-listening-e002-e002-cvmulti-ours-score.json
+sd2-bridge-b1	listening	development set e002 in Common Voice accents, our instructions, first response	no_applicable_tool	38	0.3596	0.2456	0.4825	0	3	devset/sd2-bridge-b1-listening-e002-e002-cvmulti-ours-score.json
+sd2-bridge-b1	listening	development set e002 in Common Voice accents, our instructions, all calls	all	985	0.5293	0.4998	0.5584	0	3	devset/sd2-bridge-b1-listening-e002-e002-cvmulti-ours-score.json
+sd2-bridge-b1	listening	development set e002 in Common Voice accents, our instructions, all calls	single_turn_single_call	319	0.6176	0.5674	0.6667	0	3	devset/sd2-bridge-b1-listening-e002-e002-cvmulti-ours-score.json
+sd2-bridge-b1	listening	development set e002 in Common Voice accents, our instructions, all calls	single_turn_parallel_calls	138	0.4589	0.3816	0.5411	0	3	devset/sd2-bridge-b1-listening-e002-e002-cvmulti-ours-score.json
+sd2-bridge-b1	listening	development set e002 in Common Voice accents, our instructions, all calls	multi_turn_single_call	196	0.6310	0.5697	0.6939	0	3	devset/sd2-bridge-b1-listening-e002-e002-cvmulti-ours-score.json
+sd2-bridge-b1	listening	development set e002 in Common Voice accents, our instructions, all calls	multi_turn_parallel_calls	94	0.3014	0.2163	0.3901	0	3	devset/sd2-bridge-b1-listening-e002-e002-cvmulti-ours-score.json
+sd2-bridge-b1	listening	development set e002 in Common Voice accents, our instructions, all calls	sequential_dependent_calls	100	0.5767	0.4867	0.6667	0	3	devset/sd2-bridge-b1-listening-e002-e002-cvmulti-ours-score.json
+sd2-bridge-b1	listening	development set e002 in Common Voice accents, our instructions, all calls	clarification_required	60	0.5889	0.4889	0.6833	0	3	devset/sd2-bridge-b1-listening-e002-e002-cvmulti-ours-score.json
+sd2-bridge-b1	listening	development set e002 in Common Voice accents, our instructions, all calls	confirmation_required	40	0.0583	0.0167	0.1083	0	3	devset/sd2-bridge-b1-listening-e002-e002-cvmulti-ours-score.json
+sd2-bridge-b1	listening	development set e002 in Common Voice accents, our instructions, all calls	no_applicable_tool	38	0.3596	0.2456	0.4825	0	3	devset/sd2-bridge-b1-listening-e002-e002-cvmulti-ours-score.json
+sd3-audio-b1	listening	development set e002 in Common Voice accents, our instructions, first response	all	985	0.5404	0.5110	0.5702	0	3	devset/sd3-audio-b1-listening-e002-e002-cvmulti-ours-score.json
+sd3-audio-b1	listening	development set e002 in Common Voice accents, our instructions, first response	single_turn_single_call	319	0.6353	0.5852	0.6844	0	3	devset/sd3-audio-b1-listening-e002-e002-cvmulti-ours-score.json
+sd3-audio-b1	listening	development set e002 in Common Voice accents, our instructions, first response	single_turn_parallel_calls	138	0.4469	0.3671	0.5290	0	3	devset/sd3-audio-b1-listening-e002-e002-cvmulti-ours-score.json
+sd3-audio-b1	listening	development set e002 in Common Voice accents, our instructions, first response	multi_turn_single_call	196	0.6735	0.6122	0.7347	0	3	devset/sd3-audio-b1-listening-e002-e002-cvmulti-ours-score.json
+sd3-audio-b1	listening	development set e002 in Common Voice accents, our instructions, first response	multi_turn_parallel_calls	94	0.3014	0.2092	0.3936	0	3	devset/sd3-audio-b1-listening-e002-e002-cvmulti-ours-score.json
+sd3-audio-b1	listening	development set e002 in Common Voice accents, our instructions, first response	sequential_dependent_calls	100	0.5967	0.5067	0.6833	0	3	devset/sd3-audio-b1-listening-e002-e002-cvmulti-ours-score.json
+sd3-audio-b1	listening	development set e002 in Common Voice accents, our instructions, first response	clarification_required	60	0.5611	0.4500	0.6667	0	3	devset/sd3-audio-b1-listening-e002-e002-cvmulti-ours-score.json
+sd3-audio-b1	listening	development set e002 in Common Voice accents, our instructions, first response	confirmation_required	40	0.0500	0.0167	0.0917	0	3	devset/sd3-audio-b1-listening-e002-e002-cvmulti-ours-score.json
+sd3-audio-b1	listening	development set e002 in Common Voice accents, our instructions, first response	no_applicable_tool	38	0.3246	0.2018	0.4561	0	3	devset/sd3-audio-b1-listening-e002-e002-cvmulti-ours-score.json
+sd3-audio-b1	listening	development set e002 in Common Voice accents, our instructions, all calls	all	985	0.5469	0.5174	0.5760	0	3	devset/sd3-audio-b1-listening-e002-e002-cvmulti-ours-score.json
+sd3-audio-b1	listening	development set e002 in Common Voice accents, our instructions, all calls	single_turn_single_call	319	0.6353	0.5841	0.6844	0	3	devset/sd3-audio-b1-listening-e002-e002-cvmulti-ours-score.json
+sd3-audio-b1	listening	development set e002 in Common Voice accents, our instructions, all calls	single_turn_parallel_calls	138	0.4783	0.3961	0.5580	0	3	devset/sd3-audio-b1-listening-e002-e002-cvmulti-ours-score.json
+sd3-audio-b1	listening	development set e002 in Common Voice accents, our instructions, all calls	multi_turn_single_call	196	0.6735	0.6122	0.7330	0	3	devset/sd3-audio-b1-listening-e002-e002-cvmulti-ours-score.json
+sd3-audio-b1	listening	development set e002 in Common Voice accents, our instructions, all calls	multi_turn_parallel_calls	94	0.3227	0.2305	0.4184	0	3	devset/sd3-audio-b1-listening-e002-e002-cvmulti-ours-score.json
+sd3-audio-b1	listening	development set e002 in Common Voice accents, our instructions, all calls	sequential_dependent_calls	100	0.5967	0.5067	0.6833	0	3	devset/sd3-audio-b1-listening-e002-e002-cvmulti-ours-score.json
+sd3-audio-b1	listening	development set e002 in Common Voice accents, our instructions, all calls	clarification_required	60	0.5611	0.4500	0.6667	0	3	devset/sd3-audio-b1-listening-e002-e002-cvmulti-ours-score.json
+sd3-audio-b1	listening	development set e002 in Common Voice accents, our instructions, all calls	confirmation_required	40	0.0500	0.0167	0.0917	0	3	devset/sd3-audio-b1-listening-e002-e002-cvmulti-ours-score.json
+sd3-audio-b1	listening	development set e002 in Common Voice accents, our instructions, all calls	no_applicable_tool	38	0.3246	0.1930	0.4561	0	3	devset/sd3-audio-b1-listening-e002-e002-cvmulti-ours-score.json
+sd3-bridge-b1	listening	development set e002 in Common Voice accents, our instructions, first response	all	985	0.5310	0.5012	0.5607	0	3	devset/sd3-bridge-b1-listening-e002-e002-cvmulti-ours-score.json
+sd3-bridge-b1	listening	development set e002 in Common Voice accents, our instructions, first response	single_turn_single_call	319	0.6102	0.5601	0.6614	0	3	devset/sd3-bridge-b1-listening-e002-e002-cvmulti-ours-score.json
+sd3-bridge-b1	listening	development set e002 in Common Voice accents, our instructions, first response	single_turn_parallel_calls	138	0.4348	0.3551	0.5145	0	3	devset/sd3-bridge-b1-listening-e002-e002-cvmulti-ours-score.json
+sd3-bridge-b1	listening	development set e002 in Common Voice accents, our instructions, first response	multi_turn_single_call	196	0.6446	0.5799	0.7092	0	3	devset/sd3-bridge-b1-listening-e002-e002-cvmulti-ours-score.json
+sd3-bridge-b1	listening	development set e002 in Common Voice accents, our instructions, first response	multi_turn_parallel_calls	94	0.3085	0.2199	0.3972	0	3	devset/sd3-bridge-b1-listening-e002-e002-cvmulti-ours-score.json
+sd3-bridge-b1	listening	development set e002 in Common Voice accents, our instructions, first response	sequential_dependent_calls	100	0.5733	0.4800	0.6633	0	3	devset/sd3-bridge-b1-listening-e002-e002-cvmulti-ours-score.json
+sd3-bridge-b1	listening	development set e002 in Common Voice accents, our instructions, first response	clarification_required	60	0.6444	0.5444	0.7444	0	3	devset/sd3-bridge-b1-listening-e002-e002-cvmulti-ours-score.json
+sd3-bridge-b1	listening	development set e002 in Common Voice accents, our instructions, first response	confirmation_required	40	0.0750	0.0333	0.1250	0	3	devset/sd3-bridge-b1-listening-e002-e002-cvmulti-ours-score.json
+sd3-bridge-b1	listening	development set e002 in Common Voice accents, our instructions, first response	no_applicable_tool	38	0.3684	0.2368	0.5088	0	3	devset/sd3-bridge-b1-listening-e002-e002-cvmulti-ours-score.json
+sd3-bridge-b1	listening	development set e002 in Common Voice accents, our instructions, all calls	all	985	0.5333	0.5032	0.5631	0	3	devset/sd3-bridge-b1-listening-e002-e002-cvmulti-ours-score.json
+sd3-bridge-b1	listening	development set e002 in Common Voice accents, our instructions, all calls	single_turn_single_call	319	0.6102	0.5590	0.6604	0	3	devset/sd3-bridge-b1-listening-e002-e002-cvmulti-ours-score.json
+sd3-bridge-b1	listening	development set e002 in Common Voice accents, our instructions, all calls	single_turn_parallel_calls	138	0.4444	0.3647	0.5242	0	3	devset/sd3-bridge-b1-listening-e002-e002-cvmulti-ours-score.json
+sd3-bridge-b1	listening	development set e002 in Common Voice accents, our instructions, all calls	multi_turn_single_call	196	0.6446	0.5799	0.7092	0	3	devset/sd3-bridge-b1-listening-e002-e002-cvmulti-ours-score.json
+sd3-bridge-b1	listening	development set e002 in Common Voice accents, our instructions, all calls	multi_turn_parallel_calls	94	0.3191	0.2340	0.4078	0	3	devset/sd3-bridge-b1-listening-e002-e002-cvmulti-ours-score.json
+sd3-bridge-b1	listening	development set e002 in Common Voice accents, our instructions, all calls	sequential_dependent_calls	100	0.5733	0.4800	0.6667	0	3	devset/sd3-bridge-b1-listening-e002-e002-cvmulti-ours-score.json
+sd3-bridge-b1	listening	development set e002 in Common Voice accents, our instructions, all calls	clarification_required	60	0.6444	0.5444	0.7389	0	3	devset/sd3-bridge-b1-listening-e002-e002-cvmulti-ours-score.json
+sd3-bridge-b1	listening	development set e002 in Common Voice accents, our instructions, all calls	confirmation_required	40	0.0750	0.0333	0.1250	0	3	devset/sd3-bridge-b1-listening-e002-e002-cvmulti-ours-score.json
+sd3-bridge-b1	listening	development set e002 in Common Voice accents, our instructions, all calls	no_applicable_tool	38	0.3684	0.2368	0.5000	0	3	devset/sd3-bridge-b1-listening-e002-e002-cvmulti-ours-score.json
 e2b	listening	AudioFC, limited	all	1000	0.5420				1	audiofc/e2b-listening-judged-summary.json
 e2b	listening	AudioFC, limited	single_turn_single_call	320	0.6438				1	audiofc/e2b-listening-judged-summary.json
 e2b	listening	AudioFC, limited	single_turn_parallel_calls	140	0.5143				1	audiofc/e2b-listening-judged-summary.json
@@ -719,3 +1205,21 @@ sd2-bridge-b1	listening	AudioFC, continued	sequential_dependent_calls	100	0.4900
 sd2-bridge-b1	listening	AudioFC, continued	clarification_required	60	0.4833				1	audiofc/sd2-bridge-b1-listening-judged-summary.json
 sd2-bridge-b1	listening	AudioFC, continued	confirmation_required	40	0.1250				1	audiofc/sd2-bridge-b1-listening-judged-summary.json
 sd2-bridge-b1	listening	AudioFC, continued	no_applicable_tool	40	0.8000				1	audiofc/sd2-bridge-b1-listening-judged-summary.json
+sd3-bridge-b1	listening	AudioFC, limited	all	1000	0.6050				1	audiofc/sd3-bridge-b1-listening-judged-summary.json
+sd3-bridge-b1	listening	AudioFC, limited	single_turn_single_call	320	0.6781				1	audiofc/sd3-bridge-b1-listening-judged-summary.json
+sd3-bridge-b1	listening	AudioFC, limited	single_turn_parallel_calls	140	0.5714				1	audiofc/sd3-bridge-b1-listening-judged-summary.json
+sd3-bridge-b1	listening	AudioFC, limited	multi_turn_single_call	199	0.6332				1	audiofc/sd3-bridge-b1-listening-judged-summary.json
+sd3-bridge-b1	listening	AudioFC, limited	multi_turn_parallel_calls	101	0.5446				1	audiofc/sd3-bridge-b1-listening-judged-summary.json
+sd3-bridge-b1	listening	AudioFC, limited	sequential_dependent_calls	100	0.4900				1	audiofc/sd3-bridge-b1-listening-judged-summary.json
+sd3-bridge-b1	listening	AudioFC, limited	clarification_required	60	0.5500				1	audiofc/sd3-bridge-b1-listening-judged-summary.json
+sd3-bridge-b1	listening	AudioFC, limited	confirmation_required	40	0.2250				1	audiofc/sd3-bridge-b1-listening-judged-summary.json
+sd3-bridge-b1	listening	AudioFC, limited	no_applicable_tool	40	0.9000				1	audiofc/sd3-bridge-b1-listening-judged-summary.json
+sd3-bridge-b1	listening	AudioFC, continued	all	1000	0.6040				1	audiofc/sd3-bridge-b1-listening-judged-summary.json
+sd3-bridge-b1	listening	AudioFC, continued	single_turn_single_call	320	0.6781				1	audiofc/sd3-bridge-b1-listening-judged-summary.json
+sd3-bridge-b1	listening	AudioFC, continued	single_turn_parallel_calls	140	0.5714				1	audiofc/sd3-bridge-b1-listening-judged-summary.json
+sd3-bridge-b1	listening	AudioFC, continued	multi_turn_single_call	199	0.6332				1	audiofc/sd3-bridge-b1-listening-judged-summary.json
+sd3-bridge-b1	listening	AudioFC, continued	multi_turn_parallel_calls	101	0.5545				1	audiofc/sd3-bridge-b1-listening-judged-summary.json
+sd3-bridge-b1	listening	AudioFC, continued	sequential_dependent_calls	100	0.4900				1	audiofc/sd3-bridge-b1-listening-judged-summary.json
+sd3-bridge-b1	listening	AudioFC, continued	clarification_required	60	0.5500				1	audiofc/sd3-bridge-b1-listening-judged-summary.json
+sd3-bridge-b1	listening	AudioFC, continued	confirmation_required	40	0.1750				1	audiofc/sd3-bridge-b1-listening-judged-summary.json
+sd3-bridge-b1	listening	AudioFC, continued	no_applicable_tool	40	0.9000				1	audiofc/sd3-bridge-b1-listening-judged-summary.json
