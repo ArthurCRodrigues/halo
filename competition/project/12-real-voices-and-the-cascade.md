@@ -30,7 +30,7 @@ recordings were made on phones and laptops in ordinary rooms.
 What this cannot tell: 240 recordings from 12 people are a small sample, the speakers are not a sample of
 AudioFC's voices, and two speakers recorded fewer than five requests. Every training clip so far comes from one
 synthesizer, so the gap is a measure of how far a Kokoro-trained model carries to other voices, and it says
-that more voices in training ([More voices, some noise](https://halo.acrodrigues.com)) matter as much as more
+that more voices in training matter as much as more
 requests.
 
 ## The cascade

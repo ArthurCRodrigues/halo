@@ -7,38 +7,53 @@ update this file in the same commit as the manifest, and state no number here th
 
 - Track: ft-gemma
 - Model: google/gemma-4-E2B-it
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
 - Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
 - Team lead: @ArthurCRodrigues
-- Branch of the public fork that holds the final code: <!-- for example work -->
+- Branch of the public fork that holds the final code: work
 
 ## What changed and why
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+Gemma 4 E2B passes 67.9% of AudioFC's spoken tool-calling scenarios when it reads the request and 54.2% when it
+hears it. We retrain only its audio bridge, `model.embed_audio` (2.4 million weights), by self-distillation in
+Halo: the student hears a synthetic recording, the teacher is base E2B reading the same request, and the loss is
+base E2B's own written answer plus the teacher's token probabilities. The language model stays frozen, so the
+model's text behaviour is unchanged and no person labels an answer. The training data is 36,086 requests generated
+by a program over 70 tools, spoken by Qwen3-TTS cloning LibriTTS-R and Common Voice speakers. All of it lives
+under `competition/`: data generation, synthesis, training launchers and the exam.
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+AudioFC v1.0, listening, share of the 1,000 scenarios passed, judged by GPT-5.4: base Gemma 4 E2B 0.542, ours
+0.605. One judged pass per model, limited mode, sampling at temperature 1; training seed 42 on one H100.
+
+| Kind of scenario | Base | Ours |
+|---|---:|---:|
+| one call, single turn (320 scenarios) | 0.6438 | 0.6781 |
+| one call, with history (199 scenarios) | 0.5829 | 0.6332 |
+| several calls, single turn (140 scenarios) | 0.5143 | 0.5714 |
+| several calls, with history (101 scenarios) | 0.4455 | 0.5446 |
+| calls that depend on earlier results (100 scenarios) | 0.43 | 0.49 |
+| should ask for missing information (60 scenarios) | 0.3 | 0.55 |
+| should ask for confirmation first (40 scenarios) | 0.2 | 0.225 |
+| should say no tool applies (40 scenarios) | 0.85 | 0.9 |
 
 ## How to reproduce
 
 ```bash
-# the one command from run.command in submission.yaml
+modal run competition/tools/modal_audiofc.py::exam --name submission --checkpoint ArthurCRodrigues/gemma-4-E2B-it-spoken-tool-calls
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+One GPU on Modal (the exam serves on an L40S; training ran on one H100), about 45 minutes with the judge. It needs a
+Modal account and an OpenRouter key in a Modal secret; `--name base` examines base E2B the same way. Retraining
+is `finetune.command` in the manifest, and `competition/project/13-final-run-checks.md` rebuilds the data.
 
 ## What it builds on
-
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
 
 - [whitecircle/halo#345](https://github.com/whitecircle/halo/pull/345) by @isHeSatoshi: audio rows on the raw VLM path for Gemma 4 12B, merged into this branch.
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+The method learns to hear what base E2B already does when reading, so it cannot pass base E2B reading (67.9% on AudioFC); it closes 6.3 of those 13.7 points. Requests that need confirmation before acting stay weak (22.5%; base reading 27.5%). Only English requests were tested. Our real-voice test set is small: 323 requests from 17 speakers, mostly Brazilian, on phones. Training audio is synthetic.
 
 ## Acknowledgment
 

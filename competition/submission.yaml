@@ -31,10 +31,17 @@ track: "ft-gemma"
 partner_tracks: []
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
+title: "Gemma 4 E2B acts on spoken requests closer to how it acts on written ones, by retraining only its audio bridge"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: >-
+  Gemma 4 E2B passes 67.9% of AudioFC's spoken tool-calling scenarios when it reads the request and 54.2% when it
+  hears it. We retrain only the audio bridge (model.embed_audio, 2.4 million weights) by self-distillation: the
+  student hears a synthetic recording, the teacher is base E2B reading the same request, and the loss is base E2B's
+  own written answer plus the teacher's token probabilities. The language model stays frozen, so text behaviour is
+  unchanged and no person labels anything. Training data: 36,086 program-generated requests over 70 tools, spoken
+  by Qwen3-TTS cloning LibriTTS-R and Common Voice speakers. AudioFC listening rises from 54.2% to 60.5%
+  (paired +6.3, 95% interval +3.6 to +9.0), 46% of the gap to reading.
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -54,11 +61,11 @@ base_commit: "b33183caa566f75af85d7d9d71b53f28ac91bd47"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
+  command: "modal run competition/tools/modal_audiofc.py::exam --name submission --checkpoint ArthurCRodrigues/gemma-4-E2B-it-spoken-tool-calls"       # ONE command that reproduces your result
   config: ""        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  hardware: "H100"  # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  minutes: 45       # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -68,18 +75,27 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  metric: "AudioFC v1.0 pass rate, listening, judged by GPT-5.4"        # what you measured, for example "tokens per second per GPU" or "task success"
+  unit: "share of 1,000 scenarios"
+  baseline: 0.542   # headline number WITHOUT your change (base commit, or the base model)
+  value: 0.605      # the same WITH it
+  repeats: 1        # how many times you measured each side. At least 3.
+  seed: 42
+  conditions: "Benchmark code 14871d48, limited mode, 20 candidate tools, vLLM 0.27.1 serving with serve.sh settings, sampling at temperature 1 without a seed; one judged pass per model, and two more listening passes of ours checked by the free automatic checks only (85.7%, 84.3%, 84.8% reach the judge; base 79.6%)"    # anything else that fixes the measurement: batch size, context length, sampling settings
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points:
+    - {label: "one call, single turn (320 scenarios)", baseline: 0.6438, value: 0.6781}
+    - {label: "one call, with history (199 scenarios)", baseline: 0.5829, value: 0.6332}
+    - {label: "several calls, single turn (140 scenarios)", baseline: 0.5143, value: 0.5714}
+    - {label: "several calls, with history (101 scenarios)", baseline: 0.4455, value: 0.5446}
+    - {label: "calls that depend on earlier results (100 scenarios)", baseline: 0.43, value: 0.49}
+    - {label: "should ask for missing information (60 scenarios)", baseline: 0.3, value: 0.55}
+    - {label: "should ask for confirmation first (40 scenarios)", baseline: 0.2, value: 0.225}
+    - {label: "should say no tool applies (40 scenarios)", baseline: 0.85, value: 0.9}
+  # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -102,15 +118,15 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "https://huggingface.co/ArthurCRodrigues/gemma-4-E2B-it-spoken-tool-calls"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
-  generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  recipe: "competition/project/configs/e2b-self-distill-audio-only.yaml"            # path of the Halo config you trained with
+  command: "modal run competition/tools/modal_self_distill.py::train --modules bridge --beta 1 --learning-rate 1e-4 --epochs 1 --steps 0 --dataset /mnt/halo/final/self-distill-round2/r3-v1"           # the training command you ran. Its seed goes in result.seed.
+  dataset: "https://huggingface.co/datasets/ArthurCRodrigues/halo-spoken-tool-calls"           # where your FULL training dataset is, on HuggingFace
+  dataset_code: "competition/tools"      # path of the code that generated it
+  generated_with: ["Modal: Qwen/Qwen3-TTS-12Hz-1.7B-Base", "Modal: hexgrad/Kokoro-82M", "Modal: google/gemma-4-E2B-it"]    # models that generated the data, each as "<service>: <model>"
+  eval_command: "modal run competition/tools/modal_audiofc.py::exam --name submission --checkpoint ArthurCRodrigues/gemma-4-E2B-it-spoken-tool-calls"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_data: "https://huggingface.co/datasets/LiquidAI/audio-fc"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
@@ -162,9 +178,22 @@ artifacts:
                     # paths with logs, traces or profiles
 agents:
   - {name: "Claude Code", model: "claude-fable-5-2"}
+  - {name: "Claude Code", model: "claude-opus-5-5"}
                     # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+# notes: free form, anything else the judges should know
+notes: >-
+  The exam and training run on Modal: the exam serves the model with vLLM on one L40S GPU (about 45 minutes for
+  the 1,000 scenarios and the judge) and needs a Modal account and an OpenRouter key in the Modal secret named by
+  HALO_JUDGE_SECRET; run.hardware names the training GPU. --name base examines base Gemma 4 E2B the same way.
+  The model was chosen on our own development set by a rule written before training and sat AudioFC once; AudioFC
+  was never used to tune or choose. A rebuild of the training rows from the published archives and a 20-step
+  retrain matched the logged losses exactly (competition/project/13-final-run-checks.md).
+# limitations: free form, where it does not help, what it costs, what you did not test
+limitations: >-
+  The method learns to hear what base E2B already does when reading, so it cannot pass base E2B reading (67.9% on
+  AudioFC); it closes 6.3 of those 13.7 points. Requests that need confirmation before acting stay weak (22.5%;
+  base reading 27.5%). Only English requests were tested. Our real-voice test set is small: 323 requests from 17
+  speakers, mostly Brazilian, on phones. Training audio is synthetic.
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
