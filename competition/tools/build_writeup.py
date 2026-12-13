@@ -50,8 +50,9 @@ blockquote {{ border-left: 3px solid #f47230; margin: 16px 0; padding: 0 16px; c
 """
 
 
-def render(source: Path) -> tuple[str, list[Path]]:
-    text = re.sub(r"<!--.*?-->", "", source.read_text(), flags=re.DOTALL)
+def render(source: str) -> tuple[str, list[Path]]:
+    """The Space's page for a writeup's markdown, and the figures it links."""
+    text = re.sub(r"<!--.*?-->", "", source, flags=re.DOTALL)
     title = next(line[2:].strip() for line in text.splitlines() if line.startswith("# "))
     figures = [
         COMPETITION / "project" / "figures" / name for name in re.findall(re.escape(FIGURE_URL) + r"([\w.-]+)", text)
@@ -82,7 +83,7 @@ def main() -> None:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--upload", action="store_true")
     args = parser.parse_args()
-    page, figures = render(COMPETITION / "writeup.md")
+    page, figures = render((COMPETITION / "writeup.md").read_text())
     missing = [figure for figure in figures if not figure.is_file()]
     if missing:
         raise FileNotFoundError(f"figures the writeup links are not in competition/project/figures: {missing}")
