@@ -13,6 +13,14 @@ same ``--name`` to ``local`` and ``score``. ``--repeat 3`` adds two more listeni
 ``listening-r3``): sampling runs at temperature 1 without a seed, so repeats show how far one pass moves by chance.
 
     modal run competition/tools/modal_audiofc.py::full --checkpoint <folder> --name <name> --revision <HF revision>
+
+The submission's exam is one command: listening on all 1,000 scenarios, then the judge. ``--checkpoint`` takes a
+Hugging Face repository ID; without it the base model sits the exam. The judge reads OPENROUTER_API_KEY from the
+Modal secret named by HALO_JUDGE_SECRET (default ``openrouter``).
+
+    modal run competition/tools/modal_audiofc.py::exam --name base
+    modal run competition/tools/modal_audiofc.py::exam --name submission \
+        --checkpoint ArthurCRodrigues/gemma-4-E2B-it-spoken-tool-calls
 """
 
 import contextlib
@@ -113,11 +121,12 @@ def _server_failure(reason: str) -> RuntimeError:
 def serving(size: str, max_num_seqs: int = 1, ready_within: int = 900, checkpoint: str = ""):
     """The model served on localhost:8000 from start to ready, the volume committed every two minutes; stopped on
     exit. ``max_num_seqs`` 1 is serve.sh's own setting. A reading-only model is offered no audio. ``checkpoint``
-    is the folder of a merged model of that size, served under the base model's name so the clients accept it."""
+    is a merged model of that size, a folder on the volume or a Hugging Face repository ID, served under the base
+    model's name so the clients accept it."""
     log = open("/tmp/server.log", "w")  # noqa: SIM115 - held for the server's lifetime
     repo, revision = {**MODELS, **READING_ONLY_MODELS}[size]
     media = '{"image":16,"audio":3}' if size in MODELS else '{"image":16}'
-    if checkpoint and not Path(checkpoint, "config.json").is_file():
+    if checkpoint.startswith("/") and not Path(checkpoint, "config.json").is_file():
         raise FileNotFoundError(f"no merged model at {checkpoint}")
     source = [checkpoint, "--served-model-name", repo] if checkpoint else [repo, "--revision", revision, "--tokenizer-revision", revision]  # fmt: skip
     # examples/gemma4/serve.sh's arguments, run from the environment the image built with the same pins.
@@ -178,7 +187,11 @@ def _predict(  # noqa: PLR0913 - each argument is a launch option
             out = _out(name, folder, limit)
             # Which weights answered, so a result can always be traced to a published revision.
             Path(out).mkdir(parents=True, exist_ok=True)
-            provenance = {"size": size, "checkpoint": checkpoint or None, "revision": revision or MODELS[size][1]}
+            provenance = {
+                "size": size,
+                "checkpoint": checkpoint or None,
+                "revision": revision or (None if checkpoint else MODELS[size][1]),
+            }
             Path(out, "run.json").write_text(json.dumps({**provenance, "started": time.time()}, indent=2))
             mode = folder.split("-")[0]
             command = [*CLIENT, "predict", "--mode", mode, "--out", out, "--limit", str(limit)]
@@ -314,3 +327,12 @@ def local_remote(size: str, limit: int, name: str = "", repeat: int = 1) -> None
 @app.local_entrypoint()
 def local(size: str = "e2b", limit: int = 0, name: str = "", repeat: int = 1) -> None:
     local_remote.remote(size, limit, name, repeat)
+
+
+@app.local_entrypoint()
+def exam(name: str, checkpoint: str = "") -> None:
+    """AudioFC listening on one model, base E2B or ``checkpoint``, then its judged score, under audiofc/<name>."""
+    if name in MODELS:
+        raise ValueError(f"--name {name!r} is the base model's own output folder: choose another name")
+    full_remote.remote("e2b", checkpoint, name, "", "listening", 1)
+    score_remote.remote("e2b", 0, "listening", name)
