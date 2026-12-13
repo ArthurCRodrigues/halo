@@ -213,7 +213,23 @@ def ui():
     password = os.environ.get("TALK_PASSWORD")
     if not password:
         raise RuntimeError("Set TALK_PASSWORD before serving: the page is reachable by anyone who has its address.")
-    return gr.mount_gradio_app(FastAPI(), demo, path="/", auth=("team", password))
+    # HTTP Basic login: the browser sends it with every request, so it survives a container restart, where
+    # Gradio's own login lives in one container's memory and the next container answers 401.
+    import base64  # noqa: PLC0415
+    import hmac  # noqa: PLC0415
+
+    from fastapi import Request, Response  # noqa: PLC0415
+
+    expected = "Basic " + base64.b64encode(f"team:{password}".encode()).decode()
+    web = FastAPI()
+
+    @web.middleware("http")
+    async def login(request: Request, call_next):
+        if hmac.compare_digest(request.headers.get("authorization", ""), expected):
+            return await call_next(request)
+        return Response(status_code=401, headers={"WWW-Authenticate": 'Basic realm="talk demo"'})
+
+    return gr.mount_gradio_app(web, demo, path="/")
 
 
 @app.local_entrypoint()
