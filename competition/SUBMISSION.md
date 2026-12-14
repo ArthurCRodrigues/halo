@@ -10,6 +10,8 @@ update this file in the same commit as the manifest, and state no number here th
 - Best-use tracks: modal, openrouter
 - Team lead: @ArthurCRodrigues
 - Branch of the public fork that holds the final code: work
+- Writeup: https://huggingface.co/spaces/ArthurCRodrigues/halo-writeup
+- Post on X: https://x.com/artcrodrigues/status/2132281952300376506
 
 ## What changed and why
 
