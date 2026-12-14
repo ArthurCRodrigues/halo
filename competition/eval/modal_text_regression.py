@@ -162,7 +162,7 @@ def main(checkpoint: str, revision: str) -> None:
     (out / "text-regression-full-v9-run-a-vllm.log").write_text(
         result["trained_server_log"], encoding="utf-8",
     )
-    print(json.dumps({
+    print(json.dumps({  # noqa: T201
         "base": result["base"]["scores"],
         "trained": result["trained"]["scores"],
         "comparison": result["trained"].get("comparison"),

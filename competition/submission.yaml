@@ -28,7 +28,7 @@ track: "ft-gemma"
 # Best-use tracks this project also enters, one per partner platform you used:
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
 # They aren't separate projects. Each is judged on its own.
-partner_tracks: []
+partner_tracks: ["modal", "openrouter"]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
 title: "Gemma 4 E2B acts on spoken requests closer to how it acts on written ones, by retraining only its audio bridge"
@@ -40,9 +40,10 @@ description: >-
   runs the model twice on each row. The student hears a synthetic recording; the teacher, the same model with
   gradients off, hears it and also reads its transcript, on rows whose answer is a tool call. The loss is the
   next-token loss on base E2B's own reading answer plus the reverse KL divergence from student to teacher. The
-  language model stays frozen, so text-only behaviour is unchanged, and no person labels anything. Training data: 36,086 program-generated requests over 70 tools, spoken
-  by Qwen3-TTS cloning LibriTTS-R and Common Voice speakers. AudioFC listening rises from 54.2% to 60.5%
-  (paired +6.3, 95% interval +3.6 to +9.0), 46% of the gap to reading.
+  language model stays frozen, so text-only behaviour is unchanged, and no person labels anything. Training data: 36,086 spoken examples over 70 tools (23,393 program-generated requests,
+  12,693 of them voiced twice) by Qwen3-TTS cloning LibriTTS-R and Common Voice speakers. AudioFC listening rises from 54.2% to 60.5%
+  (paired +6.3, 95% interval +3.6 to +9.0). About half of that is dates: listening, base E2B writes 2024 where
+  the scenario gives 2026; without the scenarios where either model gets the year wrong the gain is +3.1 (+0.4 to +5.8).
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -62,11 +63,11 @@ base_commit: "b33183caa566f75af85d7d9d71b53f28ac91bd47"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: "modal run competition/tools/modal_audiofc.py::exam --name submission --checkpoint ArthurCRodrigues/gemma-4-E2B-it-spoken-tool-calls"       # ONE command that reproduces your result
-  config: ""        # path of the configuration it uses, if any
+  command: "modal run competition/tools/modal_self_distill.py::train --modules bridge --beta 1 --learning-rate 1e-4 --epochs 1 --steps 0 --dataset /mnt/halo/final/self-distill-round2/r3-v1"       # ONE command that reproduces your result
+  config: "competition/project/configs/e2b-self-distill-audio-only.yaml"        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
   hardware: "H100"  # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: 45       # how long the command takes on that hardware
+  minutes: 204      # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -137,7 +138,7 @@ finetune:
 # Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: ""          # which partner platforms you used, and for what
+  used: "Modal: speech synthesis and clip checks, all training (the submitted run took 3.4 hours on one H100) and every AudioFC exam on vLLM. OpenRouter: GPT-5.4 as the AudioFC judge (about $11.78 per judged pass)."          # which partner platforms you used, and for what
   url: ""           # where to look at what you built, for example a demo
   video: ""
 
@@ -155,7 +156,7 @@ partner:
 #   - Before the cutoff, for the judged submission: publish your writeup (below), post on X for a
 #     post-training track (finetune.post), push your final code to your public fork, and make your HuggingFace
 #     model and datasets public. Push nothing after the cutoff, to GitHub or to HuggingFace.
-final_review: false
+final_review: true
 # TRAJECTORIES. Some tracks judge how you worked with coding agents and models. If you used agents and don't
 # submit your trajectories, you're not in those tracks. A submission without trajectories is still judged.
 # Trajectories are the session logs your agents saved while you worked, from your own harness too. Send only
@@ -165,11 +166,11 @@ final_review: false
 #   3. Upload the archive to a Hugging Face repository, public by your final submission, and list its
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
-trajectories: []
+trajectories: ["https://huggingface.co/datasets/ArthurCRodrigues/halo-spoken-tool-calls-trajectories"]
 builds_on:
   - "https://github.com/whitecircle/halo/pull/345 by @isHeSatoshi: audio rows on the raw VLM path for Gemma 4 12B, merged into this branch"
                     # anyone else's published work you reused. You only get credit for what you add on top.
-writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
+writeup: "https://huggingface.co/spaces/ArthurCRodrigues/halo-writeup"         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
@@ -183,15 +184,20 @@ agents:
                     # coding agents used: - {name: "Claude Code", model: "..."}
 # notes: free form, anything else the judges should know
 notes: >-
-  The exam and training run on Modal: the exam serves the model with vLLM on one L40S GPU (about 45 minutes for
-  the 1,000 scenarios and the judge) and needs a Modal account and an OpenRouter key in the Modal secret named by
-  HALO_JUDGE_SECRET; run.hardware names the training GPU. --name base examines base Gemma 4 E2B the same way.
+  run.command is the training run (one H100 on Modal, 3.4 hours; it reads the packed dataset r3-v1, which
+  competition/project/13-final-run-checks.md rebuilds from the published archives). finetune.eval_command is the
+  exam: it serves the model with vLLM on one L40S GPU (about 45 minutes for the 1,000 scenarios and the judge) and
+  needs a Modal account and an OpenRouter key in the Modal secret named by HALO_JUDGE_SECRET (default openrouter,
+  holding OPENROUTER_API_KEY). --name base examines base Gemma 4 E2B the same way. Sampling is at temperature 1
+  without a decoding seed; result.seed is the training seed, and each model was judged once (result.repeats).
   The model was chosen on our own development set by a rule written before training and sat AudioFC once; AudioFC
-  was never used to tune or choose. A rebuild of the training rows from the published archives and a 20-step
-  retrain matched the logged losses exactly (competition/project/13-final-run-checks.md).
+  was never used to tune or choose. A rebuild of the training rows (the four round-three archives
+  checked against their published hashes; the round-two inputs reused from our volume) and a 20-step retrain
+  matched the logged losses exactly (competition/project/13-final-run-checks.md).
 # limitations: free form, where it does not help, what it costs, what you did not test
 limitations: >-
-  It closes 6.3 of the 13.7 points between listening and base E2B reading on AudioFC (67.9%). Requests that need confirmation before acting stay weak (22.5%;
+  It closes 6.3 of the 13.7 points between listening and base E2B reading on AudioFC (67.9%), about half of
+  it from dates (see description). Requests that need confirmation before acting stay weak (22.5%;
   base reading 27.5%). Only English requests were tested. Our real-voice test set is small: 323 requests from 17
   speakers, mostly Brazilian, on phones. Training audio is synthetic.
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same

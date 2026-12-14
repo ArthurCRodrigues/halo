@@ -7,7 +7,7 @@ update this file in the same commit as the manifest, and state no number here th
 
 - Track: ft-gemma
 - Model: google/gemma-4-E2B-it
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
+- Best-use tracks: modal, openrouter
 - Team lead: @ArthurCRodrigues
 - Branch of the public fork that holds the final code: work
 
@@ -18,14 +18,16 @@ hears it. We retrain only its audio bridge, `model.embed_audio` (2.4 million wei
 Halo, which runs the model twice on each row. The student hears a synthetic recording; the teacher, the same
 model with gradients off, hears it and also reads its transcript, on rows whose answer is a tool call. The loss is
 the next-token loss on base E2B's own reading answer plus the reverse KL divergence from student to teacher. The
-language model stays frozen, so text-only behaviour is unchanged, and no person labels an answer. The training data is 36,086 requests generated
-by a program over 70 tools, spoken by Qwen3-TTS cloning LibriTTS-R and Common Voice speakers. All of it lives
+language model stays frozen, so text-only behaviour is unchanged, and no person labels an answer. The training data is 36,086 spoken examples (23,393 requests generated
+by a program over 70 tools, 12,693 of them voiced twice), spoken by Qwen3-TTS cloning LibriTTS-R and Common Voice speakers. All of it lives
 under `competition/`: data generation, synthesis, training launchers and the exam.
 
 ## Result
 
 AudioFC v1.0, listening, share of the 1,000 scenarios passed, judged by GPT-5.4: base Gemma 4 E2B 0.542, ours
-0.605. One judged pass per model, limited mode, sampling at temperature 1; training seed 42 on one H100.
+0.605. One judged pass per model, limited mode, sampling at temperature 1 without a decoding seed; training seed
+42 on one H100. About half of the gain is dates: listening, base E2B writes 2024 where the scenario gives 2026.
+Without the scenarios where either model gets the year wrong, the gain is +3.1 points (+0.4 to +5.8).
 
 | Kind of scenario | Base | Ours |
 |---|---:|---:|
@@ -40,13 +42,21 @@ AudioFC v1.0, listening, share of the 1,000 scenarios passed, judged by GPT-5.4:
 
 ## How to reproduce
 
+Training (`run.command`, one H100 on Modal, 3.4 hours):
+
+```bash
+modal run competition/tools/modal_self_distill.py::train --modules bridge --beta 1 --learning-rate 1e-4 --epochs 1 --steps 0 --dataset /mnt/halo/final/self-distill-round2/r3-v1
+```
+
+It reads the packed dataset `r3-v1`, which `competition/project/13-final-run-checks.md` rebuilds from the published
+archives. The exam (`finetune.eval_command`):
+
 ```bash
 modal run competition/tools/modal_audiofc.py::exam --name submission --checkpoint ArthurCRodrigues/gemma-4-E2B-it-spoken-tool-calls
 ```
 
-One GPU on Modal (the exam serves on an L40S; training ran on one H100), about 45 minutes with the judge. It needs a
-Modal account and an OpenRouter key in a Modal secret; `--name base` examines base E2B the same way. Retraining
-is `finetune.command` in the manifest, and `competition/project/13-final-run-checks.md` rebuilds the data.
+The exam serves on one L40S GPU on Modal, about 45 minutes with the judge. It needs a Modal account and an
+OpenRouter key (`OPENROUTER_API_KEY`) in the Modal secret `openrouter`; `--name base` examines base E2B the same way.
 
 ## What it builds on
 
@@ -54,7 +64,7 @@ is `finetune.command` in the manifest, and `competition/project/13-final-run-che
 
 ## Limits
 
-It closes 6.3 of the 13.7 points between listening and base E2B reading on AudioFC (67.9%). Requests that need confirmation before acting stay weak (22.5%; base reading 27.5%). Only English requests were tested. Our real-voice test set is small: 323 requests from 17 speakers, mostly Brazilian, on phones. Training audio is synthetic.
+It closes 6.3 of the 13.7 points between listening and base E2B reading on AudioFC (67.9%), about half of it from dates. Requests that need confirmation before acting stay weak (22.5%; base reading 27.5%). Only English requests were tested. Our real-voice test set is small: 323 requests from 17 speakers, mostly Brazilian, on phones. Training audio is synthetic.
 
 ## Acknowledgment
 

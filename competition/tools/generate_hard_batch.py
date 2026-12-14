@@ -185,7 +185,7 @@ def main():
                 "tools_sha256": hashlib.sha256(tools_body).hexdigest(),
                 "base_tools_sha256": hashlib.sha256(raw).hexdigest()}
     outputs[2].write_text(json.dumps(manifest, indent=2) + "\n")
-    print(json.dumps(manifest, indent=2))
+    print(json.dumps(manifest, indent=2))  # noqa: T201
 
 
 if __name__ == "__main__":

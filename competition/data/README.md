@@ -16,10 +16,16 @@ against the development set with [check_overlap.py](../tools/check_overlap.py).
 | `real-voice-script.jsonl` | [The real-voice script](#the-real-voice-script): 300 development requests, in the order people read them aloud |
 | `b002.jsonl` | [The first training batch](#the-first-training-batch): 5,000 train requests from generator version 6 |
 | `b002-reading-answers.jsonl` | What base E2B answered reading each request of `b002.jsonl`, and whether it matches the known answer: [run B's answers](#training-rows) |
-| `b003.jsonl` | [The second training batch](#the-second-training-batch): 5,000 train requests from generator version 9 |
+| `b003.jsonl` (on Hugging Face) | [The second training batch](#the-second-training-batch): 5,000 train requests from generator version 9 |
 | `real1.jsonl` | The 240 recordings of development requests that 12 people had made by 7 December, one row per recording ([real_voice_rows.py](../tools/real_voice_rows.py)) |
 | `e002-heard-e2b.jsonl` | The development set with each user turn replaced by what untrained E2B wrote down when asked to transcribe its clip ([devset_transcribe.py](../tools/devset_transcribe.py)) |
 | `batches.jsonl` | One line per generated batch: seed, counts, mix and checksums |
+
+The training batches `b003.jsonl` to `b009.jsonl` and their `-reading-answers.jsonl` files left the fork on
+13 December 2026 to keep the submission under the competition's size limit. Byte-identical copies are in the
+dataset [`ArthurCRodrigues/halo-spoken-tool-calls`](https://huggingface.co/datasets/ArthurCRodrigues/halo-spoken-tool-calls):
+`requests/b00N.jsonl` and `answers/b00N-reading-answers.jsonl`. Download them into this folder before running a
+tool that reads them.
 
 ## tools.json
 

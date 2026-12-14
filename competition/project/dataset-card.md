@@ -123,7 +123,7 @@ commit and SHA-256.
 | `round2-inputs/` | b003 to b009 | b004 to b007: Qwen3-TTS clones of LibriTTS-R speakers (the v9 clips). b003, b008, b009: Qwen3-TTS-12Hz-1.7B-Base cloning 1,207 Common Voice 17 Portuguese speakers |
 | `round3-inputs/` | b004 to b007 | A second voicing: Qwen3-TTS cloning 1,335 Common Voice 17 speakers of es, fr, de, it, ru, zh-CN, ja, ko, hi and ar, none with an English Common Voice clip |
 
-Each clip carries one seeded effect: noise, speed, room or phone sound. The answers the model learned are base
+About a quarter of the clips carry one seeded effect (noise, speed, room or phone sound); the rest are clean. The answers the model learned are base
 Gemma 4 E2B's own, given the written request (`answers/` and the fork's `competition/data/*-reading-answers.jsonl`).
 Qwen3-TTS sometimes spoke the reference speaker's own sentence before the request; 14 voices and 388 requests
 found that way are left out of round three (`round3-excluded.json` in the fork).

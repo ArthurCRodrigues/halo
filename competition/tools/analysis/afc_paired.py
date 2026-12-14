@@ -92,7 +92,7 @@ def main() -> None:
             f"not final: {waiting}"
         )
         for task, t in report[mode]["per_task"].items():
-            print(
+            print(  # noqa: T201
                 f"    {task:28} n={t['n']:4}  a {t['a_pass_rate']:5.1f}%  b {t['b_pass_rate']:5.1f}%  {t['difference_points']:+6.1f}"
             )  # noqa: T201, E501
     if args.json:
