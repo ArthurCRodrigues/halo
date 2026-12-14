@@ -22,7 +22,10 @@ rest is Gemma acting better on what it hears, and on real volunteers' voices it 
 [Code](https://github.com/ArthurCRodrigues/halo/tree/work/competition) ·
 [Scores](https://github.com/ArthurCRodrigues/halo/blob/work/competition/project/results/scores.tsv)
 
-**Team lead:** @ArthurCRodrigues
+**Team:** [Arthur Rodrigues](https://github.com/ArthurCRodrigues), [Júlia Borba](https://github.com/juliaborbaf)
+and [Gabriel N. V. Resende](https://github.com/gnvr29)
+
+**Team lead:** [@ArthurCRodrigues](https://github.com/ArthurCRodrigues)
 
 ## Why listening matters
 
